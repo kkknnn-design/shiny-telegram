@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=1a7e3185">
+<link rel="stylesheet" href="library.css?v=593bc773">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <button class="tb" id="setBtn" aria-label="阅读设置" style="font-family:var(--serif);font-size:17px">Aa</button>
 </div><div class="progress"><i id="prog"></i></div></header>
 <main id="book" class="book">
-<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>C 语言程序设计</h1><div class="subtitle">程序与类型 → 控制流与函数 → 指针与数组 → 字符串 → 动态内存 → 排序与中位数 → 网格寻路</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-19-daily-02 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">第一章 程序、数据与表达式</a></li><li><a href="#section-1">第二章 控制流</a></li><li><a href="#section-2">第三章 函数与程序结构</a></li><li><a href="#section-3">第四章 递归与数的表示</a></li><li><a href="#section-4">第五章 指针与间接访问</a></li><li><a href="#section-5">第六章 数组与存储边界</a></li><li><a href="#section-6">第七章 类型限定与数值表示</a></li><li><a href="#section-7">第八章 字符串与字符指针</a></li><li><a href="#section-8">第九章 字符串处理函数</a></li><li><a href="#section-9">第十章 动态内存</a></li><li><a href="#section-10">第十一章 交换与按位运算</a></li><li><a href="#section-11">第十二章 伪随机数与排序</a></li><li><a href="#section-12">第十三章 中位数与顺序统计</a></li><li><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li><a href="#section-15">第十六章 文件与命令行参数</a></li><li><a href="#section-16">附录 术语与阅读资料</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>程序构造、内存表示与算法</p>
+<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>C 语言程序设计</h1><div class="subtitle">程序与类型 → 控制流与函数 → 指针与数组 → 字符串 → 动态内存 → 排序与中位数 → 网格寻路</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-24-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">第一章 程序、数据与表达式</a></li><li><a href="#section-1">第二章 控制流</a></li><li><a href="#section-2">第三章 函数与程序结构</a></li><li><a href="#section-3">第四章 递归与数的表示</a></li><li><a href="#section-4">第五章 指针与间接访问</a></li><li><a href="#section-5">第六章 数组与存储边界</a></li><li><a href="#section-6">第七章 类型限定与数值表示</a></li><li><a href="#section-7">第八章 字符串与字符指针</a></li><li><a href="#section-8">第九章 字符串处理函数</a></li><li><a href="#section-9">第十章 动态内存</a></li><li><a href="#section-10">第十一章 交换与按位运算</a></li><li><a href="#section-11">第十二章 伪随机数与排序</a></li><li><a href="#section-12">第十三章 中位数与顺序统计</a></li><li><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li><a href="#section-15">第十六章 文件与命令行参数</a></li><li><a href="#section-16">附录 术语与阅读资料</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>程序构造、内存表示与算法</p>
 <p>本册从可以运行的小程序开始，逐步引入类型、控制流、函数、指针和数组，再用字符串处理、动态内存与排序把这些机制结合起来。每段代码的解释围绕执行时的对象变化展开；变量的名字不能代替类型和存储关系。</p>
 <p>编排参考 K&amp;R《C 程序设计语言》第 1 章的示例引入方法，以及第 5 章从地址到数组、从字符存储到复制函数的展开方式。示例按当前课程重写，采用显式返回类型与必要的边界检查。</p>
 <h2 id="section-0">第一章 程序、数据与表达式</h2>
@@ -1650,9 +1650,34 @@ char Mes[] = {&#39;\n&#39;, &#39;A&#39;, &#39;B&#39;, &#39;C&#39;, &#39;D&#39;, 
 </code></pre>
 <p>字符数组是否带有结束符，取决于初始化方式与数组容量。字符串字面量自带结束符，但定长字符数组恰好只能容纳普通字符时可以省去它；逐项初始化时，未显式给值的剩余数组元素补零，完全填满的数组不会额外增加一个元素。因此 b 和 d 不能交给 <code>%s</code> 或 strlen；它们仍然是合法字符数组，却不是零结尾字符串。</p>
 <p><code>Mes</code> 与 <code>char Mes[] = &quot;\nABCD&quot;;</code> 的内容相同。输出时使用 <code>printf(&quot;%s&quot;, Mes);</code>，不要把可变内容直接放在格式参数位置；否则内容中的 <code>%</code> 会被解释成格式说明。</p>
-<h3 id="s8-2">字面量、变量与字符存储</h3>
+<h3 id="s8-2">宽字符与控制台输出</h3>
+<p><code>char</code> 一个元素占 1 字节，只能直接表示单字节编码中的字符。C 另有宽字符类型 <code>wchar_t</code>，字面量前加 <code>L</code>；在 Windows 上 <code>wchar_t</code> 占 2 字节，宽字符串按 UTF-16 LE 存放（编码的细节见《计算机科学基础》册第 4 章）。</p>
+<pre><code class="language-c">char    string8[]  = &quot;\nПривет 8!&quot;;   /* 源文件按 1251 保存时：每个字母 1 字节，共 11 字节 */
+wchar_t string16[] = L&quot;\nПривет 16!&quot;; /* UTF-16：(11 个字符 + 结束符) * 2 = 24 字节 */
+printf(&quot;%s&quot;, string8);
+wprintf(L&quot;%s&quot;, string16);
+</code></pre>
+<p>在俄语 Windows 的控制台里，这两行不加设置都可能输出乱码，原因不同：<code>string8</code> 中是 1251 编码的字节，而控制台默认按 866 代码页解读；<code>wprintf</code> 拿到的是正确的宽字符，但 C 运行库默认的区域设置（locale）是 <code>&quot;C&quot;</code>，不会把非 ASCII 字符转换成控制台能显示的形式，结果输出问号。调用 <code>setlocale</code> 告诉运行库当前的语言环境后，两行都能正常显示：</p>
+<pre><code class="language-c">#include &lt;locale.h&gt;
+setlocale(LC_ALL, &quot;Russian&quot;);     /* 也可写 &quot;ru-RU&quot; */
+</code></pre>
+<p><code>char</code> 字符串与 <code>wchar_t</code> 字符串可以互相转换。函数名中 mbs 指多字节字符串（multi-byte string），wcs 指宽字符串（wide-char string），<code>mbstowcs</code> 是“多字节到宽字符”，<code>wcstombs</code> 方向相反。Visual C++ 提供带容量参数的 <code>mbstowcs_s</code>、<code>wcstombs_s</code>，第四个参数传 <code>_TRUNCATE</code> 表示目标装不下时截断并补结束符，而不是报错：</p>
+<pre><code class="language-c">const char orig[] = &quot;Hello!&quot;;        /* 6 个字母 + &#39;\0&#39; = 7 */
+wchar_t wcstring[7];
+size_t converted = 0;
+mbstowcs_s(&amp;converted, wcstring, 7, orig, _TRUNCATE);
+</code></pre>
+<p>Windows API 的许多函数有两个版本：以 A 结尾的接受 ANSI 代码页的 <code>char</code> 字符串，以 W 结尾的接受 UTF-16 的 <code>wchar_t</code> 字符串。头文件中的 <code>CreateWindow</code>、<code>MessageBox</code> 只是宏，按是否定义了 <code>UNICODE</code> 展开为其中一个：</p>
+<pre><code class="language-c">#ifdef UNICODE
+#define MessageBox  MessageBoxW
+#else
+#define MessageBox  MessageBoxA
+#endif
+</code></pre>
+<p>Visual Studio 项目属性“高级 → 字符集”选“使用 Unicode 字符集”时定义 <code>UNICODE</code> 与 <code>_UNICODE</code>，选“使用多字节字符集”时定义 <code>_MBCS</code>。在 Unicode 设置下写 <code>MessageBox(NULL, &quot;Привет&quot;, &quot;Title&quot;, MB_OK);</code> 会报“无法从 <code>const char *</code> 转换为 <code>LPCWSTR</code>”，改为 <code>L&quot;Привет&quot;</code>、直接调用 <code>MessageBoxA</code>，或修改字符集设置都可以。<code>&lt;tchar.h&gt;</code> 提供随设置切换的通用写法：<code>TCHAR</code> 展开为 <code>wchar_t</code> 或 <code>char</code>，<code>_T(&quot;abc&quot;)</code> 展开为 <code>L&quot;abc&quot;</code> 或 <code>&quot;abc&quot;</code>，<code>_tprintf</code> 展开为 <code>wprintf</code> 或 <code>printf</code>。这些都是 Windows 与 Visual C++ 的扩展，不属于标准 C。</p>
+<h3 id="s8-3">字面量、变量与字符存储</h3>
 <p>程序中的 10、&#39;A&#39;、&quot;ABC&quot; 直接给出了固定的值或字符序列，通常称为字面量；C 标准将 &#39;A&#39; 称为字符常量。变量名则标识保存数据的对象。<code>char a[] = &quot;ABC&quot;;</code> 用字面量初始化新的字符数组，<code>const char *p = &quot;ABC&quot;;</code> 只建立一个指向字面量的指针，两种初始化产生的对象不同。</p>
-<h3 id="s8-3">字符数组与字符串字面量</h3>
+<h3 id="s8-4">字符数组与字符串字面量</h3>
 <pre><code class="language-c">char str1[10] = &quot;ABC&quot;;
 char str2[] = &quot;DEF&quot;;
 const char *str3 = &quot;GHI&quot;;
@@ -1664,7 +1689,7 @@ printf(&quot;%s %s %s\n&quot;, str1, str2, str3);
 /* A_C D_F GHI */
 </code></pre>
 <p>str1 和 str2 自己拥有可写字符存储；str3 是保存地址的指针。const 禁止通过它写字符。在 C 中，即使写成 <code>char *p = &quot;GHI&quot;;</code>，也不能修改字面量：尝试写入会产生未定义行为。现代标准 C++ 不允许用字符串字面量直接初始化 char *，通常会在编译时拒绝此声明。C 与 C++ 的规则不能混用。指针能否改指向，与所指字符能否修改，是两个问题。</p>
-<h3 id="s8-4">字符串指针数组与双下标</h3>
+<h3 id="s8-5">字符串指针数组与双下标</h3>
 <pre><code class="language-c">char *sarr[] = {str1, str2};
 const char *sarr2[] = {str1, str2, str3, &quot;banana&quot;};
 printf(&quot;%s %s\n&quot;, sarr[1], sarr2[3]); // D_F banana
@@ -1674,7 +1699,7 @@ sarr2[0] = &quot;hello&quot;;                 // 可以改保存的地址
 </code></pre>
 <figure class="fig"><img src="img/01-2bd2d47509.png" width="1200" height="379" loading="lazy" decoding="async" alt="图 8-2　字符串指针数组与二维字符数组"><figcaption>图 8-2　字符串指针数组与二维字符数组</figcaption></figure>
 <p>sarr 是数组，每个元素为 char 指针。<code>sarr[1]</code> 取第二个指针；<code>sarr[1][2]</code> 再取该指针指向位置之后的第三个字符，等价于 <code>*(*(sarr + 1) + 2)</code>。它不同于 <code>char (*p)[5]</code>：后者是一个指向五元素字符数组的指针。</p>
-<h3 id="s8-5">字符串长度与对象大小</h3>
+<h3 id="s8-6">字符串长度与对象大小</h3>
 <p>strlen 声明在 <code>&lt;string.h&gt;</code>，返回第一个结束符之前的字节数，不包含结束符。它要求输入已经是有效字符串，不能用它先判断一个无结束符数组是否安全。sizeof 是运算符，计算对象或类型的字节大小。</p>
 <pre><code class="language-c">#include &lt;stdio.h&gt;
 #include &lt;string.h&gt;
@@ -2317,6 +2342,59 @@ a ^= b;    // a=3，b=5
 </tbody></table></div>
 <p>指针差的类型是 ptrdiff_t，头文件 &lt;stddef.h&gt;，printf 可用 %td。差表示相隔的元素数，不是字节数。</p>
 <p>把指针强转为整数再异或，不是可移植的指针交换办法。uintptr_t 是可选类型；它支持的是符合规定的指针原值往返转换，不保证任意异或后的中间整数转成指针再转回来仍保持位模式。不要把这种写法收入“推荐代码”。</p>
+<h3 id="s11-4">掩码：置位、清位与检测</h3>
+<p><strong>一个整数存放多个开关</strong></p>
+<p>一个 <code>int</code> 有 32 位，每一位都可以当作一个独立的开关：1 表示打开，0 表示关闭。这种用法称为标志位（флаги）。例如文字的“加框”“下划线”“删除线”三种样式，可以约定由第 3、4、6 位表示，而不必用三个变量。第 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 位（从右往左、从 0 编号）的权值是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>，在代码中写作 <code>1 &lt;&lt; n</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>位号</th>
+<th>7</th>
+<th>6</th>
+<th>5</th>
+<th>4</th>
+<th>3</th>
+<th>2</th>
+<th>1</th>
+<th>0</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>权值</td>
+<td>128</td>
+<td>64</td>
+<td>32</td>
+<td>16</td>
+<td>8</td>
+<td>4</td>
+<td>2</td>
+<td>1</td>
+</tr>
+</tbody></table></div>
+<p>一个二进制数等于所有为 1 的位的权值之和，例如 <code>00001011</code> 是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">11</span></span></span></span>，<code>01001010</code> 是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">64</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">74</span></span></span></span>。</p>
+<p><strong>三种基本操作</strong></p>
+<p>掩码（маска，MASK）是只在要操作的那几位上为 1 的整数。要操作几位，就把它们的权值相加作掩码，例如第 4、6 位的掩码是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">16</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">64</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.6444em;"></span><span class="mord">80</span></span></span></span>。</p>
+<pre><code class="language-c">opt = opt | MASK;      /* 置位（установка）：MASK 中为 1 的位变成 1 */
+opt = opt &amp; ~MASK;     /* 清位（сброс）：MASK 中为 1 的位变成 0 */
+if (opt &amp; MASK) { }    /* 检测：结果非零说明这些位中至少有一位是 1 */
+</code></pre>
+<p>置位不会碰到其他位，是因为 <code>x | 0 = x</code>、<code>x | 1 = 1</code>：掩码中为 0 的位保持原值，为 1 的位被强制为 1。清位先对掩码取反，<code>~MASK</code> 只在要清的位上为 0、其余全是 1；再由 <code>x &amp; 1 = x</code>、<code>x &amp; 0 = 0</code>，只有这些位被清零。以 8 位为例，<code>x</code> 表示保持原样的位：</p>
+<pre><code class="language-text">置第 3 位:   xxxx xxxx | 0000 1000 = xxxx 1xxx
+清第 4 位:   xxxx xxxx &amp; 1110 1111 = xxx0 xxxx
+</code></pre>
+<p>要求 <code>opt</code> 的第 3 位为 1、第 4 和第 6 位为 0、其余不变，需要两步：</p>
+<pre><code class="language-c">opt |= 8;              /* 第 3 位置 1 */
+opt &amp;= ~(16 | 64);     /* 第 4、6 位清 0，即 opt &amp;= ~80; */
+</code></pre>
+<p>Windows API 大量使用这种写法，例如窗口样式 <code>WS_BORDER | WS_CAPTION | WS_SYSMENU</code> 就是把几个各占一位的常量用 <code>|</code> 拼进一个整数。</p>
+<p><strong>移位与两类运算符</strong></p>
+<p><code>x &lt;&lt; n</code> 把各位左移 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 位，右边补零，对非负整数相当于乘以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span>；<code>x &gt;&gt; n</code> 右移，对非负整数相当于除以 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 后取整，所以 <code>1 &lt;&lt; 3</code> 正是第 3 位的权值 8。对负数右移的结果由实现规定，做位操作时宜使用无符号类型。</p>
+<p>按位运算 <code>| &amp; ~ ^</code> 对每一位分别计算；逻辑运算 <code>|| &amp;&amp; !</code> 把整个数当作一个真假值，0 为假、非 0 为真，结果只能是 0 或 1：</p>
+<pre><code class="language-text">0011 | 0110 = 0111        3 || 6 = 1
+0011 &amp; 0110 = 0010        3 &amp;&amp; 6 = 1
+~0011 = 1100              !3 = 0,  !0 = 1
+</code></pre>
+<p>两组最容易混淆的是 <code>&amp;</code> 与 <code>&amp;&amp;</code>、<code>~</code> 与 <code>!</code>：<code>1 &amp; 2</code> 是 <code>0001 &amp; 0010 = 0</code>，为假；<code>1 &amp;&amp; 2</code> 是 1，为真。在 <code>if</code> 中把 <code>&amp;&amp;</code> 误写成 <code>&amp;</code>，程序可能照样编译，但条件的含义已经变了。逻辑运算还有短路求值：<code>A &amp;&amp; B</code> 中 <code>A</code> 为假时不再计算 <code>B</code>，<code>A || B</code> 中 <code>A</code> 为真时不再计算 <code>B</code>，所以 <code>p != NULL &amp;&amp; p-&gt;x &gt; 0</code> 在 <code>p</code> 为空时不会访问 <code>p-&gt;x</code>；按位运算的两个操作数都要计算。</p>
 <h2 id="section-11">第十二章 伪随机数与排序</h2>
 <p>排序算法需要把比较结果转化为数据移动。以一个固定数组追踪每轮的变化，可以先检查算法本身；需要批量产生测试数据时，再使用伪随机数生成器。</p>
 <h3 id="s12-1">伪随机数与区间映射</h3>
@@ -4459,9 +4537,9 @@ if (fread(&amp;x, sizeof x, 1, fp) == 1)
 <div class="book-end">— 全书完 —<br><a href="02.html">下一册 · 线性代数</a></div>
 </main>
 <nav id="toc" class="drawer" aria-label="目录">
-<header><div class="k">01 · 126 页 · 版本 2026-10-17-daily-01</div><h2>C 语言程序设计</h2>
+<header><div class="k">01 · 129 页 · 版本 2026-10-17-daily-01</div><h2>C 语言程序设计</h2>
 <div class="links"><a class="chip" href="./">书架</a><a class="chip" href="#">回到封面</a><a class="chip" href="../textbooks/outputs/%E6%95%99%E6%9D%90/01_C%E8%AF%AD%E8%A8%80%E7%A8%8B%E5%BA%8F%E8%AE%BE%E8%AE%A1.pdf">PDF 版</a></div></header>
-<ol><li class="l2"><a href="#section-0">第一章 程序、数据与表达式</a></li><li class="l3"><a href="#s1-1">程序结构与标准输入输出</a></li><li class="l3"><a href="#s1-2">基本类型的大小与取值范围</a></li><li class="l3"><a href="#s1-3">常量、转义字符与格式说明</a></li><li class="l3"><a href="#s1-4">运算符的优先级、结合性与类型转换</a></li><li class="l2"><a href="#section-1">第二章 控制流</a></li><li class="l3"><a href="#s2-1">条件选择</a></li><li class="l3"><a href="#s2-2">循环迭代</a></li><li class="l3"><a href="#s2-3">多路选择</a></li><li class="l2"><a href="#section-2">第三章 函数与程序结构</a></li><li class="l3"><a href="#s3-1">函数接口与返回值</a></li><li class="l3"><a href="#s3-2">作用域、存储期与调用栈</a></li><li class="l3"><a href="#s3-3">预处理：头文件、宏与条件编译</a></li><li class="l2"><a href="#section-3">第四章 递归与数的表示</a></li><li class="l3"><a href="#s4-1">递归计算</a></li><li class="l3"><a href="#s4-2">进制转换</a></li><li class="l2"><a href="#section-4">第五章 指针与间接访问</a></li><li class="l3"><a href="#s5-1">指针、地址与间接访问</a></li><li class="l3"><a href="#s5-2">函数参数的值传递</a></li><li class="l3"><a href="#s5-3">指针的算术运算</a></li><li class="l2"><a href="#section-5">第六章 数组与存储边界</a></li><li class="l3"><a href="#s6-1">数组的连续存储与遍历</a></li><li class="l3"><a href="#s6-2">数组类型、指针类型与声明</a></li><li class="l3"><a href="#s6-3">多维数组与行指针</a></li><li class="l3"><a href="#s6-4">二维数组作为函数参数</a></li><li class="l3"><a href="#s6-5">通用对象指针与地址比较</a></li><li class="l3"><a href="#s6-6">下标与合法访问范围</a></li><li class="l3"><a href="#s6-7">变长数组的长度约束</a></li><li class="l2"><a href="#section-6">第七章 类型限定与数值表示</a></li><li class="l3"><a href="#s7-1">const 限定与指针比较</a></li><li class="l3"><a href="#s7-2">浮点数表示与数值比较</a></li><li class="l2"><a href="#section-7">第八章 字符串与字符指针</a></li><li class="l3"><a href="#s8-1">字符编码与零结尾表示</a></li><li class="l3"><a href="#s8-2">字面量、变量与字符存储</a></li><li class="l3"><a href="#s8-3">字符数组与字符串字面量</a></li><li class="l3"><a href="#s8-4">字符串指针数组与双下标</a></li><li class="l3"><a href="#s8-5">字符串长度与对象大小</a></li><li class="l2"><a href="#section-8">第九章 字符串处理函数</a></li><li class="l3"><a href="#s9-1">字符串的逐字符复制</a></li><li class="l3"><a href="#s9-2">从下标循环到指针循环</a></li><li class="l3"><a href="#s9-3">定长复制与零填充</a></li><li class="l3"><a href="#s9-4">strcpy_s、strncpy_s 与微软扩展</a></li><li class="l3"><a href="#s9-5">拼接与目标容量</a></li><li class="l3"><a href="#s9-6">内容比较与整行输入</a></li><li class="l2"><a href="#section-9">第十章 动态内存</a></li><li class="l3"><a href="#s10-1">固定数组的三个限制</a></li><li class="l3"><a href="#s10-2">堆与 malloc、calloc</a></li><li class="l3"><a href="#s10-3">free 与配对规则</a></li><li class="l3"><a href="#s10-4">按需分配字符串</a></li><li class="l3"><a href="#s10-5">realloc 与容量调整</a></li><li class="l3"><a href="#s10-6">动态二维数组的三种组织方式</a></li><li class="l3"><a href="#s10-7">堆的检查</a></li><li class="l3"><a href="#s10-8">栈上的动态分配：_alloca 与 _malloca</a></li><li class="l2"><a href="#section-10">第十一章 交换与按位运算</a></li><li class="l3"><a href="#s11-1">间接修改与指针形参</a></li><li class="l3"><a href="#s11-2">对象交换与地址交换</a></li><li class="l3"><a href="#s11-3">按位异或与整数运算边界</a></li><li class="l2"><a href="#section-11">第十二章 伪随机数与排序</a></li><li class="l3"><a href="#s12-1">伪随机数与区间映射</a></li><li class="l3"><a href="#s12-2">指针数组的间接排序</a></li><li class="l3"><a href="#s12-3">选择排序及循环不变量</a></li><li class="l3"><a href="#s12-4">选择排序的状态变化</a></li><li class="l3"><a href="#s12-5">同一算法的两种存储方案</a></li><li class="l3"><a href="#s12-6">程序变量与显示格式</a></li><li class="l3"><a href="#s12-7">平均值与整数除法</a></li><li class="l3"><a href="#s12-8">冒泡排序与插入排序</a></li><li class="l3"><a href="#s12-9">二分查找</a></li><li class="l3"><a href="#s12-10">函数指针与 qsort</a></li><li class="l2"><a href="#section-12">第十三章 中位数与顺序统计</a></li><li class="l3"><a href="#s13-1">顺序统计量与中位数</a></li><li class="l2"><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li class="l3"><a href="#s14-1">场地模型与邻域偏移表</a></li><li class="l3"><a href="#s14-2">随机场地的生成</a></li><li class="l3"><a href="#s14-3">标记值与数组的分工</a></li><li class="l3"><a href="#s14-4">波的传播与松弛</a></li><li class="l3"><a href="#s14-5">由代价表恢复路径</a></li><li class="l3"><a href="#s14-6">压缩存储：用一个数组记录全部状态</a></li><li class="l3"><a href="#s14-7">单位权重时的单数组写法</a></li><li class="l3"><a href="#s14-8">定宽输出与两张表</a></li><li class="l3"><a href="#s14-9">按圈扩展：只让当前波前传播</a></li><li class="l3"><a href="#s14-10">队列与逐层扩展</a></li><li class="l3"><a href="#s14-11">课程延伸：Dijkstra 算法</a></li><li class="l2"><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li class="l3"><a href="#s15-1">结构体的定义与使用</a></li><li class="l3"><a href="#s15-2">指向结构体的指针与参数传递</a></li><li class="l3"><a href="#s15-3">链表</a></li><li class="l3"><a href="#s15-4">双向链表与柔性数组成员</a></li><li class="l3"><a href="#s15-5">二叉搜索树</a></li><li class="l3"><a href="#s15-6">共用体与枚举</a></li><li class="l2"><a href="#section-15">第十六章 文件与命令行参数</a></li><li class="l3"><a href="#s16-1">文件在磁盘上的存储</a></li><li class="l3"><a href="#s16-2">目录树与路径</a></li><li class="l3"><a href="#s16-3">当前工作目录：getcwd 与 chdir</a></li><li class="l3"><a href="#s16-4">文件的打开与关闭</a></li><li class="l3"><a href="#s16-5">文本文件的读写</a></li><li class="l3"><a href="#s16-6">二进制文件</a></li><li class="l3"><a href="#s16-7">文件定位与随机访问</a></li><li class="l3"><a href="#s16-8">命令行参数</a></li><li class="l2"><a href="#section-16">附录 术语与阅读资料</a></li></ol>
+<ol><li class="l2"><a href="#section-0">第一章 程序、数据与表达式</a></li><li class="l3"><a href="#s1-1">程序结构与标准输入输出</a></li><li class="l3"><a href="#s1-2">基本类型的大小与取值范围</a></li><li class="l3"><a href="#s1-3">常量、转义字符与格式说明</a></li><li class="l3"><a href="#s1-4">运算符的优先级、结合性与类型转换</a></li><li class="l2"><a href="#section-1">第二章 控制流</a></li><li class="l3"><a href="#s2-1">条件选择</a></li><li class="l3"><a href="#s2-2">循环迭代</a></li><li class="l3"><a href="#s2-3">多路选择</a></li><li class="l2"><a href="#section-2">第三章 函数与程序结构</a></li><li class="l3"><a href="#s3-1">函数接口与返回值</a></li><li class="l3"><a href="#s3-2">作用域、存储期与调用栈</a></li><li class="l3"><a href="#s3-3">预处理：头文件、宏与条件编译</a></li><li class="l2"><a href="#section-3">第四章 递归与数的表示</a></li><li class="l3"><a href="#s4-1">递归计算</a></li><li class="l3"><a href="#s4-2">进制转换</a></li><li class="l2"><a href="#section-4">第五章 指针与间接访问</a></li><li class="l3"><a href="#s5-1">指针、地址与间接访问</a></li><li class="l3"><a href="#s5-2">函数参数的值传递</a></li><li class="l3"><a href="#s5-3">指针的算术运算</a></li><li class="l2"><a href="#section-5">第六章 数组与存储边界</a></li><li class="l3"><a href="#s6-1">数组的连续存储与遍历</a></li><li class="l3"><a href="#s6-2">数组类型、指针类型与声明</a></li><li class="l3"><a href="#s6-3">多维数组与行指针</a></li><li class="l3"><a href="#s6-4">二维数组作为函数参数</a></li><li class="l3"><a href="#s6-5">通用对象指针与地址比较</a></li><li class="l3"><a href="#s6-6">下标与合法访问范围</a></li><li class="l3"><a href="#s6-7">变长数组的长度约束</a></li><li class="l2"><a href="#section-6">第七章 类型限定与数值表示</a></li><li class="l3"><a href="#s7-1">const 限定与指针比较</a></li><li class="l3"><a href="#s7-2">浮点数表示与数值比较</a></li><li class="l2"><a href="#section-7">第八章 字符串与字符指针</a></li><li class="l3"><a href="#s8-1">字符编码与零结尾表示</a></li><li class="l3"><a href="#s8-2">宽字符与控制台输出</a></li><li class="l3"><a href="#s8-3">字面量、变量与字符存储</a></li><li class="l3"><a href="#s8-4">字符数组与字符串字面量</a></li><li class="l3"><a href="#s8-5">字符串指针数组与双下标</a></li><li class="l3"><a href="#s8-6">字符串长度与对象大小</a></li><li class="l2"><a href="#section-8">第九章 字符串处理函数</a></li><li class="l3"><a href="#s9-1">字符串的逐字符复制</a></li><li class="l3"><a href="#s9-2">从下标循环到指针循环</a></li><li class="l3"><a href="#s9-3">定长复制与零填充</a></li><li class="l3"><a href="#s9-4">strcpy_s、strncpy_s 与微软扩展</a></li><li class="l3"><a href="#s9-5">拼接与目标容量</a></li><li class="l3"><a href="#s9-6">内容比较与整行输入</a></li><li class="l2"><a href="#section-9">第十章 动态内存</a></li><li class="l3"><a href="#s10-1">固定数组的三个限制</a></li><li class="l3"><a href="#s10-2">堆与 malloc、calloc</a></li><li class="l3"><a href="#s10-3">free 与配对规则</a></li><li class="l3"><a href="#s10-4">按需分配字符串</a></li><li class="l3"><a href="#s10-5">realloc 与容量调整</a></li><li class="l3"><a href="#s10-6">动态二维数组的三种组织方式</a></li><li class="l3"><a href="#s10-7">堆的检查</a></li><li class="l3"><a href="#s10-8">栈上的动态分配：_alloca 与 _malloca</a></li><li class="l2"><a href="#section-10">第十一章 交换与按位运算</a></li><li class="l3"><a href="#s11-1">间接修改与指针形参</a></li><li class="l3"><a href="#s11-2">对象交换与地址交换</a></li><li class="l3"><a href="#s11-3">按位异或与整数运算边界</a></li><li class="l3"><a href="#s11-4">掩码：置位、清位与检测</a></li><li class="l2"><a href="#section-11">第十二章 伪随机数与排序</a></li><li class="l3"><a href="#s12-1">伪随机数与区间映射</a></li><li class="l3"><a href="#s12-2">指针数组的间接排序</a></li><li class="l3"><a href="#s12-3">选择排序及循环不变量</a></li><li class="l3"><a href="#s12-4">选择排序的状态变化</a></li><li class="l3"><a href="#s12-5">同一算法的两种存储方案</a></li><li class="l3"><a href="#s12-6">程序变量与显示格式</a></li><li class="l3"><a href="#s12-7">平均值与整数除法</a></li><li class="l3"><a href="#s12-8">冒泡排序与插入排序</a></li><li class="l3"><a href="#s12-9">二分查找</a></li><li class="l3"><a href="#s12-10">函数指针与 qsort</a></li><li class="l2"><a href="#section-12">第十三章 中位数与顺序统计</a></li><li class="l3"><a href="#s13-1">顺序统计量与中位数</a></li><li class="l2"><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li class="l3"><a href="#s14-1">场地模型与邻域偏移表</a></li><li class="l3"><a href="#s14-2">随机场地的生成</a></li><li class="l3"><a href="#s14-3">标记值与数组的分工</a></li><li class="l3"><a href="#s14-4">波的传播与松弛</a></li><li class="l3"><a href="#s14-5">由代价表恢复路径</a></li><li class="l3"><a href="#s14-6">压缩存储：用一个数组记录全部状态</a></li><li class="l3"><a href="#s14-7">单位权重时的单数组写法</a></li><li class="l3"><a href="#s14-8">定宽输出与两张表</a></li><li class="l3"><a href="#s14-9">按圈扩展：只让当前波前传播</a></li><li class="l3"><a href="#s14-10">队列与逐层扩展</a></li><li class="l3"><a href="#s14-11">课程延伸：Dijkstra 算法</a></li><li class="l2"><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li class="l3"><a href="#s15-1">结构体的定义与使用</a></li><li class="l3"><a href="#s15-2">指向结构体的指针与参数传递</a></li><li class="l3"><a href="#s15-3">链表</a></li><li class="l3"><a href="#s15-4">双向链表与柔性数组成员</a></li><li class="l3"><a href="#s15-5">二叉搜索树</a></li><li class="l3"><a href="#s15-6">共用体与枚举</a></li><li class="l2"><a href="#section-15">第十六章 文件与命令行参数</a></li><li class="l3"><a href="#s16-1">文件在磁盘上的存储</a></li><li class="l3"><a href="#s16-2">目录树与路径</a></li><li class="l3"><a href="#s16-3">当前工作目录：getcwd 与 chdir</a></li><li class="l3"><a href="#s16-4">文件的打开与关闭</a></li><li class="l3"><a href="#s16-5">文本文件的读写</a></li><li class="l3"><a href="#s16-6">二进制文件</a></li><li class="l3"><a href="#s16-7">文件定位与随机访问</a></li><li class="l3"><a href="#s16-8">命令行参数</a></li><li class="l2"><a href="#section-16">附录 术语与阅读资料</a></li></ol>
 </nav>
 <div id="settings" class="sheet" role="dialog" aria-label="阅读设置"><div class="grab"></div>
 <div class="opt"><span>字号</span><div class="seg"><button data-k="size" data-v="-">A−</button><button disabled id="sizeVal" style="min-width:40px">17</button><button data-k="size" data-v="+">A+</button></div></div>
@@ -4471,6 +4549,6 @@ if (fread(&amp;x, sizeof x, 1, fp) == 1)
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=1a7e3185"></script>
+<script src="reader.js?v=593bc773"></script>
 </body>
 </html>

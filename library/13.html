@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=1a7e3185">
+<link rel="stylesheet" href="library.css?v=593bc773">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <button class="tb" id="setBtn" aria-label="阅读设置" style="font-family:var(--serif);font-size:17px">Aa</button>
 </div><div class="progress"><i id="prog"></i></div></header>
 <main id="book" class="book">
-<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">编码与表示 → 计算机组成 → 算法与复杂度 → 有限自动机及构造 → 记忆边界与可计算性</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-19-daily-02 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>信息表示、算法正确性与计算模型</p>
+<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">编码与表示 → 计算机组成 → 算法与复杂度 → 有限自动机及构造 → 记忆边界与可计算性</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-24-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>信息表示、算法正确性与计算模型</p>
 <h2 id="section-0">1. 信息、符号与编码</h2>
 <p>屏幕上的字母 A、变量中的整数六十五和一条处理器指令，都可以由二进制位表示。但相同的位串并不自带相同含义：<code>01000001</code> 按无符号整数解释为六十五，在 ASCII 字符编码中对应 A；若作为某种指令的一部分，还需要具体指令集和上下文。区分“物理载体、符号表示、解释规则”，是理解计算机的第一步。</p>
 <p>比特取零或一，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个比特共有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 种不同组合。这个结论可由乘法计数原理得到：第一位两种选择，每一种再配第二位的两种选择，依次相乘。组合数说明可区分多少状态，并不规定这些状态分别代表什么。要编码至少一百种对象，六位只有六十四种不够，七位有一百二十八种才够；多出的编码可以保留或表示其他信息。</p>
@@ -100,11 +100,87 @@
 <h2 id="section-3">4. 字符、文本与近似数</h2>
 <p>字符编码把抽象字符与编号、字节序列联系起来。ASCII 适合其有限字符集合，不能直接覆盖全部汉字和俄文字母。Unicode 规定字符码点体系，UTF-8 则是一种把码点编码为字节序列的方式。码点、字节数、屏幕上的字形数量可能不同，因此“一个字符总是一字节”不能作为一般文本处理规则。</p>
 <p>在常见 C 字符串中，末尾的零字节 <code>\0</code> 表示结束，它与数字字符 <code>&#39;0&#39;</code> 不同；后者在 ASCII 中有自己的非零编码。字符串函数按结束标志处理数据，而不是根据肉眼看到多少个文字。若一个俄语字母在所用编码中占多个字节，按字节截断可能切开编码序列。这是信息表示规则影响程序行为的具体例子。</p>
+<p><strong>单字节代码页。</strong> 一个字节有 256 种取值。0 到 127 是标准 ASCII，在各种单字节编码中都相同；128 到 255 留给各国字母，具体对应哪些字符由代码页（кодовая страница）决定。俄语 Windows 用代码页 1251，旧的 DOS 控制台用 866，KOI8-R 的编号是 20866，简体中文 GBK 是 936（一个汉字占两个字节，故称多字节编码）。同一个字节在不同代码页下代表不同的字符，例如“Привет”在 1251 中存为 <code>CF F0 E8 E2 E5 F2</code>，若控制台按 866 解读，显示的就是另一串毫无意义的符号。乱码的本质是：字节没有变，解读字节的“字典”换了。</p>
+<p><strong>Unicode 的三种编码形式。</strong> Unicode 给每个字符规定一个码点，西里尔字母大致位于 U+0400 到 U+04FF，例如 П 是 U+041F。把码点存成字节有三种常用方式：</p>
+<ol>
+<li>UTF-32：每个字符固定占 4 字节，处理简单但占用空间大。</li>
+<li>UTF-16：基本多文种平面内的字符占 2 字节，其余用两个 16 位单元表示。两字节的先后有两种约定：小端（LE，低字节在前）把“abc”存为 <code>61 00 62 00 63 00</code>，大端（BE，高字节在前）存为 <code>00 61 00 62 00 63</code>。Windows 内部的宽字符串采用 UTF-16 LE。</li>
+<li>UTF-8：长度可变，1 到 4 字节。码点 0 到 127 只占 1 字节，与 ASCII 完全相同，所以纯英文的 UTF-8 文件与 ASCII 文件逐字节一致。</li>
+</ol>
+<p>UTF-8 的首字节说明这个字符共占几个字节，其后的每个后续字节都以二进制 <code>10</code> 开头，只有低 6 位存数据，取值范围是 <code>0x80</code> 到 <code>0xBF</code>：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>码点范围</th>
+<th>字节数</th>
+<th>位模式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>U+0000 – U+007F</td>
+<td>1</td>
+<td><code>0xxxxxxx</code></td>
+</tr>
+<tr>
+<td>U+0080 – U+07FF</td>
+<td>2</td>
+<td><code>110xxxxx 10xxxxxx</code></td>
+</tr>
+<tr>
+<td>U+0800 – U+FFFF</td>
+<td>3</td>
+<td><code>1110xxxx 10xxxxxx 10xxxxxx</code></td>
+</tr>
+<tr>
+<td>U+10000 – U+10FFFF</td>
+<td>4</td>
+<td><code>11110xxx 10xxxxxx 10xxxxxx 10xxxxxx</code></td>
+</tr>
+</tbody></table></div>
+<p>UTF-8 最初的设计允许最多 6 字节，现行标准把码点上限定为 U+10FFFF，因此最多 4 字节。以 П 为例：U+041F 的二进制为 <code>100 0001 1111</code>，共 11 位，落在两字节范围内；按 5 + 6 拆开填入模板，得 <code>110 10000</code> 与 <code>10 011111</code>，即 <code>D0 9F</code>。俄文字母在 UTF-8 中一般占 2 字节，常用汉字占 3 字节。由此可见，C 语言的 <code>strlen</code> 统计的是字节数而不是字符数：对 UTF-8 编码的“Привет”，<code>strlen</code> 返回 12，而不是 6；用下标 <code>s[i]</code> 取到的也可能只是半个字符。</p>
+<p><strong>字节顺序标记。</strong> 文本文件开头可以放几个特殊字节，告诉读取程序文件用的是哪种编码，称为字节顺序标记（BOM）。它其实是同一个字符 U+FEFF 在各编码下的写法：</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>编码</th>
+<th>BOM</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UTF-8</td>
+<td><code>EF BB BF</code></td>
+</tr>
+<tr>
+<td>UTF-16 BE</td>
+<td><code>FE FF</code></td>
+</tr>
+<tr>
+<td>UTF-16 LE</td>
+<td><code>FF FE</code></td>
+</tr>
+<tr>
+<td>UTF-32 BE</td>
+<td><code>00 00 FE FF</code></td>
+</tr>
+<tr>
+<td>UTF-32 LE</td>
+<td><code>FF FE 00 00</code></td>
+</tr>
+</tbody></table></div>
+<p>按 UTF-8 规则验算：U+FEFF 落在三字节范围，16 位按 4 + 6 + 6 拆为 <code>1111</code>、<code>111011</code>、<code>111111</code>，填入模板得 <code>11101111 10111011 10111111</code>，即 <code>EF BB BF</code>。UTF-8 不存在字节序问题，它的 BOM 只是“这是 UTF-8”的标签，可以省略，类 Unix 系统通常不写。UTF-32 LE 的前两个字节与 UTF-16 LE 相同，要看第三、四字节是否为 <code>00 00</code> 才能区分。编译器读取源文件时也依赖这一信息：Visual C++ 遇到 BOM 按其指明的编码读，没有 BOM 时按系统的 ANSI 代码页读，所以不带 BOM 的俄文源文件拿到中文系统上编译，字符串会被当作 GBK 解读而损坏。稳妥的做法是源文件统一存为 UTF-8，并在编译选项中加 <code>/utf-8</code>。C 语言中的宽字符与输出设置见《C 语言程序设计》册第八章。</p>
 <p>浮点数以有限位记录符号、指数和有效数字，类似科学记数法。它能覆盖很大范围，却不能精确表示任意实数。十进制零点一在二进制中通常不是有限展开，存入二进制浮点格式时须舍入；若多次运算，误差还可能传播。这里的误差首先来自表示方式，不必归因于程序把加法规则执行错了。</p>
 <figure class="fig"><img src="img/13-e2d49c0e6b.png" width="1200" height="528" loading="lazy" decoding="async" alt="图 4-1　浮点数的位布局与可表示数的分布"><figcaption>图 4-1　浮点数的位布局与可表示数的分布</figcaption></figure>
 <p><strong>舍入机制的简化演示。</strong> 假设一种玩具十进制浮点格式只保留三位有效数字，数一千可写作 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.00</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span>，加一的精确结果为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.001</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span>，按该精度舍入仍为 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1.00</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="katex-base"><span class="katex-strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span></span></span></span></span></span></span></span>。于是计算结果与一千相同。这个例子不冒充实际格式的参数，而是说明数量级差异过大时，小增量可能丢失。数值计算册中的误差与条件分析可在这一表示基础上继续展开。</p>
 <h2 id="section-4">5. 存储程序计算机的组成</h2>
 <p>处理器执行指令，运行内存保存当前使用的指令、数据及中间状态，长期存储设备保存文件，输入输出设备连接外部信息。存储程序思想把指令也编码存入存储器，处理器按规定的取指、译码和执行过程改变机器状态。程序与数据在物理上都可以是位串，其作用由当前执行上下文决定。</p>
+<p><strong>冯·诺依曼原理。</strong> 第一台通用电子计算机 ENIAC 由莫克利（Дж. Мокли）与埃克特（Дж. Эккерт）领导研制，1945 年完成，用于计算弹道。它使用一万八千多个真空管，程序靠改接线路设定，换一个任务就要重新接线。冯·诺依曼（Джон фон Нейман）在分析 ENIAC 结构的基础上提出了制造计算机的新原理，俄语教材通常归纳为四条：</p>
+<ol>
+<li>二进制编码原理（принцип двоичного кодирования）：进入计算机的一切信息都用二进制信号编码。</li>
+<li>程序控制原理（принцип программного управления）：程序由一组指令组成，处理器按一定顺序自动地逐条执行。</li>
+<li>存储器同一性原理（принцип однородности памяти）：程序与数据存放在同一个存储器中，机器不区分某个存储单元里存的是数、文本还是指令，对指令可以进行与数据相同的操作。</li>
+<li>寻址原理（принцип адресности）：主存储器由编了号的存储单元组成，处理器在任何时刻都可以访问任意一个单元。</li>
+</ol>
+<p>按这一设计，计算机由输入输出设备、存储器和处理器组成，处理器又分为控制器（устройство управления，УУ）和算术逻辑单元（арифметико-логическое устройство，АЛУ）：指令流与数据流经过控制器，算术逻辑单元完成算术运算与逻辑运算。第 3 条是“存储程序”思想的核心，正因为指令也是存储器中的数据，程序才能像文件一样被装入、复制和修改，编译器才能把一个程序作为输出产生另一个程序。现代计算机在缓存、流水线、多核等方面有大量改进，但整体仍沿用这一体系结构。</p>
 <figure class="fig"><img src="img/13-09e32431f5.png" width="1416" height="676" loading="lazy" decoding="async" alt="图 5-1　存储程序计算机的组成"><figcaption>图 5-1　存储程序计算机的组成</figcaption></figure>
 <p><strong>一次赋值的层次。</strong> 源程序写 <code>x = x + 1</code>，语言层面表示读取变量旧值、加一、再存回。实现层面可能包含从某地址加载、在寄存器中运算、写回内存等操作，具体指令因编译器和体系结构而异。不能凭一条 C 语句断言必然只有一条机器指令，也不能把变量名当作存储器自然存在的标签。</p>
 <p>正在运行的程序频繁访问的数据通常位于寄存器、缓存或运行内存等层次；保存后的文件可以位于 SSD、硬盘等长期存储。历史科技俄语句子中的 информация хранится в оперативной памяти 只是在讲运行内存场景，不表示凡出现“存储”就必须选择内存。</p>
@@ -622,7 +698,7 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div class="book-end">— 全书完 —<br><a href="./">回到书架</a></div>
 </main>
 <nav id="toc" class="drawer" aria-label="目录">
-<header><div class="k">13 · 26 页 · 版本 2026-10-17-daily-01</div><h2>计算机科学基础</h2>
+<header><div class="k">13 · 28 页 · 版本 2026-10-17-daily-01</div><h2>计算机科学基础</h2>
 <div class="links"><a class="chip" href="./">书架</a><a class="chip" href="#">回到封面</a><a class="chip" href="../textbooks/outputs/%E6%95%99%E6%9D%90/13_%E8%AE%A1%E7%AE%97%E6%9C%BA%E7%A7%91%E5%AD%A6%E5%9F%BA%E7%A1%80.pdf">PDF 版</a></div></header>
 <ol><li class="l2"><a href="#section-0">1. 信息、符号与编码</a></li><li class="l3"><a href="#s1-1">1.1 信号、数据、信息与知识</a></li><li class="l3"><a href="#s1-2">1.2 连续、离散与信息处理的层次</a></li><li class="l3"><a href="#s1-3">1.3 信息技术、信息资源与社会信息化</a></li><li class="l2"><a href="#section-1">2. 位置记数法与进制转换</a></li><li class="l2"><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li class="l2"><a href="#section-3">4. 字符、文本与近似数</a></li><li class="l2"><a href="#section-4">5. 存储程序计算机的组成</a></li><li class="l2"><a href="#section-5">6. 问题规格、算法与程序</a></li><li class="l2"><a href="#section-6">7. 循环不变量与终止性</a></li><li class="l2"><a href="#section-7">8. 时间与空间复杂度</a></li><li class="l2"><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li class="l3"><a href="#s9-1">9.1 带输出的有限自动机：米利型与摩尔型</a></li><li class="l3"><a href="#s9-2">9.2 有限自动机的实现：状态编码、流程图与命令表</a></li><li class="l2"><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li class="l3"><a href="#s10-1">10.1 非确定转移与模拟</a></li><li class="l3"><a href="#s10-2">10.2 子集构造、空转移与状态数上界</a></li><li class="l3"><a href="#s10-3">10.3 补、交与并的自动机构造</a></li><li class="l2"><a href="#section-10">11. 有限记忆的边界</a></li><li class="l2"><a href="#section-11">12. 图灵机的计算机制</a></li><li class="l2"><a href="#section-12">13. 通用计算与停机问题</a></li><li class="l2"><a href="#section-13">14. 抽象层次之间的联系</a></li></ol>
 </nav>
@@ -634,6 +710,6 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=1a7e3185"></script>
+<script src="reader.js?v=593bc773"></script>
 </body>
 </html>

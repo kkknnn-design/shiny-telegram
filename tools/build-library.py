@@ -168,7 +168,7 @@ def transform_body(body: str):
 
 
 def reader_page(b, body, toc, v, next_book):
-    kline = (f'考试复习 · {html.escape(b["course"])} · {html.escape(b["date"])}' if b.get('review')
+    kline = (f'{html.escape(b["section"])} · {html.escape(b["course"])} · {html.escape(b["date"])}' if b.get('review')
              else f'{b["code"]} · {b["pages"]} 页 · 版本 {html.escape(b["rev"])}')
     items = ''.join(
         f'<li class="l{lvl}"><a href="#{hid}">{inner}</a></li>' for lvl, hid, inner in toc)
@@ -219,15 +219,17 @@ def reader_page(b, body, toc, v, next_book):
 
 
 def shelf_page(books, extras, meta, v):
-    review_cards = []
+    # 复习资料按 section 分栏（默认“考试复习”），栏目顺序按清单里第一次出现的顺序
+    groups = {}
     for b in extras:
-        review_cards.append(f'''<a class="book-card" href="{b["href"]}">
-<div class="cover-art review" style="background:{b["color"]}"><div class="no">考试复习 · {html.escape(b["course"])}</div>
+        groups.setdefault(b['section'], []).append(f'''<a class="book-card" href="{b["href"]}">
+<div class="cover-art review" style="background:{b["color"]}"><div class="no">{html.escape(b["section"])} · {html.escape(b["course"])}</div>
 <div class="ttl">{html.escape(b["title"])}</div><div class="rule"></div><div class="sub">{html.escape(b["sub"])}</div>
 <div class="bar"><i data-bar="{b["code"]}"></i></div></div>
 <div class="card-meta"><span>{html.escape(b["date"])} · {b["chapters"]} 节</span><span data-pct="{b["code"]}"></span></div></a>''')
-    review_section = (f'<section id="review"><h2 class="section-title">考试复习</h2><div class="grid">{"".join(review_cards)}</div></section>'
-                      if review_cards else '')
+    review_section = ''.join(
+        f'<section class="review" id="{"review" if i == 0 else f"review-{i}"}"><h2 class="section-title">{html.escape(name)}</h2><div class="grid">{"".join(cards)}</div></section>'
+        for i, (name, cards) in enumerate(groups.items()))
     cards = []
     for b in books:
         cards.append(f'''<a class="book-card" href="{b["href"]}">
@@ -329,7 +331,7 @@ def load_doc(builder, entry, src_dir, pdf_rel, color, review=False):
         'code': code, 'title': entry['title'], 'route': entry.get('route', ''), 'sub': sub_text,
         'pages': entry.get('pages', 0), 'rev': entry.get('source_revision', entry.get('date', '')),
         'href': f'{code.lower()}.html', 'color': color, 'review': review,
-        'course': entry.get('course', ''), 'date': entry.get('date', ''),
+        'course': entry.get('course', ''), 'date': entry.get('date', ''), 'section': entry.get('section', '考试复习'),
         'pdf': '../textbooks/outputs/' + quote(pdf_rel),
         'body': body, 'toc': toc, 'chapters': sum(1 for t in toc if t[0] == '2'),
         'toc_text': [(lvl, hid, text_of(inner)) for lvl, hid, inner in toc],

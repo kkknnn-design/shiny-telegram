@@ -164,7 +164,7 @@ button{font:inherit;color:inherit}
 html.noscroll,html.noscroll body{overflow:hidden}
 
 /* 考试复习栏目：书签丝带区分于教材 */
-#review{margin-bottom:28px}
+#review,.review{margin-bottom:28px}
 .cover-art.review::before{content:"";position:absolute;right:12px;top:0;width:14px;height:28px;background:#f3d9a4;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);z-index:1}
 .cover-art.review .no{letter-spacing:.05em}
 

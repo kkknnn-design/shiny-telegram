@@ -1,5 +1,5 @@
 {
-  "note": "考前复习资料。源稿为 Markdown（source），由 node tools/build-review.mjs 生成 html 与 file（PDF），再由 python tools/build-library.py 放进线上书架的“考试复习”栏目。",
+  "note": "考前复习资料。源稿为 Markdown（source），由 node tools/build-review.mjs 生成 html 与 file（PDF），再由 python tools/build-library.py 放进线上书架。section 是书架上的栏目名，缺省为“考试复习”。",
   "items": [
     {
       "code": "R1",
@@ -10,6 +10,17 @@
       "source": "热力学小测复习.md",
       "html": "热力学小测复习.html",
       "file": "热力学小测复习.pdf"
+    },
+    {
+      "code": "P1",
+      "title": "编程作业逐行讲解",
+      "sub": "进制转换 · 排序与中位数 · 波算法找路径 · 二叉搜索树（C 语言）",
+      "course": "C 语言",
+      "section": "编程作业",
+      "date": "2026-11-29",
+      "source": "编程作业逐行讲解.md",
+      "html": "编程作业逐行讲解.html",
+      "file": "编程作业逐行讲解.pdf"
     }
   ]
 }
