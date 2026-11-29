@@ -44,17 +44,17 @@ pre{background:#f6f8fa;border:.5pt solid #d0d7de;border-radius:3px;padding:2mm 3
 <tr>
 <td>四</td>
 <td>第四次：波算法找路径（每格权重 1）</td>
-<td><code>wave_path_1.c</code></td>
+<td><code>wave4.cpp</code></td>
 </tr>
 <tr>
 <td>五</td>
 <td>第四次：波算法找路径（带权重，4+ 版）</td>
-<td><code>wave_path.c</code></td>
+<td><code>wave.cpp</code></td>
 </tr>
 <tr>
 <td>六</td>
 <td>第五次：二叉搜索树，按结点个数平衡</td>
-<td><code>binary_tree.c</code></td>
+<td><code>tree.c</code></td>
 </tr>
 <tr>
 <td>七</td>
@@ -679,7 +679,7 @@ Median: 577.0
 <li>不排序也能求第 k 小：<code>less &lt; k</code> 并且 <code>above &lt;= 100 - k</code>，重复值也不会出错。</li>
 <li>求平均除以 <code>2.0</code>，不要除以 <code>2</code>。</li>
 </ul>
-<h2 id="section-4">四、波算法找路径（每格权重 1）wave_path_1.c</h2>
+<h2 id="section-4">四、波算法找路径（每格权重 1）wave4.cpp</h2>
 <h3>题目（老师的板书）</h3>
 <ol>
 <li>场地 10 × 10。</li>
@@ -749,7 +749,7 @@ Median: 577.0
 <h3>第 5～10 行：说明数组怎么用</h3>
 <p>这几行全是注释（<code>//</code> 开头），内容就是上面那张表。程序员给自己和读代码的人留的“说明书”，编译器会忽略它们。</p>
 <h3>第 13～36 行：在边上随机选一格 <code>random_edge</code></h3>
-<pre><code class="language-c">13  void random_edge(int *r, int *c)
+<pre><code class="language-c">13  void random_edge(int* r, int* c)
 14  {
 15      int side = rand() % 4;
 16      int k = rand() % 10;
@@ -785,12 +785,12 @@ Median: 577.0
 <li><strong>第 31～34 行</strong>：<code>default</code> 接住剩下的情况（<code>side == 3</code>），右边：列号是 9。</li>
 </ul>
 <p>调用的时候写 <code>random_edge(&amp;sr, &amp;sc);</code>，<code>&amp;</code> 取地址。</p>
-<h3>第 38～54 行：main 开头，声明变量</h3>
+<h3>第 38～55 行：main 开头，声明变量</h3>
 <pre><code class="language-c">38  int main(void)
 39  {
 40      int a[10][10];
-41      int dr[8] = {-1, -1, -1,  0, 0,  1, 1, 1};
-42      int dc[8] = {-1,  0,  1, -1, 1, -1, 0, 1};
+41      int dr[8] = { -1, -1, -1,  0, 0,  1, 1, 1 };
+42      int dc[8] = { -1,  0,  1, -1, 1, -1, 0, 1 };
 43      int sr, sc;
 44      int fr, fc;
 45      int pct, walls, placed;
@@ -800,9 +800,10 @@ Median: 577.0
 49      int total1;
 50      int total2;
 51      int d;
-52      int found, steps;
-53      int target;
-54      char mark;
+52      int result1;
+53      int found, steps;
+54      int target;
+55      char mark;
 </code></pre>
 <ul>
 <li><strong>第 40 行</strong>：唯一的场地数组，10 行 10 列。<code>a[r][c]</code> 是第 <code>r</code> 行第 <code>c</code> 列。</li>
@@ -815,277 +816,281 @@ Median: 577.0
 <li><strong>第 48 行</strong>：这一轮改了几个格子。</li>
 <li><strong>第 49～50 行</strong>：旧波、新波一共改了多少次。</li>
 <li><strong>第 51 行</strong>：新波正在扩第几圈。</li>
-<li><strong>第 52 行</strong>：有没有找到路、路有几步。</li>
-<li><strong>第 53 行</strong>：找路时，下一格应该等于多少。</li>
-<li><strong>第 54 行</strong>：打印时跟在数字后面的标记：空格、<code>S</code> 或 <code>F</code>。</li>
+<li><strong>第 52 行</strong>：<code>result1</code> 准备存旧波算出的起点步数，本来是想和新波的结果比一比（见第 116 行）。</li>
+<li><strong>第 53 行</strong>：有没有找到路、路有几步。</li>
+<li><strong>第 54 行</strong>：找路时，下一格应该等于多少。</li>
+<li><strong>第 55 行</strong>：打印时跟在数字后面的标记：空格、<code>S</code> 或 <code>F</code>。</li>
 </ul>
-<h3>第 56～61 行：初始化</h3>
-<pre><code class="language-c">56      srand((unsigned int)time(NULL));
+<h3>第 57～62 行：初始化</h3>
+<pre><code class="language-c">57      srand((unsigned int)time(NULL));
 
-59      for (r = 0; r &lt; 10; r++)
-60          for (c = 0; c &lt; 10; c++)
-61              a[r][c] = 100;
+59      // Task 1: field 10 x 10, every cell has weight 1, nothing reached yet
+60      for (r = 0; r &lt; 10; r++)
+61          for (c = 0; c &lt; 10; c++)
+62              a[r][c] = 100;
 </code></pre>
 <ul>
-<li><strong>第 56 行</strong>：<code>time(NULL)</code> 返回从 1970 年起的秒数，每次运行都不同。<code>srand</code> 要的是 <code>unsigned int</code>，前面的 <code>(unsigned int)</code> 是强制类型转换。整个程序只调用一次。</li>
-<li><strong>第 59～61 行</strong>：两层循环走遍 100 个格子，全部设为 100，“波还没到”。外层管行，内层管列。</li>
+<li><strong>第 57 行</strong>：<code>time(NULL)</code> 返回从 1970 年起的秒数，每次运行都不同。<code>srand</code> 要的是 <code>unsigned int</code>，前面的 <code>(unsigned int)</code> 是强制类型转换。整个程序只调用一次。</li>
+<li><strong>第 60～62 行</strong>：两层循环走遍 100 个格子，全部设为 100，“波还没到”。外层管行，内层管列。</li>
 </ul>
-<h3>第 64～67 行：选起点和终点</h3>
-<pre><code class="language-c">64      random_edge(&amp;sr, &amp;sc);
-65      do {
-66          random_edge(&amp;fr, &amp;fc);
-67      } while (fr == sr &amp;&amp; fc == sc);
+<h3>第 65～68 行：选起点和终点</h3>
+<pre><code class="language-c">65      random_edge(&amp;sr, &amp;sc);
+66      do {
+67          random_edge(&amp;fr, &amp;fc);
+68      } while (fr == sr &amp;&amp; fc == sc);
 </code></pre>
 <ul>
-<li><strong>第 64 行</strong>：选起点。</li>
-<li><strong>第 65～67 行</strong>：选终点。用 <code>do...while</code> 是因为至少要选一次；如果选出来和起点是同一格（行相等<strong>并且</strong>列相等），就重选。</li>
+<li><strong>第 65 行</strong>：选起点。</li>
+<li><strong>第 66～68 行</strong>：选终点。用 <code>do...while</code> 是因为至少要选一次；如果选出来和起点是同一格（行相等<strong>并且</strong>列相等），就重选。</li>
 <li>为什么先选起点终点、后放障碍？这样放障碍时可以避开它们，保证起点和终点一定是空地。</li>
 </ul>
-<h3>第 70～84 行：放障碍</h3>
-<pre><code class="language-c">70      pct = 30 + rand() % 31;
-71      walls = 10 * 10 * pct / 100;
-72      placed = 0;
-73      while (placed &lt; walls) {
-74          r = rand() % 10;
-75          c = rand() % 10;
-76          if (r == sr &amp;&amp; c == sc)
-77              continue;
-78          if (r == fr &amp;&amp; c == fc)
-79              continue;
-80          if (a[r][c] == -100)
-81              continue;
-82          a[r][c] = -100;
-83          placed++;
-84      }
+<h3>第 71～85 行：放障碍</h3>
+<pre><code class="language-c">71      pct = 30 + rand() % 31;
+72      walls = 10 * 10 * pct / 100;
+73      placed = 0;
+74      while (placed &lt; walls) {
+75          r = rand() % 10;
+76          c = rand() % 10;
+77          if (r == sr &amp;&amp; c == sc)
+78              continue;
+79          if (r == fr &amp;&amp; c == fc)
+80              continue;
+81          if (a[r][c] == -100)
+82              continue;
+83          a[r][c] = -100;
+84          placed++;
+85      }
 </code></pre>
 <ul>
-<li><strong>第 70 行</strong>：<code>rand() % 31</code> 是 0～30，加 30 得 30～60，就是障碍百分比。</li>
-<li><strong>第 71 行</strong>：100 格 × 百分比 ÷ 100 = 要放几个障碍。先乘后除，整数运算不丢精度。</li>
-<li><strong>第 72 行</strong>：计数器清零。</li>
-<li><strong>第 73 行</strong>：没放够就一直放。用 <code>while</code> 而不是 <code>for</code>，因为不知道要抽多少次：抽到不能放的格子要重抽。</li>
-<li><strong>第 74～75 行</strong>：随机抽一格。</li>
-<li><strong>第 76～79 行</strong>：抽到起点或终点，<code>continue</code> 直接回到第 73 行重抽，这次不算数。</li>
-<li><strong>第 80～81 行</strong>：已经是障碍了，也重抽。否则同一格会被数两次，障碍就少放了。</li>
-<li><strong>第 82～83 行</strong>：放下障碍，计数加 1。</li>
+<li><strong>第 71 行</strong>：<code>rand() % 31</code> 是 0～30，加 30 得 30～60，就是障碍百分比。</li>
+<li><strong>第 72 行</strong>：100 格 × 百分比 ÷ 100 = 要放几个障碍。先乘后除，整数运算不丢精度。</li>
+<li><strong>第 73 行</strong>：计数器清零。</li>
+<li><strong>第 74 行</strong>：没放够就一直放。用 <code>while</code> 而不是 <code>for</code>，因为不知道要抽多少次：抽到不能放的格子要重抽。</li>
+<li><strong>第 75～76 行</strong>：随机抽一格。</li>
+<li><strong>第 77～80 行</strong>：抽到起点或终点，<code>continue</code> 直接回到第 74 行重抽，这次不算数。</li>
+<li><strong>第 81～82 行</strong>：已经是障碍了，也重抽。否则同一格会被数两次，障碍就少放了。</li>
+<li><strong>第 83～84 行</strong>：放下障碍，计数加 1。</li>
 </ul>
-<h3>第 87～114 行：旧波</h3>
+<h3>第 88～115 行：旧波</h3>
 <p>旧波的做法：<strong>每一轮把所有已经有数的格子都拿出来，再往邻居扩一次</strong>，只要某个邻居能变得更小就改。一直扫，扫到某一轮一个格子都没改为止。</p>
-<pre><code class="language-c">87      a[fr][fc] = 0;
+<pre><code class="language-c">88      a[fr][fc] = 0;
 
-89      total1 = 0;
-90      changed = 1;
-91      while (changed) {
-92          changed = 0;
+90      total1 = 0;
+91      changed = 1;
+92      while (changed) {
+93          changed = 0;
 </code></pre>
 <ul>
-<li><strong>第 87 行</strong>：终点到自己 0 步，波从这里出发。</li>
-<li><strong>第 89 行</strong>：总改动次数清零。</li>
-<li><strong>第 90 行</strong>：先把 <code>changed</code> 设成 1，是为了让第 91 行的 <code>while</code> 至少进去一次。</li>
-<li><strong>第 91 行</strong>：<code>while (changed)</code> 等于 <code>while (changed != 0)</code>：上一轮有改动，就再扫一轮。</li>
-<li><strong>第 92 行</strong>：新的一轮开始，先假设什么都没改。</li>
+<li><strong>第 88 行</strong>：终点到自己 0 步，波从这里出发。</li>
+<li><strong>第 90 行</strong>：总改动次数清零。</li>
+<li><strong>第 91 行</strong>：先把 <code>changed</code> 设成 1，是为了让第 92 行的 <code>while</code> 至少进去一次。</li>
+<li><strong>第 92 行</strong>：<code>while (changed)</code> 等于 <code>while (changed != 0)</code>：上一轮有改动，就再扫一轮。</li>
+<li><strong>第 93 行</strong>：新的一轮开始，先假设什么都没改。</li>
 </ul>
-<pre><code class="language-c">93          for (r = 0; r &lt; 10; r++) {
-94              for (c = 0; c &lt; 10; c++) {
-95                  if (a[r][c] == -100)
-96                      continue;
-97                  if (a[r][c] == 100)
-98                      continue;
+<pre><code class="language-c">94          for (r = 0; r &lt; 10; r++) {
+95              for (c = 0; c &lt; 10; c++) {
+96                  if (a[r][c] == -100)
+97                      continue;
+98                  if (a[r][c] == 100)
+99                      continue;
 </code></pre>
 <ul>
-<li><strong>第 93～94 行</strong>：一行一行、一列一列扫遍场地。</li>
-<li><strong>第 95～96 行</strong>：障碍不会扩散，跳过。</li>
-<li><strong>第 97～98 行</strong>：波还没到的格子没有数，也没法扩散，跳过。</li>
+<li><strong>第 94～95 行</strong>：一行一行、一列一列扫遍场地。</li>
+<li><strong>第 96～97 行</strong>：障碍不会扩散，跳过。</li>
+<li><strong>第 98～99 行</strong>：波还没到的格子没有数，也没法扩散，跳过。</li>
 </ul>
-<pre><code class="language-c"> 99                  for (k = 0; k &lt; 8; k++) {
-100                      nr = r + dr[k];
-101                      nc = c + dc[k];
-102                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
-103                          continue;
-104                      if (a[nr][nc] == -100)
-105                          continue;
-106                      if (a[r][c] + 1 &lt; a[nr][nc]) {
-107                          a[nr][nc] = a[r][c] + 1;
-108                          changed++;
-109                      }
-110                  }
-111              }
-112          }
-113          total1 = total1 + changed;
-114      }
+<pre><code class="language-c">100                  for (k = 0; k &lt; 8; k++) {
+101                      nr = r + dr[k];
+102                      nc = c + dc[k];
+103                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
+104                          continue;
+105                      if (a[nr][nc] == -100)
+106                          continue;
+107                      if (a[r][c] + 1 &lt; a[nr][nc]) {
+108                          a[nr][nc] = a[r][c] + 1;
+109                          changed++;
+110                      }
+111                  }
+112              }
+113          }
+114          total1 = total1 + changed;
+115      }
+116      result1 = a[sr][sc];
 </code></pre>
 <ul>
-<li><strong>第 99 行</strong>：看 8 个邻居。</li>
-<li><strong>第 100～101 行</strong>：算出邻居的坐标。</li>
-<li><strong>第 102～103 行</strong>：邻居在场地外面（比如第 0 行的格子往上看），跳过。<strong>这个检查必须在读 <code>a[nr][nc]</code> 之前</strong>，否则会读到数组外面的内存。<code>||</code> 是“或”，四个条件有一个成立就算出界。</li>
-<li><strong>第 104～105 行</strong>：邻居是障碍，不能走，跳过。</li>
-<li><strong>第 106 行</strong>：关键判断：“从我这里走一步过去”是 <code>a[r][c] + 1</code> 步。如果比邻居现在记的步数小，说明找到了更近的走法。没到过的邻居是 100，任何真实步数加 1 都比 100 小，所以第一次到达也走这个分支。</li>
-<li><strong>第 107 行</strong>：更新邻居的步数。</li>
-<li><strong>第 108 行</strong>：这一轮又改了一个格子。</li>
-<li><strong>第 113 行</strong>：把这一轮的改动数加进总数。</li>
+<li><strong>第 100 行</strong>：看 8 个邻居。</li>
+<li><strong>第 101～102 行</strong>：算出邻居的坐标。</li>
+<li><strong>第 103～104 行</strong>：邻居在场地外面（比如第 0 行的格子往上看），跳过。<strong>这个检查必须在读 <code>a[nr][nc]</code> 之前</strong>，否则会读到数组外面的内存。<code>||</code> 是“或”，四个条件有一个成立就算出界。</li>
+<li><strong>第 105～106 行</strong>：邻居是障碍，不能走，跳过。</li>
+<li><strong>第 107 行</strong>：关键判断：“从我这里走一步过去”是 <code>a[r][c] + 1</code> 步。如果比邻居现在记的步数小，说明找到了更近的走法。没到过的邻居是 100，任何真实步数加 1 都比 100 小，所以第一次到达也走这个分支。</li>
+<li><strong>第 108 行</strong>：更新邻居的步数。</li>
+<li><strong>第 109 行</strong>：这一轮又改了一个格子。</li>
+<li><strong>第 114 行</strong>：把这一轮的改动数加进总数。</li>
+<li><strong>第 116 行</strong>：旧波做完，把起点的步数存进 <code>result1</code>。不过程序后面再没有用到 <code>result1</code>，这一行和第 52 行删掉也不影响结果；要真想比较，可以在最后加一句 <code>printf(&quot;Old wave: %d, new wave: %d\n&quot;, result1, a[sr][sc]);</code>——注意要放在找路把起点变成负数之前。</li>
 </ul>
 <p><strong>为什么旧波会“白改”？</strong> 扫描是从左上往右下的。一个格子可能在这一轮先被一条绕远的路写上一个较大的数，后面（甚至下一轮）又被更近的路改小，同一个格子就被改了不止一次。</p>
-<h3>第 117～146 行：新波（一圈一圈扩）</h3>
+<h3>第 119～148 行：新波（一圈一圈扩）</h3>
 <p>新波完全照着板书：<strong>第 d 轮只处理值等于 d 的格子（最外面那一圈），只给还没到过的邻居写 d + 1。</strong> 每个格子只会被写一次，而且第一次写的就是最终答案。</p>
-<pre><code class="language-c">117      for (r = 0; r &lt; 10; r++)
-118          for (c = 0; c &lt; 10; c++)
-119              if (a[r][c] != -100)
-120                  a[r][c] = 100;
-121      a[fr][fc] = 0;
+<pre><code class="language-c">119      for (r = 0; r &lt; 10; r++)
+120          for (c = 0; c &lt; 10; c++)
+121              if (a[r][c] != -100)
+122                  a[r][c] = 100;
+123      a[fr][fc] = 0;
 </code></pre>
 <ul>
-<li><strong>第 117～120 行</strong>：把旧波的结果擦掉：除了障碍，全部恢复成 100。</li>
-<li><strong>第 121 行</strong>：终点重新设成 0。</li>
+<li><strong>第 119～122 行</strong>：把旧波的结果擦掉：除了障碍，全部恢复成 100。</li>
+<li><strong>第 123 行</strong>：终点重新设成 0。</li>
 </ul>
-<pre><code class="language-c">123      total2 = 0;
-124      d = 0;
-125      changed = 1;
-126      while (changed) {
-127          changed = 0;
-128          for (r = 0; r &lt; 10; r++) {
-129              for (c = 0; c &lt; 10; c++) {
-130                  if (a[r][c] != d)
-131                      continue;
+<pre><code class="language-c">125      total2 = 0;
+126      d = 0;
+127      changed = 1;
+128      while (changed) {
+129          changed = 0;
+130          for (r = 0; r &lt; 10; r++) {
+131              for (c = 0; c &lt; 10; c++) {
+132                  if (a[r][c] != d)
+133                      continue;
 </code></pre>
 <ul>
-<li><strong>第 123～125 行</strong>：计数清零；第一圈 <code>d = 0</code> 就是终点自己；<code>changed = 1</code> 让循环先进去。</li>
-<li><strong>第 126～127 行</strong>：上一圈有新格子，才扩下一圈。</li>
-<li><strong>第 130～131 行</strong>：不是当前这一圈的格子都跳过。障碍（-100）、没到过（100）、更早的圈（比 <code>d</code> 小）一律不等于 <code>d</code>，一个判断全部排除。</li>
+<li><strong>第 125～127 行</strong>：计数清零；第一圈 <code>d = 0</code> 就是终点自己；<code>changed = 1</code> 让循环先进去。</li>
+<li><strong>第 128～129 行</strong>：上一圈有新格子，才扩下一圈。</li>
+<li><strong>第 132～133 行</strong>：不是当前这一圈的格子都跳过。障碍（-100）、没到过（100）、更早的圈（比 <code>d</code> 小）一律不等于 <code>d</code>，一个判断全部排除。</li>
 </ul>
-<pre><code class="language-c">132                  for (k = 0; k &lt; 8; k++) {
-133                      nr = r + dr[k];
-134                      nc = c + dc[k];
-135                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
-136                          continue;
-137                      if (a[nr][nc] == 100) {
-138                          a[nr][nc] = d + 1;
-139                          changed++;
-140                      }
-141                  }
-142              }
-143          }
-144          total2 = total2 + changed;
-145          d++;
-146      }
+<pre><code class="language-c">134                  for (k = 0; k &lt; 8; k++) {
+135                      nr = r + dr[k];
+136                      nc = c + dc[k];
+137                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
+138                          continue;
+139                      if (a[nr][nc] == 100) {
+140                          a[nr][nc] = d + 1;
+141                          changed++;
+142                      }
+143                  }
+144              }
+145          }
+146          total2 = total2 + changed;
+147          d++;
+148      }
 </code></pre>
 <ul>
-<li><strong>第 132～136 行</strong>：同旧波，看 8 个邻居，跳过出界的。</li>
-<li><strong>第 137～139 行</strong>：只有<strong>还没到过</strong>的邻居（值是 100）才写。障碍是 -100，自然不会被写，所以这里不用单独判断障碍。</li>
-<li><strong>第 144 行</strong>：累加这一圈的改动。</li>
-<li><strong>第 145 行</strong>：下一轮处理下一圈。</li>
+<li><strong>第 134～138 行</strong>：同旧波，看 8 个邻居，跳过出界的。</li>
+<li><strong>第 139～141 行</strong>：只有<strong>还没到过</strong>的邻居（值是 100）才写。障碍是 -100，自然不会被写，所以这里不用单独判断障碍。</li>
+<li><strong>第 146 行</strong>：累加这一圈的改动。</li>
+<li><strong>第 147 行</strong>：下一轮处理下一圈。</li>
 </ul>
 <p>为什么新波“先到的就是最近的”？因为第 1 圈的格子全部写完以后才开始写第 2 圈，一个格子第一次被波碰到时，碰到它的一定是离终点最近的那一圈。</p>
-<h3>第 148～172 行：从起点下坡找路</h3>
-<pre><code class="language-c">148      found = 0;
-149      if (a[sr][sc] != 100)
-150          found = 1;
-151      steps = 0;
+<h3>第 150～174 行：从起点下坡找路</h3>
+<pre><code class="language-c">150      found = 0;
+151      if (a[sr][sc] != 100)
+152          found = 1;
+153      steps = 0;
 </code></pre>
 <ul>
-<li><strong>第 148～150 行</strong>：如果起点还是 100，说明波被障碍挡住，根本没到起点，那就没有路。</li>
-<li><strong>第 151 行</strong>：步数清零。</li>
+<li><strong>第 150～152 行</strong>：如果起点还是 100，说明波被障碍挡住，根本没到起点，那就没有路。</li>
+<li><strong>第 153 行</strong>：步数清零。</li>
 </ul>
-<pre><code class="language-c">152      if (found) {
-153          r = sr;
-154          c = sc;
-155          while (r != fr || c != fc) {
-156              target = a[r][c] - 1;
-157              a[r][c] = -a[r][c];
+<pre><code class="language-c">154      if (found) {
+155          r = sr;
+156          c = sc;
+157          while (r != fr || c != fc) {
+158              target = a[r][c] - 1;
+159              a[r][c] = -a[r][c];
 </code></pre>
 <ul>
-<li><strong>第 153～154 行</strong>：从起点出发。</li>
-<li><strong>第 155 行</strong>：没到终点就继续。“没到终点” = 行不同<strong>或者</strong>列不同。</li>
-<li><strong>第 156 行</strong>：下一格应该比当前格小 1，比如当前是 7，就找 6。</li>
-<li><strong>第 157 行</strong>：把当前格变成负数，标记“在路上”。<strong>这一行必须在算 <code>target</code> 之后</strong>，否则 <code>target</code> 就变成 -8 了。</li>
+<li><strong>第 155～156 行</strong>：从起点出发。</li>
+<li><strong>第 157 行</strong>：没到终点就继续。“没到终点” = 行不同<strong>或者</strong>列不同。</li>
+<li><strong>第 158 行</strong>：下一格应该比当前格小 1，比如当前是 7，就找 6。</li>
+<li><strong>第 159 行</strong>：把当前格变成负数，标记“在路上”。<strong>这一行必须在算 <code>target</code> 之后</strong>，否则 <code>target</code> 就变成 -8 了。</li>
 </ul>
-<pre><code class="language-c">158              for (k = 0; k &lt; 8; k++) {
-159                  nr = r + dr[k];
-160                  nc = c + dc[k];
-161                  if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
-162                      continue;
-163                  if (a[nr][nc] &lt; 0)
+<pre><code class="language-c">160              for (k = 0; k &lt; 8; k++) {
+161                  nr = r + dr[k];
+162                  nc = c + dc[k];
+163                  if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
 164                      continue;
-165                  if (a[nr][nc] == target)
-166                      break;
-167              }
-168              r = nr;
-169              c = nc;
-170              steps++;
-171          }
-172      }
+165                  if (a[nr][nc] &lt; 0)
+166                      continue;
+167                  if (a[nr][nc] == target)
+168                      break;
+169              }
+170              r = nr;
+171              c = nc;
+172              steps++;
+173          }
+174      }
 </code></pre>
 <ul>
-<li><strong>第 158～162 行</strong>：看 8 个邻居，跳过出界的。</li>
-<li><strong>第 163～164 行</strong>：负数的格子跳过：障碍（-100）和已经走过的路都是负数，一个判断排除两种。</li>
-<li><strong>第 165～166 行</strong>：找到比自己小 1 的邻居，<code>break</code> 跳出 <code>for</code>。这时 <code>nr</code>、<code>nc</code> 正好停在这个邻居上。</li>
-<li><strong>第 168～170 行</strong>：走过去，步数加 1。</li>
+<li><strong>第 160～164 行</strong>：看 8 个邻居，跳过出界的。</li>
+<li><strong>第 165～166 行</strong>：负数的格子跳过：障碍（-100）和已经走过的路都是负数，一个判断排除两种。</li>
+<li><strong>第 167～168 行</strong>：找到比自己小 1 的邻居，<code>break</code> 跳出 <code>for</code>。这时 <code>nr</code>、<code>nc</code> 正好停在这个邻居上。</li>
+<li><strong>第 170～172 行</strong>：走过去，步数加 1。</li>
 <li>这样的邻居一定存在吗？一定。一个格子是 <code>d</code>，就是因为它旁边有一个 <code>d - 1</code> 的格子把波传给了它。</li>
-<li><strong>第 172 行</strong>（注释）：终点是 0，变负数还是 0，所以不用特意标记，打印时会显示 <code>F</code>。</li>
+<li><strong>第 174 行</strong>（注释）：终点是 0，变负数还是 0，所以不用特意标记，打印时会显示 <code>F</code>。</li>
 </ul>
-<h3>第 175～192 行：表 1，原始权重</h3>
-<pre><code class="language-c">175      printf(&quot;Obstacles: %d percent (%d cells)\n&quot;, pct, walls);
-176      printf(&quot;Start S: (%d, %d)   Finish F: (%d, %d)\n&quot;, sr, sc, fr, fc);
+<h3>第 177～194 行：表 1，原始权重</h3>
+<pre><code class="language-c">177      printf(&quot;Obstacles: %d percent (%d cells)\n&quot;, pct, walls);
+178      printf(&quot;Start S: (%d, %d)   Finish F: (%d, %d)\n&quot;, sr, sc, fr, fc);
 
-178      printf(&quot;\nTable 1. Source weights (X = obstacle):\n&quot;);
-179      for (r = 0; r &lt; 10; r++) {
-180          for (c = 0; c &lt; 10; c++) {
-181              mark = &#39; &#39;;
-182              if (r == sr &amp;&amp; c == sc)
-183                  mark = &#39;S&#39;;
-184              else if (r == fr &amp;&amp; c == fc)
-185                  mark = &#39;F&#39;;
-186              if (a[r][c] == -100)
-187                  printf(&quot;   X%c&quot;, mark);
-188              else
-189                  printf(&quot;%4d%c&quot;, 1, mark);
-190          }
-191          printf(&quot;\n&quot;);
-192      }
+180      printf(&quot;\nTable 1. Source weights (X = obstacle):\n&quot;);
+181      for (r = 0; r &lt; 10; r++) {
+182          for (c = 0; c &lt; 10; c++) {
+183              mark = &#39; &#39;;
+184              if (r == sr &amp;&amp; c == sc)
+185                  mark = &#39;S&#39;;
+186              else if (r == fr &amp;&amp; c == fc)
+187                  mark = &#39;F&#39;;
+188              if (a[r][c] == -100)
+189                  printf(&quot;   X%c&quot;, mark);
+190              else
+191                  printf(&quot;%4d%c&quot;, 1, mark);
+192          }
+193          printf(&quot;\n&quot;);
+194      }
 </code></pre>
 <ul>
-<li><strong>第 175～176 行</strong>：先打印障碍比例和起点终点坐标。</li>
-<li><strong>第 181～185 行</strong>：决定这一格后面跟什么标记：起点 <code>S</code>，终点 <code>F</code>，其他是空格。</li>
-<li><strong>第 186～187 行</strong>：障碍打印成 <code>X</code>。前面 3 个空格 + <code>X</code> 正好 4 个字符宽，和 <code>%4d</code> 一样宽，表格才对得齐。</li>
-<li><strong>第 189 行</strong>：这个版本每格权重都是 1，直接打印 1。</li>
-<li><strong>第 191 行</strong>：一行 10 格打完，换行。</li>
+<li><strong>第 177～178 行</strong>：先打印障碍比例和起点终点坐标。</li>
+<li><strong>第 183～187 行</strong>：决定这一格后面跟什么标记：起点 <code>S</code>，终点 <code>F</code>，其他是空格。</li>
+<li><strong>第 188～189 行</strong>：障碍打印成 <code>X</code>。前面 3 个空格 + <code>X</code> 正好 4 个字符宽，和 <code>%4d</code> 一样宽，表格才对得齐。</li>
+<li><strong>第 191 行</strong>：这个版本每格权重都是 1，直接打印 1。</li>
+<li><strong>第 193 行</strong>：一行 10 格打完，换行。</li>
 </ul>
-<h3>第 194～218 行：表 2，步数和路径</h3>
-<pre><code class="language-c">194      printf(&quot;\nTable 2. Computed path (negative = path, - = not reached):\n&quot;);
-195      for (r = 0; r &lt; 10; r++) {
-196          for (c = 0; c &lt; 10; c++) {
-197              mark = &#39; &#39;;
-198              if (r == sr &amp;&amp; c == sc)
-199                  mark = &#39;S&#39;;
-200              else if (r == fr &amp;&amp; c == fc)
-201                  mark = &#39;F&#39;;
-202              if (a[r][c] == -100)
-203                  printf(&quot;   X%c&quot;, mark);
-204              else if (a[r][c] == 100)
-205                  printf(&quot;   -%c&quot;, mark);
-206              else
-207                  printf(&quot;%4d%c&quot;, a[r][c], mark);
-208          }
-209          printf(&quot;\n&quot;);
-210      }
+<h3>第 196～220 行：表 2，步数和路径</h3>
+<pre><code class="language-c">196      printf(&quot;\nTable 2. Computed path (negative = path, - = not reached):\n&quot;);
+197      for (r = 0; r &lt; 10; r++) {
+198          for (c = 0; c &lt; 10; c++) {
+199              mark = &#39; &#39;;
+200              if (r == sr &amp;&amp; c == sc)
+201                  mark = &#39;S&#39;;
+202              else if (r == fr &amp;&amp; c == fc)
+203                  mark = &#39;F&#39;;
+204              if (a[r][c] == -100)
+205                  printf(&quot;   X%c&quot;, mark);
+206              else if (a[r][c] == 100)
+207                  printf(&quot;   -%c&quot;, mark);
+208              else
+209                  printf(&quot;%4d%c&quot;, a[r][c], mark);
+210          }
+211          printf(&quot;\n&quot;);
+212      }
 </code></pre>
 <ul>
-<li><strong>第 194～201 行</strong>：标题，然后和表 1 一样两层循环、决定标记。</li>
-<li><strong>第 202～203 行</strong>：障碍。</li>
-<li><strong>第 204～205 行</strong>：波没到的格子打印 <code>-</code>（被障碍完全围住的空地）。</li>
-<li><strong>第 206～207 行</strong>：其余格子直接打印数值。路上的格子是负数，会显示成 <code>-5 -6 -7</code>，一眼就能看出路线。</li>
+<li><strong>第 196～203 行</strong>：标题，然后和表 1 一样两层循环、决定标记。</li>
+<li><strong>第 204～205 行</strong>：障碍。</li>
+<li><strong>第 206～207 行</strong>：波没到的格子打印 <code>-</code>（被障碍完全围住的空地）。</li>
+<li><strong>第 208～209 行</strong>：其余格子直接打印数值。路上的格子是负数，会显示成 <code>-5 -6 -7</code>，一眼就能看出路线。</li>
 </ul>
-<pre><code class="language-c">212      if (found)
-213          printf(&quot;\nPath length: %d steps\n&quot;, steps);
-214      else
-215          printf(&quot;\nNo path from S to F\n&quot;);
+<pre><code class="language-c">214      if (found)
+215          printf(&quot;\nPath length: %d steps\n&quot;, steps);
+216      else
+217          printf(&quot;\nNo path from S to F\n&quot;);
 
-217      printf(&quot;\nOld wave changed: %d\n&quot;, total1);
-218      printf(&quot;New wave changed: %d\n&quot;, total2);
-219      return 0;
-220  }
+219      printf(&quot;\nOld wave changed: %d\n&quot;, total1);
+220      printf(&quot;New wave changed: %d\n&quot;, total2);
+221      return 0;
+222  }
 </code></pre>
 <ul>
-<li><strong>第 212～215 行</strong>：有路就打印步数，没路就说明被障碍挡住了。</li>
-<li><strong>第 217～218 行</strong>：比较两种波的改动次数。</li>
+<li><strong>第 214～217 行</strong>：有路就打印步数，没路就说明被障碍挡住了。</li>
+<li><strong>第 219～220 行</strong>：比较两种波的改动次数。</li>
 </ul>
 <h3>一次真实运行</h3>
 <pre><code>Obstacles: 42 percent (42 cells)
@@ -1116,7 +1121,7 @@ New wave changed: 57
 <li>新波：一圈一圈扩，每格只写一次，第一次就是答案。</li>
 <li>找路：从起点出发，每次走到比自己小 1 的邻居，走到 0 就到终点。</li>
 </ul>
-<h2 id="section-5">五、波算法找路径（带权重，4+ 版）wave_path.c</h2>
+<h2 id="section-5">五、波算法找路径（带权重，4+ 版）wave.cpp</h2>
 <h3>题目多了什么</h3>
 <p>在第四章的基础上（第 2、3 块板书，拿 4+ 的加强版）：</p>
 <ol>
@@ -1160,287 +1165,291 @@ New wave changed: 57
 <p>不会溢出吗？最贵的路也不过 100 格 × 500 = 50000，乘 1000 是五千万，<code>int</code> 能放到二十多亿，够用。</p>
 <h3>和第四章相同的部分</h3>
 <p>下面这些代码和第四章一样，贴出来方便对照，解释见第四章。</p>
-<pre><code class="language-c">1  #include &lt;stdio.h&gt;
-2  #include &lt;stdlib.h&gt;
-3  #include &lt;time.h&gt;
+<pre><code class="language-c">1  #define _CRT_SECURE_NO_WARNINGS
+2  #include &lt;stdio.h&gt;
+3  #include &lt;stdlib.h&gt;
+4  #include &lt;time.h&gt;
 </code></pre>
 <ul>
-<li><strong>第 1～3 行</strong>：头文件，同第四章第 1～3 行。</li>
+<li><strong>第 1 行</strong>：同第一章第 1 行，让 Visual Studio 不报 C4996 警告。这个程序没用 <code>scanf</code>，留着也无害。</li>
+<li><strong>第 2～4 行</strong>：头文件，同第四章第 1～3 行。</li>
 </ul>
-<pre><code class="language-c">10  // Pick a random cell on the border of the 10x10 field
-11  void random_edge(int *r, int *c)
-12  {
-13      int side = rand() % 4;
-14      int k = rand() % 10;
+<pre><code class="language-c">11  // Pick a random cell on the border of the 10x10 field
+12  void random_edge(int* r, int* c)
+13  {
+14      int side = rand() % 4;
+15      int k = rand() % 10;
 
-16      switch (side) {
-17      case 0:
-18          *r = 0;                                  // first row
-19          *c = k;                                  // random column
-20          break;
-21      case 1:
-22          *r = 9;                                  // last row
-23          *c = k;                                  // random column
-24          break;
-25      case 2:
-26          *r = k;                                  // random row
-27          *c = 0;                                  // first column
-28          break;
-29      default:
-30          *r = k;                                  // random row
-31          *c = 9;                                  // last column
-32          break;
-33      }
-34  }
+17      switch (side) {
+18      case 0:
+19          *r = 0;
+20          *c = k;
+21          break;
+22      case 1:
+23          *r = 9;
+24          // last row
+25          *c = k;
+26          break;
+27      case 2:
+28          *r = k;
+29          *c = 0;
+30          break;
+31      default:
+32          *r = k;
+33          *c = 9;
+34          break;
+35      }
+36  }
 </code></pre>
 <ul>
-<li><strong>第 10～34 行</strong>：<code>random_edge</code>，同第四章第 12～36 行。</li>
+<li><strong>第 11～36 行</strong>：<code>random_edge</code>，同第四章第 12～36 行。</li>
 </ul>
-<pre><code class="language-c">68      srand((unsigned int)time(NULL));
+<pre><code class="language-c">70      srand((unsigned int)time(NULL));
 </code></pre>
 <ul>
-<li><strong>第 68 行</strong>：<code>srand</code>，同第四章第 56 行。</li>
+<li><strong>第 70 行</strong>：<code>srand</code>，同第四章第 57 行。</li>
 </ul>
-<pre><code class="language-c">75      // Task 3: Start and Finish on the border (chosen before obstacles so they stay free)
-76      random_edge(&amp;sr, &amp;sc);
-77      do {
-78          random_edge(&amp;fr, &amp;fc);
-79      } while (fr == sr &amp;&amp; fc == sc);
+<pre><code class="language-c">77      // Task 3: Start and Finish on the border (chosen before obstacles so they stay free)
+78      random_edge(&amp;sr, &amp;sc);
+79      do {
+80          random_edge(&amp;fr, &amp;fc);
+81      } while (fr == sr &amp;&amp; fc == sc);
 </code></pre>
 <ul>
-<li><strong>第 75～79 行</strong>：选起点终点，同第四章第 63～67 行。</li>
+<li><strong>第 77～81 行</strong>：选起点终点，同第四章第 64～68 行。</li>
 </ul>
-<pre><code class="language-c">81      // Task 2: obstacles, 30% ... 60% of the field
-82      pct = 30 + rand() % 31;
-83      walls = 10 * 10 * pct / 100;
-84      placed = 0;
-85      while (placed &lt; walls) {
-86          r = rand() % 10;
-87          c = rand() % 10;
-88          if (r == sr &amp;&amp; c == sc)
-89              continue;
-90          if (r == fr &amp;&amp; c == fc)
+<pre><code class="language-c">83      // Task 2: obstacles, 30% ... 60% of the field
+84      pct = 30 + rand() % 31;
+85      walls = 10 * 10 * pct / 100;
+86      placed = 0;
+87      while (placed &lt; walls) {
+88          r = rand() % 10;
+89          c = rand() % 10;
+90          if (r == sr &amp;&amp; c == sc)
 91              continue;
-92          if (a[r][c] == -1)
+92          if (r == fr &amp;&amp; c == fc)
 93              continue;
-94          a[r][c] = -1;
-95          placed++;
-96      }
+94          if (a[r][c] == -1)
+95              continue;
+96          a[r][c] = -1;
+97          placed++;
+98      }
 </code></pre>
 <ul>
-<li><strong>第 81～96 行</strong>：放障碍，同第四章第 69～84 行，只是障碍的值从 <code>-100</code> 换成了 <code>-1</code>（第 92、94 行）。</li>
+<li><strong>第 83～98 行</strong>：放障碍，同第四章第 70～85 行，只是障碍的值从 <code>-100</code> 换成了 <code>-1</code>（第 94、96 行）。</li>
 </ul>
 <p>下面只讲不同的地方。</p>
-<h3>第 37～50 行：拆数的两个小函数</h3>
-<pre><code class="language-c">37  int weight_of(int v)
-38  {
-39      if (v &lt; 0)
-40          v = -v;
-41      return v % 1000;
-42  }
+<h3>第 39～52 行：拆数的两个小函数</h3>
+<pre><code class="language-c">39  int weight_of(int v)
+40  {
+41      if (v &lt; 0)
+42          v = -v;
+43      return v % 1000;
+44  }
 
-45  int cost_of(int v)
-46  {
-47      if (v &lt; 0)
-48          v = -v;
-49      return v / 1000;
-50  }
+46  // Take the cost out of a cell value (works for path cells too)
+47  int cost_of(int v)
+48  {
+49      if (v &lt; 0)
+50          v = -v;
+51      return v / 1000;
+52  }
 </code></pre>
 <ul>
-<li><strong>第 37 行</strong>：<code>weight_of</code> 从格子里的数取出权重。</li>
-<li><strong>第 39～40 行</strong>：路上的格子存的是负数，先变回正数再拆。不这样做的话，C 语言里负数取余结果也是负的（<code>-1250379 % 1000 == -379</code>），就不对了。</li>
-<li><strong>第 41 行</strong>：后三位就是权重。</li>
-<li><strong>第 45～49 行</strong>：<code>cost_of</code> 同理，<code>/ 1000</code> 去掉后三位，剩下的就是代价。</li>
+<li><strong>第 39 行</strong>：<code>weight_of</code> 从格子里的数取出权重。</li>
+<li><strong>第 41～42 行</strong>：路上的格子存的是负数，先变回正数再拆。不这样做的话，C 语言里负数取余结果也是负的（<code>-1250379 % 1000 == -379</code>），就不对了。</li>
+<li><strong>第 43 行</strong>：后三位就是权重。</li>
+<li><strong>第 47～51 行</strong>：<code>cost_of</code> 同理，<code>/ 1000</code> 去掉后三位，剩下的就是代价。</li>
 </ul>
 <p>把“拆数”写成函数，后面就不用到处写 <code>/ 1000</code>、<code>% 1000</code>，读起来也清楚：<code>cost_of(a[r][c])</code> 一看就知道在取代价。</p>
-<h3>第 54～66 行：变量</h3>
+<h3>第 56～68 行：变量</h3>
 <p>和第四章基本一样，多了几个：</p>
-<pre><code class="language-c">52  int main(void)
-53  {
-54      int a[10][10];
-55      int dr[8] = {-1, -1, -1,  0, 0,  1, 1, 1};
-56      int dc[8] = {-1,  0,  1, -1, 1, -1, 0, 1};
-57      int sr, sc;
-58      int fr, fc;
-59      int pct, walls, placed;
-60      int r, c, k;
-61      int nr, nc;
-62      int changed;
-63      int found, steps, total;
-64      int cost, nw, ncost, nd;
-65      int target;
-66      char mark;
+<pre><code class="language-c">54  int main(void)
+55  {
+56      int a[10][10];
+57      int dr[8] = { -1, -1, -1,  0, 0,  1, 1, 1 };
+58      int dc[8] = { -1,  0,  1, -1, 1, -1, 0, 1 };
+59      int sr, sc;
+60      int fr, fc;
+61      int pct, walls, placed;
+62      int r, c, k;
+63      int nr, nc;
+64      int changed;
+65      int found, steps, total;
+66      int cost, nw, ncost, nd;
+67      int target;
+68      char mark;
 </code></pre>
 <ul>
-<li><strong>第 63 行</strong>：<code>total</code> 是整条路的总代价。</li>
-<li><strong>第 64 行</strong>：<code>cost</code> 当前格的代价；<code>nw</code> 邻居的权重（neighbour weight）；<code>ncost</code> 邻居现在的代价；<code>nd</code> 从当前格走过去以后邻居的新代价（new distance）。</li>
+<li><strong>第 65 行</strong>：<code>total</code> 是整条路的总代价。</li>
+<li><strong>第 66 行</strong>：<code>cost</code> 当前格的代价；<code>nw</code> 邻居的权重（neighbour weight）；<code>ncost</code> 邻居现在的代价；<code>nd</code> 从当前格走过去以后邻居的新代价（new distance）。</li>
 </ul>
-<h3>第 71～73 行：生成权重</h3>
-<pre><code class="language-c">71      for (r = 0; r &lt; 10; r++)
-72          for (c = 0; c &lt; 10; c++)
-73              a[r][c] = 100 + rand() % 401;
+<h3>第 73～75 行：生成权重</h3>
+<pre><code class="language-c">73      for (r = 0; r &lt; 10; r++)
+74          for (c = 0; c &lt; 10; c++)
+75              a[r][c] = 100 + rand() % 401;
 </code></pre>
 <ul>
-<li><strong>第 73 行</strong>：<code>rand() % 401</code> 是 0～400，加 100 得 100～500，也就是 1.00～5.00。代价部分是 0，表示“波还没到”。</li>
+<li><strong>第 75 行</strong>：<code>rand() % 401</code> 是 0～400，加 100 得 100～500，也就是 1.00～5.00。代价部分是 0，表示“波还没到”。</li>
 </ul>
-<h3>第 99 行：波从终点出发</h3>
-<pre><code class="language-c">99      a[fr][fc] = weight_of(a[fr][fc]) * 1000 + weight_of(a[fr][fc]);
+<h3>第 101 行：波从终点出发</h3>
+<pre><code class="language-c">101      a[fr][fc] = weight_of(a[fr][fc]) * 1000 + weight_of(a[fr][fc]);
 </code></pre>
 <p>终点的代价设成<strong>它自己的权重</strong>，而不是 0。原因：这个版本用“代价为 0”表示“没到过”，终点要是代价 0，就和没到过的格子分不清了。</p>
 <p>这样一来，每个格子的代价 = 从这一格（含）走到终点（含）路上所有格子的权重之和。</p>
-<h3>第 101～128 行：放波（反复扫，能改小就改）</h3>
-<pre><code class="language-c">101      changed = 1;
-102      while (changed) {
-103          changed = 0;
-104          for (r = 0; r &lt; 10; r++) {
-105              for (c = 0; c &lt; 10; c++) {
-106                  if (a[r][c] == -1)
-107                      continue;
-108                  cost = cost_of(a[r][c]);
-109                  if (cost == 0)
-110                      continue;
+<h3>第 103～130 行：放波（反复扫，能改小就改）</h3>
+<pre><code class="language-c">103      changed = 1;
+104      while (changed) {
+105          changed = 0;
+106          for (r = 0; r &lt; 10; r++) {
+107              for (c = 0; c &lt; 10; c++) {
+108                  if (a[r][c] == -1)
+109                      continue;
+110                  cost = cost_of(a[r][c]);
+111                  if (cost == 0)
+112                      continue;
 </code></pre>
 <ul>
-<li><strong>第 101～103 行</strong>：同第四章旧波：至少进一轮，每轮开始时假设没改动。这里 <code>changed</code> 只当“有没有改”的开关用，不计数。</li>
-<li><strong>第 106～107 行</strong>：障碍跳过。</li>
-<li><strong>第 108 行</strong>：取出当前格的代价。</li>
-<li><strong>第 109～110 行</strong>：代价为 0，波还没到这里，没法往外传，跳过。</li>
+<li><strong>第 103～105 行</strong>：同第四章旧波：至少进一轮，每轮开始时假设没改动。这里 <code>changed</code> 只当“有没有改”的开关用，不计数。</li>
+<li><strong>第 108～109 行</strong>：障碍跳过。</li>
+<li><strong>第 110 行</strong>：取出当前格的代价。</li>
+<li><strong>第 111～112 行</strong>：代价为 0，波还没到这里，没法往外传，跳过。</li>
 </ul>
-<pre><code class="language-c">111                  for (k = 0; k &lt; 8; k++) {
-112                      nr = r + dr[k];
-113                      nc = c + dc[k];
-114                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
-115                          continue;
-116                      if (a[nr][nc] == -1)
+<pre><code class="language-c">113                  for (k = 0; k &lt; 8; k++) {
+114                      nr = r + dr[k];
+115                      nc = c + dc[k];
+116                      if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
 117                          continue;
-118                      nw = weight_of(a[nr][nc]);
-119                      ncost = cost_of(a[nr][nc]);
-120                      nd = cost + nw;
-121                      if (ncost == 0 || nd &lt; ncost) {
-122                          a[nr][nc] = nd * 1000 + nw;
-123                          changed = 1;
-124                      }
-125                  }
-126              }
-127          }
-128      }
+118                      if (a[nr][nc] == -1)
+119                          continue;
+120                      nw = weight_of(a[nr][nc]);
+121                      ncost = cost_of(a[nr][nc]);
+122                      nd = cost + nw;
+123                      if (ncost == 0 || nd &lt; ncost) {
+124                          a[nr][nc] = nd * 1000 + nw;
+125                          changed = 1;
+126                      }
+127                  }
+128              }
+129          }
+130      }
 </code></pre>
 <ul>
-<li><strong>第 111～117 行</strong>：看 8 个邻居，跳过出界的和障碍。</li>
-<li><strong>第 118 行</strong>：邻居自己的权重。</li>
-<li><strong>第 119 行</strong>：邻居目前记着的代价（0 表示还没到过）。</li>
-<li><strong>第 120 行</strong>：如果从邻居先走到我这格、再从我这里走到终点，一共要花：我的代价 + 邻居的权重。</li>
-<li><strong>第 121 行</strong>：两种情况要更新：邻居第一次被波碰到（<code>ncost == 0</code>），或者这条路比它原来记的更便宜（<code>nd &lt; ncost</code>，就是板书上的 23 → 7）。</li>
-<li><strong>第 122 行</strong>：写回新代价，权重不变，重新拼成一个数。</li>
-<li><strong>第 123 行</strong>：这一轮有改动，还得再扫一轮。</li>
+<li><strong>第 113～119 行</strong>：看 8 个邻居，跳过出界的和障碍。</li>
+<li><strong>第 120 行</strong>：邻居自己的权重。</li>
+<li><strong>第 121 行</strong>：邻居目前记着的代价（0 表示还没到过）。</li>
+<li><strong>第 122 行</strong>：如果从邻居先走到我这格、再从我这里走到终点，一共要花：我的代价 + 邻居的权重。</li>
+<li><strong>第 123 行</strong>：两种情况要更新：邻居第一次被波碰到（<code>ncost == 0</code>），或者这条路比它原来记的更便宜（<code>nd &lt; ncost</code>，就是板书上的 23 → 7）。</li>
+<li><strong>第 124 行</strong>：写回新代价，权重不变，重新拼成一个数。</li>
+<li><strong>第 125 行</strong>：这一轮有改动，还得再扫一轮。</li>
 </ul>
-<p>终点会不会被改？不会：经过别的格子再回到终点，代价一定比终点自己的权重大，第 121 行的条件不成立。</p>
-<h3>第 130～156 行：找路</h3>
-<pre><code class="language-c">130      found = 0;
-131      if (cost_of(a[sr][sc]) &gt; 0)
-132          found = 1;
-133      total = cost_of(a[sr][sc]);
-134      steps = 0;
+<p>终点会不会被改？不会：经过别的格子再回到终点，代价一定比终点自己的权重大，第 123 行的条件不成立。</p>
+<h3>第 132～158 行：找路</h3>
+<pre><code class="language-c">132      found = 0;
+133      if (cost_of(a[sr][sc]) &gt; 0)
+134          found = 1;
+135      total = cost_of(a[sr][sc]);
+136      steps = 0;
 </code></pre>
 <ul>
-<li><strong>第 130～132 行</strong>：起点的代价大于 0，说明波到过起点，有路。</li>
-<li><strong>第 133 行</strong>：起点的代价就是整条路的总代价，<strong>先记下来</strong>，因为下面起点马上要变成负数。</li>
+<li><strong>第 132～134 行</strong>：起点的代价大于 0，说明波到过起点，有路。</li>
+<li><strong>第 135 行</strong>：起点的代价就是整条路的总代价，<strong>先记下来</strong>，因为下面起点马上要变成负数。</li>
 </ul>
-<pre><code class="language-c">135      if (found) {
-136          r = sr;
-137          c = sc;
-138          while (r != fr || c != fc) {
-139              target = cost_of(a[r][c]) - weight_of(a[r][c]);
-140              a[r][c] = -a[r][c];
+<pre><code class="language-c">137      if (found) {
+138          r = sr;
+139          c = sc;
+140          while (r != fr || c != fc) {
+141              target = cost_of(a[r][c]) - weight_of(a[r][c]);
+142              a[r][c] = -a[r][c];
 </code></pre>
 <ul>
-<li><strong>第 139 行</strong>：下一格应有的代价 = 我的代价 − 我的权重。道理：我的代价是“我的权重 + 下一格的代价”，倒过来减就是下一格的代价。比如我是 7、权重 1，下一格就该是 6。</li>
-<li><strong>第 140 行</strong>：当前格变负数，标记在路上。</li>
+<li><strong>第 141 行</strong>：下一格应有的代价 = 我的代价 − 我的权重。道理：我的代价是“我的权重 + 下一格的代价”，倒过来减就是下一格的代价。比如我是 7、权重 1，下一格就该是 6。</li>
+<li><strong>第 142 行</strong>：当前格变负数，标记在路上。</li>
 </ul>
-<pre><code class="language-c">141              for (k = 0; k &lt; 8; k++) {
-142                  nr = r + dr[k];
-143                  nc = c + dc[k];
-144                  if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
-145                      continue;
-146                  if (a[nr][nc] &lt; 0)
+<pre><code class="language-c">143              for (k = 0; k &lt; 8; k++) {
+144                  nr = r + dr[k];
+145                  nc = c + dc[k];
+146                  if (nr &lt; 0 || nr &gt;= 10 || nc &lt; 0 || nc &gt;= 10)
 147                      continue;
-148                  if (cost_of(a[nr][nc]) == target)
-149                      break;
-150              }
-151              r = nr;
-152              c = nc;
-153              steps++;
-154          }
-155          a[fr][fc] = -a[fr][fc];
-156      }
+148                  if (a[nr][nc] &lt; 0)
+149                      continue;
+150                  if (cost_of(a[nr][nc]) == target)
+151                      break;
+152              }
+153              r = nr;
+154              c = nc;
+155              steps++;
+156          }
+157          a[fr][fc] = -a[fr][fc];
+158      }
 </code></pre>
 <ul>
-<li><strong>第 141～150 行</strong>：找代价正好等于 <code>target</code> 的邻居。因为全是整数，“正好相等”的判断不会有误差，这就是第 1 步把小数变整数的好处。</li>
-<li><strong>第 151～153 行</strong>：走过去，步数加 1。</li>
-<li><strong>第 155 行</strong>：循环一到终点就停了，终点还没变负。这一版终点的值不是 0，所以要单独补上，打印时它才会显示成路的一部分。</li>
+<li><strong>第 143～152 行</strong>：找代价正好等于 <code>target</code> 的邻居。因为全是整数，“正好相等”的判断不会有误差，这就是第 1 步把小数变整数的好处。</li>
+<li><strong>第 153～155 行</strong>：走过去，步数加 1。</li>
+<li><strong>第 157 行</strong>：循环一到终点就停了，终点还没变负。这一版终点的值不是 0，所以要单独补上，打印时它才会显示成路的一部分。</li>
 </ul>
-<h3>第 159～201 行：打印</h3>
-<pre><code class="language-c">158      // Task 5: display, two tables (task 4+, change 2)
-159      printf(&quot;Obstacles: %d percent (%d cells)\n&quot;, pct, walls);
-160      printf(&quot;Start S: (%d, %d)   Finish F: (%d, %d)\n&quot;, sr, sc, fr, fc);
+<h3>第 161～203 行：打印</h3>
+<pre><code class="language-c">160      // Task 5: display, two tables (task 4+, change 2)
+161      printf(&quot;Obstacles: %d percent (%d cells)\n&quot;, pct, walls);
+162      printf(&quot;Start S: (%d, %d)   Finish F: (%d, %d)\n&quot;, sr, sc, fr, fc);
 
-162      printf(&quot;\nTable 1. Source weights (X = obstacle):\n&quot;);
-163      for (r = 0; r &lt; 10; r++) {
-164          for (c = 0; c &lt; 10; c++) {
-165              mark = &#39; &#39;;
-166              if (r == sr &amp;&amp; c == sc)
-167                  mark = &#39;S&#39;;
-168              else if (r == fr &amp;&amp; c == fc)
-169                  mark = &#39;F&#39;;
-170              if (a[r][c] == -1)
-171                  printf(&quot;     X%c&quot;, mark);
-172              else
-173                  printf(&quot;%6.2f%c&quot;, weight_of(a[r][c]) / 100.0, mark);
-174          }
-175          printf(&quot;\n&quot;);
-176      }
+164      printf(&quot;\nTable 1. Source weights (X = obstacle):\n&quot;);
+165      for (r = 0; r &lt; 10; r++) {
+166          for (c = 0; c &lt; 10; c++) {
+167              mark = &#39; &#39;;
+168              if (r == sr &amp;&amp; c == sc)
+169                  mark = &#39;S&#39;;
+170              else if (r == fr &amp;&amp; c == fc)
+171                  mark = &#39;F&#39;;
+172              if (a[r][c] == -1)
+173                  printf(&quot;     X%c&quot;, mark);
+174              else
+175                  printf(&quot;%6.2f%c&quot;, weight_of(a[r][c]) / 100.0, mark);
+176          }
+177          printf(&quot;\n&quot;);
+178      }
 </code></pre>
 <ul>
-<li><strong>第 158～169 行</strong>：同第四章第 174～185 行：打印障碍比例、起点终点，再两层循环决定每格的标记。</li>
-<li><strong>第 170～171 行</strong>：障碍：5 个空格 + <code>X</code> = 6 个字符，和 <code>%6.2f</code> 一样宽。</li>
-<li><strong>第 173 行</strong>：权重 379 除以 <code>100.0</code>（注意是小数 <code>100.0</code>，不是整数 <code>100</code>）得 3.79。写成 <code>/ 100</code> 会变成整数除法，得 3，小数就没了。</li>
+<li><strong>第 160～171 行</strong>：同第四章第 176～187 行：打印障碍比例、起点终点，再两层循环决定每格的标记。</li>
+<li><strong>第 172～173 行</strong>：障碍：5 个空格 + <code>X</code> = 6 个字符，和 <code>%6.2f</code> 一样宽。</li>
+<li><strong>第 175 行</strong>：权重 379 除以 <code>100.0</code>（注意是小数 <code>100.0</code>，不是整数 <code>100</code>）得 3.79。写成 <code>/ 100</code> 会变成整数除法，得 3，小数就没了。</li>
 </ul>
-<p>表 2（第 178～196 行）：</p>
-<pre><code class="language-c">178      printf(&quot;\nTable 2. Computed path (negative = path, - = not reached):\n&quot;);
-179      for (r = 0; r &lt; 10; r++) {
-180          for (c = 0; c &lt; 10; c++) {
-181              mark = &#39; &#39;;
-182              if (r == sr &amp;&amp; c == sc)
-183                  mark = &#39;S&#39;;
-184              else if (r == fr &amp;&amp; c == fc)
-185                  mark = &#39;F&#39;;
-186              if (a[r][c] == -1)
-187                  printf(&quot;     X%c&quot;, mark);
-188              else if (a[r][c] &lt; 0)
-189                  printf(&quot;%6.2f%c&quot;, -cost_of(a[r][c]) / 100.0, mark);
-190              else if (cost_of(a[r][c]) == 0)
-191                  printf(&quot;     -%c&quot;, mark);
-192              else
-193                  printf(&quot;%6.2f%c&quot;, cost_of(a[r][c]) / 100.0, mark);
-194          }
-195          printf(&quot;\n&quot;);
-196      }
+<p>表 2（第 180～198 行）：</p>
+<pre><code class="language-c">180      printf(&quot;\nTable 2. Computed path (negative = path, - = not reached):\n&quot;);
+181      for (r = 0; r &lt; 10; r++) {
+182          for (c = 0; c &lt; 10; c++) {
+183              mark = &#39; &#39;;
+184              if (r == sr &amp;&amp; c == sc)
+185                  mark = &#39;S&#39;;
+186              else if (r == fr &amp;&amp; c == fc)
+187                  mark = &#39;F&#39;;
+188              if (a[r][c] == -1)
+189                  printf(&quot;     X%c&quot;, mark);
+190              else if (a[r][c] &lt; 0)
+191                  printf(&quot;%6.2f%c&quot;, -cost_of(a[r][c]) / 100.0, mark);
+192              else if (cost_of(a[r][c]) == 0)
+193                  printf(&quot;     -%c&quot;, mark);
+194              else
+195                  printf(&quot;%6.2f%c&quot;, cost_of(a[r][c]) / 100.0, mark);
+196          }
+197          printf(&quot;\n&quot;);
+198      }
 </code></pre>
 <ul>
-<li><strong>第 186～187 行</strong>：障碍。</li>
-<li><strong>第 188～189 行</strong>：路上的格子：<code>cost_of</code> 取出的代价是正的，前面加负号再打印，路线显示为负数，和第四章一样好认。</li>
-<li><strong>第 190～191 行</strong>：波没到的格子打印 <code>-</code>。</li>
-<li><strong>第 192～193 行</strong>：其他格子打印代价。</li>
+<li><strong>第 188～189 行</strong>：障碍。</li>
+<li><strong>第 190～191 行</strong>：路上的格子：<code>cost_of</code> 取出的代价是正的，前面加负号再打印，路线显示为负数，和第四章一样好认。</li>
+<li><strong>第 192～193 行</strong>：波没到的格子打印 <code>-</code>。</li>
+<li><strong>第 194～195 行</strong>：其他格子打印代价。</li>
 </ul>
-<pre><code class="language-c">198      if (found)
-199          printf(&quot;\nPath cost: %.2f, steps: %d\n&quot;, total / 100.0, steps);
-200      else
-201          printf(&quot;\nNo path from S to F\n&quot;);
-202      return 0;
-203  }
+<pre><code class="language-c">200      if (found)
+201          printf(&quot;\nPath cost: %.2f, steps: %d\n&quot;, total / 100.0, steps);
+202      else
+203          printf(&quot;\nNo path from S to F\n&quot;);
+204      return 0;
+205  }
 </code></pre>
 <ul>
-<li><strong>第 198～201 行</strong>：打印总代价（第 133 行记下的）和步数。</li>
+<li><strong>第 200～203 行</strong>：打印总代价（第 135 行记下的）和步数。</li>
 </ul>
 <h3>一次真实运行（只列表 2）</h3>
 <pre><code>Start S: (4, 0)   Finish F: (9, 8)
@@ -1465,7 +1474,7 @@ Path cost: 23.60, steps: 8
 <li>小数乘 100 变整数，再用 <code>代价 × 1000 + 权重</code> 把两个数拼进一个格子，用 <code>/</code> 和 <code>%</code> 拆开。</li>
 <li>找路：下一格代价 = 我的代价 − 我的权重，整数比较，没有误差。</li>
 </ul>
-<h2 id="section-6">六、二叉搜索树 binary_tree.c</h2>
+<h2 id="section-6">六、二叉搜索树 tree.c</h2>
 <h3>题目（老师的板书）</h3>
 <table>
 <thead>
@@ -1532,216 +1541,213 @@ Path cost: 23.60, steps: 8
 <p>处理树最常见的写法是递归（“打印树 = 打印左子树 + 打印自己 + 打印右子树”），老师不许用。不用递归，通常要用数组模拟一个“栈”来记住回去的路，老师也不许。</p>
 <p><strong>解决办法：每个结点多存一根指向父结点的指针 <code>parent</code>。</strong> 往下走用 <code>left</code> / <code>right</code>，往回走用 <code>parent</code>，全程只用 <code>while</code> 循环就能在树里自由走动。</p>
 <p><strong>怎么平衡：</strong> 每个结点再多存一个 <code>count</code>，表示“以我为根的子树一共有几个结点”。平衡某个结点时，比较左右两边的 <code>count</code>，哪边多了，就从多的那边挑一个数挪到少的那边。</p>
-<h3>第 1～14 行：说明和头文件</h3>
-<ul>
-<li><strong>第 1～10 行</strong>：<code>/* ... */</code> 包起来的大段注释，写了程序做什么、不用递归和数组、方法来自教材第十五章。</li>
-</ul>
-<pre><code class="language-c">12  #include &lt;stdio.h&gt;
-13  #include &lt;stdlib.h&gt;
-14  #include &lt;time.h&gt;
+<h3>第 2～4 行：头文件</h3>
+<pre><code class="language-c">2  #include &lt;stdio.h&gt;
+3  #include &lt;stdlib.h&gt;
+4  #include &lt;time.h&gt;
 </code></pre>
 <ul>
-<li><strong>第 12 行</strong>：<code>stdio.h</code>，<code>printf</code>。</li>
-<li><strong>第 13 行</strong>：<code>stdlib.h</code>，<code>malloc</code>、<code>free</code>、<code>rand</code>、<code>srand</code>。</li>
-<li><strong>第 14 行</strong>：<code>time.h</code>，<code>time</code>。</li>
+<li><strong>第 2 行</strong>：<code>stdio.h</code>，<code>printf</code>。</li>
+<li><strong>第 3 行</strong>：<code>stdlib.h</code>，<code>malloc</code>、<code>free</code>、<code>rand</code>、<code>srand</code>。</li>
+<li><strong>第 4 行</strong>：<code>time.h</code>，<code>time</code>。</li>
 </ul>
-<h3>第 17～23 行：结点 <code>struct TNode</code></h3>
-<pre><code class="language-c">17  struct TNode {
-18      int key;
-19      int count;
-20      struct TNode *left;
-21      struct TNode *right;
-22      struct TNode *parent;
-23  };
+<h3>第 7～13 行：结点 <code>struct TNode</code></h3>
+<pre><code class="language-c"> 7  struct TNode {
+ 8      int key;
+ 9      int count;
+10      struct TNode* left;
+11      struct TNode* right;
+12      struct TNode* parent;
+13  };
 </code></pre>
 <ul>
-<li><strong>第 17 行</strong>：<code>struct</code> 把几样东西捆成一个整体，这个整体的类型叫 <code>struct TNode</code>。</li>
-<li><strong>第 18 行</strong>：<code>key</code>，结点里放的数。</li>
-<li><strong>第 19 行</strong>：<code>count</code>，以这个结点为根的子树里有几个结点，<strong>包括它自己</strong>。叶子的 <code>count</code> 是 1。</li>
-<li><strong>第 20 行</strong>：<code>left</code>，指向左孩子；没有左孩子时是 <code>NULL</code>（空指针，“哪儿也不指”）。</li>
-<li><strong>第 21 行</strong>：<code>right</code>，指向右孩子。</li>
-<li><strong>第 22 行</strong>：<code>parent</code>，指向父结点；根的 <code>parent</code> 是 <code>NULL</code>。</li>
-<li><strong>第 23 行</strong>：结构定义结束，后面的<strong>分号不能漏</strong>。</li>
+<li><strong>第 7 行</strong>：<code>struct</code> 把几样东西捆成一个整体，这个整体的类型叫 <code>struct TNode</code>。</li>
+<li><strong>第 8 行</strong>：<code>key</code>，结点里放的数。</li>
+<li><strong>第 9 行</strong>：<code>count</code>，以这个结点为根的子树里有几个结点，<strong>包括它自己</strong>。叶子的 <code>count</code> 是 1。</li>
+<li><strong>第 10 行</strong>：<code>left</code>，指向左孩子；没有左孩子时是 <code>NULL</code>（空指针，“哪儿也不指”）。</li>
+<li><strong>第 11 行</strong>：<code>right</code>，指向右孩子。</li>
+<li><strong>第 12 行</strong>：<code>parent</code>，指向父结点；根的 <code>parent</code> 是 <code>NULL</code>。</li>
+<li><strong>第 13 行</strong>：结构定义结束，后面的<strong>分号不能漏</strong>。</li>
 </ul>
 <p>结构里面可以有“指向同类结构的指针”，这叫自引用结构，链表和树都靠它。</p>
-<h3>第 25～30 行：安全地读个数 <code>cnt</code></h3>
-<pre><code class="language-c">25  int cnt(struct TNode *n)
-26  {
-27      if (n == NULL)
-28          return 0;
-29      return n-&gt;count;
-30  }
+<h3>第 15～20 行：安全地读个数 <code>cnt</code></h3>
+<pre><code class="language-c">15  int cnt(struct TNode* n)
+16  {
+17      if (n == NULL)
+18          return 0;
+19      return n-&gt;count;
+20  }
 </code></pre>
 <ul>
-<li><strong>第 27～28 行</strong>：空子树（<code>NULL</code>）有 0 个结点。如果直接写 <code>n-&gt;left-&gt;count</code>，左孩子不存在时就是在读空指针，程序会崩溃。所以统一用 <code>cnt(n-&gt;left)</code>。</li>
-<li><strong>第 29 行</strong>：<code>n-&gt;count</code> 是“<code>n</code> 指向的那个结点的 <code>count</code>”，等于 <code>(*n).count</code>。</li>
+<li><strong>第 17～18 行</strong>：空子树（<code>NULL</code>）有 0 个结点。如果直接写 <code>n-&gt;left-&gt;count</code>，左孩子不存在时就是在读空指针，程序会崩溃。所以统一用 <code>cnt(n-&gt;left)</code>。</li>
+<li><strong>第 19 行</strong>：<code>n-&gt;count</code> 是“<code>n</code> 指向的那个结点的 <code>count</code>”，等于 <code>(*n).count</code>。</li>
 </ul>
-<h3>第 32～68 行：插入 <code>tree_insert</code></h3>
-<pre><code class="language-c">32  int tree_insert(struct TNode **root, int key)
-33  {
-34      struct TNode *par = NULL;
-35      struct TNode *cur = *root;
+<h3>第 22～58 行：插入 <code>tree_insert</code></h3>
+<pre><code class="language-c">22  int tree_insert(struct TNode** root, int key)
+23  {
+24      struct TNode* par = NULL;
+25      struct TNode* cur = *root;
 </code></pre>
 <ul>
-<li><strong>第 32 行</strong>：返回 1 表示插进去了，0 表示没插（重复了）。</li>
+<li><strong>第 22 行</strong>：返回 1 表示插进去了，0 表示没插（重复了）。</li>
 <li><strong>为什么 <code>root</code> 有两个星号？</strong> 树空的时候，插入的第一个结点要成为根，函数得<strong>修改调用者的 <code>root</code> 变量本身</strong>。要改一个变量就得传它的地址；<code>root</code> 本身是 <code>struct TNode *</code> 类型，它的地址就是 <code>struct TNode **</code>。调用时写 <code>tree_insert(&amp;root, value)</code>。</li>
-<li><strong>第 34 行</strong>：<code>par</code> 记“新结点将来的父结点”，一开始不知道，设成 <code>NULL</code>。</li>
-<li><strong>第 35 行</strong>：<code>cur</code> 从根开始往下走。<code>*root</code> 是“取出调用者的 <code>root</code> 的值”，也就是根结点的地址。</li>
+<li><strong>第 24 行</strong>：<code>par</code> 记“新结点将来的父结点”，一开始不知道，设成 <code>NULL</code>。</li>
+<li><strong>第 25 行</strong>：<code>cur</code> 从根开始往下走。<code>*root</code> 是“取出调用者的 <code>root</code> 的值”，也就是根结点的地址。</li>
 </ul>
-<pre><code class="language-c">37      while (cur != NULL) {
-38          if (key == cur-&gt;key)
-39              return 0;
-40          par = cur;
-41          if (key &lt; cur-&gt;key)
-42              cur = cur-&gt;left;
-43          else
-44              cur = cur-&gt;right;
-45      }
+<pre><code class="language-c">27      while (cur != NULL) {
+28          if (key == cur-&gt;key)
+29              return 0;
+30          par = cur;
+31          if (key &lt; cur-&gt;key)
+32              cur = cur-&gt;left;
+33          else
+34              cur = cur-&gt;right;
+35      }
 </code></pre>
 <ul>
-<li><strong>第 37 行</strong>：一直往下走，走到空位置为止。</li>
-<li><strong>第 38～39 行</strong>：数已经在树里了，按题目要求忽略，返回 0。</li>
-<li><strong>第 40 行</strong>：往下走之前先记住当前结点：如果下一步就是空位，它就是新结点的父亲。</li>
-<li><strong>第 41～44 行</strong>：小往左，大往右。</li>
+<li><strong>第 27 行</strong>：一直往下走，走到空位置为止。</li>
+<li><strong>第 28～29 行</strong>：数已经在树里了，按题目要求忽略，返回 0。</li>
+<li><strong>第 30 行</strong>：往下走之前先记住当前结点：如果下一步就是空位，它就是新结点的父亲。</li>
+<li><strong>第 31～34 行</strong>：小往左，大往右。</li>
 </ul>
-<pre><code class="language-c">47      struct TNode *n = malloc(sizeof *n);
-48      if (n == NULL)
-49          return 0;
-50      n-&gt;key = key;
-51      n-&gt;count = 1;
-52      n-&gt;left = NULL;
-53      n-&gt;right = NULL;
-54      n-&gt;parent = par;
+<pre><code class="language-c">37      struct TNode* n = malloc(sizeof * n);
+38      if (n == NULL)
+39          return 0;
+40      n-&gt;key = key;
+41      n-&gt;count = 1;
+42      n-&gt;left = NULL;
+43      n-&gt;right = NULL;
+44      n-&gt;parent = par;
 </code></pre>
 <ul>
-<li><strong>第 47 行</strong>：<code>malloc</code> 向系统要一块内存，大小是一个结点那么大。<code>sizeof *n</code> 就是“<code>n</code> 指向的东西有多大”，等于 <code>sizeof(struct TNode)</code>。</li>
-<li><strong>第 48～49 行</strong>：要不到内存（极少发生）就放弃。</li>
-<li><strong>第 50～54 行</strong>：填好新结点：放数，个数是 1，没有孩子，父亲是 <code>par</code>。</li>
+<li><strong>第 37 行</strong>：<code>malloc</code> 向系统要一块内存，大小是一个结点那么大。<code>sizeof *n</code> 就是“<code>n</code> 指向的东西有多大”，等于 <code>sizeof(struct TNode)</code>。</li>
+<li><strong>第 38～39 行</strong>：要不到内存（极少发生）就放弃。</li>
+<li><strong>第 40～44 行</strong>：填好新结点：放数，个数是 1，没有孩子，父亲是 <code>par</code>。</li>
 </ul>
-<pre><code class="language-c">56      if (par == NULL)
-57          *root = n;
-58      else if (key &lt; par-&gt;key)
-59          par-&gt;left = n;
-60      else
-61          par-&gt;right = n;
+<pre><code class="language-c">46      if (par == NULL)
+47          *root = n;
+48      else if (key &lt; par-&gt;key)
+49          par-&gt;left = n;
+50      else
+51          par-&gt;right = n;
 </code></pre>
 <ul>
-<li><strong>第 56～57 行</strong>：<code>par</code> 还是 <code>NULL</code>，说明第 37 行的循环一次都没进，树原来是空的。新结点成为根：<code>*root = n</code> 改的是调用者的 <code>root</code>。</li>
-<li><strong>第 58～61 行</strong>：否则挂到父亲的左边或右边。</li>
+<li><strong>第 46～47 行</strong>：<code>par</code> 还是 <code>NULL</code>，说明第 27 行的循环一次都没进，树原来是空的。新结点成为根：<code>*root = n</code> 改的是调用者的 <code>root</code>。</li>
+<li><strong>第 48～51 行</strong>：否则挂到父亲的左边或右边。</li>
 </ul>
-<pre><code class="language-c">63      while (par != NULL) {
-64          par-&gt;count++;
-65          par = par-&gt;parent;
-66      }
-67      return 1;
-68  }
+<pre><code class="language-c">53      while (par != NULL) {
+54          par-&gt;count++;
+55          par = par-&gt;parent;
+56      }
+57      return 1;
+58  }
 </code></pre>
 <ul>
-<li><strong>第 63～66 行</strong>：新结点上面的每一个祖先，子树里都多了一个结点，<code>count</code> 都要加 1。沿着 <code>parent</code> 一路走到根，根的 <code>parent</code> 是 <code>NULL</code>，循环结束。这就是 <code>parent</code> 的第一个用处。</li>
-<li><strong>第 67 行</strong>：插入成功。</li>
+<li><strong>第 53～56 行</strong>：新结点上面的每一个祖先，子树里都多了一个结点，<code>count</code> 都要加 1。沿着 <code>parent</code> 一路走到根，根的 <code>parent</code> 是 <code>NULL</code>，循环结束。这就是 <code>parent</code> 的第一个用处。</li>
+<li><strong>第 57 行</strong>：插入成功。</li>
 </ul>
-<h3>第 71～83 行：最小和最大 <code>leftmost</code> / <code>rightmost</code></h3>
-<pre><code class="language-c">71  struct TNode *leftmost(struct TNode *n)
-72  {
-73      while (n-&gt;left != NULL)
-74          n = n-&gt;left;
-75      return n;
-76  }
+<h3>第 61～73 行：最小和最大 <code>leftmost</code> / <code>rightmost</code></h3>
+<pre><code class="language-c">61  struct TNode* leftmost(struct TNode* n)
+62  {
+63      while (n-&gt;left != NULL)
+64          n = n-&gt;left;
+65      return n;
+66  }
 </code></pre>
 <ul>
-<li><strong>第 71 行</strong>：返回值类型是 <code>struct TNode *</code>，函数交回一个结点的地址。</li>
-<li><strong>第 73～74 行</strong>：一直往左走，走到没有左孩子为止。按搜索树规矩，越往左越小，最左边那个就是子树里最小的。</li>
+<li><strong>第 61 行</strong>：返回值类型是 <code>struct TNode *</code>，函数交回一个结点的地址。</li>
+<li><strong>第 63～64 行</strong>：一直往左走，走到没有左孩子为止。按搜索树规矩，越往左越小，最左边那个就是子树里最小的。</li>
 </ul>
-<pre><code class="language-c">78  struct TNode *rightmost(struct TNode *n)
-79  {
-80      while (n-&gt;right != NULL)
-81          n = n-&gt;right;
-82      return n;
-83  }
+<pre><code class="language-c">68  struct TNode* rightmost(struct TNode* n)
+69  {
+70      while (n-&gt;right != NULL)
+71          n = n-&gt;right;
+72      return n;
+73  }
 </code></pre>
 <ul>
-<li><strong>第 78～83 行</strong>：<code>rightmost</code> 完全对称：一直往右走，得到最大的。</li>
+<li><strong>第 68～73 行</strong>：<code>rightmost</code> 完全对称：一直往右走，得到最大的。</li>
 </ul>
-<h3>第 85～92 行：下一个更小的数 <code>prev_inorder</code></h3>
+<h3>第 75～82 行：下一个更小的数 <code>prev_inorder</code></h3>
 <p>打印树和量树高都要“把每个结点访问一遍”。这个函数给出“比 <code>n</code> 小的数里最大的那个”（中序里的前一个），从最大的数开始反复调用它，就能从大到小走遍整棵树，不用递归。</p>
-<pre><code class="language-c">85  struct TNode *prev_inorder(struct TNode *n)
-86  {
-87      if (n-&gt;left != NULL)
-88          return rightmost(n-&gt;left);
-89      while (n-&gt;parent != NULL &amp;&amp; n-&gt;parent-&gt;left == n)
-90          n = n-&gt;parent;
-91      return n-&gt;parent;
-92  }
+<pre><code class="language-c">75  struct TNode* prev_inorder(struct TNode* n)
+76  {
+77      if (n-&gt;left != NULL)
+78          return rightmost(n-&gt;left);
+79      while (n-&gt;parent != NULL &amp;&amp; n-&gt;parent-&gt;left == n)
+80          n = n-&gt;parent;
+81      return n-&gt;parent;
+82  }
 </code></pre>
 <ul>
-<li><strong>第 87～88 行</strong>：<strong>情况一：有左子树。</strong> 比我小的数都在左子树里，其中最大的就是左子树的最右边。</li>
-<li><strong>第 89～90 行</strong>：<strong>情况二：没有左子树。</strong> 往上爬。只要我是父亲的<strong>左</strong>孩子，父亲比我大，不是答案，继续往上爬。</li>
-<li><strong>第 91 行</strong>：停下时，要么我是父亲的<strong>右</strong>孩子（那父亲比我小，而且是比我小的里面最大的），返回父亲；要么已经爬到根还没找到（<code>parent</code> 是 <code>NULL</code>），说明我是最小的，返回 <code>NULL</code> 表示“没有更小的了”。</li>
+<li><strong>第 77～78 行</strong>：<strong>情况一：有左子树。</strong> 比我小的数都在左子树里，其中最大的就是左子树的最右边。</li>
+<li><strong>第 79～80 行</strong>：<strong>情况二：没有左子树。</strong> 往上爬。只要我是父亲的<strong>左</strong>孩子，父亲比我大，不是答案，继续往上爬。</li>
+<li><strong>第 81 行</strong>：停下时，要么我是父亲的<strong>右</strong>孩子（那父亲比我小，而且是比我小的里面最大的），返回父亲；要么已经爬到根还没找到（<code>parent</code> 是 <code>NULL</code>），说明我是最小的，返回 <code>NULL</code> 表示“没有更小的了”。</li>
 </ul>
 <p>例子（<code>8</code> 是根，左边 <code>3</code>，<code>3</code> 的右孩子是 <code>5</code>）：<code>prev_inorder(8)</code> → 8 有左子树，返回左子树最右边的 5；<code>prev_inorder(5)</code> → 5 没有左子树，5 是 3 的右孩子，返回 3；<code>prev_inorder(3)</code> → 3 没有左子树，3 是 8 的左孩子，继续爬到 8，8 没有父亲，返回 <code>NULL</code>。从大到小正好是 8、5、3。</p>
-<h3>第 94～107 行：先序的下一个 <code>next_preorder</code></h3>
+<h3>第 84～97 行：先序的下一个 <code>next_preorder</code></h3>
 <p>平衡要<strong>从上往下</strong>做：先平衡根，再平衡它的孩子。这个函数按“自己 → 左子树 → 右子树”（先序）的顺序给出下一个结点。</p>
-<pre><code class="language-c">94  struct TNode *next_preorder(struct TNode *n)
-95  {
-96      if (n-&gt;left != NULL)
-97          return n-&gt;left;
-98      if (n-&gt;right != NULL)
-99          return n-&gt;right;
+<pre><code class="language-c">84  struct TNode* next_preorder(struct TNode* n)
+85  {
+86      if (n-&gt;left != NULL)
+87          return n-&gt;left;
+88      if (n-&gt;right != NULL)
+89          return n-&gt;right;
 </code></pre>
 <ul>
-<li><strong>第 96～97 行</strong>：有左孩子，下一个就是左孩子。</li>
-<li><strong>第 98～99 行</strong>：没有左孩子但有右孩子，下一个是右孩子。</li>
+<li><strong>第 86～87 行</strong>：有左孩子，下一个就是左孩子。</li>
+<li><strong>第 88～89 行</strong>：没有左孩子但有右孩子，下一个是右孩子。</li>
 </ul>
-<pre><code class="language-c">100      while (n-&gt;parent != NULL) {
-101          struct TNode *par = n-&gt;parent;
-102          if (par-&gt;left == n &amp;&amp; par-&gt;right != NULL)
-103              return par-&gt;right;
-104          n = par;
+<pre><code class="language-c">90      while (n-&gt;parent != NULL) {
+91          struct TNode* par = n-&gt;parent;
+92          if (par-&gt;left == n &amp;&amp; par-&gt;right != NULL)
+93              return par-&gt;right;
+94          n = par;
+95      }
+96      return NULL;
+97  }
+</code></pre>
+<ul>
+<li><strong>第 90 行</strong>：走到这里说明 <code>n</code> 是叶子，要往上爬，找一个“左边做完了、右边还没做”的祖先。</li>
+<li><strong>第 91 行</strong>：父结点。</li>
+<li><strong>第 92～93 行</strong>：如果我是从父亲的<strong>左边</strong>上来的，并且父亲有右孩子，那右孩子就是下一个。</li>
+<li><strong>第 94 行</strong>：否则（从右边上来的，或者父亲没有右孩子），这个父亲的子树已经全部做完，继续往上爬。</li>
+<li><strong>第 96 行</strong>：爬过了根，说明整棵树都走完了，返回 <code>NULL</code>。</li>
+</ul>
+<h3>第 99～121 行：深度和树高</h3>
+<pre><code class="language-c"> 99  int depth(struct TNode* n)
+100  {
+101      int d = 0;
+102      while (n-&gt;parent != NULL) {
+103          n = n-&gt;parent;
+104          d++;
 105      }
-106      return NULL;
+106      return d;
 107  }
 </code></pre>
 <ul>
-<li><strong>第 100 行</strong>：走到这里说明 <code>n</code> 是叶子，要往上爬，找一个“左边做完了、右边还没做”的祖先。</li>
-<li><strong>第 101 行</strong>：父结点。</li>
-<li><strong>第 102～103 行</strong>：如果我是从父亲的<strong>左边</strong>上来的，并且父亲有右孩子，那右孩子就是下一个。</li>
-<li><strong>第 104 行</strong>：否则（从右边上来的，或者父亲没有右孩子），这个父亲的子树已经全部做完，继续往上爬。</li>
-<li><strong>第 106 行</strong>：爬过了根，说明整棵树都走完了，返回 <code>NULL</code>。</li>
+<li><strong>第 99～107 行</strong>：沿着 <code>parent</code> 往上爬，爬一步数一次，爬到根为止。爬了几步就是第几层。</li>
 </ul>
-<h3>第 109～131 行：深度和树高</h3>
-<pre><code class="language-c">109  int depth(struct TNode *n)
+<pre><code class="language-c">109  int tree_height(struct TNode* root)
 110  {
-111      int d = 0;
-112      while (n-&gt;parent != NULL) {
-113          n = n-&gt;parent;
-114          d++;
-115      }
-116      return d;
-117  }
+111      int h = 0;
+112      if (root == NULL)
+113          return 0;
+114      struct TNode* n = rightmost(root);
+115      while (n != NULL) {
+116          if (depth(n) + 1 &gt; h)
+117              h = depth(n) + 1;
+118          n = prev_inorder(n);
+119      }
+120      return h;
+121  }
 </code></pre>
 <ul>
-<li><strong>第 109～117 行</strong>：沿着 <code>parent</code> 往上爬，爬一步数一次，爬到根为止。爬了几步就是第几层。</li>
-</ul>
-<pre><code class="language-c">119  int tree_height(struct TNode *root)
-120  {
-121      int h = 0;
-122      if (root == NULL)
-123          return 0;
-124      struct TNode *n = rightmost(root);
-125      while (n != NULL) {
-126          if (depth(n) + 1 &gt; h)
-127              h = depth(n) + 1;
-128          n = prev_inorder(n);
-129      }
-130      return h;
-131  }
-</code></pre>
-<ul>
-<li><strong>第 121 行</strong>：目前见过的最深层数。</li>
-<li><strong>第 122～123 行</strong>：空树 0 层。</li>
-<li><strong>第 124 行</strong>：从最大的数开始。</li>
-<li><strong>第 125～129 行</strong>：用 <code>prev_inorder</code> 从大到小走遍所有结点。第 <code>d</code> 层的结点说明树至少有 <code>d + 1</code> 层，取最大值。</li>
-<li><strong>第 130 行</strong>：返回树高，只在最后汇总时用。</li>
+<li><strong>第 111 行</strong>：目前见过的最深层数。</li>
+<li><strong>第 112～113 行</strong>：空树 0 层。</li>
+<li><strong>第 114 行</strong>：从最大的数开始。</li>
+<li><strong>第 115～119 行</strong>：用 <code>prev_inorder</code> 从大到小走遍所有结点。第 <code>d</code> 层的结点说明树至少有 <code>d + 1</code> 层，取最大值。</li>
+<li><strong>第 120 行</strong>：返回树高，只在最后汇总时用。</li>
 </ul>
 <h3>平衡的思路：挪支点</h3>
 <p>设结点 <code>x</code> 的右边比左边多了 2 个以上。把右子树里<strong>最小</strong>的数（<code>leftmost(x-&gt;right)</code>）记作 <code>p</code>。</p>
@@ -1752,122 +1758,123 @@ Path cost: 23.60, steps: 8
 </ul>
 <p>结果：右边少 1 个，左边多 1 个，差距缩小 2。左边重的时候完全对称：挪左子树里<strong>最大</strong>的数（<code>rightmost(x-&gt;left)</code>）。</p>
 <p>程序<strong>不新建、不删除结点</strong>，而是把 <code>p</code> 这个结点本身摘下来、换掉里面的数、再挂到另一边去。</p>
-<h3>第 134～172 行：挪一个数 <code>move_key</code></h3>
+<h3>第 124～162 行：挪一个数 <code>move_key</code></h3>
 <p>参数：<code>x</code> 是要平衡的结点，<code>p</code> 是要挪的结点（<code>x</code> 某一边的最小或最大）。函数分三步：摘、换、挂。</p>
 <p><strong>（1）摘：把 <code>p</code> 从原位置拿下来</strong></p>
-<pre><code class="language-c">134  void move_key(struct TNode *x, struct TNode *p)
-135  {
-136      struct TNode *par = p-&gt;parent;
-137      struct TNode *child = p-&gt;left;
-138      if (child == NULL)
-139          child = p-&gt;right;
+<pre><code class="language-c">124  void move_key(struct TNode* x, struct TNode* p)
+125  {
+126      struct TNode* par = p-&gt;parent;
+127      struct TNode* child = p-&gt;left;
+128      if (child == NULL)
+129          child = p-&gt;right;
 </code></pre>
 <ul>
-<li><strong>第 136 行</strong>：<code>p</code> 的父结点。</li>
-<li><strong>第 137～139 行</strong>：<code>p</code> 是最左或最右的结点，<strong>最多只有一个孩子</strong>（最左的没有左孩子，最右的没有右孩子）。先看左孩子，没有就取右孩子，两个都没有时 <code>child</code> 是 <code>NULL</code>。</li>
+<li><strong>第 126 行</strong>：<code>p</code> 的父结点。</li>
+<li><strong>第 127～129 行</strong>：<code>p</code> 是最左或最右的结点，<strong>最多只有一个孩子</strong>（最左的没有左孩子，最右的没有右孩子）。先看左孩子，没有就取右孩子，两个都没有时 <code>child</code> 是 <code>NULL</code>。</li>
 </ul>
-<pre><code class="language-c">140      if (par-&gt;left == p)
-141          par-&gt;left = child;
-142      else
-143          par-&gt;right = child;
-144      if (child != NULL)
-145          child-&gt;parent = par;
-146      for (struct TNode *q = par; q != x; q = q-&gt;parent)
-147          q-&gt;count--;
+<pre><code class="language-c">130      if (par-&gt;left == p)
+131          par-&gt;left = child;
+132      else
+133          par-&gt;right = child;
+134      if (child != NULL)
+135          child-&gt;parent = par;
+136      for (struct TNode* q = par; q != x; q = q-&gt;parent)
+137          q-&gt;count--;
 </code></pre>
 <ul>
-<li><strong>第 140～143 行</strong>：<code>p</code> 原来挂在父亲的哪一边，就让 <code>p</code> 的孩子顶到那一边。<code>p</code> 就此从树上脱开。</li>
-<li><strong>第 144～145 行</strong>：孩子要认新父亲。双向指针必须两头都改，否则往上走时会走错。</li>
-<li><strong>第 146～147 行</strong>：从 <code>par</code> 往上一直到 <code>x</code>（不含 <code>x</code>），这些结点的子树都少了一个结点，<code>count</code> 减 1。<code>x</code> 自己不减，因为 <code>p</code> 最后还会挂回 <code>x</code> 的子树里，<code>x</code> 的总数不变。如果 <code>par</code> 就是 <code>x</code>，循环一次都不执行。</li>
+<li><strong>第 130～133 行</strong>：<code>p</code> 原来挂在父亲的哪一边，就让 <code>p</code> 的孩子顶到那一边。<code>p</code> 就此从树上脱开。</li>
+<li><strong>第 134～135 行</strong>：孩子要认新父亲。双向指针必须两头都改，否则往上走时会走错。</li>
+<li><strong>第 136～137 行</strong>：从 <code>par</code> 往上一直到 <code>x</code>（不含 <code>x</code>），这些结点的子树都少了一个结点，<code>count</code> 减 1。<code>x</code> 自己不减，因为 <code>p</code> 最后还会挂回 <code>x</code> 的子树里，<code>x</code> 的总数不变。如果 <code>par</code> 就是 <code>x</code>，循环一次都不执行。</li>
 </ul>
 <p><strong>（2）换：交换 <code>x</code> 和 <code>p</code> 的数</strong></p>
-<pre><code class="language-c">149      int old = x-&gt;key;
-150      x-&gt;key = p-&gt;key;
-151      p-&gt;key = old;
+<pre><code class="language-c">139      int old = x-&gt;key;
+140      x-&gt;key = p-&gt;key;
+141      p-&gt;key = old;
 </code></pre>
 <ul>
-<li><strong>第 149～151 行</strong>：经典的“借一个临时变量交换两个数”。之后 <code>x</code> 里是 <code>p</code> 原来的数，<code>p</code> 这个结点里装着 <code>x</code> 原来的数 <code>old</code>。</li>
+<li><strong>第 139～141 行</strong>：经典的“借一个临时变量交换两个数”。之后 <code>x</code> 里是 <code>p</code> 原来的数，<code>p</code> 这个结点里装着 <code>x</code> 原来的数 <code>old</code>。</li>
 </ul>
 <p><strong>（3）挂：把 <code>p</code> 当新叶子插回去</strong></p>
-<pre><code class="language-c">153      p-&gt;left = NULL;
-154      p-&gt;right = NULL;
-155      p-&gt;count = 1;
-156      struct TNode *cur = x;
-157      struct TNode *last = x;
-158      while (cur != NULL) {
-159          last = cur;
-160          if (old &lt; cur-&gt;key)
-161              cur = cur-&gt;left;
-162          else
-163              cur = cur-&gt;right;
-164      }
+<pre><code class="language-c">143      p-&gt;left = NULL;
+144      p-&gt;right = NULL;
+145      p-&gt;count = 1;
+146      struct TNode* cur = x;
+147      struct TNode* last = x;
+148      while (cur != NULL) {
+149          last = cur;
+150          if (old &lt; cur-&gt;key)
+151              cur = cur-&gt;left;
+152          else
+153              cur = cur-&gt;right;
+154      }
 </code></pre>
 <ul>
-<li><strong>第 153～155 行</strong>：<code>p</code> 要当叶子，清掉孩子，个数是 1。它原来的孩子已经在第 140～143 行交给了它的父亲。</li>
-<li><strong>第 156～164 行</strong>：从 <code>x</code> 出发，按插入的规矩（小往左、大往右）找空位，<code>last</code> 记最后经过的真实结点。和 <code>tree_insert</code> 的第 37～45 行是一个思路，只是起点是 <code>x</code> 而不是根。因为 <code>old</code> 的大小正好落在 <code>x</code> 的新数和另一边之间，它一定会走进“轻”的那一边，落在那边的最右（或最左）。</li>
+<li><strong>第 143～145 行</strong>：<code>p</code> 要当叶子，清掉孩子，个数是 1。它原来的孩子已经在第 130～133 行交给了它的父亲。</li>
+<li><strong>第 146～154 行</strong>：从 <code>x</code> 出发，按插入的规矩（小往左、大往右）找空位，<code>last</code> 记最后经过的真实结点。和 <code>tree_insert</code> 的第 27～35 行是一个思路，只是起点是 <code>x</code> 而不是根。因为 <code>old</code> 的大小正好落在 <code>x</code> 的新数和另一边之间，它一定会走进“轻”的那一边，落在那边的最右（或最左）。</li>
 </ul>
-<pre><code class="language-c">165      if (old &lt; last-&gt;key)
-166          last-&gt;left = p;
-167      else
-168          last-&gt;right = p;
-169      p-&gt;parent = last;
-170      for (struct TNode *q = last; q != x; q = q-&gt;parent)
-171          q-&gt;count++;
-172  }
+<pre><code class="language-c">155      if (old &lt; last-&gt;key)
+156          last-&gt;left = p;
+157      else
+158          last-&gt;right = p;
+159      p-&gt;parent = last;
+160      for (struct TNode* q = last; q != x; q = q-&gt;parent)
+161          q-&gt;count++;
+162  }
 </code></pre>
 <ul>
-<li><strong>第 165～168 行</strong>：挂到 <code>last</code> 的左边或右边。</li>
-<li><strong>第 169 行</strong>：<code>p</code> 认 <code>last</code> 当父亲。</li>
-<li><strong>第 170～171 行</strong>：从 <code>last</code> 往上到 <code>x</code>（不含），每个结点多了一个，<code>count</code> 加 1。</li>
+<li><strong>第 155～158 行</strong>：挂到 <code>last</code> 的左边或右边。</li>
+<li><strong>第 159 行</strong>：<code>p</code> 认 <code>last</code> 当父亲。</li>
+<li><strong>第 160～161 行</strong>：从 <code>last</code> 往上到 <code>x</code>（不含），每个结点多了一个，<code>count</code> 加 1。</li>
 </ul>
-<h3>第 174～192 行：平衡整棵树 <code>tree_balance</code></h3>
-<pre><code class="language-c">174  int tree_balance(struct TNode *root)
-175  {
-176      int moves = 0;
-177      struct TNode *n;
-178      for (n = root; n != NULL; n = next_preorder(n)) {
+<h3>第 164～183 行：平衡整棵树 <code>tree_balance</code></h3>
+<pre><code class="language-c">164  int tree_balance(struct TNode* root)
+165  {
+166      int moves = 0;
+167      struct TNode* n;
+168      for (n = root; n != NULL; n = next_preorder(n)) {
 </code></pre>
 <ul>
-<li><strong>第 176 行</strong>：一共挪了几次，用来打印。</li>
-<li><strong>第 178 行</strong>：<code>for</code> 的三段：从根开始；没走完就继续；每次走到先序的下一个。这样就是<strong>从上往下</strong>把每个结点平衡一遍。</li>
+<li><strong>第 166 行</strong>：一共挪了几次，用来打印。</li>
+<li><strong>第 168 行</strong>：<code>for</code> 的三段：从根开始；没走完就继续；每次走到先序的下一个。这样就是<strong>从上往下</strong>把每个结点平衡一遍。</li>
 </ul>
 <p>为什么从上往下？平衡一个结点只会改动它<strong>下面</strong>的结构，不会改变它和它上面结点的 <code>count</code>；而平衡它的孩子时，孩子子树的总个数不变，所以它自己不会被弄乱。</p>
-<pre><code class="language-c">179          if (cnt(n-&gt;left) &gt; cnt(n-&gt;right)) {
-180              while (cnt(n-&gt;left) &gt; cnt(n-&gt;right) + 1) {
-181                  move_key(n, rightmost(n-&gt;left));
-182                  moves++;
-183              }
-184          } else {
-185              while (cnt(n-&gt;right) &gt; cnt(n-&gt;left) + 1) {
-186                  move_key(n, leftmost(n-&gt;right));
-187                  moves++;
-188              }
-189          }
-190      }
-191      return moves;
-192  }
+<pre><code class="language-c">169          if (cnt(n-&gt;left) &gt; cnt(n-&gt;right)) {
+170              while (cnt(n-&gt;left) &gt; cnt(n-&gt;right) + 1) {
+171                  move_key(n, rightmost(n-&gt;left));
+172                  moves++;
+173              }
+174          }
+175          else {
+176              while (cnt(n-&gt;right) &gt; cnt(n-&gt;left) + 1) {
+177                  move_key(n, leftmost(n-&gt;right));
+178                  moves++;
+179              }
+180          }
+181      }
+182      return moves;
+183  }
 </code></pre>
 <ul>
-<li><strong>第 179 行</strong>：先判断一次：左边重，还是（否则）右边重或一样重。</li>
-<li><strong>第 180～183 行</strong>：左边重：只要左边比右边多 2 个以上，就把左边最大的数挪到右边。每挪一次差距缩小 2，差距只会从 2 变 0、从 3 变 1，<strong>不会反过来变成右边重</strong>，所以只判断一次方向就够了。</li>
-<li><strong>第 184～188 行</strong>：右边重，对称地挪右边最小的数。一样重时这个 <code>while</code> 一次都不执行。</li>
-<li><strong>第 191 行</strong>：返回挪动次数。</li>
+<li><strong>第 169 行</strong>：先判断一次：左边重，还是（否则）右边重或一样重。</li>
+<li><strong>第 170～173 行</strong>：左边重：只要左边比右边多 2 个以上，就把左边最大的数挪到右边。每挪一次差距缩小 2，差距只会从 2 变 0、从 3 变 1，<strong>不会反过来变成右边重</strong>，所以只判断一次方向就够了。</li>
+<li><strong>第 174～179 行</strong>：右边重，对称地挪右边最小的数。一样重时这个 <code>while</code> 一次都不执行。</li>
+<li><strong>第 182 行</strong>：返回挪动次数。</li>
 </ul>
-<h3>第 195～204 行：横着打印树 <code>tree_print</code></h3>
-<pre><code class="language-c">195  void tree_print(struct TNode *root)
-196  {
-197      if (root == NULL)
-198          return;
-199      struct TNode *n = rightmost(root);
-200      while (n != NULL) {
-201          printf(&quot;%*s%d\n&quot;, 4 * depth(n), &quot;&quot;, n-&gt;key);
-202          n = prev_inorder(n);
-203      }
-204  }
+<h3>第 186～195 行：横着打印树 <code>tree_print</code></h3>
+<pre><code class="language-c">186  void tree_print(struct TNode* root)
+187  {
+188      if (root == NULL)
+189          return;
+190      struct TNode* n = rightmost(root);
+191      while (n != NULL) {
+192          printf(&quot;%*s%d\n&quot;, 4 * depth(n), &quot;&quot;, n-&gt;key);
+193          n = prev_inorder(n);
+194      }
+195  }
 </code></pre>
 <ul>
-<li><strong>第 199～203 行</strong>：从最大的数开始，从大到小每行打印一个结点。</li>
-<li><strong>第 201 行</strong>：<code>%*s</code> 的宽度由参数 <code>4 * depth(n)</code> 给，打印的字符串是空串 <code>&quot;&quot;</code>，效果就是打印那么多个空格。第 0 层不缩进，第 1 层缩进 4 格，第 2 层缩进 8 格……</li>
+<li><strong>第 190～194 行</strong>：从最大的数开始，从大到小每行打印一个结点。</li>
+<li><strong>第 192 行</strong>：<code>%*s</code> 的宽度由参数 <code>4 * depth(n)</code> 给，打印的字符串是空串 <code>&quot;&quot;</code>，效果就是打印那么多个空格。第 0 层不缩进，第 1 层缩进 4 格，第 2 层缩进 8 格……</li>
 </ul>
 <p><strong>怎么看这张图？</strong> 把头向左歪 90°：最左边那一列是根，<strong>上面是右子树，下面是左子树</strong>，缩进越多层越深。</p>
 <pre><code>    866
@@ -1875,102 +1882,105 @@ Path cost: 23.60, steps: 8
     443
 </code></pre>
 <p>意思是：根 646，右孩子 866，左孩子 443。</p>
-<h3>第 206～225 行：释放内存 <code>tree_free</code></h3>
+<h3>第 197～218 行：释放内存 <code>tree_free</code></h3>
 <p><code>malloc</code> 要来的内存用完要用 <code>free</code> 还回去。不用递归，办法是<strong>反复找一片叶子，剪掉它</strong>。</p>
-<pre><code class="language-c">206  void tree_free(struct TNode **root)
-207  {
-208      struct TNode *n = *root;
-209      while (n != NULL) {
-210          if (n-&gt;left != NULL) {
-211              n = n-&gt;left;
-212          } else if (n-&gt;right != NULL) {
-213              n = n-&gt;right;
-214          } else {
+<pre><code class="language-c">197  void tree_free(struct TNode** root)
+198  {
+199      struct TNode* n = *root;
+200      while (n != NULL) {
+201          if (n-&gt;left != NULL) {
+202              n = n-&gt;left;
+203          }
+204          else if (n-&gt;right != NULL) {
+205              n = n-&gt;right;
+206          }
+207          else {
 </code></pre>
 <ul>
-<li><strong>第 206 行</strong>：两个星号，因为最后要把调用者的 <code>root</code> 设成 <code>NULL</code>。</li>
-<li><strong>第 210～213 行</strong>：有孩子就往下走，先左后右，一直走到叶子。</li>
+<li><strong>第 197 行</strong>：两个星号，因为最后要把调用者的 <code>root</code> 设成 <code>NULL</code>。</li>
+<li><strong>第 201～206 行</strong>：有孩子就往下走，先左后右，一直走到叶子。</li>
+<li><strong>第 207 行</strong>：两个孩子都没有，<code>n</code> 是叶子，进入下面的 <code>else</code>。</li>
 </ul>
-<pre><code class="language-c">215              struct TNode *par = n-&gt;parent;
-216              if (par != NULL &amp;&amp; par-&gt;left == n)
-217                  par-&gt;left = NULL;
-218              else if (par != NULL)
-219                  par-&gt;right = NULL;
-220              free(n);
-221              n = par;
-222          }
-223      }
-224      *root = NULL;
-225  }
+<pre><code class="language-c">208              struct TNode* par = n-&gt;parent;
+209              if (par != NULL &amp;&amp; par-&gt;left == n)
+210                  par-&gt;left = NULL;
+211              else if (par != NULL)
+212                  par-&gt;right = NULL;
+213              free(n);
+214              n = par;
+215          }
+216      }
+217      *root = NULL;
+218  }
 </code></pre>
 <ul>
-<li><strong>第 215 行</strong>：先记住父亲，因为 <code>n</code> 马上要被释放，释放之后就不能再读 <code>n-&gt;parent</code> 了。</li>
-<li><strong>第 216～219 行</strong>：在父亲那里把这根线剪断。不剪的话，回到父亲时它还以为有孩子，会再走下去读已经释放的内存。</li>
-<li><strong>第 220 行</strong>：释放这片叶子。</li>
-<li><strong>第 221 行</strong>：回到父亲。父亲的孩子被剪光以后它自己也成了叶子，下一圈就轮到它。根被释放后 <code>par</code> 是 <code>NULL</code>，循环结束。</li>
-<li><strong>第 224 行</strong>：树已经空了，把调用者的 <code>root</code> 设成 <code>NULL</code>，免得它还指着已经还回去的内存。</li>
+<li><strong>第 208 行</strong>：先记住父亲，因为 <code>n</code> 马上要被释放，释放之后就不能再读 <code>n-&gt;parent</code> 了。</li>
+<li><strong>第 209～212 行</strong>：在父亲那里把这根线剪断。不剪的话，回到父亲时它还以为有孩子，会再走下去读已经释放的内存。</li>
+<li><strong>第 213 行</strong>：释放这片叶子。</li>
+<li><strong>第 214 行</strong>：回到父亲。父亲的孩子被剪光以后它自己也成了叶子，下一圈就轮到它。根被释放后 <code>par</code> 是 <code>NULL</code>，循环结束。</li>
+<li><strong>第 217 行</strong>：树已经空了，把调用者的 <code>root</code> 设成 <code>NULL</code>，免得它还指着已经还回去的内存。</li>
 </ul>
-<h3>第 228～260 行：主函数</h3>
-<pre><code class="language-c">228  int main(void)
-229  {
-230      struct TNode *root = NULL;
-231      int added = 0;
-232      int moves = 0;
+<h3>第 221～253 行：主函数</h3>
+<pre><code class="language-c">221  int main(void)
+222  {
+223      struct TNode* root = NULL;
+224      int added = 0;
+225      int moves = 0;
 
-234      srand((unsigned)time(NULL));
-235      int total = 30 + rand() % 21;
+227      srand((unsigned)time(NULL));
+228      int total = 30 + rand() % 21;
 </code></pre>
 <ul>
-<li><strong>第 230 行</strong>：一开始树是空的。</li>
-<li><strong>第 231 行</strong>：真正放进树的数的个数（不算重复的）。</li>
-<li><strong>第 232 行</strong>：所有平衡加起来一共挪了几次。</li>
-<li><strong>第 234 行</strong>：随机种子。</li>
-<li><strong>第 235 行</strong>：<code>rand() % 21</code> 是 0～20，加 30 得 30～50，就是这次要生成几个数。</li>
+<li><strong>第 223 行</strong>：一开始树是空的。</li>
+<li><strong>第 224 行</strong>：真正放进树的数的个数（不算重复的）。</li>
+<li><strong>第 225 行</strong>：所有平衡加起来一共挪了几次。</li>
+<li><strong>第 227 行</strong>：随机种子。</li>
+<li><strong>第 228 行</strong>：<code>rand() % 21</code> 是 0～20，加 30 得 30～50，就是这次要生成几个数。</li>
 </ul>
-<pre><code class="language-c">237      for (int i = 0; i &lt; total; i++) {
-238          int value = rand() % 1001;
-239          if (i == 0 || i &gt;= 3)
-240              printf(&quot;\nInsert&quot;);
-241          printf(&quot;%5d&quot;, value);
-242          added += tree_insert(&amp;root, value);
+<pre><code class="language-c">230      for (int i = 0; i &lt; total; i++) {
+231          int value = rand() % 1001;
+232          if (i == 0 || i &gt;= 3)
+233              printf(&quot;\nInsert&quot;);
+234          printf(&quot;%5d&quot;, value);
+235          added += tree_insert(&amp;root, value);
 </code></pre>
 <ul>
-<li><strong>第 237 行</strong>：每圈生成一个数。</li>
-<li><strong>第 238 行</strong>：<code>rand() % 1001</code> 是 0～1000。<strong>生成一个，马上插一个，不存数组</strong>，这就是“不许用额外数组”的要求。</li>
-<li><strong>第 239～240 行</strong>：控制换行：第 1 个数（<code>i == 0</code>）开一行 <code>Insert</code>，第 2、3 个数不换行，跟在后面，所以前 3 个数在同一行；第 4 个起每个数单独一行。</li>
-<li><strong>第 241 行</strong>：打印这个数，占 5 格。</li>
-<li><strong>第 242 行</strong>：插进树。插进去返回 1，重复返回 0，加起来就是真正插进去的个数。<code>&amp;root</code> 把 <code>root</code> 的地址传进去。</li>
+<li><strong>第 230 行</strong>：每圈生成一个数。</li>
+<li><strong>第 231 行</strong>：<code>rand() % 1001</code> 是 0～1000。<strong>生成一个，马上插一个，不存数组</strong>，这就是“不许用额外数组”的要求。</li>
+<li><strong>第 232～233 行</strong>：控制换行：第 1 个数（<code>i == 0</code>）开一行 <code>Insert</code>，第 2、3 个数不换行，跟在后面，所以前 3 个数在同一行；第 4 个起每个数单独一行。</li>
+<li><strong>第 234 行</strong>：打印这个数，占 5 格。</li>
+<li><strong>第 235 行</strong>：插进树。插进去返回 1，重复返回 0，加起来就是真正插进去的个数。<code>&amp;root</code> 把 <code>root</code> 的地址传进去。</li>
 </ul>
-<pre><code class="language-c">243          if (i &gt;= 2) {
-244              printf(&quot;\n&quot;);
-245              tree_print(root);
-246              int m = tree_balance(root);
-247              moves += m;
-248              printf(&quot;Balance: %d moves\n&quot;, m);
-249              tree_print(root);
-250          }
-251      }
+<pre><code class="language-c">236          if (i &gt;= 2) {
+237              printf(&quot;\n&quot;);
+238              tree_print(root);
+239              int m = tree_balance(root);
+240              moves += m;
+241              printf(&quot;Balance: %d moves\n&quot;, m);
+242              tree_print(root);
+243          }
+244      }
 </code></pre>
 <ul>
-<li><strong>第 243 行</strong>：前 3 个数（<code>i</code> 为 0、1、2）都插完以后才开始画图，之后每插一个都画。</li>
-<li><strong>第 245 行</strong>：第一张图：插入后、平衡前。</li>
-<li><strong>第 246～248 行</strong>：平衡，累计挪动次数，打印这次挪了几次。</li>
-<li><strong>第 249 行</strong>：第二张图：平衡后。</li>
+<li><strong>第 236 行</strong>：前 3 个数（<code>i</code> 为 0、1、2）都插完以后才开始画图，之后每插一个都画。</li>
+<li><strong>第 238 行</strong>：第一张图：插入后、平衡前。</li>
+<li><strong>第 239～241 行</strong>：平衡，累计挪动次数，打印这次挪了几次。</li>
+<li><strong>第 242 行</strong>：第二张图：平衡后。</li>
 </ul>
-<pre><code class="language-c">253      printf(&quot;\n%d numbers, %d in tree, %d duplicates\n&quot;,
-254             total, added, total - added);
-255      printf(&quot;Height %d, %d moves in total\n&quot;,
-256             tree_height(root), moves);
+<pre><code class="language-c">246      printf(&quot;\n%d numbers, %d in tree, %d duplicates\n&quot;,
+247          total, added, total - added);
+248      printf(&quot;Height %d, %d moves in total\n&quot;,
+249          tree_height(root), moves);
 
-258      tree_free(&amp;root);
-259      return 0;
-260  }
+251      tree_free(&amp;root);
+252      return 0;
+253  }
 </code></pre>
 <ul>
-<li><strong>第 253～254 行</strong>：汇总：生成了几个数，进树几个，重复了几个（生成数 − 进树数）。</li>
-<li><strong>第 255～256 行</strong>：最终树高和总挪动次数。</li>
-<li><strong>第 258 行</strong>：释放所有结点。</li>
-<li><strong>第 259 行</strong>：正常结束。</li>
+<li><strong>第 246～247 行</strong>：汇总：生成了几个数，进树几个，重复了几个（生成数 − 进树数）。</li>
+<li><strong>第 248～249 行</strong>：最终树高和总挪动次数。</li>
+<li><strong>第 251 行</strong>：释放所有结点。</li>
+<li><strong>第 252 行</strong>：正常结束。</li>
 </ul>
 <h3>一次真实运行（开头几步）</h3>
 <pre><code>Insert  866  443  646
@@ -2722,7 +2732,7 @@ i=6 &#39;e&#39; 复制          out = myName
 161              n = par;
 162          }
 163      }
-164      *root = NULL;                               // the caller&#39;s tree is now empty
+164      *root = NULL;
 165  }
 </code></pre>
 <p>和第六章的 <code>tree_free</code> 同一个办法：一直往下走到叶子，在父亲那里剪断，释放，回到父亲。</p>
