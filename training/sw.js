@@ -1,5 +1,5 @@
 // 三练 PWA service worker — bump CACHE after changing any file below
-const CACHE = 'sanlian-v1';
+const CACHE = 'sanlian-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));

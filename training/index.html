@@ -144,6 +144,18 @@ table.main .e{color:var(--mute)}
 .doc td.n{font-family:var(--num);white-space:nowrap}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .set-row:last-child{border-bottom:0}
+.edrow{cursor:pointer}
+.edrow td.ed{color:var(--acc);text-align:right;width:18px}
+.sbtn:disabled{opacity:.4}
+/* edit sheet */
+.sheet{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet-box{position:relative;background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fi{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mute)}
+.fi.full{grid-column:1/-1}
+.fi input:not([type=checkbox]),.fi select,.fi textarea{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 10px;font-size:15px;color:var(--ink);outline:none;min-height:0;width:100%}
+.fi input:focus,.fi select:focus,.fi textarea:focus{border-color:var(--acc)}
 .set-row small{display:block;color:var(--mute);font-size:12px}
 .set-row select,.set-row input{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:6px 8px;font-size:14px}
 
@@ -176,6 +188,7 @@ body.timing #timer{display:flex}
   <div class="bar"><i id="tBar"></i></div>
 </div>
 <div id="toast"></div>
+<div id="sheet" class="sheet hide"></div>
 
 <nav class="tabs">
   <button data-view="today"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>训练</button>
@@ -194,10 +207,10 @@ const DAYS = {
   fri: {label: '周五', title: '传统硬拉与卧推容量', short: '硬拉'},
 };
 const ORDER = ['mon', 'wed', 'fri'];
-const PULL_TIP = '没有合适单杠时，改为单臂哑铃划船 3 组 × 每侧 10–12 次';
+const PULL_TIP = '没有合适单杠时，可在「计划」页停用引体、添加单臂哑铃划船 3 组 × 每侧 10–12 次';
 // kind: bb 杠铃(含杆) / db 哑铃(单只) / bw 自重(+附加) / none 无负重
 // prog: fixed 固定次数 / range 次数区间 / hold 本轮保持 / pullup 引体规则
-const EX = [
+const DEFAULT_EX = [
   {key: 'bench5', day: 'mon', name: '杠铃卧推', sets: 5, reps: [5, 5], start: 57.5, rest: [180, 240], rir: 2, kind: 'bb', prog: 'fixed', inc: 'bb', warm: 'press',
     tip: '保留约 2 次余力；后几组若需明显硬顶，先降至 55 kg。设好保护杆。'},
   {key: 'squat3', day: 'mon', name: '杠铃深蹲', sets: 3, reps: [8, 8], start: 60, rest: [180, 180], rir: 3, kind: 'bb', prog: 'hold', inc: 2.5, warm: 'press',
@@ -226,7 +239,6 @@ const EX = [
     tip: '选能做到 10 次、仍留 2–3 次余力的重量。'},
   {key: 'revcrunch', day: 'fri', name: '仰卧反向卷腹', sets: 2, reps: [10, 15], start: null, rest: [60, 120], rir: 2, kind: 'none', prog: 'range', tip: '动作可控，不甩腿借力。'},
 ];
-const EXMAP = Object.fromEntries(EX.map(e => [e.key, e]));
 const MAIN = [['bench5', '周一卧推'], ['squat4', '周三深蹲'], ['dl', '周五硬拉'], ['bench8', '周五卧推']];
 const PULLS = ['pull_mon', 'pull_fri'];
 
@@ -242,7 +254,8 @@ const WD = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'
 const md = s => s.slice(5).replace('-', '/');
 const r2 = x => Math.round(x * 100) / 100;
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const exOfDay = day => EX.filter(e => e.day === day);
+// active exercises of a day; with a session, also retired ones that session actually recorded
+const exOfDay = (day, s) => EX.filter(e => e.day === day && (!e.off || (s && doneSets(s.ex[e.key]).length)));
 const repsTxt = e => (e.side ? '每侧' : '') + (e.reps[0] === e.reps[1] ? e.reps[0] : `${e.reps[0]}–${e.reps[1]}`);
 const restTxt = e => { const [a, b] = e.rest.map(x => x / 60); return a === b ? `${a} 分钟` : `${a}–${b} 分钟`; };
 const zeroIsBW = e => e.kind === 'bw' || e.start === 0;
@@ -272,6 +285,40 @@ const doneSets = ent => ent ? ent.sets.filter(x => x.done) : [];
 const anyDone = s => !!s && Object.values(s.ex).some(en => en.sets.some(x => x.done));
 const sortKey = s => s.date + '|' + String(s.finishedAt || 0).padStart(15, '0');
 const doneSessions = () => S.sessions.filter(s => s.done).sort((a, b) => sortKey(a) < sortKey(b) ? -1 : 1);
+/* ---------- editable plan ---------- */
+// S.plan = null → default plan; otherwise the user's edited copy of DEFAULT_EX (same keys keep their history)
+const clone = o => JSON.parse(JSON.stringify(o));
+let EX = [], EXMAP = {};
+function norm(e) {
+  if (e.hold == null) e.hold = e.prog === 'hold';
+  if (e.inc == null) e.inc = e.kind === 'bb' ? 'bb' : 'db';
+  if (e.kind !== 'bb') delete e.warm;
+  e.prog = e.hold ? 'hold' : e.kind === 'bw' && PULLS.includes(e.key) ? 'pullup' : e.kind !== 'none' && e.reps[0] === e.reps[1] ? 'fixed' : 'range';
+  e.tip = e.tip || '';
+  return e;
+}
+function applyPlan() { EX = (S.plan || DEFAULT_EX).map(e => norm(clone(e))); EXMAP = Object.fromEntries(EX.map(e => [e.key, e])); }
+const mainCols = () => MAIN.filter(m => EXMAP[m[0]]);
+// deload = week 5, an early-deload week chosen for this round, or a session ticked as deload by hand
+const isDL = s => s.week === 5 || !!s.deload;
+const earlyDL = date => { const c = S.cycles.find(x => x.n === cycle().n); return !!(c && c.earlyDeload && c.earlyDeload === iso(mondayOf(date))); };
+// exercises in this round whose last two (non-deload) sessions both missed the target
+function struggling(date) {
+  const c = cycle(), probe = {id: 'probe', date, cycle: c.n, week: 1, done: false, ex: {}};
+  const out = [];
+  for (const e of EX) {
+    if (e.off || e.kind === 'none') continue;
+    const H = history(e.key, probe).filter(h => h.s.cycle === c.n);
+    if (H.length >= 2 && !okEnt(e, H[0].ent, e.reps[0]) && !okEnt(e, H[1].ent, e.reps[0])) out.push({e, id: H[0].s.id});
+  }
+  return out;
+}
+function refreshDraft() {
+  const d = S.draft; if (!d) return;
+  for (const k of Object.keys(d.ex)) { const e = EXMAP[k]; if ((!e || e.off || e.day !== d.day) && !doneSets(d.ex[k]).length) delete d.ex[k]; }
+  rebuildUntouched(d);
+}
+applyPlan();
 function topW(ent) { const d = doneSets(ent).filter(x => x.w != null && x.w !== ''); if (!d.length) return null; return d.reduce((m, x) => Math.max(m, +x.w || 0), 0); }
 
 /* ---------- progression rules ---------- */
@@ -279,7 +326,7 @@ function topW(ent) { const d = doneSets(ent).filter(x => x.w != null && x.w !== 
 function history(keys, s) {
   keys = [].concat(keys);
   const me = sortKey(s.done ? s : {date: s.date, finishedAt: 9e14});
-  return doneSessions().filter(x => x.id !== s.id && x.week !== 5 && sortKey(x) < me && keys.some(k => doneSets(x.ex[k]).length))
+  return doneSessions().filter(x => x.id !== s.id && !isDL(x) && sortKey(x) < me && keys.some(k => doneSets(x.ex[k]).length))
     .reverse().map(x => ({s: x, ent: keys.map(k => x.ex[k]).find(en => doneSets(en).length)}));
 }
 // all planned sets done, each ≥ target reps, last-set RIR at least the target
@@ -290,7 +337,7 @@ function suggest(e, s) {
   const H = history(e.key, s), st = incOf(e), [lo, hi] = e.reps;
   const out = {w: e.kind === 'none' ? null : e.start, r: lo, sets: e.sets, text: '', tone: 'new'};
   const last = H[0], lw = last ? topW(last.ent) : null;
-  if (s.week === 5) {
+  if (isDL(s)) {
     out.sets = Math.ceil(e.sets / 2); out.tone = 'dl';
     if (e.kind === 'none' || (e.kind === 'bw' && !lw)) {
       out.w = e.kind === 'none' ? null : 0; out.r = Math.max(4, lo - 3);
@@ -321,7 +368,7 @@ function suggest(e, s) {
   const failTwice = target => !okEnt(e, ent, target) && prev && topW(prev.ent) === lw && !okEnt(e, prev.ent, target);
   out.w = e.kind === 'none' ? null : lw;
   out.tone = 'hold';
-  if (e.prog === 'hold') { out.text = e.tip.split('，')[0]; return out; }
+  if (e.prog === 'hold') { out.text = `本轮保持 ${fmtW(lw, e)}，不加重`; return out; }
   if (e.prog === 'pullup') {
     const P = history(PULLS, s).slice(0, 2);
     const both = P.length === 2 && P.every(h => topW(h.ent) === lw && h.ent.sets.length >= 3 && h.ent.sets.every(x => x.done && +x.r >= 10) && (h.ent.rir == null || h.ent.rir >= e.rir));
@@ -355,7 +402,7 @@ function rebuildUntouched(s) {
 }
 function newSession(day, date) {
   const c = cycle();
-  const s = {id: uid(), date, day, cycle: c.n, week: clampW(weekOf(date, c)), done: false, note: '', ex: {}};
+  const s = {id: uid(), date, day, cycle: c.n, week: clampW(weekOf(date, c)), deload: earlyDL(date), done: false, note: '', ex: {}};
   rebuildUntouched(s);
   return s;
 }
@@ -382,7 +429,7 @@ function entSummary(ent, e) {
 const sessTitle = s => `${DAYS[s.day].label} ${DAYS[s.day].title}`;
 function sessStats(s) {
   let done = 0, total = 0, vol = 0;
-  for (const e of exOfDay(s.day)) {
+  for (const e of exOfDay(s.day, s)) {
     const en = s.ex[e.key]; if (!en) continue;
     total += en.sets.length;
     for (const x of en.sets) if (x.done) { done++; if (e.kind === 'bb') vol += (+x.w || 0) * (+x.r || 0); else if (e.kind === 'db') vol += 2 * (+x.w || 0) * (+x.r || 0) * (e.side ? 2 : 1); }
@@ -408,7 +455,7 @@ function renderToday() {
   const editing = !!editId;
   const wNow = weekOf(t, c);
   let h = '';
-  h += `<div class="eyebrow"><span>第 ${s.cycle} 轮 · 第 ${s.week} 周${s.week === 5 ? '（减载）' : s.week === 1 && s.cycle === 1 ? '（校准）' : ''}</span><span>${md(s.date)} ${WD[parseD(s.date).getDay()]}</span></div>`;
+  h += `<div class="eyebrow"><span>第 ${s.cycle} 轮 · 第 ${s.week} 周${isDL(s) ? '（减载）' : s.week === 1 && s.cycle === 1 ? '（校准）' : ''}</span><span>${md(s.date)} ${WD[parseD(s.date).getDay()]}</span></div>`;
   h += `<h1>${DAYS[s.day].label}<small>${DAYS[s.day].title}</small></h1>`;
   if (!editing) {
     h += `<div class="cycle">${[1, 2, 3, 4, 5].map(w => `<div class="wk${w === clampW(wNow) ? ' now' : ''}${w === 5 ? ' dl' : ''}">${w === 5 ? '减载' : '第' + w + '周'}<div class="dots">${ORDER.map(d => `<i class="${doneIn(c.n, w, d) ? 'f' : ''}"></i>`).join('')}</div></div>`).join('')}</div>`;
@@ -417,7 +464,13 @@ function renderToday() {
       const st = sessStats(x);
       h += `<div class="banner ok"><span>✓ 今天的${sessTitle(x)}已完成：${st.done}/${st.total} 组</span><span class="btns"><button class="sbtn" data-act="open" data-id="${x.id}">查看</button></span></div>`;
     }
-    if (wNow > 5) h += `<div class="banner acc"><span>第 ${c.n} 轮的减载周已过，可以开始第 ${c.n + 1} 轮了。</span><span class="btns"><button class="sbtn p" data-act="newcycle">开始新一轮</button></span></div>`;
+    const dlOver = c.earlyDeload && mondayOf(t) > parseD(c.earlyDeload);
+    if (wNow > 5 || dlOver) h += `<div class="banner acc"><span>第 ${c.n} 轮的${dlOver ? '提前' : ''}减载周已过，可以开始第 ${c.n + 1} 轮了。</span><span class="btns"><button class="sbtn p" data-act="newcycle">开始新一轮</button></span></div>`;
+    else if (c.earlyDeload) h += `<div class="banner warn"><span>本周提前减载：组数减半、重量降约 12%。下周开始新一轮。</span><span class="btns"><button class="sbtn" data-act="canceldl">取消</button></span></div>`;
+    else if (wNow <= 4) {
+      const st = struggling(t), sig = st.map(x => x.id + x.e.key).join(',');
+      if (st.length >= 2 && S.dlDismiss !== sig) h += `<div class="banner warn" style="display:block"><b>建议提前减载</b><br>${st.map(x => `${esc(x.e.name)}（${DAYS[x.e.day].label}）`).join('、')} 都连续两次没完成目标。计划规定：多个动作同时连续退步，或疲劳影响下一次训练，就提前减载，然后开始新一轮。<div class="btns" style="margin-top:8px"><button class="sbtn p" data-act="earlydl">本周提前减载</button><button class="sbtn" data-act="dlno" data-sig="${esc(sig)}">先不，继续练</button></div></div>`;
+    }
     else if (wNow < 1) h += `<div class="banner warn"><span>本轮开始日期在 ${md(c.start)}，还没到。可在「计划 → 设置」里修改。</span></div>`;
     const wd = parseD(t).getDay();
     if (![1, 3, 5].includes(wd) && !anyDone(s)) h += `<div class="banner"><span>今天${WD[wd]}按计划休息或轻松步行。下面是下一次训练，补练也可以直接开始。</span></div>`;
@@ -426,10 +479,11 @@ function renderToday() {
   } else {
     h += `<div class="banner acc"><span>正在编辑已保存的记录，改动会自动保存。</span><span class="btns"><button class="sbtn" data-act="close">完成</button></span></div>`;
   }
-  h += `<div class="meta"><label>日期 <input type="date" data-act="date" value="${s.date}"></label><label>周次 <select data-act="week">${[1, 2, 3, 4, 5].map(w => `<option value="${w}"${w === s.week ? ' selected' : ''}>第${w}周${w === 5 ? ' 减载' : ''}</option>`).join('')}</select></label></div>`;
-  if (s.week === 5) h += `<div class="banner warn"><span>减载周：组数约减半，重量比第 4 周降 10–15%，自重动作减少次数并保持至少 4 次余力。</span></div>`;
+  h += `<div class="meta"><label>日期 <input type="date" data-act="date" value="${s.date}"></label><label>周次 <select data-act="week">${[1, 2, 3, 4, 5].map(w => `<option value="${w}"${w === s.week ? ' selected' : ''}>第${w}周${w === 5 ? ' 减载' : ''}</option>`).join('')}</select></label><label><input type="checkbox" data-act="dl"${isDL(s) ? ' checked' : ''}${s.week === 5 ? ' disabled' : ''}> 减载</label></div>`;
+  if (isDL(s) && (editId || !cycle().earlyDeload)) h += `<div class="banner warn"><span>减载周：组数约减半，重量比第 4 周降 10–15%，自重动作减少次数并保持至少 4 次余力。</span></div>`;
 
-  exOfDay(s.day).forEach((e, i) => {
+  // a saved session shows only what it recorded; plan changes made later don't add cards to it
+  exOfDay(s.day, s).filter(e => !s.done || s.ex[e.key]).forEach((e, i) => {
     const en = s.ex[e.key] || (s.ex[e.key] = fresh(e, s));
     const g = suggest(e, s), H = history(e.key, s);
     const all = en.sets.length && en.sets.every(x => x.done);
@@ -450,7 +504,7 @@ function renderToday() {
       h += `<button class="chk" data-act="tick" data-k="${e.key}" data-i="${j}" aria-label="完成第${j + 1}组">✓</button></div>`;
     });
     h += `</div><div class="ex-f"><span class="lab">最后一组余力</span>${[0, 1, 2, 3, 4, 5].map(v => `<button class="rir${en.rir === v ? ' on' : ''}${v === e.rir ? ' t' : ''}" data-act="rir" data-k="${e.key}" data-v="${v}">${v === 5 ? '5+' : v}</button>`).join('')}<span class="sp"></span><button class="mini" data-act="delset" data-k="${e.key}">−组</button><button class="mini" data-act="addset" data-k="${e.key}">+组</button></div>`;
-    h += `<p class="tip">${esc(e.tip)}</p></section>`;
+    h += `${e.tip ? `<p class="tip">${esc(e.tip)}</p>` : ''}</section>`;
   });
   h += `<h2>备注</h2><textarea data-act="note" placeholder="状态、睡眠、哪里不舒服、器械情况……">${esc(s.note)}</textarea>`;
   if (editing) h += `<button class="btn ghost" data-act="close">完成编辑</button><button class="btn danger" data-act="delsess">删除这条记录</button>`;
@@ -468,17 +522,17 @@ function cell(s, key) {
   const e = EXMAP[key], en = s && s.ex[key];
   if (!en || !doneSets(en).length) return null;
   const d = doneSets(en);
-  return `<span class="w">${fmtW(+d[0].w || 0, e)}</span><br><span class="e">${d.map(x => x.r).join('、')}${en.rir != null ? ' / 余力' + en.rir : ''}</span>`;
+  return `<span class="w">${fmtW(+d[0].w || 0, e)}</span><br><span class="e">${d.map(x => x.r).join('、')}${en.rir != null ? ' / 余力' + en.rir : ''}${isDL(s) && s.week !== 5 ? ' · 减载' : ''}</span>`;
 }
 function renderLog() {
   const ss = doneSessions().reverse();
   const cn = logCycle ?? cycle().n;
   let h = `<h1>训练记录</h1>`;
   if (S.cycles.length > 1) h += `<div class="chips">${S.cycles.map(c => `<button class="chip${c.n === cn ? ' on' : ''}" data-act="logcycle" data-n="${c.n}">第 ${c.n} 轮</button>`).join('')}</div>`;
-  h += `<h2>第 ${cn} 轮 · 五周主项记录</h2><div class="tblwrap"><table class="main"><tr><th>周次</th>${MAIN.map(m => `<th>${m[1]}</th>`).join('')}</tr>`;
+  h += `<h2>第 ${cn} 轮 · 五周主项记录</h2><div class="tblwrap"><table class="main"><tr><th>周次</th>${mainCols().map(m => `<th>${m[1]}</th>`).join('')}</tr>`;
   for (let w = 1; w <= 5; w++) {
     h += `<tr><td>${w === 5 ? '第5周<br>减载' : '第' + w + '周'}</td>`;
-    for (const [k] of MAIN) {
+    for (const [k] of mainCols()) {
       const s = ss.find(x => x.cycle === cn && x.week === w && x.ex[k] && doneSets(x.ex[k]).length);
       h += `<td>${cell(s, k) || '<span class="e">' + (w === 5 ? '减载' : '—') + '</span>'}</td>`;
     }
@@ -489,7 +543,7 @@ function renderLog() {
   if (!ss.length) h += `<div class="empty">还没有记录。完成第一次训练后会出现在这里。</div>`;
   for (const s of ss) {
     const st = sessStats(s);
-    const mains = exOfDay(s.day).filter(e => e.warm).map(e => { const t = topW(s.ex[e.key]); return t ? `${e.name.replace('杠铃', '').replace('传统', '')} ${r2(t)}` : ''; }).filter(Boolean).join(' · ');
+    const mains = exOfDay(s.day, s).filter(e => e.warm).map(e => { const t = topW(s.ex[e.key]); return t ? `${e.name.replace('杠铃', '').replace('传统', '')} ${r2(t)}` : ''; }).filter(Boolean).join(' · ');
     h += `<button class="sess" data-act="open" data-id="${s.id}"><div class="t">${sessTitle(s)}<span>${md(s.date)} ${WD[parseD(s.date).getDay()]}</span></div><div class="d">第 ${s.cycle} 轮第 ${s.week} 周 · ${st.done}/${st.total} 组${st.vol ? ' · 容量 ' + st.vol.toLocaleString() + ' kg' : ''}${mains ? '<br>' + esc(mains) : ''}${s.note ? '<br>📝 ' + esc(s.note.slice(0, 60)) : ''}</div></button>`;
   }
   return h;
@@ -502,7 +556,7 @@ function series(key) {
     const d = doneSets(s.ex[key]);
     const w = topW(s.ex[key]);
     const e1 = Math.max(...d.map(x => (+x.w || 0) * (1 + (+x.r || 0) / 30)));
-    return {date: s.date, w, e1: r2(e1), reps: d.reduce((a, x) => a + (+x.r || 0), 0), dl: s.week === 5};
+    return {date: s.date, w, e1: r2(e1), reps: d.reduce((a, x) => a + (+x.r || 0), 0), dl: isDL(s)};
   });
 }
 function chartSVG(pts, useReps) {
@@ -527,7 +581,7 @@ function chartSVG(pts, useReps) {
 function renderProg() {
   let h = `<h1>进步曲线</h1>`;
   const have = EX.filter(e => series(e.key).length);
-  const order = [...MAIN.map(m => EXMAP[m[0]]), ...EX.filter(e => !MAIN.some(m => m[0] === e.key))];
+  const order = [...mainCols().map(m => EXMAP[m[0]]), ...EX.filter(e => !MAIN.some(m => m[0] === e.key))].filter(e => !e.off || series(e.key).length);
   h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${e.name.replace('杠铃', '').replace('哑铃', '')}</button>`).join('')}</div>`;
   const e = EXMAP[progKey], pts = series(progKey);
   if (!pts.length) return h + `<div class="empty">${e.name}（${DAYS[e.day].label}）还没有记录。${have.length ? '' : '<br>完成训练后，这里会画出重量与估算 1RM 的变化。'}</div>`;
@@ -545,9 +599,12 @@ function renderProg() {
 function renderPlan() {
   const c = cycle();
   let h = `<h1>训练计划</h1><p class="line">每周三练：周一卧推重点、周三深蹲重点、周五传统硬拉与卧推容量。目标以增肌为主，同时提高卧推、深蹲和传统硬拉的做组能力；先执行四周，第五周减载。</p>`;
+  h += `<p class="line">点任意动作可以修改；${S.plan ? '<b>当前是你修改过的计划</b>' : '当前是原始计划'}。</p>`;
   for (const d of ORDER) {
-    const es = exOfDay(d);
-    h += `<div class="doc"><h3>${DAYS[d].label} ${DAYS[d].title} <span class="line">共 ${es.reduce((a, e) => a + e.sets, 0)} 个正式组</span></h3><table>${es.map(e => `<tr><td>${e.name}</td><td class="n">${e.sets}×${repsTxt(e)}</td><td class="n">${e.start == null ? '按余力' : e.start === 0 ? '自重' : e.start + ' kg'}</td><td class="n">${restTxt(e)}</td></tr>`).join('')}</table></div>`;
+    const es = exOfDay(d), off = EX.filter(e => e.day === d && e.off);
+    h += `<div class="doc"><h3>${DAYS[d].label} ${DAYS[d].title} <span class="line">共 ${es.reduce((a, e) => a + e.sets, 0)} 个正式组</span></h3><table>${es.map(e => `<tr class="edrow" data-act="editex" data-k="${e.key}"><td>${esc(e.name)}${e.hold ? ' <span class="line">保持</span>' : ''}</td><td class="n">${e.sets}×${repsTxt(e)}</td><td class="n">${e.kind === 'none' ? '—' : e.start == null ? '按余力' : e.start === 0 ? '自重' : e.start + ' kg'}</td><td class="n">${restTxt(e)}</td><td class="ed">✎</td></tr>`).join('')}</table>`;
+    if (off.length) h += `<p class="line">已停用：${off.map(e => `${esc(e.name)} <button class="sbtn" data-act="restore" data-k="${e.key}">恢复</button>`).join(' ')}</p>`;
+    h += `<button class="sbtn" data-act="addex" data-day="${d}" style="margin-top:8px">＋ 添加动作</button></div>`;
   }
   h += `<div class="doc"><h3>加重规则（App 会自动给出建议）</h3><ul>
 <li>第一周确认负荷，第 2–4 周按完成质量推进。只有<b>全部正式组完成、动作稳定、最后一组仍达到目标余力</b>，下次才加重。</li>
@@ -565,6 +622,8 @@ function renderPlan() {
 <div class="set-row"><span>本轮开始日期<small>第 ${c.n} 轮 · 周次按这一天所在周的周一起算</small></span><input type="date" data-act="cstart" value="${c.start}"></div>
 <div class="set-row"><span>杠铃最小加重<small>用于卧推、实力推、划船、罗马尼亚硬拉；深蹲和硬拉按计划固定 2.5 kg</small></span><select data-act="bbInc">${[1, 1.25, 2, 2.5, 5].map(v => `<option${v === S.settings.bbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
 <div class="set-row"><span>哑铃最小加重（单只）<small>也用于引体负重</small></span><select data-act="dbInc">${[0.5, 1, 1.25, 2, 2.5].map(v => `<option${v === S.settings.dbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+<div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
+<div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
 <div class="set-row"><span>开始新一轮<small>当前第 ${c.n} 轮，自 ${c.start} 起</small></span><button class="sbtn" data-act="newcycle">开始第 ${c.n + 1} 轮</button></div>
 <div class="set-row"><span>备份数据<small>记录只保存在本机浏览器里，换手机或清缓存前先导出</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
 <div class="set-row"><span>清空所有记录</span><button class="sbtn" data-act="wipe" style="color:var(--bad)">清空</button></div></div>
@@ -614,9 +673,10 @@ $('#app').addEventListener('change', ev => {
   }
   if (a === 'date' && s && el.value) {
     s.date = el.value;
-    if (!editId) { s.week = clampW(weekOf(s.date, S.cycles.find(c => c.n === s.cycle) || cycle())); rebuildUntouched(s); }
+    if (!editId) { s.week = clampW(weekOf(s.date, S.cycles.find(c => c.n === s.cycle) || cycle())); s.deload = earlyDL(s.date); rebuildUntouched(s); }
     save(); render();
-  } else if (a === 'week' && s) { s.week = +el.value; if (!editId) rebuildUntouched(s); save(); render(); }
+  } else if (a === 'dl' && s) { s.deload = el.checked; if (!editId) rebuildUntouched(s); save(); render(); }
+  else if (a === 'week' && s) { s.week = +el.value; if (!editId) rebuildUntouched(s); save(); render(); }
   else if (a === 'cstart' && el.value) { cycle().start = el.value; if (S.draft && !anyDone(S.draft)) S.draft = null; save(); toast('已更新本轮开始日期'); render(); }
   else if (a === 'bbInc' || a === 'dbInc') { S.settings[a] = +el.value; if (S.draft && !anyDone(S.draft)) S.draft = null; save(); toast('已更新加重幅度'); }
 });
@@ -633,7 +693,7 @@ $('#app').addEventListener('click', ev => {
       if (x.done && (x.r == null)) x.r = e.reps[0];
       save(); render();
       if (x.done) {
-        const lastOfDay = exOfDay(s.day).every(f => s.ex[f.key].sets.every(y => y.done));
+        const lastOfDay = exOfDay(s.day, s).every(f => !s.ex[f.key] || s.ex[f.key].sets.every(y => y.done));
         if (!lastOfDay) startRest(e, en.sets.every(y => y.done));
         else { stopRest(); toast('全部组都完成了，记得点「完成训练」'); }
       }
@@ -681,19 +741,109 @@ $('#app').addEventListener('click', ev => {
           const d = JSON.parse(await f.files[0].text());
           if (!(d && d.v === 1 && Array.isArray(d.sessions) && Array.isArray(d.cycles) && d.cycles.length)) throw 0;
           if (!confirm(`导入备份：${d.sessions.length} 条训练记录。会覆盖本机现有数据，确定？`)) return;
-          S = d; save(); toast('已导入'); render();
+          S = d; applyPlan(); save(); toast('已导入'); render();
         } catch (_) { alert('这个文件不是有效的三练备份。'); }
       };
       f.click(); break;
     }
-    case 'wipe': if (confirm('清空所有训练记录和设置？') && confirm('再确认一次：清空后无法恢复（除非有导出的备份）。')) { S = blank(); save(); toast('已清空'); render(); } break;
+    case 'wipe': if (confirm('清空所有训练记录和设置？') && confirm('再确认一次：清空后无法恢复（除非有导出的备份）。')) { S = blank(); applyPlan(); save(); toast('已清空'); render(); } break;
     case 'install': if (installEvt) { installEvt.prompt(); installEvt = null; } break;
+    case 'editex': openEditor(b.dataset.k); break;
+    case 'addex': openEditor(null, b.dataset.day); break;
+    case 'restore': { const plan = S.plan || clone(DEFAULT_EX), e = plan.find(x => x.key === b.dataset.k); if (e) { e.off = false; commitPlan(plan, `已恢复「${e.name}」`); } break; }
+    case 'resetplan': if (confirm('恢复原始计划？你对动作的修改、添加的动作都会撤销（训练记录保留）。')) { S.plan = null; applyPlan(); refreshDraft(); save(); render(); toast('已恢复原始计划'); } break;
+    case 'earlydl': {
+      const c = cycle(), mon = iso(mondayOf(todayISO()));
+      c.earlyDeload = mon;
+      const d = S.draft;
+      if (d && iso(mondayOf(d.date)) === mon) { d.deload = true; rebuildUntouched(d); }
+      save(); toast('本周按减载安排：组数减半、重量降约 12%'); render(); break;
+    }
+    case 'canceldl': {
+      const c = cycle(); c.earlyDeload = null;
+      const d = S.draft; if (d && d.deload) { d.deload = false; rebuildUntouched(d); }
+      save(); toast('已取消提前减载'); render(); break;
+    }
+    case 'dlno': S.dlDismiss = b.dataset.sig; save(); render(); break;
   }
 });
 document.querySelector('nav.tabs').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b) return;
   if (b.dataset.view !== 'today') editId = null;
   go(b.dataset.view);
+});
+
+/* ---------- plan editor sheet ---------- */
+const KINDS = [['bb', '杠铃（记含杆总重）'], ['db', '哑铃（记单只重量）'], ['bw', '自重（可附加负重）'], ['none', '无负重']];
+function openEditor(key, day) {
+  const e = key ? EXMAP[key] : {day, name: '', kind: 'db', sets: 3, reps: [8, 12], side: false, start: null, rest: [60, 120], rir: 2, hold: false, tip: ''};
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="sheet-bg" data-sh="close"></div><form class="sheet-box" id="shForm" data-key="${key || ''}" data-day="${e.day}" novalidate>
+<h2 style="margin:2px 0 12px">${key ? '修改动作' : '添加动作'} · ${DAYS[e.day].label} ${DAYS[e.day].title}</h2>
+<div class="fg">
+<label class="fi full">名称<input name="name" value="${esc(e.name)}" maxlength="30" placeholder="如：单臂哑铃划船"></label>
+<label class="fi full">器械<select name="kind">${KINDS.map(([v, t]) => `<option value="${v}"${v === e.kind ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+<label class="fi">组数<input name="sets" type="number" inputmode="numeric" min="1" max="10" value="${e.sets}"></label>
+<label class="fi">目标余力<select name="rir">${[0, 1, 2, 3, 4].map(v => `<option${v === e.rir ? ' selected' : ''}>${v}</option>`).join('')}</select></label>
+<label class="fi">次数下限<input name="lo" type="number" inputmode="numeric" min="1" max="50" value="${e.reps[0]}"></label>
+<label class="fi">次数上限<input name="hi" type="number" inputmode="numeric" min="1" max="50" value="${e.reps[1]}"></label>
+<label class="fi">起始重量 kg<input name="start" inputmode="decimal" value="${e.start ?? ''}" placeholder="空 = 按余力选重"></label>
+<label class="fi">加重方式<select name="hold"><option value="0">按规则自动加重</option><option value="1"${e.hold ? ' selected' : ''}>本轮保持不加</option></select></label>
+<label class="fi">休息下限（分钟）<input name="ra" inputmode="decimal" value="${e.rest[0] / 60}"></label>
+<label class="fi">休息上限（分钟）<input name="rb" inputmode="decimal" value="${e.rest[1] / 60}"></label>
+<label class="fi full" style="flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:14px"><input type="checkbox" name="side"${e.side ? ' checked' : ''}> 单侧动作，次数按“每侧”记</label>
+<label class="fi full">提示（训练时显示在动作下方）<textarea name="tip" rows="2">${esc(e.tip)}</textarea></label>
+</div>
+<p class="line">${key ? '修改名称、组数、次数、重量后，这个动作的历史记录照常沿用，加重建议接着算。如果是换成另一个动作（比如引体换成单臂哑铃划船），请停用这个动作再添加新动作，两边的记录分开。起始重量只在还没有记录时用到。' : '新动作没有记录时，按起始重量（或按余力选重）开始，之后按同样的规则自动加重。'}</p>
+<button class="btn" type="submit">保存</button>
+${key ? `<div class="fg" style="margin-top:10px"><button type="button" class="btn ghost" data-sh="up" style="margin:0">上移</button><button type="button" class="btn ghost" data-sh="down" style="margin:0">下移</button></div><button type="button" class="btn danger" data-sh="off">停用这个动作</button>` : ''}
+<button type="button" class="btn ghost" data-sh="close">取消</button></form>`;
+  sh.classList.remove('hide');
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet() { $('#sheet').classList.add('hide'); $('#sheet').innerHTML = ''; document.body.style.overflow = ''; }
+function commitPlan(plan, msg) { S.plan = plan; applyPlan(); refreshDraft(); save(); closeSheet(); render(); toast(msg); }
+$('#sheet').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = ev.target, F = new FormData(f);
+  const name = String(F.get('name') || '').trim(), kind = F.get('kind');
+  const sets = Math.round(parseNum(F.get('sets')) || 0);
+  let lo = Math.round(parseNum(F.get('lo')) || 0), hi = Math.round(parseNum(F.get('hi')) || 0);
+  const ra = parseNum(F.get('ra')), rb = parseNum(F.get('rb'));
+  if (!name) return toast('请填写动作名称');
+  if (!(sets >= 1 && sets <= 10)) return toast('组数请填 1–10');
+  if (!(lo >= 1) && !(hi >= 1)) return toast('请填写次数');
+  if (!(lo >= 1)) lo = hi; if (!(hi >= 1)) hi = lo; if (hi < lo) [lo, hi] = [hi, lo];
+  if (!(ra > 0)) return toast('请填写组间休息时间');
+  let start = parseNum(F.get('start'));
+  if (kind === 'none') start = null; else if (kind === 'bw' && start == null) start = 0;
+  if (start != null && (start < 0 || start > 500)) return toast('起始重量不对');
+  const patch = {name, kind, sets, reps: [lo, hi], side: !!F.get('side'), start, rest: [Math.round(ra * 60), Math.round(Math.max(ra, rb || ra) * 60)], rir: +F.get('rir'), hold: F.get('hold') === '1', tip: String(F.get('tip') || '').trim()};
+  const plan = S.plan || clone(DEFAULT_EX), key = f.dataset.key;
+  if (key) {
+    const i = plan.findIndex(x => x.key === key), old = plan[i];
+    plan[i] = {...old, ...patch};
+    delete plan[i].prog;
+    if (old.kind !== kind) delete plan[i].inc;
+  } else plan.push({key: 'c_' + uid(), day: f.dataset.day, ...patch});
+  commitPlan(plan, key ? '已保存修改' : `已添加「${name}」`);
+});
+$('#sheet').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-sh]'); if (!b) return;
+  const a = b.dataset.sh, f = $('#shForm'), key = f && f.dataset.key;
+  if (a === 'close') return closeSheet();
+  const plan = S.plan || clone(DEFAULT_EX), i = plan.findIndex(x => x.key === key);
+  if (i < 0) return;
+  if (a === 'off') {
+    if (!confirm(`停用「${plan[i].name}」？它的训练记录会保留，之后可以在计划页恢复。`)) return;
+    plan[i].off = true; commitPlan(plan, '已停用');
+  } else if (a === 'up' || a === 'down') {
+    const idx = plan.map((x, j) => x.day === plan[i].day && !x.off ? j : -1).filter(j => j >= 0);
+    const q = idx[idx.indexOf(i) + (a === 'up' ? -1 : 1)];
+    if (q == null) return toast(a === 'up' ? '已经是第一个了' : '已经是最后一个了');
+    [plan[i], plan[q]] = [plan[q], plan[i]];
+    S.plan = plan; applyPlan(); save(); render(); toast(a === 'up' ? '已上移' : '已下移');
+  }
 });
 
 /* ---------- rest timer ---------- */
