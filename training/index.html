@@ -1075,7 +1075,17 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 /* ---------- PWA ---------- */
 let installEvt = null;
 window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; if (view === 'plan') render(); });
-if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // check for a new version on every open and every return to the foreground (iOS home-screen apps resume rather than reload);
+  // when a new worker takes over, reload once so the new page shows — the workout draft lives in localStorage, nothing is lost
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(reg => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch(() => {});
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; location.reload(); });
+}
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
 render();
