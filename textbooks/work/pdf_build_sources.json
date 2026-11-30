@@ -1,9 +1,9 @@
 {
   "01_C语言程序设计.md": {
-    "source_sha256": "a43def7e0e03185e6b333ab2d048753b6e86c8df7b80680a119b82e6f241f0b9",
-    "pdf_sha256": "9cae5ae2c27cabf2e25f877c440ba8cd5fc16e1f2152f03c7159817b34b4b14e",
+    "source_sha256": "8e640d4cfd9255f8acc96a2285d871dd4e3def739a07e1afe8234e4045068c4e",
+    "pdf_sha256": "cb98d3a2a70fa4b2fef831751f11fe72d566f2df5a8331dbe998751ba4fe94dc",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:41:52.125673+08:00"
+    "built_at": "2026-11-30T22:55:03.450091+08:00"
   },
   "02_线性代数.md": {
     "source_sha256": "713b6400955ddfccac3bf2b32b1fbf798c26adc554f106eb78a53bc83ad8b72e",
@@ -18,22 +18,22 @@
     "built_at": "2026-11-20T15:42:06.080792+08:00"
   },
   "04_微积分与微分方程.md": {
-    "source_sha256": "8fa7a18bee21d4a3e9201e4b750102a096d90630d3ea56d0bd277ce9fcdcf19d",
-    "pdf_sha256": "1c4a26505c83786ed0e6af7ec04a31cd07af1833ad6b44c782439b3c26096238",
+    "source_sha256": "ec71e207e16b1c2604c56518604dd19b300471b765374ab8da511593ce78c753",
+    "pdf_sha256": "9f4cf6293a97cb3a04b3d74b969bacdbabf17016c21dffe2525d990054ab3810",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:16.112337+08:00"
+    "built_at": "2026-11-27T01:39:29.345608+08:00"
   },
   "05_大学物理.md": {
-    "source_sha256": "5a8e8cfd6740dce802c1c430fbadbfee09be28d4ba4d63b742ee2808a471f017",
-    "pdf_sha256": "0549db53946d5f35cb22fa5064316292c81bb17cfa6a2a2bd6d303503a2c9388",
+    "source_sha256": "975ce6cd88fa00cdc7e27405992e6da8d39fa0ef5226b9f585a33d4856dacba1",
+    "pdf_sha256": "47f72821dc3d4bce57826553f92aa92ffed54ecd535b85d5bb4ec671c3989589",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:35.001130+08:00"
+    "built_at": "2026-11-30T22:53:59.402346+08:00"
   },
   "06_概率统计与实验数据处理.md": {
-    "source_sha256": "9faecde5154d2805aa5955bd88bef2b7f95e103ca2b4d129bdc88daaf14d0f14",
-    "pdf_sha256": "002637ef349257e9fb549bca322ed5ede1cf79f0f6a247154528302395cd0a45",
+    "source_sha256": "282d6ecb22519b55843e34bb11346a1192fdbc2655505c8a0ca6b19da0d6f117",
+    "pdf_sha256": "70e325609c47571e94de9ce3edc84030d5d25d8d854a1a188f5b2f84eaaecb93",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:38.895391+08:00"
+    "built_at": "2026-11-27T01:32:56.021878+08:00"
   },
   "07_逻辑学.md": {
     "source_sha256": "dbe4c40ab66bd8c398dd2cb012c891a80ffc86aec51f2c065fa1c60c0c2d075c",
@@ -48,16 +48,16 @@
     "built_at": "2026-11-20T15:42:43.379342+08:00"
   },
   "09_俄语.md": {
-    "source_sha256": "a7564b9f986f927ffa121be248106f23d8e89cb9fd2d2a8374bbab7d9b91ebfe",
-    "pdf_sha256": "3aab8108fd242c78acb49bb0811e87012fc5e272fd356887d9fe60bd9df9cf0d",
+    "source_sha256": "0ed393b89522eb3f715092fd6ef75fc009ceb47d6db5e36558f03255db84ac35",
+    "pdf_sha256": "8fee3e6a1a16aff37599b66cd90b09089df39e63c0cf0de2def3cd4e1d459f75",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:44.956278+08:00"
+    "built_at": "2026-11-30T22:55:04.678400+08:00"
   },
   "10_自动控制与仿真.md": {
-    "source_sha256": "81038a9aae8a7c81b016d91670445dbcce4479db01e0d500c3d2c25d9eeea6dc",
-    "pdf_sha256": "5bdb2ffa03fa44b4e8149415a355f81a7920a7842dfd99be1934d101dfb51bd7",
+    "source_sha256": "b379d594e77976b53f5d680865d8c4cc5a202e40a409a4c2d546e8f0381459da",
+    "pdf_sha256": "cca7e0e04e4c1431a3ca40b35f6869b21a655b22892a99f012a627530a624b44",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:47.521370+08:00"
+    "built_at": "2026-11-24T20:18:09.987862+08:00"
   },
   "11_经济学与家庭财务.md": {
     "source_sha256": "c83130d1049c03d6e0713eb42a9fd849f1c8d84e0fd71827c0269191398c43b6",
@@ -66,9 +66,9 @@
     "built_at": "2026-10-28T23:26:39.259919+08:00"
   },
   "13_计算机科学基础.md": {
-    "source_sha256": "86b874d39a9e16eb4b5df6a9018d7c22c05793f8ef3e3d9b506613ec2caa202f",
-    "pdf_sha256": "431effcfbd8bc467d6b03cbed61232ee0ecd9208037658f13a6ee845250e9afa",
+    "source_sha256": "5fd050f2b55046c7322d1caa43e9e8beb7c10cc88bb8c25a3d8685b6113dc3cf",
+    "pdf_sha256": "e0f5cc3451f007a5f0372560596d3e4c5544ea049e73da87d00909321a214425",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-20T15:42:49.407330+08:00"
+    "built_at": "2026-11-30T22:54:03.175044+08:00"
   }
 }

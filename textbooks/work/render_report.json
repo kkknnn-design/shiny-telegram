@@ -3,7 +3,7 @@
     {
       "file": "01_C语言程序设计.md",
       "title": "C 语言程序设计",
-      "formulas": 208
+      "formulas": 225
     },
     {
       "file": "02_线性代数.md",
@@ -18,17 +18,17 @@
     {
       "file": "04_微积分与微分方程.md",
       "title": "微积分与微分方程",
-      "formulas": 1711
+      "formulas": 2148
     },
     {
       "file": "05_大学物理.md",
       "title": "大学物理",
-      "formulas": 3019
+      "formulas": 3443
     },
     {
       "file": "06_概率统计与实验数据处理.md",
       "title": "概率统计与实验数据处理",
-      "formulas": 434
+      "formulas": 464
     },
     {
       "file": "07_逻辑学.md",
@@ -48,7 +48,7 @@
     {
       "file": "10_自动控制与仿真.md",
       "title": "自动控制与仿真",
-      "formulas": 339
+      "formulas": 379
     },
     {
       "file": "13_计算机科学基础.md",

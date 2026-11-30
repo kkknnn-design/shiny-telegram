@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>计算机科学基础 · 教材书架</title>
-<meta name="description" content="编码与表示 → 计算机组成 → 算法与复杂度 → 有限自动机及构造 → 记忆边界与可计算性">
+<meta name="description" content="信息表示、算法正确性与计算模型">
 <meta name="theme-color" content="#3a4150">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=7292f75f">
+<link rel="stylesheet" href="library.css?v=2adce7be">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -20,8 +20,7 @@
 <button class="tb" id="setBtn" aria-label="阅读设置" style="font-family:var(--serif);font-size:17px">Aa</button>
 </div><div class="progress"><i id="prog"></i></div></header>
 <main id="book" class="book">
-<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">编码与表示 → 计算机组成 → 算法与复杂度 → 有限自动机及构造 → 记忆边界与可计算性</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-24-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>信息表示、算法正确性与计算模型</p>
-<h2 id="section-0">1. 信息、符号与编码</h2>
+<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">信息表示、算法正确性与计算模型</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-11-24-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><h2 id="section-0">1. 信息、符号与编码</h2>
 <p>屏幕上的字母 A、变量中的整数六十五和一条处理器指令，都可以由二进制位表示。但相同的位串并不自带相同含义：<code>01000001</code> 按无符号整数解释为六十五，在 ASCII 字符编码中对应 A；若作为某种指令的一部分，还需要具体指令集和上下文。区分“物理载体、符号表示、解释规则”，是理解计算机的第一步。</p>
 <p>比特取零或一，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个比特共有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 种不同组合。这个结论可由乘法计数原理得到：第一位两种选择，每一种再配第二位的两种选择，依次相乘。组合数说明可区分多少状态，并不规定这些状态分别代表什么。要编码至少一百种对象，六位只有六十四种不够，七位有一百二十八种才够；多出的编码可以保留或表示其他信息。</p>
 <p>字节在常见现代设备上为八比特。C 语言中一个字节由 <code>char</code> 的存储单位定义，<code>sizeof(char)</code> 恒为一，具体位数由 <code>CHAR_BIT</code> 给出。因此阅读语言规范时要区分“八位字节的常见机器”和“语言对所有实现的要求”。同理，写成四个字节的整数不自动说明有符号性、字节序或编码方案。</p>
@@ -37,6 +36,10 @@
 <p><strong>采集过程示例。</strong> 假设温度每秒记录一次，并按最近的 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∘</span></span></span></span></span></span></span></span></span><span class="mord mathrm">C</span></span></span></span> 舍入。采样间隔是一秒，量化间隔是 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">0.1</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∘</span></span></span></span></span></span></span></span></span><span class="mord mathrm">C</span></span></span></span>。理想舍入产生的量化误差绝对值不超过 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6833em;"></span><span class="mord">0.05</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6741em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∘</span></span></span></span></span></span></span></span></span><span class="mord mathrm">C</span></span></span></span>，但这不包含传感器标定误差和环境变化。提高小数位数不能恢复两次采样之间未测量的过程，加快采样也不能自动提高传感器准确度。文件压缩、传输和显示是后续步骤，还应与最初的信息采集分开。</p>
 <figure class="fig"><img src="img/13-7456c74cb7.png" width="1200" height="420" loading="lazy" decoding="async" alt="图 1-2　连续信号的采样与量化"><figcaption>图 1-2　连续信号的采样与量化</figcaption></figure>
 <p>信息处理在实际系统中相互衔接：采集产生记录，表示规定编码，存储维持可读性，传输连接设备，检索和运算组织数据，解释与验证形成可用结论。温控系统最后还将测量结果与目标比较，生成加热控制量。课本所说的认识功能、交际功能和管理功能，可分别在从数据获得认识、在主体间通信、依据反馈调节行为中找到实例；它们可以同时出现在一个系统中，不是互斥的三种数据格式。</p>
+<p><strong>信息过程：交换、存储与处理。</strong> 俄语信息学课本把对信息的三类基本操作统称为信息过程（информационные процессы）：信息交换（обмен）、信息存储（хранение）和信息处理（обработка）。它们出现在生物界、人和社会，也出现在技术设备中，各种性质不同的系统中操作的种类相同，因此可以用同一套概念描述。</p>
+<p>信息交换指信息的传送与接收。交换必须有信源（источник）和接收者（приёмник）；信息借助一串信号从信源到达接收者，这一串信号称为消息（сообщение）。信号可以是声信号、电信号、电磁信号等，又分连续信号与离散信号（见上文的采样与量化）。电视转播塔发送、电视机的接收部件接收，是技术设备之间借助通信手段交换信息的例子。</p>
+<p>信息处理指按严格的形式规则把信息从一种形式转换为另一种形式。若使用者只关心输入和输出，而不关心、也不考虑转换所依据的规则，就称为按“黑箱”（чёрный ящик）原理处理信息。信息之所以能够自动处理，正是因为处理只需执行形式规则，并不要求理解信息的含义：计算机对符号串逐步执行规则，得到的结果由使用者解释。后面各章的自动机和图灵机，就是把“只按规则、不问含义”的处理过程精确化的模型。</p>
+<p>信息存储指把信息以信号或符号的形式记录在载体上。用于存储信息的装置称为信息载体（носитель информации），按物理性质可分为机械的、磁的、电的等，也可以按信息的表示形式、读取原理和材料类型区分。写入是通过改变介质的物理、化学或机械性质实现的，写入和读取都依靠读写装置对载体的物理作用，例如录音机经麦克风把声音记录到磁带上，再由磁头读出。第 5 章存储程序计算机中的存储器同样如此：存储总要落实到某种可区分、可保持、可读回的物理状态。</p>
 <h3 id="s1-3">1.3 信息技术、信息资源与社会信息化</h3>
 <p>上一节从单个系统看信息处理的各个环节，本节转到社会层面。俄语课程课文（Акулов、Медведев 2006，第18—22页）用物质生产作对照来说明信息技术。物质技术的主要组成部分是准备原料和材料、生产物质产品、把产品销售给消费者；信息技术中充当原始材料的是信息，最终产品也是信息，但已是关于对象、过程或现象状态的、在质上全新的信息。相应地，信息技术的组成部分是：</p>
 <ol>
@@ -710,6 +713,6 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=7292f75f"></script>
+<script src="reader.js?v=2adce7be"></script>
 </body>
 </html>

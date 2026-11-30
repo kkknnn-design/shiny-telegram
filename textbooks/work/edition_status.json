@@ -1,17 +1,17 @@
 {
-  "revision": "2026-11-19-daily-02",
-  "updated_at": "2026-11-19T23:30:00+08:00",
+  "revision": "2026-11-30-daily-01",
+  "updated_at": "2026-11-30T23:10:00+08:00",
   "timezone": "Asia/Shanghai",
   "source_status": "updated",
   "html_status": "all_11_regenerated",
-  "pdf_status": "all_11_current_01_04_05_09_13_rebuilt_2026-11-19",
-  "combined_pdf_status": "current_11_books_458_pages",
+  "pdf_status": "all_11_current_01_05_09_13_rebuilt_2026-11-30",
+  "combined_pdf_status": "current_11_books_550_pages",
   "legacy_zip_status": "current_verified_12_books",
   "renderer_status": "build_pdf_list_support_added_2026-10-28",
   "pending": [],
   "blocker": null,
   "curriculum_extension_items": 0,
-  "new_source_items": 25,
-  "completed_at": "2026-11-19T23:30:00+08:00",
-  "qa_note": "qa_pack.py 未运行（缺 pypdf）；PyMuPDF 对 01（118 页）、04（40 页）、05（91 页）、09（39 页）、13（22 页）边界检查 0 越界；新增页渲染目视核对；formulas/errors.json 为空（6176 条）；脚本核对五册原有行无删改；预处理器与二叉树存文件代码经 MSVC /W4 编译运行"
+  "new_source_items": 12,
+  "completed_at": "2026-11-30T23:10:00+08:00",
+  "qa_note": "formulas/errors.json 为空（6753 条）；qa_pack.py 未运行（缺 pypdf），PyMuPDF 检查四册无越界文本块；新增页渲染目视核对，修正俄语组合重音符号显示与一行过长代码；C 册两段新代码经 MSVC /W4 编译运行"
 }
