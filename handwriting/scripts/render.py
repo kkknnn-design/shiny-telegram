@@ -21,7 +21,8 @@ CELL = 5 * MM                      # 5 mm squares
 A4 = (int(round(210 * MM)), int(round(297 * MM)))
 INKS = {"black": (24, 24, 30), "blue": (28, 45, 120)}
 CENTERED = {"-": 0.42, "—": 0.42, "«": 0.45, "»": 0.45}   # mark centre height, in x-heights
-FALLBACK_FONTS = ["C:/Windows/Fonts/segoepr.ttf", "C:/Windows/Fonts/segoesc.ttf", "C:/Windows/Fonts/arial.ttf"]
+FALLBACK_FONTS = ["C:/Windows/Fonts/segoepr.ttf", "C:/Windows/Fonts/segoesc.ttf", "C:/Windows/Fonts/arial.ttf",
+                  "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"]   # last one: Linux (cloud sessions)
 
 # Style measured from the user's natural pages (assets/natural/n2-n5, ~600 words), relative to the
 # lowercase body height (x-height): slant 0.30-0.35, word gap ~0.8, letters joined (gap ~0),

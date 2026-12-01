@@ -485,7 +485,14 @@ def chunk_sheet(nat, path, n=90, seed=3):
     rng = np.random.default_rng(seed)
     keys = [k for k in nat if 2 <= len(k) <= 6 and not any(is_cjk(c) for c in k)]
     pick = rng.choice(len(keys), size=min(n, len(keys)), replace=False)
-    font = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16)
+    font = None
+    for f in ("C:/Windows/Fonts/arial.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"):
+        try:
+            font = ImageFont.truetype(f, 16)
+            break
+        except OSError:
+            pass
+    font = font or ImageFont.load_default()
     tiles = []
     for i in pick:
         v = nat[keys[i]][0]
