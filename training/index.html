@@ -600,6 +600,7 @@ function renderToday() {
       const st = sessStats(x);
       h += `<div class="banner ok"><span>✓ 今天的${sessTitle(x)}已完成，${st.done}/${st.total} 组</span><span class="btns"><button class="sbtn" data-act="open" data-id="${x.id}">查看</button></span></div>`;
     }
+    if (!ntActive() && NT.ask && ntSupported() && Notification.permission !== 'denied') h += `<div class="banner"><span>休息时切到别的 App，也能收到结束提醒。</span><span class="btns"><button class="sbtn p" data-act="nton">开启</button><button class="sbtn" data-act="ntno">不用</button></span></div>`;
     const rv = latestReview(), ra = rv && coachState().applied[rv.id];
     if (rv && ra && coachState().seen !== rv.id) h += `<div class="banner acc"><span>${md(rv.date)} 的复盘写好了，${ra.undo.length ? `计划调整了 ${ra.undo.length} 处` : '计划不变'}。</span><span class="btns"><button class="sbtn p" data-act="ptab" data-v="review">查看</button></span></div>`;
     const dlOver = c.earlyDeload && mondayOf(t) > parseD(c.earlyDeload);
@@ -1247,6 +1248,7 @@ function renderPlan() {
 <div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
 <div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
 <div class="set-row"><span>开始新一轮<small>当前第 ${c.n} 轮，自 ${c.start} 起</small></span><button class="sbtn" data-act="newcycle">开始第 ${c.n + 1} 轮</button></div>
+<div class="set-row"><span>休息结束的系统通知<small>${ntActive() ? '已开启：锁屏或切到别的 App 也会提醒，可能晚几秒' : '切到别的 App 时，网页不能响铃，要靠系统通知提醒'}。由 ntfy.sh 定时推送，只发送时间和“休息结束”几个字</small></span><span>${ntActive() ? '<button class="sbtn" data-act="nttest">测试</button> <button class="sbtn" data-act="ntoff">关闭</button>' : '<button class="sbtn p" data-act="nton">开启</button>'}</span></div>
 <div class="set-row"><span>私有同步与每周复盘<small>${SY ? `${esc(SY.repo)} · ${SY.err ? esc(SY.err) : SY.at ? '上次同步 ' + ago(SY.at) : '等待同步'}` : '没连接。每周复盘需要它才能读到记录和照片'}</small></span><span>${SY ? '<button class="sbtn" data-act="connect">重连</button> <button class="sbtn" data-act="disconnect">断开</button>' : '<button class="sbtn p" data-act="connect">连接</button>'}</span></div>
 <div class="set-row"><span>备份数据<small>${SY ? '记录已同步到私有仓库；这里可另存一份文件，不含照片' : '记录只保存在本机浏览器里，换手机或清缓存前先导出；不含照片'}</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
 <div class="set-row"><span>清空所有记录</span><button class="sbtn" data-act="wipe" style="color:var(--bad)">清空</button></div></div>
@@ -1266,7 +1268,7 @@ function render() {
 function go(v) { view = v; render(); window.scrollTo(0, 0); }
 
 /* ---------- interactions ---------- */
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 2200); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), Math.max(2200, msg.length * 130)); }
 function parseNum(v) { v = String(v).trim().replace(',', '.'); if (v === '') return null; const n = parseFloat(v); return isNaN(n) ? null : n; }
 
 $('#app').addEventListener('input', ev => {
@@ -1398,6 +1400,10 @@ $('#app').addEventListener('click', ev => {
       const d = S.draft; if (d && d.deload) { d.deload = false; rebuildUntouched(d); }
       save(); toast('已取消提前减载'); render(); break;
     }
+    case 'nton': ntEnable(); break;
+    case 'ntoff': ntDisable(); break;
+    case 'ntno': NT.ask = false; saveNT(); render(); break;
+    case 'nttest': if (T && T.start + T.dur > Date.now()) { toast('正在休息计时，结束时就会提醒'); break; } ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你').then(ok => { if (ok) toast('切到别的 App，约 15–25 秒后会收到通知'); }); break;
     case 'dlno': S.dlDismiss = b.dataset.sig; save(); render(); break;
   }
 });
@@ -1482,7 +1488,63 @@ $('#sheet').addEventListener('click', ev => {
   }
 });
 
+/* ---------- rest-end notification while another app is open ----------
+   A page is frozen once it leaves the screen (and iOS gives pages no vibration at all), so the reminder must be a push sent
+   by a server at the right moment: ntfy.sh holds a delayed message and web-pushes it to this app's service worker.
+   ntfy only ever sees a random channel name, a time and the fixed text below — nothing about the training.
+   Cancelling a delayed message makes ntfy push a second, empty event (iOS revokes permission for pushes that show nothing),
+   so a rest is cancelled by switching the subscription to a new random channel: the old message then reaches nobody. */
+const NT_KEY = 'sanlian-notify', NT_URL = 'https://ntfy.sh';
+const NT_VAPID = 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
+let NT = readJSON(NT_KEY, {on: false, ask: true}), ntJob = 0, ntChain = Promise.resolve();
+const saveNT = () => localStorage.setItem(NT_KEY, JSON.stringify(NT));
+const ntSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const ntActive = () => NT.on && ntSupported() && Notification.permission === 'granted';
+const ntChannel = () => 'sl' + [...crypto.getRandomValues(new Uint8Array(15))].map(x => x.toString(16).padStart(2, '0')).join('');
+async function ntSubscription() {
+  const reg = await navigator.serviceWorker.ready;
+  return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(NT_VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))});
+}
+async function ntListen(topics) {
+  const j = (await ntSubscription()).toJSON();
+  const r = await fetch(NT_URL + '/v1/webpush', {method: 'POST', keepalive: true, body: JSON.stringify({endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics})});
+  if (!r.ok) throw new Error('webpush ' + r.status);
+}
+// end = ms timestamp the reminder should arrive at, or 0 to cancel; only the latest request counts
+function ntSchedule(end, text = '休息结束，开始下一组') {
+  if (!ntActive()) return Promise.resolve(false);
+  const job = ++ntJob;
+  return ntChain = ntChain.then(async () => {
+    if (job !== ntJob) return false;
+    try {
+      if (end - Date.now() < 12e3) { await ntListen([]); return false; } // ntfy's shortest delay is 10 s
+      const ch = ntChannel(); await ntListen([ch]);
+      if (job !== ntJob) return false;
+      // ntfy releases delayed messages every 10 s, so ask for 4 s early
+      const at = Math.max(Math.ceil(Date.now() / 1000) + 11, Math.round(end / 1000) - 4);
+      const r = await fetch(NT_URL + '/', {method: 'POST', keepalive: true, body: JSON.stringify({topic: ch, title: '三练', message: text, delay: String(at), priority: 4})});
+      if (!r.ok) throw new Error('publish ' + r.status);
+      return true;
+    } catch (_) { if (end && job === ntJob) toast('这次的系统提醒没设上，请留意 App 里的计时'); return false; }
+  });
+}
+async function ntEnable() {
+  if (!ntSupported()) { alert('这里收不到系统通知。\n\niPhone 需要 iOS 16.4 以上，并且从主屏幕的「三练」图标打开（不是在 Safari 里）。'); return; }
+  let perm = Notification.permission;
+  if (perm === 'default') perm = await Notification.requestPermission();
+  if (perm !== 'granted') { alert('通知没有允许。\n\n到 iPhone「设置 → 通知 → 三练」里打开「允许通知」和「声音」，再回来开启。'); NT.ask = false; saveNT(); render(); return; }
+  NT.on = true; NT.ask = false; saveNT(); render();
+  if (T && T.start + T.dur > Date.now()) { ntSchedule(T.start + T.dur); toast('已开启，这次休息结束就会提醒'); return; }
+  const ok = await ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你');
+  if (ok) toast('已开启。现在切到别的 App，约 15–25 秒后会收到测试通知');
+  else { NT.on = false; saveNT(); render(); alert('没有开启成功，可能是网络连不上推送服务。稍后再试一次。'); }
+}
+async function ntDisable() { ntJob++; NT.on = false; saveNT(); render(); try { const r = await navigator.serviceWorker.ready, x = await r.pushManager.getSubscription(); if (x) { await fetch(NT_URL + '/v1/webpush', {method: 'DELETE', body: JSON.stringify({endpoint: x.endpoint})}); await x.unsubscribe(); } } catch (_) {} toast('已关闭系统提醒'); }
+const ntClear = () => { if (ntSupported()) navigator.serviceWorker.ready.then(r => r.getNotifications({tag: 'rest'})).then(a => a.forEach(n => n.close())).catch(() => {}); };
+
 /* ---------- rest timer ---------- */
+const T_KEY = 'sanlian-timer'; // the running rest survives a reload or iOS closing the app in the background
+const saveT = () => { if (T) localStorage.setItem(T_KEY, JSON.stringify(T)); else localStorage.removeItem(T_KEY); };
 let T = null, tIv = null, actx = null, wake = null;
 function beep() {
   try {
@@ -1494,11 +1556,14 @@ function beep() {
 function startRest(e, exDone) {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {}
   T = {start: Date.now(), dur: e.rest[0] * 1000, label: `${exDone ? e.name + ' 完成 · 下一个动作前' : e.name + ' · 组间'}休息 ${restTxt(e)}`, fired: false};
+  saveT(); ntClear(); ntSchedule(T.start + T.dur); showRest();
+}
+function showRest() {
   document.body.classList.add('timing'); $('#tLabel').textContent = T.label;
   clearInterval(tIv); tIv = setInterval(tick, 250); tick();
   if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {});
 }
-function stopRest() { T = null; clearInterval(tIv); document.body.classList.remove('timing'); $('#timer').classList.remove('over'); if (wake) { wake.release().catch(() => {}); wake = null; } }
+function stopRest() { if (T && T.start + T.dur > Date.now()) ntSchedule(0); ntClear(); T = null; saveT(); clearInterval(tIv); document.body.classList.remove('timing'); $('#timer').classList.remove('over'); if (wake) { wake.release().catch(() => {}); wake = null; } }
 function tick() {
   if (!T) return;
   const left = T.start + T.dur - Date.now(), over = left <= 0;
@@ -1506,7 +1571,8 @@ function tick() {
   $('#tVal').textContent = (over ? '+' : '') + Math.floor(s / 60) + ':' + pad(s % 60);
   $('#tBar').style.width = Math.min(100, (Date.now() - T.start) / T.dur * 100) + '%';
   $('#timer').classList.toggle('over', over);
-  if (over && !T.fired) { T.fired = true; $('#tLabel').textContent = '休息结束，开始下一组'; beep(); }
+  if (over && !T.fired) { T.fired = true; saveT(); if (-left < 5000) beep(); } // back from another app long after the end: no late beep
+  if (over) $('#tLabel').textContent = '休息结束，开始下一组';
   if (over && -left > 10 * 60e3) stopRest();
 }
 $('#timer').addEventListener('click', ev => {
@@ -1514,7 +1580,7 @@ $('#timer').addEventListener('click', ev => {
   if (b.dataset.t === 'x') return stopRest();
   T.dur = Math.max(0, T.dur + (+b.dataset.t) * 1000);
   if (T.start + T.dur > Date.now()) { T.fired = false; $('#tLabel').textContent = T.label; }
-  tick();
+  saveT(); ntSchedule(T.start + T.dur); tick();
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); });
 
@@ -1537,6 +1603,9 @@ if (navigator.storage && navigator.storage.persist) navigator.storage.persist().
 if (stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
 applyReviews();
 render();
+T = readJSON(T_KEY, null); if (T && Date.now() - T.start - T.dur < 10 * 60e3) showRest(); else { T = null; saveT(); }
+ntClear();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); ntClear(); } });
 syncNow();
 window.addEventListener('online', () => syncNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SY && Date.now() - (SY.at || 0) > 6e4) syncNow(); });
