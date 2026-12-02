@@ -150,6 +150,34 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .nx-v span.num{font-size:12.5px;color:var(--mute)}
 .bd{font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;white-space:nowrap}
 .bd.up{background:var(--ok-soft);color:var(--ok)}.bd.down{background:var(--bad-soft);color:var(--bad)}.bd.hold{background:var(--soft);color:var(--mute)}.bd.dl{background:var(--warn-soft);color:var(--warn)}.bd.new{background:var(--acc-soft);color:var(--acc)}
+.ptabs{margin:14px 0 4px}
+.ptabs button{padding:9px 4px}
+.line.err{color:var(--bad)}
+.lnk.on{font-weight:600}
+.doc.rv{padding-bottom:12px}
+.doc.rv.off{opacity:.55}
+.doc.rv h3 small{white-space:nowrap}
+.doc.rv li{margin:6px 0}
+.src{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:0 6px;margin-right:6px;background:var(--soft);color:var(--mute)}
+.conf{font-size:11.5px;color:var(--faint);margin-left:6px;white-space:nowrap}
+.doc .do{background:var(--ok-soft);border-radius:10px;padding:8px 10px;margin-top:10px}
+.doc .do b{color:var(--ok);margin-right:8px}
+.prow .pn em.rv{color:var(--acc);background:var(--acc-soft)}
+.phs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.ph{position:relative;border:0;padding:0;border-radius:12px;overflow:hidden;background:var(--soft);aspect-ratio:3/4}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;font-size:11px;color:var(--mute)}
+.ph span{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.5);border-radius:6px;padding:1px 7px}
+.ph.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute)}
+.ph.add i{font-style:normal;font-size:26px;line-height:1;color:var(--acc)}
+.ph.add span{position:static;background:none;color:inherit;font-size:13px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp.one{grid-template-columns:1fr}
+.cmp figure{margin:0}
+.cmp img{width:100%;max-height:56vh;object-fit:contain;border-radius:12px;background:var(--soft);display:block}
+.cmp figcaption{font-size:12px;color:var(--mute);text-align:center;margin-top:4px}
+.steps{padding-left:20px;margin:0 0 14px}
+.steps li{font-size:14px;margin:8px 0;line-height:1.6}
+.steps a{color:var(--acc);font-weight:600}
 textarea{width:100%;min-height:76px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;resize:vertical;outline:none;font-size:14.5px}
 textarea:focus{box-shadow:0 0 0 1.5px var(--acc)}
 .btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
@@ -342,7 +370,7 @@ function load() {
   return blank();
 }
 let S = load();
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); queueSync(); };
 const cycle = () => S.cycles[S.cycles.length - 1];
 function weekOf(date, c = cycle()) { return Math.floor(Math.round((mondayOf(date) - mondayOf(c.start)) / 864e5) / 7) + 1; }
 const clampW = w => Math.min(5, Math.max(1, w));
@@ -376,7 +404,7 @@ function struggling(date) {
   for (const e of EX) {
     if (e.off || e.kind === 'none') continue;
     const H = history(e.key, probe).filter(h => h.s.cycle === c.n);
-    if (H.length >= 2 && !okEnt(e, H[0].ent, e.reps[0]) && !okEnt(e, H[1].ent, e.reps[0])) out.push({e, id: H[0].s.id});
+    if (H.length >= 2 && !okEnt(e, H[0].ent, 'lo') && !okEnt(e, H[1].ent, 'lo')) out.push({e, id: H[0].s.id});
   }
   return out;
 }
@@ -397,8 +425,16 @@ function history(keys, s) {
     .reverse().map(x => ({s: x, ent: keys.map(k => x.ex[k]).find(en => doneSets(en).length)}));
 }
 // all planned sets done, each ≥ target reps, last-set RIR at least the target
-function okEnt(e, ent, target) {
-  return ent.sets.length >= e.sets && ent.sets.every(x => x.done && (+x.r || 0) >= target) && (ent.rir == null || ent.rir >= e.rir);
+// judged against the target of that day (ent.t), so changing sets or reps later doesn't turn old successes into misses
+const targetOf = e => ({sets: e.sets, lo: e.reps[0], hi: e.reps[1], rir: e.rir});
+function okEnt(e, ent, end) {
+  const t = ent.t || targetOf(e);
+  return ent.sets.length >= t.sets && ent.sets.every(x => x.done && (+x.r || 0) >= t[end]) && (ent.rir == null || ent.rir >= t.rir);
+}
+function stampTargets() {
+  let n = 0;
+  for (const s of [...S.sessions, S.draft]) if (s) for (const k of Object.keys(s.ex)) if (!s.ex[k].t && EXMAP[k]) { s.ex[k].t = targetOf(EXMAP[k]); n++; }
+  return n;
 }
 // feelings: 5 = 很吃力 → don't add weight next time even if the sets went fine
 function suggest(e, s) {
@@ -409,6 +445,11 @@ function suggest(e, s) {
       const lw = topW(L.ent);
       if (lw != null || e.kind === 'none') { g.w = e.kind === 'none' ? null : lw; g.r = e.reps[0]; g.tone = 'hold'; g.text = `上次整体感觉很吃力 → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}，状态好了再加`; }
     }
+  }
+  const cw = S.coach && S.coach.w && S.coach.w[e.key];
+  if (cw && e.kind !== 'none' && !isDL(s) && s.date >= cw.date) {
+    const L = history(e.key, s)[0];
+    if (!L || L.s.date <= cw.date) { const lw = L ? topW(L.ent) : null; g.w = cw.w; g.r = e.reps[0]; g.tone = lw == null || cw.w === lw ? 'hold' : cw.w > lw ? 'up' : 'down'; g.text = '每周复盘：' + cw.why; }
   }
   return g;
 }
@@ -437,7 +478,7 @@ function suggestCore(e, s) {
   }
   if (last.s.cycle < s.cycle) {
     const c = S.cycles.find(x => x.n === s.cycle);
-    const good = H.find(h => okEnt(e, h.ent, lo));
+    const good = H.find(h => okEnt(e, h.ent, 'lo'));
     const base = good ? topW(good.ent) : lw;
     out.w = e.kind === 'none' ? null : (c && c.backoff && base ? floorStep(base * 0.95, st) : base);
     out.text = `新一轮：从上一轮稳定完成的重量起步${c && c.backoff ? '（已回退约 5%）' : ''}`;
@@ -447,6 +488,7 @@ function suggestCore(e, s) {
   const failTwice = target => !okEnt(e, ent, target) && prev && topW(prev.ent) === lw && !okEnt(e, prev.ent, target);
   out.w = e.kind === 'none' ? null : lw;
   out.tone = 'hold';
+  if (ent.t && lo > ent.t.lo && e.kind !== 'none') { out.text = `次数目标从 ${ent.t.lo} 提到 ${lo} → 先保持 ${fmtW(lw, e)}`; return out; }
   if (e.prog === 'hold') { out.text = `本轮保持 ${fmtW(lw, e)}，不加重`; return out; }
   if (e.prog === 'pullup') {
     const P = history(PULLS, s).slice(0, 2);
@@ -456,25 +498,25 @@ function suggestCore(e, s) {
     return out;
   }
   if (e.prog === 'fixed') {
-    if (okEnt(e, ent, lo)) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(lw, e)} 全部完成、余力达标 → 加 ${st} kg`; }
-    else if (failTwice(lo)) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 减重约 7.5% 重新推进`; }
+    if (okEnt(e, ent, 'lo')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(lw, e)} 全部完成、余力达标 → 加 ${st} kg`; }
+    else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 减重约 7.5% 重新推进`; }
     else out.text = `上次未全部完成或余力不足 → 保持 ${fmtW(lw, e)}，检查组间休息与动作`;
     return out;
   }
   // range
   if (e.kind === 'none') {
-    out.text = okEnt(e, ent, hi) ? `上次每组都做到 ${hi} 次 → 可放慢下放、加大难度` : `争取每组都做到 ${hi} 次`;
-    out.tone = okEnt(e, ent, hi) ? 'up' : 'hold';
+    out.text = okEnt(e, ent, 'hi') ? `上次每组都做到 ${hi} 次 → 可放慢下放、加大难度` : `争取每组都做到 ${hi} 次`;
+    out.tone = okEnt(e, ent, 'hi') ? 'up' : 'hold';
     return out;
   }
-  if (okEnt(e, ent, hi)) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加 ${st} kg，回到 ${lo} 次`; }
-  else if (failTwice(lo)) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 减重约 7.5%`; }
+  if (okEnt(e, ent, 'hi')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加 ${st} kg，回到 ${lo} 次`; }
+  else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 减重约 7.5%`; }
   else out.text = `保持 ${fmtW(lw, e)}，先把每组做到 ${hi} 次`;
   return out;
 }
 function fresh(e, s) {
   const g = suggest(e, s);
-  return {sets: Array.from({length: g.sets}, () => ({w: g.w, r: g.r, done: false})), rir: null};
+  return {sets: Array.from({length: g.sets}, () => ({w: g.w, r: g.r, done: false})), rir: null, t: targetOf(e)};
 }
 function rebuildUntouched(s) {
   for (const e of exOfDay(s.day)) if (!s.ex[e.key] || !s.ex[e.key].sets.some(x => x.done)) s.ex[e.key] = fresh(e, s);
@@ -558,6 +600,8 @@ function renderToday() {
       const st = sessStats(x);
       h += `<div class="banner ok"><span>✓ 今天的${sessTitle(x)}已完成，${st.done}/${st.total} 组</span><span class="btns"><button class="sbtn" data-act="open" data-id="${x.id}">查看</button></span></div>`;
     }
+    const rv = latestReview(), ra = rv && coachState().applied[rv.id];
+    if (rv && ra && coachState().seen !== rv.id) h += `<div class="banner acc"><span>${md(rv.date)} 的复盘写好了，${ra.undo.length ? `计划调整了 ${ra.undo.length} 处` : '计划不变'}。</span><span class="btns"><button class="sbtn p" data-act="ptab" data-v="review">查看</button></span></div>`;
     const dlOver = c.earlyDeload && mondayOf(t) > parseD(c.earlyDeload);
     if (wNow > 5 || dlOver) h += `<div class="banner acc"><span>第 ${c.n} 轮的${dlOver ? '提前' : ''}减载周已过，可以开始第 ${c.n + 1} 轮了。</span><span class="btns"><button class="sbtn p" data-act="newcycle">开始新一轮</button></span></div>`;
     else if (c.earlyDeload) h += `<div class="banner warn"><span>本周提前减载，下周开始新一轮。</span><span class="btns"><button class="sbtn" data-act="canceldl">取消</button></span></div>`;
@@ -679,6 +723,7 @@ function renderDone() {
   if (nx.newRound) h += `<p class="note">这一轮练完了，下周进入第 ${nx.cycle} 轮。到时在训练页点「开始新一轮」，这里是按本轮稳定重量算出的起步安排。</p>`;
   h += `<div class="doc nx">${planRows(s.day, probe)}</div>`;
   h += `<p class="line">安排已经算好，下次打开训练页会自动填上这些重量。</p>`;
+  if (s.day === 'fri' && !weekPhotos(iso(mondayOf(s.date))).length) h += `<div class="banner acc"><span>这周的体态照还没拍，周日复盘会用到。</span><span class="btns"><button class="sbtn p" data-act="ptab" data-v="photos">去拍照</button></span></div>`;
   h += `<button class="btn" data-act="go" data-v="next">查看下周整周安排</button><button class="btn ghost" data-act="open" data-id="${s.id}">修改这次记录</button><button class="btn ghost" data-act="go" data-v="today">返回训练页</button>`;
   return h;
 }
@@ -760,8 +805,8 @@ function chartSVG(pts, useReps) {
   if (pts.length > 1) g += `<text x="${W - R}" y="${Hh - 8}" font-size="11" fill="var(--mute)" text-anchor="end">${md(pts[pts.length - 1].date)}</text>`;
   return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="进步曲线">${g}</svg>`;
 }
-function renderProg() {
-  let h = `<h1>进步曲线</h1>`;
+function renderChart() {
+  let h = '';
   const have = EX.filter(e => series(e.key).length);
   const order = [...mainCols().map(m => EXMAP[m[0]]), ...EX.filter(e => !MAIN.some(m => m[0] === e.key))].filter(e => !e.off || series(e.key).length);
   h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${e.name.replace('杠铃', '').replace('哑铃', '')}</button>`).join('')}</div>`;
@@ -777,14 +822,410 @@ function renderProg() {
   return h;
 }
 
+/* coach:start — pure functions, also loaded by tools/training-review.mjs; no DOM or app globals in here */
+// A weekly review carries `changes`: small operations on the plan. Both the review tool and the app run the same checks.
+const COACH_FIELDS = {
+  sets: v => Number.isInteger(v) && v >= 1 && v <= 6,
+  reps: v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 1 && x <= 30) && v[0] <= v[1],
+  rir: v => Number.isInteger(v) && v >= 1 && v <= 5,
+  rest: v => Array.isArray(v) && v.length === 2 && v.every(x => Number.isInteger(x) && x >= 30 && x <= 420) && v[0] <= v[1],
+  hold: v => typeof v === 'boolean',
+  side: v => typeof v === 'boolean',
+  start: v => v === null || (typeof v === 'number' && v >= 0 && v <= 200),
+  tip: v => typeof v === 'string' && v.length <= 160,
+};
+const COACH_SET = ['sets', 'reps', 'rir', 'rest', 'hold', 'tip'];
+const coachClone = o => JSON.parse(JSON.stringify(o));
+// returns '' when the operation is fine, otherwise the reason it must not be applied
+function coachCheck(op, plan, topOf) {
+  if (!op || typeof op !== 'object' || !/^[a-z0-9_]{2,30}$/i.test(op.key || '')) return '动作代号不对';
+  const e = plan.find(x => x.key === op.key);
+  if (op.op === 'add') {
+    const x = op.ex;
+    if (e) return '动作已存在';
+    if (!/^c_/.test(op.key)) return '新动作代号要以 c_ 开头';
+    if (!x || !['mon', 'wed', 'fri'].includes(x.day) || !['bb', 'db', 'bw', 'none'].includes(x.kind)) return '训练日或器械不对';
+    if (typeof x.name !== 'string' || !x.name.trim() || x.name.length > 30) return '名称不对';
+    for (const f of ['sets', 'reps', 'rir', 'rest']) if (!COACH_FIELDS[f](x[f])) return f + ' 超出范围';
+    for (const f of ['start', 'side', 'tip', 'hold']) if (x[f] !== undefined && !COACH_FIELDS[f](x[f])) return f + ' 超出范围';
+    if (x.sets > 4) return '新动作最多 4 组';
+    return '';
+  }
+  if (!e) return '计划里没有这个动作';
+  if (op.op === 'off') return e.off ? '动作已经停用' : '';
+  if (op.op === 'on') return e.off ? '' : '动作本来就在用';
+  if (e.off) return '动作已停用';
+  if (op.op === 'set') {
+    const fs = Object.keys(op.fields || {});
+    if (!fs.length) return '没有要改的内容';
+    for (const f of fs) if (!COACH_SET.includes(f) || !COACH_FIELDS[f](op.fields[f])) return f + ' 不能改或超出范围';
+    if (op.fields.sets && Math.abs(op.fields.sets - e.sets) > 2) return '一次最多增减 2 组';
+    return '';
+  }
+  if (op.op === 'weight') {
+    const top = topOf(op.key);
+    if (e.kind === 'none' || typeof op.w !== 'number' || !(op.w >= 0) || op.w > 300) return '重量不对';
+    if (top == null) return '还没有这个动作的重量记录';
+    if (op.w > Math.max(top * 1.05, top + 2.5) + 1e-9) return '加重幅度过大';
+    if (op.w < top * 0.75 - 1e-9) return '减重幅度过大';
+    return '';
+  }
+  return '未知操作';
+}
+// limits on a review as a whole: no more than 4 real changes, and no day growing by more than 3 sets or past 20
+function coachReviewCheck(review, plan, topOf) {
+  const errs = [], cs = review.changes || [];
+  const real = cs.filter(c => !(c.op === 'set' && Object.keys(c.fields || {}).join() === 'tip'));
+  if (real.length > 4) errs.push('一次复盘最多 4 处实质调整');
+  const r = coachApply(plan, {}, review, topOf);
+  for (const s of r.skipped) errs.push(`${s.key}：${s.why}`);
+  const sum = (p, d) => p.filter(x => x.day === d && !x.off).reduce((a, x) => a + x.sets, 0);
+  for (const d of ['mon', 'wed', 'fri']) {
+    const a = sum(plan, d), b = sum(r.plan, d);
+    if (b - a > 3) errs.push(`${d} 一次增加了 ${b - a} 组（最多 3）`);
+    if (b > 20 && b > a) errs.push(`${d} 共 ${b} 组（最多 20）`);
+    if (!r.plan.some(x => x.day === d && !x.off)) errs.push(`${d} 没有动作了`);
+  }
+  return errs;
+}
+// applies what passes the checks; `undo` restores exactly the touched fields, so later edits by the user survive
+function coachApply(plan, weights, review, topOf) {
+  plan = coachClone(plan); weights = coachClone(weights || {});
+  const undo = [], skipped = [], done = [];
+  (review.changes || []).forEach((op, i) => {
+    const why = coachCheck(op, plan, topOf);
+    if (why) { skipped.push({i, key: String(op && op.key || ''), why}); return; }
+    const e = plan.find(x => x.key === op.key);
+    if (op.op === 'set') {
+      const before = {}; for (const f of Object.keys(op.fields)) before[f] = e[f] === undefined ? null : e[f];
+      if ('hold' in op.fields) before.hold = e.hold == null ? e.prog === 'hold' : e.hold;
+      undo.push({key: op.key, before}); Object.assign(e, coachClone(op.fields));
+    } else if (op.op === 'off' || op.op === 'on') { undo.push({key: op.key, before: {off: !!e.off}}); e.off = op.op === 'off'; }
+    else if (op.op === 'add') {
+      const x = op.ex, n = {key: op.key, day: x.day, name: x.name.trim(), kind: x.kind, sets: x.sets, reps: x.reps, side: !!x.side, rir: x.rir, rest: x.rest, hold: !!x.hold, tip: x.tip || '',
+        start: x.kind === 'none' ? null : x.kind === 'bw' ? (x.start || 0) : x.start === undefined ? null : x.start};
+      plan.push(coachClone(n)); undo.push({key: op.key, before: {off: true}});
+    } else { undo.push({key: op.key, w: weights[op.key] || null}); weights[op.key] = {w: op.w, date: review.date, why: String(op.why || '').slice(0, 120)}; }
+    done.push(i);
+  });
+  return {plan, weights, undo, skipped, done};
+}
+function coachUndo(plan, weights, undo) {
+  plan = coachClone(plan); weights = coachClone(weights || {});
+  for (const u of undo.slice().reverse()) {
+    if ('w' in u) { if (u.w) weights[u.key] = u.w; else delete weights[u.key]; continue; }
+    const e = plan.find(x => x.key === u.key); if (e) Object.assign(e, coachClone(u.before));
+  }
+  return {plan, weights};
+}
+/* coach:end */
+
+/* ---------- private sync (records + photos → the user's own private GitHub repo, reviews ← same repo) ---------- */
+// The token lives under its own key, never inside S: exports, backups and data.json must not contain it.
+const SYNC_KEY = 'sanlian-sync', REV_KEY = 'sanlian-reviews';
+const readJSON = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (_) { return d; } };
+let SY = readJSON(SYNC_KEY, null), REVIEWS = readJSON(REV_KEY, []);
+const saveSY = () => { if (SY) localStorage.setItem(SYNC_KEY, JSON.stringify(SY)); else localStorage.removeItem(SYNC_KEY); };
+const defaultRepo = () => /\.github\.io$/.test(location.hostname) ? location.hostname.split('.')[0] + '/sanlian-data' : '';
+const b64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+async function gh(path, {method = 'GET', body, raw, cfg = SY} = {}) {
+  let r;
+  try {
+    r = await fetch('https://api.github.com/repos/' + cfg.repo + path, {method, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
+      headers: {Authorization: 'Bearer ' + cfg.token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'}});
+  } catch (_) { throw Object.assign(new Error('连不上 GitHub，联网后会自动重试'), {net: true}); }
+  if (r.status === 404 && method === 'GET') return null;
+  if (!r.ok) {
+    const msg = {401: '令牌无效或已过期，请重新连接', 403: '令牌没有写入权限，或请求太频繁', 404: '找不到仓库，或令牌没有选中它', 409: '仓库正在更新，稍后重试'}[r.status] || 'GitHub 返回错误 ' + r.status;
+    throw Object.assign(new Error(msg), {status: r.status});
+  }
+  return raw === 'buf' ? r.arrayBuffer() : raw ? r.text() : r.json();
+}
+const ghFile = p => '/contents/' + p;
+async function ghPut(path, b64content, message, sha) {
+  const put = s => gh(ghFile(path), {method: 'PUT', body: {message, content: b64content, ...(s ? {sha: s} : {})}});
+  try { return await put(sha); }
+  catch (e) {
+    if (e.status !== 409 && e.status !== 422) throw e;
+    const m = await gh(ghFile(path)); // stale or missing sha → look it up and try once more
+    return put(m && m.sha);
+  }
+}
+
+// what the weekly review reads: the log, the plan as it stands, and what the app's own rules would prescribe next week
+function syncPayload() {
+  const info = nextWeekInfo();
+  const next = ORDER.flatMap(d => { const probe = {id: 'nx', date: iso(addDays(info.mon, DAY_OFF[d])), day: d, cycle: info.cycle, week: info.week, deload: false, done: false, ex: {}};
+    return exOfDay(d).map(e => { const g = suggest(e, probe); return {key: e.key, day: d, w: g.w, sets: g.sets, reps: g.r, tone: g.tone, text: g.text}; }); });
+  return {v: 1, app: 'sanlian', state: {...S, draft: null}, plan: EX, next: {cycle: info.cycle, week: info.week, newRound: info.newRound, monday: iso(info.mon), items: next}};
+}
+function mergeRemote(txt) {
+  let d; try { d = JSON.parse(txt); } catch (_) { return; }
+  const R = d && d.state; if (!R || R.v !== 1 || !Array.isArray(R.sessions)) return;
+  R.photos = (R.photos || []).filter(p => p && /^\w{6,24}$/.test(p.id) && /^photos\/[\w\/.-]+$/.test(p.path) && /^\d{4}-\d\d-\d\d$/.test(p.date) && POSES.some(x => x[0] === p.pose));
+  if (!S.sessions.length && !S.plan && !(S.photos || []).length) { S = {...R, draft: S.draft && anyDone(S.draft) ? S.draft : null}; }
+  else {
+    const have = new Set(S.sessions.map(x => x.id)); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
+    const ph = new Set((S.photos || []).map(x => x.id)); for (const p of R.photos) if (!ph.has(p.id)) (S.photos = S.photos || []).push(p);
+  }
+  applyPlan(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
+}
+async function pushPhotos() {
+  for (const path of [...(SY.del || [])]) {
+    const m = await gh(ghFile(path)); if (m) await gh(ghFile(path), {method: 'DELETE', body: {message: '删除照片', sha: m.sha}});
+    SY.del = SY.del.filter(x => x !== path); saveSY();
+  }
+  for (const p of [...(S.photos || [])].filter(p => !p.up)) {
+    const buf = await photoGet(p.id); if (!buf) continue;
+    await ghPut(p.path, b64(buf), '上传照片 ' + p.date);
+    const live = S.photos.find(x => x.id === p.id);
+    if (live) { live.up = true; localStorage.setItem(KEY, JSON.stringify(S)); }
+  }
+}
+// bring in records another device (or an earlier install) stored; must run before reviews are applied
+async function pullData() {
+  const m = await gh(ghFile('data.json'));
+  if (m && m.sha !== SY.sha) { mergeRemote(await gh(ghFile('data.json'), {raw: true})); SY.sha = m.sha; SY.core = ''; saveSY(); }
+  return m;
+}
+async function pushData(m) {
+  const p = syncPayload(), core = await sha256(JSON.stringify(p));
+  if (m && core === SY.core) return;
+  const txt = JSON.stringify({...p, exportedAt: new Date().toISOString()}, null, 1);
+  const r = await ghPut('data.json', b64(new TextEncoder().encode(txt)), '同步训练记录', m && m.sha);
+  SY.sha = r.content.sha; SY.core = core; saveSY();
+}
+async function pullReviews() {
+  const t = await gh(ghFile('reviews.json'), {raw: true}); if (!t) return;
+  const d = JSON.parse(t); if (!d || !Array.isArray(d.reviews)) return;
+  REVIEWS = d.reviews.filter(r => r && /^\d{4}-\d\d-\d\d[a-z]?$/.test(r.id) && /^\d{4}-\d\d-\d\d$/.test(r.date)).sort((a, b) => a.id < b.id ? -1 : 1);
+  localStorage.setItem(REV_KEY, JSON.stringify(REVIEWS));
+}
+let syncing = null, syncAgain = false, syncT = 0;
+function queueSync(ms = 4000) { if (!SY) return; clearTimeout(syncT); syncT = setTimeout(() => syncNow(), ms); }
+function syncNow(manual) {
+  if (!SY) return Promise.resolve();
+  if (syncing) { syncAgain = true; return syncing; }
+  const mine = SY;
+  syncing = (async () => {
+    try { const m = await pullData(); await pullReviews(); applyReviews(); await pushPhotos(); await pushData(m); SY.err = ''; SY.at = Date.now(); if (manual) toast('已同步'); }
+    catch (e) { if (SY === mine) SY.err = e.message || '同步失败'; if (manual) toast(e.message || '同步失败'); }
+    if (SY === mine) saveSY();
+    syncing = null;
+    if (syncAgain) { syncAgain = false; queueSync(1500); }
+    softRender();
+  })();
+  return syncing;
+}
+// refresh pages that show sync/review state, but never under the user's fingers
+function softRender() {
+  const a = document.activeElement;
+  if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+  if (['prog', 'plan', 'next'].includes(view) || (view === 'today' && !editId && !anyDone(S.draft))) render();
+}
+async function connectSync(repo, token) {
+  repo = repo.trim().replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''); token = token.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) throw new Error('仓库要写成 用户名/仓库名');
+  if (!token) throw new Error('请粘贴令牌');
+  const cfg = {repo, token}, info = await gh('', {cfg});
+  if (!info) throw new Error('找不到仓库，或令牌没有选中它');
+  if (info.private !== true) throw new Error('这个仓库是公开的，照片会被所有人看到。请改成私有仓库（Private）');
+  if (info.permissions && info.permissions.push === false) throw new Error('令牌只能读，Contents 权限要选 Read and write');
+  SY = {repo, token, sha: '', core: '', del: [], at: 0, err: ''}; saveSY();
+  if (S.repo !== repo) { (S.photos || []).forEach(p => { p.up = false; }); S.repo = repo; save(); }
+  await syncNow();
+  if (SY.err) throw new Error(SY.err);
+}
+
+/* ---------- reviews ---------- */
+const coachState = () => S.coach || (S.coach = {applied: {}, w: {}, seen: ''});
+const topOf = key => { const ss = doneSessions().filter(x => !isDL(x) && x.ex[key] && topW(x.ex[key]) != null); return ss.length ? topW(ss[ss.length - 1].ex[key]) : null; };
+function applyReviews() {
+  if (anyDone(S.draft)) return; // never change the plan in the middle of a workout
+  const C = coachState(); let n = 0;
+  for (const r of REVIEWS) {
+    if (C.applied[r.id]) continue;
+    const x = coachApply(S.plan || DEFAULT_EX, C.w, r, topOf);
+    if (x.undo.some(u => !('w' in u))) S.plan = x.plan;
+    C.w = x.weights; C.applied[r.id] = {at: Date.now(), undo: x.undo, skipped: x.skipped, undone: false}; n++;
+    applyPlan();
+  }
+  if (n) { refreshDraft(); save(); }
+}
+function undoReview(id) {
+  const C = coachState(), a = C.applied[id]; if (!a || a.undone) return;
+  const x = coachUndo(S.plan || DEFAULT_EX, C.w, a.undo);
+  if (a.undo.some(u => !('w' in u))) S.plan = x.plan;
+  C.w = x.weights; a.undone = true; applyPlan(); refreshDraft(); save();
+}
+const latestReview = () => REVIEWS[REVIEWS.length - 1] || null;
+// exercises changed by the newest review (for the small tag on the plan page)
+function coachTouched() {
+  const r = latestReview(), a = r && coachState().applied[r.id];
+  return new Set(a && !a.undone ? a.undo.map(u => u.key) : []);
+}
+
+/* ---------- photos ---------- */
+const POSES = [['front', '正面'], ['side', '侧面'], ['back', '背面'], ['other', '其他']];
+const poseName = p => (POSES.find(x => x[0] === p) || ['', '照片'])[1];
+let dbP = null;
+function photoDB(mode, fn) {
+  dbP = dbP || new Promise((ok, no) => { const r = indexedDB.open('sanlian', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => ok(r.result); r.onerror = () => { dbP = null; no(r.error); }; });
+  return dbP.then(db => new Promise((ok, no) => { const tx = db.transaction('photos', mode), rq = fn(tx.objectStore('photos')); tx.oncomplete = () => ok(rq.result); tx.onerror = tx.onabort = () => no(tx.error); }));
+}
+const photoGet = id => photoDB('readonly', st => st.get(id));
+// redraw to ≤1600px JPEG: small enough to sync, and it drops the GPS position and other EXIF data
+async function shrink(file) {
+  const u = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = u; await im.decode();
+    const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85)); if (!b) throw 0;
+    return await b.arrayBuffer();
+  } finally { URL.revokeObjectURL(u); }
+}
+async function addPhoto(pose, file) {
+  let buf; try { buf = await shrink(file); } catch (_) { toast('这张图片读不出来，换一张试试'); return; }
+  const id = uid(), date = todayISO();
+  try { await photoDB('readwrite', st => st.put(buf, id)); } catch (_) { toast('存不下了，请清理手机空间'); return; }
+  (S.photos = S.photos || []).push({id, date, pose, path: `photos/${date}/${pose}-${id}.jpg`, up: false});
+  save(); queueSync(500); render(); toast(`${poseName(pose)}照已保存`);
+}
+function pickPhoto(pose) {
+  const f = document.createElement('input'); f.type = 'file'; f.accept = 'image/*'; f.className = 'hide'; document.body.appendChild(f);
+  f.addEventListener('change', () => { const x = f.files[0]; f.remove(); if (x) addPhoto(pose, x); });
+  f.addEventListener('cancel', () => f.remove());
+  f.click();
+}
+const photoURLs = new Map();
+async function photoURL(id) {
+  if (photoURLs.has(id)) return photoURLs.get(id);
+  let buf = await photoGet(id).catch(() => null);
+  const p = (S.photos || []).find(x => x.id === id);
+  if (!buf && SY && p && p.up) { buf = await gh(ghFile(p.path), {raw: 'buf'}).catch(() => null); if (buf) photoDB('readwrite', st => st.put(buf, id)).catch(() => {}); }
+  if (!buf) return '';
+  const u = URL.createObjectURL(new Blob([buf], {type: 'image/jpeg'})); photoURLs.set(id, u); return u;
+}
+function fillPhotos(root = document) { root.querySelectorAll('img[data-ph]:not([src])').forEach(async im => { const u = await photoURL(im.dataset.ph); if (u) im.src = u; else im.alt = '照片不在本机'; }); }
+async function deletePhoto(id) {
+  const p = (S.photos || []).find(x => x.id === id); if (!p) return;
+  S.photos = S.photos.filter(x => x.id !== id);
+  await photoDB('readwrite', st => st.delete(id)).catch(() => {});
+  if (photoURLs.has(id)) { URL.revokeObjectURL(photoURLs.get(id)); photoURLs.delete(id); }
+  if (SY && (p.up || syncing)) { (SY.del = SY.del || []).push(p.path); saveSY(); }
+  save(); queueSync(500);
+}
+const weekPhotos = mon => (S.photos || []).filter(p => iso(mondayOf(p.date)) === mon);
+
+/* ---------- render: progress tab = 复盘 / 照片 / 曲线 ---------- */
+let progTab = 'review', revId = null;
+const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? '刚刚' : m < 60 ? m + ' 分钟前' : m < 1440 ? Math.round(m / 60) + ' 小时前' : Math.round(m / 1440) + ' 天前'; };
+function syncLine() {
+  if (!SY) return '';
+  const wait = (S.photos || []).filter(p => !p.up).length;
+  return `<p class="line${SY.err ? ' err' : ''}">${syncing ? '正在同步…' : SY.err ? esc(SY.err) : SY.at ? '已同步 · ' + ago(SY.at) : '等待同步'}${wait ? ` · ${wait} 张照片待上传` : ''} <button class="lnk on" data-act="syncnow">立即同步</button></p>`;
+}
+function progTabs() {
+  return `<div class="seg ptabs">${[['review', '每周复盘'], ['photos', '体态照片'], ['chart', '曲线']].map(([v, t]) => `<button class="${progTab === v ? 'on' : ''}" data-act="ptab" data-v="${v}"><b>${t}</b></button>`).join('')}</div>`;
+}
+const connectCard = () => `<div class="doc"><h3>先连接私有同步</h3><p>训练记录现在只在这台手机上，每周复盘读不到。连接后，记录和照片会存进<b>你自己的私有 GitHub 仓库</b>，每周复盘从那里读取，结果再显示回这里。别人打开这个网站看不到你的任何数据。</p><button class="btn" data-act="connect">开始连接</button></div>`;
+function renderReview() {
+  let h = '';
+  if (!SY) h += connectCard();
+  const r = REVIEWS.find(x => x.id === revId) || latestReview();
+  if (!r) return h + (SY ? syncLine() + `<div class="empty">还没有复盘。<br>每周日晚上检查一周的记录、感受和照片，写好后会出现在这里。</div>` : '');
+  h += SY ? syncLine() : '';
+  if (REVIEWS.length > 1) h += `<div class="chips">${REVIEWS.slice().reverse().map(x => `<button class="chip${x === r ? ' on' : ''}" data-act="rev" data-id="${x.id}">${md(x.date)}</button>`).join('')}</div>`;
+  if (r === latestReview() && coachState().seen !== r.id) { S.coach.seen = r.id; save(); }
+  const a = coachState().applied[r.id], arr = x => Array.isArray(x) ? x : [];
+  const skip = new Map((a ? a.skipped : []).map(x => [x.i, x.why]));
+  h += `<div class="doc"><h3>结论<small>${md(r.date)} 复盘</small></h3><p>${esc(r.summary)}</p></div>`;
+  const weak = arr(r.weak);
+  if (weak.length) h += `<h2>薄弱点</h2>` + weak.map(w => `<div class="doc rv"><h3>${esc(w.title)}</h3><ul>${arr(w.evidence).map(x => `<li>${x.from ? `<span class="src">${esc(x.from)}</span>` : ''}${esc(x.text)}</li>`).join('')}</ul>${w.plan ? `<p class="do"><b>怎么补</b>${esc(w.plan)}</p>` : ''}</div>`).join('');
+  h += `<h2>计划调整</h2>`;
+  const cs = arr(r.changes);
+  if (cs.length) {
+    h += cs.map((c, i) => `<div class="doc rv${skip.has(i) || (a && a.undone) ? ' off' : ''}"><h3>${esc(c.what)}<small>${!a ? '练完后生效' : a.undone ? '已撤销' : skip.has(i) ? '没有应用' : '已生效'}</small></h3><p>${esc(c.why)}</p><ul>${arr(c.basis).map(x => `<li>${x.from ? `<span class="src">${esc(x.from)}</span>` : ''}${esc(x.text)}</li>`).join('')}</ul>${skip.has(i) ? `<p class="line">没有应用的原因：${esc(skip.get(i))}</p>` : ''}</div>`).join('');
+    if (a && !a.undone && a.undo.length && r === latestReview()) h += `<button class="btn ghost" data-act="undorev" data-id="${r.id}">撤销这次调整</button>`;
+  } else h += `<div class="doc"><p>这周没有改动。</p></div>`;
+  if (r.kept) h += `<p class="line">${esc(r.kept)}</p>`;
+  const p = r.posture;
+  h += `<h2>体态观察</h2><div class="doc rv">`;
+  if (p && arr(p.findings).length) h += `<ul>${arr(p.findings).map(f => `<li><span class="src">${esc(f.view)}</span><b>${esc(f.area)}</b>：${esc(f.text)}<span class="conf">把握${esc(f.confidence)}</span></li>`).join('')}</ul>`;
+  else h += `<p>${esc(p && p.none || '这周没有可用的照片，体态没有评估。')}</p>`;
+  h += `<p class="line">${esc(p && p.limits || '')} 照片只能看站姿和外形，不能代替医生或康复师的检查。</p></div>`;
+  if (arr(r.next).length) h += `<h2>下周注意</h2><div class="doc"><ul>${arr(r.next).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  return h;
+}
+function renderPhotos() {
+  const mon = iso(mondayOf(todayISO())), wk = weekPhotos(mon);
+  const thumb = p => `<button class="ph" data-act="photo" data-id="${p.id}"><img data-ph="${p.id}" alt=""><span>${poseName(p.pose)}${p.up || !SY ? '' : ' · 待传'}</span></button>`;
+  let h = SY ? syncLine() : '';
+  h += `<div class="doc"><h3>本周照片<small>${wk.length ? '已拍 ' + new Set(wk.map(p => p.pose)).size + ' 个角度' : '周日复盘前拍好'}</small></h3><div class="phs">`;
+  for (const [v, t] of POSES.slice(0, 3)) { const p = wk.filter(x => x.pose === v).pop(); h += p ? thumb(p) : `<button class="ph add" data-act="addphoto" data-v="${v}"><i>＋</i><span>${t}</span></button>`; }
+  h += `</div>${wk.filter(p => p.pose === 'other').length ? `<div class="phs" style="margin-top:8px">${wk.filter(p => p.pose === 'other').map(thumb).join('')}</div>` : ''}<button class="lnk" data-act="addphoto" data-v="other">＋ 加一张其他照片（如动作截图）</button></div>`;
+  h += `<div class="doc"><h3>怎么拍才好比较</h3><ul><li>手机立在固定位置，镜头约腰部高度，离身体 2–3 米，全身入镜。</li><li>自然站立，不要绷肌肉或刻意挺胸；侧面每次拍同一边。</li><li>每次用同样的光线和时间，穿短裤或贴身衣物，看得清肩、腰、膝就够。<b>脸可以不拍进去。</b></li></ul></div>`;
+  if (!SY) h += connectCard();
+  else h += `<p class="line">照片先缩小并去掉拍摄位置信息，再存进你的私有仓库 ${esc(SY.repo)}。复盘时由 Claude 查看。</p>`;
+  const old = [...new Set((S.photos || []).map(p => iso(mondayOf(p.date))))].filter(m => m !== mon).sort().reverse();
+  for (const m of old) h += `<h2>${md(m)} 那一周</h2><div class="phs">${weekPhotos(m).map(thumb).join('')}</div>`;
+  return h;
+}
+function renderProg() { return `<h1>进步</h1>${progTabs()}${progTab === 'review' ? renderReview() : progTab === 'photos' ? renderPhotos() : renderChart()}`; }
+
+function openSheet(html) { const sh = $('#sheet'); sh.innerHTML = `<div class="sheet-bg" data-sh="close"></div>${html}`; sh.classList.remove('hide'); document.body.style.overflow = 'hidden'; }
+function openPhoto(id) {
+  const p = S.photos.find(x => x.id === id); if (!p) return;
+  const first = S.photos.filter(x => x.pose === p.pose && p.pose !== 'other' && x.date < p.date).sort((a, b) => a.date < b.date ? -1 : 1)[0];
+  openSheet(`<div class="sheet-box"><h2 style="margin:2px 0 12px">${poseName(p.pose)} · ${cnDate(p.date)}</h2><div class="cmp${first ? '' : ' one'}">${first ? `<figure><img data-ph="${first.id}" alt=""><figcaption>最早 ${md(first.date)}</figcaption></figure>` : ''}<figure><img data-ph="${p.id}" alt=""><figcaption>${first ? '这次 ' + md(p.date) : ''}</figcaption></figure></div>
+<button class="btn ghost" data-act="addphoto" data-v="${p.pose}">重拍这个角度</button><button class="btn danger" data-act="delphoto" data-id="${p.id}">删除这张</button><button class="btn ghost" data-sh="close">关闭</button></div>`);
+  fillPhotos($('#sheet'));
+}
+function openConnect() {
+  const tk = 'https://github.com/settings/personal-access-tokens/new?name=sanlian&description=' + encodeURIComponent('三练 App 同步') + '&contents=write';
+  openSheet(`<form class="sheet-box" id="syForm" novalidate><h2 style="margin:2px 0 8px">连接私有同步</h2><ol class="steps">
+<li>登录 GitHub，<a href="https://github.com/new?name=sanlian-data&visibility=private" target="_blank" rel="noopener">新建仓库 sanlian-data</a>，一定选 <b>Private</b>，其他不用动。</li>
+<li><a href="${tk}" target="_blank" rel="noopener">新建访问令牌</a>：Expiration 选最长；Repository access 选 <b>Only select repositories</b> → sanlian-data；Permissions 里 <b>Contents</b> 选 <b>Read and write</b>。</li>
+<li>复制令牌（github_pat_ 开头），粘贴到下面。它只存在这台手机，只能打开这一个仓库。</li></ol>
+<div class="fg"><label class="fi full">仓库<input name="repo" value="${esc(SY ? SY.repo : defaultRepo())}" placeholder="用户名/sanlian-data" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+<label class="fi full">访问令牌<input name="token" type="password" autocomplete="off" placeholder="github_pat_…"></label></div>
+<p class="line err" id="syErr"></p><button class="btn" type="submit">连接并同步</button><button type="button" class="btn ghost" data-sh="close">取消</button></form>`);
+}
+async function submitConnect(f) {
+  const F = new FormData(f), b = f.querySelector('[type=submit]'), err = f.querySelector('#syErr');
+  if (b.disabled) return; b.disabled = true; b.textContent = '正在连接…'; err.textContent = '';
+  try { await connectSync(String(F.get('repo')), String(F.get('token'))); closeSheet(); render(); toast('连接成功，记录已同步'); }
+  catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = '连接并同步'; }
+}
+function coachClick(b) {
+  const id = b.dataset.id;
+  switch (b.dataset.act) {
+    case 'ptab': progTab = b.dataset.v; view = 'prog'; render(); window.scrollTo(0, 0); return true;
+    case 'rev': revId = id; render(); return true;
+    case 'undorev': if (confirm('撤销这次复盘对计划的调整？复盘内容会保留。')) { undoReview(id); render(); toast('已恢复到调整前'); } return true;
+    case 'connect': openConnect(); return true;
+    case 'syncnow': syncNow(true); render(); return true;
+    case 'disconnect': if (confirm('断开同步？手机上的令牌会删除，记录和仓库里的数据都保留；每周复盘将读不到新记录。')) { SY = null; saveSY(); clearTimeout(syncT); render(); toast('已断开'); } return true;
+    case 'addphoto': closeSheet(); pickPhoto(b.dataset.v); return true;
+    case 'photo': openPhoto(id); return true;
+    case 'delphoto': if (confirm('删除这张照片？手机和仓库当前文件都会删掉；仓库的历史版本里仍留有副本，要彻底清除需删除整个仓库。')) { deletePhoto(id).then(() => { closeSheet(); render(); toast('已删除'); }); } return true;
+  }
+  return false;
+}
+
 /* ---------- render: plan & settings ---------- */
 function renderPlan() {
   const c = cycle();
   let h = `<h1>训练计划</h1><p class="line">每周三练：周一卧推重点、周三深蹲重点、周五传统硬拉与卧推容量。目标以增肌为主，同时提高卧推、深蹲和传统硬拉的做组能力；先执行四周，第五周减载。</p>`;
   h += `<p class="line">点动作可以修改。${S.plan ? '<b>当前是你修改过的计划。</b>' : ''}</p>`;
+  const touched = coachTouched();
   for (const d of ORDER) {
     const es = exOfDay(d), off = EX.filter(e => e.day === d && e.off);
-    h += `<div class="doc"><h3>${DAYS[d].label} · ${DAYS[d].title}<small>${es.reduce((a, e) => a + e.sets, 0)} 个正式组</small></h3>${es.map(e => `<button class="prow" data-act="editex" data-k="${e.key}"><span class="pt"><span class="pn">${esc(e.name)}${e.hold ? '<em>保持</em>' : ''}</span><span class="pm num">${e.sets}×${repsTxt(e)} · ${e.kind === 'none' ? '无负重' : e.start == null ? '按余力选重' : e.start === 0 ? '自重' : e.start + ' kg'} · 休息 ${restTxt(e)}</span></span><span class="chev">›</span></button>`).join('')}`;
+    h += `<div class="doc"><h3>${DAYS[d].label} · ${DAYS[d].title}<small>${es.reduce((a, e) => a + e.sets, 0)} 个正式组</small></h3>${es.map(e => `<button class="prow" data-act="editex" data-k="${e.key}"><span class="pt"><span class="pn">${esc(e.name)}${e.hold ? '<em>保持</em>' : ''}${touched.has(e.key) ? '<em class="rv">复盘调整</em>' : ''}</span><span class="pm num">${e.sets}×${repsTxt(e)} · ${e.kind === 'none' ? '无负重' : e.start == null ? '按余力选重' : e.start === 0 ? '自重' : e.start + ' kg'} · 休息 ${restTxt(e)}</span></span><span class="chev">›</span></button>`).join('')}`;
     h += `<div class="padd"><button class="sbtn" data-act="addex" data-day="${d}">＋ 添加动作</button>${off.map(e => `<button class="sbtn" data-act="restore" data-k="${e.key}" title="恢复">↺ ${esc(e.name)}</button>`).join('')}</div>${off.length ? '<p class="line">↺ 是已停用的动作，点一下恢复</p>' : ''}</div>`;
   }
   h += `<div class="doc"><h3>加重规则（App 会自动给出建议）</h3><ul>
@@ -806,10 +1247,11 @@ function renderPlan() {
 <div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
 <div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
 <div class="set-row"><span>开始新一轮<small>当前第 ${c.n} 轮，自 ${c.start} 起</small></span><button class="sbtn" data-act="newcycle">开始第 ${c.n + 1} 轮</button></div>
-<div class="set-row"><span>备份数据<small>记录只保存在本机浏览器里，换手机或清缓存前先导出</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
+<div class="set-row"><span>私有同步与每周复盘<small>${SY ? `${esc(SY.repo)} · ${SY.err ? esc(SY.err) : SY.at ? '上次同步 ' + ago(SY.at) : '等待同步'}` : '没连接。每周复盘需要它才能读到记录和照片'}</small></span><span>${SY ? '<button class="sbtn" data-act="connect">重连</button> <button class="sbtn" data-act="disconnect">断开</button>' : '<button class="sbtn p" data-act="connect">连接</button>'}</span></div>
+<div class="set-row"><span>备份数据<small>${SY ? '记录已同步到私有仓库；这里可另存一份文件，不含照片' : '记录只保存在本机浏览器里，换手机或清缓存前先导出；不含照片'}</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
 <div class="set-row"><span>清空所有记录</span><button class="sbtn" data-act="wipe" style="color:var(--bad)">清空</button></div></div>
 <div class="doc"><h3>装成手机 App</h3><p>iPhone：用 Safari 打开本页 → 分享 → <b>添加到主屏幕</b>。安卓：Chrome 菜单 → <b>安装应用 / 添加到主屏幕</b>。装好后离线也能用。</p>${installEvt ? '<button class="sbtn p" data-act="install">立即安装</button>' : ''}</div>
-<p class="line" style="text-align:center">计划编排借鉴“主项优先、渐进加重、轻重搭配、减载”的思路 · 数据仅存本机</p>`;
+<p class="line" style="text-align:center">计划编排借鉴“主项优先、渐进加重、轻重搭配、减载”的思路 · ${SY ? '数据存在本机和你的私有仓库' : '数据仅存本机'}</p>`;
   return h;
 }
 
@@ -817,6 +1259,7 @@ function renderPlan() {
 function render() {
   const app = $('#app');
   app.innerHTML = view === 'today' ? renderToday() : view === 'done' ? renderDone() : view === 'next' ? renderNext() : view === 'log' ? renderLog() : view === 'prog' ? renderProg() : renderPlan();
+  fillPhotos(app);
   const tab = view === 'done' ? 'today' : view;
   document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === tab));
 }
@@ -866,6 +1309,7 @@ $('#app').addEventListener('change', ev => {
 $('#app').addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'SELECT' || b.tagName === 'TEXTAREA') return;
   const a = b.dataset.act, s = cur();
+  if (coachClick(b)) return;
   switch (a) {
     case 'tick': {
       const e = EXMAP[b.dataset.k], en = s.ex[b.dataset.k], x = en.sets[+b.dataset.i];
@@ -925,12 +1369,12 @@ $('#app').addEventListener('click', ev => {
           const d = JSON.parse(await f.files[0].text());
           if (!(d && d.v === 1 && Array.isArray(d.sessions) && Array.isArray(d.cycles) && d.cycles.length)) throw 0;
           if (!confirm(`导入备份：${d.sessions.length} 条训练记录。会覆盖本机现有数据，确定？`)) return;
-          S = d; applyPlan(); save(); toast('已导入'); render();
+          S = d; applyPlan(); stampTargets(); save(); toast('已导入'); render();
         } catch (_) { alert('这个文件不是有效的三练备份。'); }
       };
       f.click(); break;
     }
-    case 'wipe': if (confirm('清空所有训练记录和设置？') && confirm('再确认一次：清空后无法恢复（除非有导出的备份）。')) { S = blank(); applyPlan(); save(); toast('已清空'); render(); } break;
+    case 'wipe': if (confirm('清空这台手机上的所有训练记录、照片和设置？' + (SY ? '同步会断开，私有仓库里的数据保留。' : '')) && confirm('再确认一次：清空后无法恢复（除非有导出的备份）。')) { SY = null; saveSY(); REVIEWS = []; localStorage.removeItem(REV_KEY); photoDB('readwrite', st => st.clear()).catch(() => {}); S = blank(); applyPlan(); save(); toast('已清空'); render(); } break;
     case 'install': if (installEvt) { installEvt.prompt(); installEvt = null; } break;
     case 'adj': adjOpen = !adjOpen; render(); break;
     case 'feel': { const v = +b.dataset.v; s.feel = s.feel === v ? null : v; save(); render(); break; }
@@ -995,6 +1439,7 @@ function closeSheet() { $('#sheet').classList.add('hide'); $('#sheet').innerHTML
 function commitPlan(plan, msg) { S.plan = plan; applyPlan(); refreshDraft(); save(); closeSheet(); render(); toast(msg); }
 $('#sheet').addEventListener('submit', ev => {
   ev.preventDefault();
+  if (ev.target.id === 'syForm') return submitConnect(ev.target);
   const f = ev.target, F = new FormData(f);
   const name = String(F.get('name') || '').trim(), kind = F.get('kind');
   const sets = Math.round(parseNum(F.get('sets')) || 0);
@@ -1019,6 +1464,7 @@ $('#sheet').addEventListener('submit', ev => {
   commitPlan(plan, key ? '已保存修改' : `已添加「${name}」`);
 });
 $('#sheet').addEventListener('click', ev => {
+  const ab = ev.target.closest('[data-act]'); if (ab && coachClick(ab)) return;
   const b = ev.target.closest('[data-sh]'); if (!b) return;
   const a = b.dataset.sh, f = $('#shForm'), key = f && f.dataset.key;
   if (a === 'close') return closeSheet();
@@ -1088,7 +1534,12 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
+if (stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
+applyReviews();
 render();
+syncNow();
+window.addEventListener('online', () => syncNow());
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SY && Date.now() - (SY.at || 0) > 6e4) syncNow(); });
 </script>
 </body>
 </html>
