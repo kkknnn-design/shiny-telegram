@@ -23,7 +23,7 @@ const done = en => en ? en.sets.filter(x => x.done) : [];
 const top = en => { const w = done(en).filter(x => x.w != null && x.w !== '').map(x => +x.w || 0); return w.length ? Math.max(...w) : null; };
 export const topOfState = S => key => { const ss = S.sessions.filter(s => s.done && !isDL(s) && s.ex[key] && top(s.ex[key]) != null).sort((a, b) => a.date < b.date ? -1 : 1); return ss.length ? top(ss.at(-1).ex[key]) : null; };
 const DAY = {mon: '周一', wed: '周三', fri: '周五'}, POSE = {front: '正面', side: '侧面', back: '背面', other: '其他'};
-const FEEL = ['', '很轻松', '轻松', '正常', '吃力', '很吃力'];
+const FEEL = ['', '很轻松', '轻松', '正常', '吃力', '很吃力'], EXQ = {good: '发力好', ok: '一般', lost: '没找到发力', form: '动作变形'};
 // 直接训练的部位；间接参与（如卧推的三头）不计
 const MUSCLE = {bench5: '胸', bench8: '胸', squat3: '股四头/臀', squat4: '股四头/臀', bss: '股四头/臀', rdl: '腘绳/臀', dl: '腘绳/臀', pull_mon: '背', pull_fri: '背', row: '背', lateral: '肩中束', ohp: '肩前束', curl: '肱二头', skull: '肱三头', revcrunch: '腹'};
 
@@ -54,7 +54,7 @@ function summary(dir) {
       for (const [k, en] of Object.entries(s.ex)) {
         const D = done(en); if (!D.length) { p(`    ${name[k] || k}：没做`); continue; }
         const t = en.t, hit = t ? D.length >= t.sets && D.every(x => +x.r >= t.lo) && (en.rir == null || en.rir >= t.rir) : null;
-        p(`    ${name[k] || k} [${k}]：${D.map(x => `${x.w ?? '-'}×${x.r}`).join(' ')}${en.rir != null ? ` 余力${en.rir}` : ''}${t ? `（目标 ${t.sets}×${t.lo}${t.hi !== t.lo ? '–' + t.hi : ''} 余力${t.rir}）${hit ? '达标' : '未达标'}` : ''}${en.note ? ` 「${en.note}」` : ''}`);
+        p(`    ${name[k] || k} [${k}]：${D.map(x => `${x.w ?? '-'}×${x.r}`).join(' ')}${en.rir != null ? ` 余力${en.rir}` : ''}${t ? `（目标 ${t.sets}×${t.lo}${t.hi !== t.lo ? '–' + t.hi : ''} 余力${t.rir}）${hit ? '达标' : '未达标'}` : ''}${en.q || en.bad ? ` 感受：${[EXQ[en.q], en.bad ? (en.pain || []).join('、') + '不舒服' : ''].filter(Boolean).join('，')}` : ''}${en.note ? ` 「${en.note}」` : ''}`);
       }
     }
   }

@@ -19,7 +19,7 @@ function fixture() {
   fs.mkdirSync(path.join(dir, 'photos/2026-12-05'), {recursive: true});
   fs.writeFileSync(path.join(dir, 'photos/2026-12-05/front-abc12345.jpg'), 'x');
   const state = {v: 1, settings: {}, cycles: [{n: 1, start: '2026-11-30'}], photos: [{id: 'abc12345', date: '2026-12-05', pose: 'front', path: 'photos/2026-12-05/front-abc12345.jpg', up: true}],
-    sessions: [{id: 's1', date: '2026-11-30', day: 'mon', cycle: 1, week: 1, done: true, finishedAt: 1, feel: 4, pain: ['肩'], note: '睡得少', ex: {bench5: {sets: sets(5, 57.5, 5), rir: 1, t: {sets: 5, lo: 5, hi: 5, rir: 2}}}}]};
+    sessions: [{id: 's1', date: '2026-11-30', day: 'mon', cycle: 1, week: 1, done: true, finishedAt: 1, feel: 4, pain: ['肩'], note: '睡得少', ex: {bench5: {sets: sets(5, 57.5, 5), rir: 1, q: 'form', bad: true, pain: ['肩'], t: {sets: 5, lo: 5, hi: 5, rir: 2}}}}]};
   fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify({v: 1, app: 'sanlian', exportedAt: '2026-12-05T20:00:00Z', state, plan, next: {cycle: 1, week: 2, monday: '2026-12-07', items: []}}));
   return dir;
 }
@@ -34,7 +34,7 @@ test('a sound review passes, is published once, and shows up in the summary', ()
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'reviews.json'))).reviews.length, 1);
   assert.throws(() => execFileSync('node', [tool, 'publish', dir, f], {stdio: 'pipe'}));
   const out = execFileSync('node', [tool, 'summary', dir]).toString();
-  assert.match(out, /未达标/); assert.match(out, /不适：肩/); assert.match(out, /上次复盘：2026-12-06/); assert.match(out, /新记录：训练 0 次/);
+  assert.match(out, /未达标/); assert.match(out, /不适：肩/); assert.match(out, /感受：动作变形，肩不舒服/); assert.match(out, /上次复盘：2026-12-06/); assert.match(out, /新记录：训练 0 次/);
 });
 
 test('unsafe or unfounded changes are refused', () => {

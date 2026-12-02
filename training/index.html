@@ -124,6 +124,15 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .pa{border:0;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute)}
 .pa.on{background:var(--bad-soft);color:var(--bad);font-weight:600}
 .feel textarea{box-shadow:none;background:var(--soft)}
+.exq{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.exq .pains{margin-bottom:12px}
+.exq .exnote{margin-top:0}
+.exq.ask{border-top:0;background:var(--acc-soft);border-radius:14px;padding:12px}
+.exq.ask .fl{color:var(--acc);font-weight:700;font-size:13.5px}
+.exq.ask .pa,.exq.ask .exnote{background:var(--card)}
+.pa.q.on{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--mute)}
+.pa.q.on.good{background:var(--ok-soft);color:var(--ok);box-shadow:none}
+.pa.q.on.form,.pa.q.on.lost{background:var(--warn-soft);color:var(--warn);box-shadow:none}
 .exnote{display:block;width:100%;margin-top:8px;border:0;background:var(--soft);border-radius:10px;padding:9px 12px;font-size:14px;outline:none}
 .exnote:focus{box-shadow:0 0 0 1.5px var(--acc)}
 .fsum{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
@@ -446,6 +455,14 @@ function suggest(e, s) {
       if (lw != null || e.kind === 'none') { g.w = e.kind === 'none' ? null : lw; g.r = e.reps[0]; g.tone = 'hold'; g.text = `上次整体感觉很吃力 → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}，状态好了再加`; }
     }
   }
+  if (g.tone === 'up' && !isDL(s)) {
+    const ents = e.prog === 'pullup' ? history(PULLS, s).slice(0, 2).map(h => h.ent) : history(e.key, s).slice(0, 1).map(h => h.ent);
+    const b = ents.find(x => x.bad) || ents.find(x => x.q === 'form');
+    if (b) {
+      const lw = topW(b); g.tone = 'hold'; g.r = e.reps[0]; if (e.kind !== 'none') g.w = lw;
+      g.text = (b.bad ? `上次这个动作${(b.pain || []).join('、')}不舒服` : '上次动作变形') + ` → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}${b.bad ? '；再不舒服就停下换动作' : '，把动作做稳'}`;
+    }
+  }
   const cw = S.coach && S.coach.w && S.coach.w[e.key];
   if (cw && e.kind !== 'none' && !isDL(s) && s.date >= cw.date) {
     const L = history(e.key, s)[0];
@@ -630,7 +647,7 @@ function renderToday() {
     h += `<div class="ex-m"><b class="num">${en.sets.length}×${repsTxt(e)}</b>${!nw && (w0 != null || g.w != null) ? ` · <b class="num">${fmtW(w0 ?? g.w, e)}</b>` : ''} · 休息 ${restTxt(e)} · 余力 ${e.rir}</div>`;
     const showSug = g.tone !== 'new' || (e.start == null && !nw);
     if (showSug) h += `<p class="sug ${g.tone}">${{up: '<i>↑</i>', down: '<i>↓</i>', dl: '<i>减载</i>'}[g.tone] || ''}${esc(g.text)}</p>`;
-    if (H[0]) h += `<p class="last">上次 ${md(H[0].s.date)}：${esc(entSummary(H[0].ent, e))}</p>`;
+    if (H[0]) h += `<p class="last">上次 ${md(H[0].s.date)}：${esc(entSummary(H[0].ent, e))}${exAnswered(H[0].ent) ? ' · ' + esc(exFeelTxt(H[0].ent)) : ''}</p>`;
     h += `<div class="sets"><div class="sh"><span>组</span>${nw ? '' : `<span>${e.kind === 'bw' ? '附加 kg' : e.kind === 'db' ? '单只 kg' : '重量 kg'}</span>`}<span>${e.side ? '次 / 每侧' : '次数'}</span><span></span></div>`;
     en.sets.forEach((x, j) => {
       const wv = x.w == null || (x.w === 0 && zeroIsBW(e)) ? '' : x.w;
@@ -641,8 +658,12 @@ function renderToday() {
     });
     h += `</div><div class="ex-f"><span class="lab">最后一组余力</span><div class="rirs">${[0, 1, 2, 3, 4, 5].map(v => `<button class="rir${en.rir === v ? ' on' : ''}${v === e.rir ? ' t' : ''}" data-act="rir" data-k="${e.key}" data-v="${v}" aria-label="余力${v}">${v === 5 ? '5+' : v}</button>`).join('')}</div></div>`;
     const wu = warmup(e, +w0 || g.w), more = openMore.has(e.key);
-    h += `<div class="ex-x"><button class="lnk" data-act="delset" data-k="${e.key}">− 减一组</button><button class="lnk" data-act="addset" data-k="${e.key}">＋ 加一组</button><span class="sp"></span><button class="lnk${en.note || openNote.has(e.key) ? ' on' : ''}" data-act="exnotebtn" data-k="${e.key}">记一句</button>${wu || e.tip ? `<button class="lnk${more ? ' on' : ''}" data-act="more" data-k="${e.key}">要点</button>` : ''}</div>`;
-    if (en.note || openNote.has(e.key)) h += `<input class="exnote" data-act="exnote" data-k="${e.key}" value="${esc(en.note || '')}" placeholder="这个动作的感受，如：第 4 组肩膀发紧" maxlength="80">`;
+    h += `<div class="ex-x"><button class="lnk" data-act="delset" data-k="${e.key}">− 减一组</button><button class="lnk" data-act="addset" data-k="${e.key}">＋ 加一组</button><span class="sp"></span><button class="lnk${exAnswered(en) ? ' on' : ''}" data-act="exnotebtn" data-k="${e.key}">感受</button>${wu || e.tip ? `<button class="lnk${more ? ' on' : ''}" data-act="more" data-k="${e.key}">要点</button>` : ''}</div>`;
+    if (all || exAnswered(en) || openNote.has(e.key)) {
+      h += `<div class="exq${exAnswered(en) ? '' : ' ask'}" data-q="${e.key}"><div class="fl">这个动作感觉怎样？</div><div class="pains">${EXQ.map(([v, t]) => `<button class="pa q${en.q === v ? ' on ' + v : ''}" data-act="exq" data-k="${e.key}" data-v="${v}">${t}</button>`).join('')}<button class="pa${en.bad ? ' on' : ''}" data-act="exbad" data-k="${e.key}">不舒服</button></div>`;
+      if (en.bad) h += `<div class="fl">哪里不舒服？</div><div class="pains">${PAINS.map(p => `<button class="pa${(en.pain || []).includes(p) ? ' on' : ''}" data-act="expain" data-k="${e.key}" data-v="${p}">${p}</button>`).join('')}</div>`;
+      h += `<input class="exnote" data-act="exnote" data-k="${e.key}" value="${esc(en.note || '')}" placeholder="想补充就写一句，如：第 4 组肩膀发紧" maxlength="80"></div>`;
+    }
     if (more) h += `<div class="morep">${wu ? `<p>${wu}</p>` : ''}${e.tip ? `<p>${esc(e.tip)}</p>` : ''}</div>`;
     h += `</section>`;
   });
@@ -662,6 +683,10 @@ function renderToday() {
 const FEELS = [[1, '😌', '很轻松'], [2, '🙂', '轻松'], [3, '😐', '正常'], [4, '😣', '吃力'], [5, '🥵', '很吃力']];
 const PAINS = ['肩', '肘', '腕', '下背', '髋', '膝', '其他'];
 const openNote = new Set();
+// per exercise: en.q = how it went, en.bad + en.pain = discomfort, en.note = free text
+const EXQ = [['good', '发力好'], ['ok', '一般'], ['lost', '没找到发力'], ['form', '动作变形']];
+const exAnswered = en => !!(en.q || en.bad || en.note);
+const exFeelTxt = en => [(EXQ.find(x => x[0] === en.q) || [])[1], en.bad ? ((en.pain || []).join('、') || '') + '不舒服' : '', en.note].filter(Boolean).join('，');
 let lastDoneId = null;
 // the last two finished (non-deload) sessions of this round both felt 吃力 or worse → returns a signature, else ''
 function tiredRecently() {
@@ -670,7 +695,7 @@ function tiredRecently() {
 }
 function feelHTML(s) {
   const f = FEELS.find(x => x[0] === s.feel);
-  const ex = exOfDay(s.day, s).filter(e => s.ex[e.key] && s.ex[e.key].note).map(e => `${esc(e.name)}：${esc(s.ex[e.key].note)}`);
+  const ex = exOfDay(s.day, s).filter(e => s.ex[e.key] && exAnswered(s.ex[e.key])).map(e => `${esc(e.name)}：${esc(exFeelTxt(s.ex[e.key]))}`);
   if (!f && !(s.pain && s.pain.length) && !s.note && !ex.length) return '';
   let h = '<div class="fsum">';
   if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">${f[1]} ${f[2]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${p}不适</span>`).join('')}</div>`;
@@ -1325,6 +1350,7 @@ $('#app').addEventListener('click', ev => {
         const lastOfDay = exOfDay(s.day, s).every(f => !s.ex[f.key] || s.ex[f.key].sets.every(y => y.done));
         if (!lastOfDay) startRest(e, en.sets.every(y => y.done));
         else { stopRest(); toast('全部组都完成了，记得点「完成训练」'); }
+        if (en.sets.every(y => y.done) && !exAnswered(en)) $(`[data-q="${e.key}"]`).scrollIntoView({behavior: 'smooth', block: 'center'});
       }
       break;
     }
@@ -1340,7 +1366,11 @@ $('#app').addEventListener('click', ev => {
       const st = sessStats(s);
       if (!st.done) { toast('还没有完成任何一组'); break; }
       if (st.done < st.total && !confirm(`还有 ${st.total - st.done} 组没打勾。没打勾的组会记为未完成，影响下次加重判断；整项没做的动作不计入。确定完成？`)) break;
-      if (s.feel == null && !confirm('还没选「今天整体感觉」。感觉会影响下次是否加重，确定不填就完成？')) { $('.feel').scrollIntoView({behavior: 'smooth', block: 'center'}); break; }
+      const noFeel = exOfDay(s.day, s).filter(e => s.ex[e.key] && doneSets(s.ex[e.key]).length && !exAnswered(s.ex[e.key]));
+      if ((noFeel.length || s.feel == null) && !confirm(`还没填感受：${[...noFeel.map(e => e.name), ...(s.feel == null ? ['今天整体感觉'] : [])].join('、')}。\n\n感受会影响下次加重和每周复盘。\n确定 = 不填，直接完成\n取消 = 回去填`)) {
+        noFeel.forEach(e => openNote.add(e.key)); render();
+        (noFeel.length ? $(`[data-q="${noFeel[0].key}"]`) : $('.feel')).scrollIntoView({behavior: 'smooth', block: 'center'}); break;
+      }
       s.done = true; s.finishedAt = Date.now(); S.sessions.push(s); S.draft = null; save(); stopRest();
       lastDoneId = s.id; go('done'); break;
     }
@@ -1381,7 +1411,10 @@ $('#app').addEventListener('click', ev => {
     case 'adj': adjOpen = !adjOpen; render(); break;
     case 'feel': { const v = +b.dataset.v; s.feel = s.feel === v ? null : v; save(); render(); break; }
     case 'pain': { const v = b.dataset.v, a2 = s.pain || (s.pain = []); const i = a2.indexOf(v); if (i < 0) a2.push(v); else a2.splice(i, 1); save(); render(); break; }
-    case 'exnotebtn': { const k = b.dataset.k; if (openNote.has(k) && !(s.ex[k] && s.ex[k].note)) openNote.delete(k); else openNote.add(k); render(); const inp = $(`.exnote[data-k="${k}"]`); if (inp) inp.focus(); break; }
+    case 'exnotebtn': { const k = b.dataset.k; openNote.has(k) ? openNote.delete(k) : openNote.add(k); render(); break; }
+    case 'exq': { const en = s.ex[b.dataset.k], v = b.dataset.v; openNote.add(b.dataset.k); en.q = en.q === v ? null : v; save(); render(); break; }
+    case 'exbad': { const en = s.ex[b.dataset.k]; openNote.add(b.dataset.k); en.bad = !en.bad; if (!en.bad) en.pain = []; save(); render(); break; }
+    case 'expain': { const en = s.ex[b.dataset.k], v = b.dataset.v, l = en.pain || (en.pain = []), i = l.indexOf(v); if (i < 0) l.push(v); else l.splice(i, 1); save(); render(); break; }
     case 'go': go(b.dataset.v); break;
     case 'more': { const k = b.dataset.k; openMore.has(k) ? openMore.delete(k) : openMore.add(k); render(); break; }
     case 'editex': openEditor(b.dataset.k); break;
