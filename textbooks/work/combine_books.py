@@ -68,15 +68,8 @@ old = {b['code']: b for b in manifest.get('books', [])}
 manifest['books'] = [{**old.get(b['code'], {}), **b} for b in books]
 manifest.pop('note_2026_10_20', None)
 manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding='utf-8')
-zpath = OUT / '各学科教材_分册与源文件.zip'
-with zipfile.ZipFile(zpath, 'w', zipfile.ZIP_DEFLATED) as z:
-    for b in books:
-        for n in (b['html'], b['source'], b['file']):
-            z.write(B / n, '教材/' + n)
-    for fig in sorted((B / 'figures').glob('*.png')):
-        z.write(fig, '教材/figures/' + fig.name)
-    for n in ('教材总目录.md', '教材总目录.html', '来源覆盖与编写说明.md', '更新日志.md', '教材清单.json', '内容增补核对记录.md', '各学科教材合集.pdf'):
-        z.write(OUT / n, n)
+from pack_zip import pack
+zpath = pack()  # 不含合集 PDF，原因见 pack_zip.py
 
 print(json.dumps({'books': len(books), 'book_pages': total, 'combined_pages': total + 2,
                   'zip_entries': len(zipfile.ZipFile(zpath).namelist())}, ensure_ascii=False))

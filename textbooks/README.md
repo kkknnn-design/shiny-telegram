@@ -4,7 +4,7 @@
 
 - [教材总目录](outputs/教材总目录.md)
 - [PDF 合集](outputs/各学科教材合集.pdf)
-- [完整教材下载包](outputs/各学科教材_分册与源文件.zip)
+- [分册与源文件下载包](outputs/各学科教材_分册与源文件.zip)（不含合集 PDF）
 - [各科 PDF、Markdown 与离线 HTML](outputs/教材/)
 - [内容增补核对记录](outputs/内容增补核对记录.md)
 - [来源覆盖与编写说明](outputs/来源覆盖与编写说明.md)

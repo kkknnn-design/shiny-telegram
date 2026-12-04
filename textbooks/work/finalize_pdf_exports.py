@@ -79,13 +79,9 @@ rules=rules.replace('31个图形预览已检查，但整本PDF仍待构建与全
 if '行内代码必须先保护' not in rules:
  rules+='\n\n行内代码必须先保护，再处理粗体等Markdown标记，否则两个反引号中的int **可能被误解析为跨段粗体。此问题已用实际C段落及4种混排输入核验。\n'
 (ROOT/'work/教材维护规则.md').write_text(rules,encoding='utf-8')
-full=OUT/'各学科教材_分册与源文件.zip'
+from pack_zip import pack
+full=pack()  # 不含合集 PDF，原因见 pack_zip.py
 docs=['教材总目录.md','教材总目录.html','来源覆盖与编写说明.md','更新日志.md','教材清单.json','内容增补核对记录.md']
-with zipfile.ZipFile(full,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
- for f in sorted(B.iterdir()):
-  if f.suffix in ['.pdf','.md','.html']:z.write(f,f.relative_to(OUT))
- for name in docs:z.write(OUT/name,name)
- z.write(combined,combined.name)
 reading=OUT/'教材阅读版与源稿_扩充修订.zip'
 with zipfile.ZipFile(reading,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
  for f in sorted(B.iterdir()):
@@ -99,10 +95,10 @@ with zipfile.ZipFile(reading,'w',zipfile.ZIP_DEFLATED,compresslevel=6) as z:
    text=re.sub(r'\[[^\]]+\]\([^)]+\.pdf\)','PDF请使用完整下载包',text)
    text=re.sub(r'\[[^\]]+\]\([^)]+\.zip\)','本包为离线阅读版与源稿',text)
   z.writestr(name,text)
- z.writestr('阅读说明.txt',f'本包含{len(manifest["books"])}科Markdown和离线HTML。PDF与{manifest["combined_pages"]}页合集已另在完整下载包中同步更新。')
+ z.writestr('阅读说明.txt',f'本包含{len(manifest["books"])}科Markdown和离线HTML。各科PDF见分册与源文件包，{manifest["combined_pages"]}页合集PDF单独提供。')
 with zipfile.ZipFile(full) as z:
  assert z.testzip() is None
- assert len([n for n in z.namelist() if n.endswith('.pdf')])==len(manifest['books'])+1
+ assert len([n for n in z.namelist() if n.endswith('.pdf')])==len(manifest['books'])
  for b in manifest['books']:
   assert hashlib.sha256(z.read('教材/'+b['file'])).hexdigest()==b['sha256']
   assert hashlib.sha256(z.read('教材/'+b['source'])).hexdigest()==b['source_sha256']
