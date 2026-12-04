@@ -130,6 +130,24 @@ def mvt():
     fig.tight_layout(); save(fig, P + 'mean_value.png', ticks=False)
 
 
+def differential():  # 2026-12-02 增补：3.8 节
+    fig, ax = plt.subplots(figsize=(4.8, 3.2))
+    f = lambda t: .35 * t ** 2 + .4; x0, h = 1.0, 1.5; k = .7 * x0; x1 = x0 + h
+    x = np.linspace(0, 2.8, 200); yt = f(x0) + k * h
+    ax.plot(x, f(x), color=BLUE); ax.plot(x, f(x0) + k * (x - x0), color=RED, lw=1.4)
+    ax.plot([x0, x1 + .75], [f(x0)] * 2, color=GRAY, lw=1, ls='--')
+    ax.plot([x1, x1], [f(x0), f(x1)], color=GRAY, lw=1, ls='--')
+    ax.plot([x0, x1, x1], [f(x0), yt, f(x1)], 'o', color=INK, ms=4)
+    for xa, lo, hi, s, c in [(x1 + .1, f(x0), yt, '$dy$', RED), (x1 + .1, yt, f(x1), '$o(\\Delta x)$', GREEN),
+                             (x1 + .8, f(x0), f(x1), '$\\Delta y$', BLUE)]:
+        ax.annotate('', (xa, lo), (xa, hi), arrowprops=dict(arrowstyle='<->', color=c, lw=1.1, shrinkA=0, shrinkB=0))
+        ax.text(xa + .06, (lo + hi) / 2, s, color=c, va='center')
+    ax.text((x0 + x1) / 2, f(x0) - .2, '$\\Delta x=dx$', ha='center', va='center')
+    ax.set_xlim(0, 3.8); ax.set_ylim(0, 3.2); ax.set_xticks([x0, x1]); ax.set_xticklabels(['$x_0$', '$x_0+\\Delta x$']); ax.set_yticks([])
+    ax.text(.15, 2.85, '曲线 $y=f(x)$', color=BLUE, fontsize=10); ax.text(.15, 2.5, '切线', color=RED, fontsize=10)
+    fig.tight_layout(); save(fig, P + 'differential.png', ticks=False)
+
+
 def riemann():
     fig, axs = plt.subplots(1, 2, figsize=(6.2, 2.6), sharey=True)
     r = lambda t: 2 * t + 1; x = np.linspace(0, 2, 100)
@@ -273,7 +291,7 @@ def variation():
     fig.tight_layout(); save(fig, P + 'variation.png', ticks=False)
 
 
-for f in [transforms, inverse, hyperbolic, eps_delta, sin_limit, asymptotes, ivt, secant, shape, mvt, riemann, signed_area, ftc, revolution, series, taylor, gradient, lagrange, slope_field, rc, damping, variation]:
+for f in [transforms, inverse, hyperbolic, eps_delta, sin_limit, asymptotes, ivt, secant, shape, mvt, differential, riemann, signed_area, ftc, revolution, series, taylor, gradient, lagrange, slope_field, rc, damping, variation]:
     f()
 
 place('04_微积分与微分方程.md', [
@@ -287,6 +305,7 @@ place('04_微积分与微分方程.md', [
     ('函数在点 \\(x\\) 的导数定', P + 'secant_tangent.png', '导数是割线斜率的极限'),
     ('**凹凸性与拐点。**', P + 'monotone_extrema.png', '由导数符号判断单调、极值与凹凸'),
     ('几何上，曲线上至少有一点的切线', P + 'mean_value.png', '拉格朗日中值定理的几何意义'),
+    ('**几何意义。** 切线方程为', P + 'differential.png', '微分是切线纵坐标的增量'),
     ('当分段无限细化', P + 'riemann_sum.png', '分段越细，矩形面积和越接近定积分'),
     ('定积分允许被积函数取负值', P + 'signed_area.png', '定积分是有向面积'),
     ('右边是窄条上函数的平均高度', P + 'accumulation.png', '微积分基本定理：累积函数的导数等于被积函数'),
