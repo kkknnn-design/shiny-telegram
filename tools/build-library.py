@@ -5,6 +5,7 @@
 - 输出：library/index.html（书架）、library/<编号>.html（阅读页）、共用的 CSS/JS、
   拆出的 KaTeX 字体 library/fonts/ 与插图 library/img/、PWA 清单与 Service Worker。
 - 页面源码在 tools/library/（library.css、reader.js、shelf.js），不要直接改 library/ 下的生成文件。
+- 每日两题 · 俄语口述（library/oral.html）：oral.css、oral.js 与 oral/oral-data.json（由 tools/build-oral.mjs 生成）。
 """
 import hashlib
 import html
@@ -24,6 +25,8 @@ REVIEW_COLORS = ['#b45309', '#0f766e', '#7c3aed', '#be123c']
 MANIFEST = ROOT / 'textbooks' / 'outputs' / '教材清单.json'
 ASSETS = ROOT / 'tools' / 'library'
 OUT = ROOT / 'library'
+ORAL_DATA = ASSETS / 'oral' / 'oral-data.json'
+ORAL_PDF = '../textbooks/outputs/' + quote('Козловский_物理第1学期_中文译本.pdf')
 
 COLORS = {
     '01': '#2f4858', '02': '#7a2e3a', '03': '#35573a', '04': '#2b3f6b', '05': '#8a5a2b',
@@ -218,6 +221,46 @@ def reader_page(b, body, toc, v, next_book):
 '''
 
 
+def oral_page(v):
+    return f'''<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>每日两题 · 俄语口述</title>
+<meta name="description" content="每天两个课题的俄语口述要点：物理期末口试与数学专业俄语。">
+<meta name="theme-color" content="#8a4b2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="library.css?v={v}">
+<link rel="stylesheet" href="oral.css?v={v}">
+{EARLY}
+</head>
+<body>
+<header class="topbar"><div class="row">
+<a class="tb" id="back" href="./" aria-label="返回书架">{ICON_BACK}<span>书架</span></a>
+<div class="where"><span class="bk" id="bk">俄语口述</span><span class="ch" id="ch">每日两题</span></div>
+<span class="tb" aria-hidden="true" style="visibility:hidden">{ICON_BACK}<span>书架</span></span>
+</div></header>
+<main id="app" class="oral"></main>
+<div id="toast" class="toast" role="status"></div>
+<script>window.ORAL_PDF={json.dumps(ORAL_PDF)}</script>
+<script src="oral-data.js?v={v}"></script>
+<script src="oral.js?v={v}"></script>
+</body>
+</html>
+'''
+
+
+def oral_card():
+    if not ORAL_DATA.exists():
+        return ''
+    n = [len(s['order']) for s in json.loads(ORAL_DATA.read_text(encoding='utf-8'))['subjects']]
+    return (f'<a class="continue" href="oral.html"><div class="mini" style="background:#be123c"></div><div class="info"><div class="t">俄语口述</div>'
+            f'<div class="b">每日两题</div><div class="c">物理期末口试 {n[0]} 题 · 数学专业俄语 {n[1]} 题</div></div><div class="go">打开 ›</div></a>')
+
+
 def shelf_page(books, extras, meta, v):
     # 复习资料按 section 分栏（默认“考试复习”），栏目顺序按清单里第一次出现的顺序
     groups = {}
@@ -262,7 +305,7 @@ def shelf_page(books, extras, meta, v):
 <div class="search">{ICON_SEARCH}<input id="q" type="search" placeholder="搜索书名或章节，如：特征值" autocomplete="off" enterkeyhint="search"></div>
 <a class="continue" id="continue" hidden href="#"><div class="mini"></div><div class="info"><div class="t">继续阅读</div><div class="b"></div><div class="c"></div></div><div class="go">打开 ›</div></a>
 <ul class="results" id="results" hidden></ul>
-<section id="shelf">{review_section}<h2 class="section-title">全部教材</h2><div class="grid">
+<section id="shelf">{oral_card()}{review_section}<h2 class="section-title">全部教材</h2><div class="grid">
 {"".join(cards)}
 </div></section>
 <footer class="foot">阅读位置、字号与主题保存在本机浏览器。读过的册会缓存，断网也能打开。<br>
@@ -358,6 +401,13 @@ def main():
     builder.put('library.css', css)
     builder.put('reader.js', (ASSETS / 'reader.js').read_bytes())
     builder.put('shelf.js', (ASSETS / 'shelf.js').read_bytes())
+    has_oral = ORAL_DATA.exists()
+    if has_oral:
+        builder.put('oral.css', (ASSETS / 'oral.css').read_bytes())
+        builder.put('oral.js', (ASSETS / 'oral.js').read_bytes())
+        builder.put('oral-data.js', 'window.ORAL=' + ORAL_DATA.read_text(encoding='utf-8'))
+    else:
+        print('缺少 oral-data.json，跳过俄语口述页；先运行 node tools/build-oral.mjs')
     has_png = make_icons(builder)
 
     v = short_hash(b''.join(builder.files[k] for k in sorted(builder.files)) +
@@ -368,6 +418,8 @@ def main():
     for b in extras:
         builder.put(b['href'], reader_page(b, b['body'], b['toc'], v, None))
     builder.put('index.html', shelf_page(books, extras, meta, v))
+    if has_oral:
+        builder.put('oral.html', oral_page(v))
 
     icons = [{'src': 'icon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}]
     if has_png:
@@ -378,7 +430,9 @@ def main():
     }, ensure_ascii=False, indent=1))
 
     core = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', f'library.css?v={v}',
-            f'reader.js?v={v}', f'shelf.js?v={v}'] + sorted(k for k in builder.files if k.startswith('fonts/'))
+            f'reader.js?v={v}', f'shelf.js?v={v}'] + \
+        (['oral.html', f'oral.css?v={v}', f'oral.js?v={v}', f'oral-data.js?v={v}'] if has_oral else []) + \
+        sorted(k for k in builder.files if k.startswith('fonts/'))
     sw = f'''// 由 tools/build-library.py 生成。书架与公共资源预缓存；阅读过的册在打开时缓存，便于离线阅读。
 const CACHE = 'textbook-library-{v}';
 const CORE = {json.dumps(core)};

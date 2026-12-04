@@ -1,0 +1,84 @@
+/* 每日两题 · 俄语口述（library/oral.html），颜色与字体沿用 library.css 的变量 */
+.oral{max-width:46rem;margin:0 auto;padding:10px 16px calc(96px + env(safe-area-inset-bottom))}
+.oral .ru,.oral h1,.oral h2,.oral h3{font-family:Georgia,"PT Serif","Noto Serif","Times New Roman",serif}
+.o-tabs{display:flex;gap:2px;background:var(--bg2);border-radius:12px;padding:3px;margin:6px 0 14px}
+.o-tabs a{flex:1;text-align:center;padding:9px 6px;border-radius:9px;text-decoration:none;color:var(--muted);font-size:15px;line-height:1.2}
+.o-tabs a small{display:block;font-size:11px;margin-top:3px}
+.o-tabs a.on{background:var(--card);color:var(--fg);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.o-tabs a.on small{font-weight:400;color:var(--muted)}
+.o-day{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 6px}
+.o-day b{font-family:var(--serif);font-size:22px}
+.o-day span{font-size:13px;color:var(--muted)}
+.o-bar{height:4px;border-radius:2px;background:var(--bg2);overflow:hidden;margin-bottom:8px}
+.o-bar i{display:block;height:100%;background:var(--accent)}
+.o-exam{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:12px}
+.o-exam input{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:7px;padding:3px 7px}
+.o-exam strong{color:var(--accent)}
+.o-links{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+.o-btn{font:inherit;font-size:14px;line-height:1.3;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;cursor:pointer;display:inline-block}
+.o-btn:active{background:var(--bg2)}
+.o-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.o-two{display:grid;gap:10px;margin-bottom:20px}
+.o-pick{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
+.o-pick .n{font-family:var(--serif);font-size:26px;color:var(--accent);flex:none;width:26px;text-align:center}
+.o-pick .t{flex:1;min-width:0}
+.o-pick .ru{font-size:17px;line-height:1.35;font-weight:600}
+.o-pick .zh{font-size:13px;color:var(--muted);margin-top:4px}
+.o-pick .go{flex:none;font-size:13px;color:var(--accent)}
+/* 课题正文 */
+.o-mode{position:sticky;top:calc(48px + env(safe-area-inset-top));z-index:10;background:var(--bg);padding:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.o-mode .seg button{min-width:0;padding:8px 11px}
+.o-mode .o-btn{padding:8px 13px;white-space:nowrap}
+.topic{font-size:var(--fs)}
+.topic .src{font-size:13px;color:var(--muted);margin:12px 0 0}
+.topic h1{font-size:1.45em;line-height:1.3;margin:6px 0 4px;text-wrap:balance}
+.topic h1+.zh{font-size:.92em;color:var(--muted)}
+.gist{margin:16px 0 6px;padding:12px 14px;border-left:3px solid var(--accent);background:var(--bg2);border-radius:0 10px 10px 0}
+.gist .k{font-size:12px;color:var(--muted);margin-bottom:4px}
+.topic h2{font-size:1.1em;margin:28px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.topic h2 span{font-family:var(--sans);font-size:.76em;font-weight:400;color:var(--muted);margin-left:8px}
+.ln{padding:9px 0 9px 26px;position:relative;cursor:pointer;border-radius:6px}
+.ln>.no{position:absolute;left:0;top:13px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ln .ru{line-height:1.6}
+.ln .zh,.gist .zh,.qa .zh{font-size:.82em;line-height:1.6;color:var(--muted);margin-top:3px}
+.ln.say,.gist.say,.term.say,.qa .say{background:var(--mark)}
+.ln.fx{padding-left:0;margin:2px 0 2px 26px}
+.fx .eq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 22px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:5px 10px}
+.fx .eq>span{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:.35em 0;-webkit-overflow-scrolling:touch}
+.fx .eq .katex{font-size:1.06em;white-space:nowrap}
+.fx .rd{font-size:.86em;line-height:1.55;font-style:italic;margin-top:5px}
+.fx .tag{display:inline-block;font-style:normal;font-family:var(--sans);font-size:11px;color:var(--accent);border:1px solid var(--accent);border-radius:5px;padding:0 5px;margin-right:7px}
+.terms{display:grid;grid-template-columns:1fr;gap:0 24px}
+@media(min-width:560px){.terms{grid-template-columns:1fr 1fr}}
+.term{display:flex;justify-content:space-between;gap:14px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:.94em}
+.term .zh{color:var(--muted);font-size:.9em;text-align:right}
+.qa{padding:10px 0;border-bottom:1px solid var(--line)}
+.qa>div{cursor:pointer}
+.qa .q .ru{font-weight:600}
+.qa .a{margin-top:8px;padding-left:14px;border-left:2px solid var(--line)}
+/* 只看俄语；自测：俄语遮住，点一下显示 */
+.m-ru .zh{display:none}
+.m-test .hide .cov{display:block}
+.cov{display:none;font-size:12px;color:var(--muted);padding:7px 10px;border:1px dashed var(--line);border-radius:8px;margin-top:5px}
+.m-test .hide .ru,.m-test .hide .eq{display:none}
+.m-test .ln .zh,.m-test .gist .zh,.m-test .qa .zh{font-size:.94em;color:var(--fg)}
+.o-mark{margin:30px 0 10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
+.o-mark p{margin:0 0 12px;font-size:14px;color:var(--muted)}
+.o-mark .o-btn{margin:3px}
+.o-mark .o-btn.on{background:var(--fg);border-color:var(--fg);color:var(--bg)}
+/* 目录、抽签、常用句 */
+.o-list h2{font-size:15px;margin:22px 0 4px;color:var(--muted);font-weight:600}
+.o-list a{display:flex;gap:10px;align-items:baseline;text-decoration:none;color:inherit;padding:11px 2px;border-bottom:1px solid var(--line)}
+.o-list .c{flex:none;width:2.2em;font-size:12px;color:var(--muted)}
+.o-list .t{flex:1;min-width:0;line-height:1.4}
+.o-list .zh{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.o-list .st{flex:none;font-size:12px;color:var(--muted)}
+.o-list .st.ok{color:var(--accent)}
+.o-list .st.hard{color:var(--fg);font-weight:600}
+.clock{font-family:var(--serif);font-size:44px;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0 4px}
+.center{text-align:center}
+.hint{font-size:13px;color:var(--muted);line-height:1.7;margin:8px 0}
+details.phr{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px;margin-top:18px}
+details.phr summary{padding:13px 0;cursor:pointer;font-size:15px;font-weight:600}
+details.phr h3{font-size:14px;color:var(--muted);margin:10px 0 0;font-weight:600}
+details.phr .ln{padding-left:0}
