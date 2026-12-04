@@ -1,5 +1,5 @@
 // 三练 PWA service worker — bump CACHE after changing any file below
-const CACHE = 'sanlian-v8';
+const CACHE = 'sanlian-v9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // GitHub Pages sends max-age=600, so every fetch here bypasses the HTTP cache —
 // otherwise a fresh install could precache (or a navigation could return) a page up to 10 minutes old
