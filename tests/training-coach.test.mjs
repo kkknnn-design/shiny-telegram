@@ -33,7 +33,9 @@ test('a sound review passes, is published once, and shows up in the summary', ()
   execFileSync('node', [tool, 'publish', dir, f]);
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'reviews.json'))).reviews.length, 1);
   assert.throws(() => execFileSync('node', [tool, 'publish', dir, f], {stdio: 'pipe'}));
+  fs.writeFileSync(path.join(dir, 'notes.md'), '- 不做某动作\n');
   const out = execFileSync('node', [tool, 'summary', dir]).toString();
+  assert.match(out, /不做某动作/);
   assert.match(out, /未达标/); assert.match(out, /不适：肩/); assert.match(out, /感受：动作变形，肩不舒服/); assert.match(out, /上次复盘：2026-12-06/); assert.match(out, /新记录：训练 0 次/);
 });
 

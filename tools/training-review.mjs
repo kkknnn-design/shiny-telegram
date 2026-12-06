@@ -44,6 +44,8 @@ function summary(dir) {
   const photos = (S.photos || []).filter(x => fs.existsSync(path.join(dir, x.path)));
   p(`上次复盘之后的新记录：训练 ${fresh.length} 次，新照片 ${photos.filter(x => !last || !(last.photosSeen || []).includes(x.id)).length} 张`);
 
+  const notes = path.join(dir, 'notes.md');
+  if (fs.existsSync(notes)) p('\n' + fs.readFileSync(notes, 'utf8').trim());
   p('\n## 每次训练（最近 5 周）');
   const weeks = [...new Set(ss.map(s => monday(s.date)))].slice(-5);
   for (const w of weeks) {
