@@ -212,7 +212,30 @@ def event_location():
     fig.tight_layout(); save(fig, P + 'event_location.png')
 
 
-for f in [system_boundary, tank, first_order, zi_zs, block_algebra, second_order, feedback_loop, p_control, pi_control, membership, mamdani, partitions, linearize, euler, bouncing, event_location]:
+def pendulum():
+    fig, ax = plt.subplots(figsize=(4.6, 2.8)); d = np.linspace(0.5, 60, 300); x = np.radians(d)
+    ax.plot(d, (x - np.sin(x)) / np.sin(x) * 100, color=BLUE)
+    ax.plot(15, (np.radians(15) - np.sin(np.radians(15))) / np.sin(np.radians(15)) * 100, 'o', color=RED)
+    ax.text(17, 1.6, r'$15^\circ$：约 1.2%', color=RED, fontsize=9.5)
+    ax.set_xlabel('摆角 / (°)'); ax.set_ylabel('相对误差 / %'); ax.set_title(r'用 $\varphi$ 代替 $\sin\varphi$ 的相对误差', fontsize=10.5)
+    fig.tight_layout(); save(fig, P + 'pendulum_linearization.png')
+
+
+def bounce_map():
+    g, e, hs = 9.81, .8, 10.0; us = (1 - e) * np.sqrt(2 * g * hs); a, b = e, np.sqrt(2 * g * hs) / g
+    fig, axs = plt.subplots(1, 2, figsize=(6.4, 2.8)); k = np.arange(0, 16)
+    for ax, du in zip(axs, [0.2, -2.0]):
+        hn = [hs]; hl = [hs]
+        for _ in k[1:]:
+            w = e * np.sqrt(2 * g * hn[-1]) + us + du; hn.append(w * w / (2 * g)); hl.append(hs + a * (hl[-1] - hs) + b * du)
+        ax.plot(k, hn, 'o-', color=BLUE, ms=3, lw=1, label='非线性映射'); ax.plot(k, hl, 's--', color=RED, ms=3, lw=1, label='线性模型')
+        ax.axhline(0, color='#9aa3ad', lw=.8); ax.set_xlabel('碰撞序号 $k$'); ax.set_title(rf'$\delta u={du:+.1f}$ m/s', fontsize=10)
+    axs[0].set_ylabel('$h_k$ / m'); axs[1].legend(fontsize=9, loc='center right')
+    fig.suptitle('弹跳高度对推力阶跃的响应（示范：$e=0.8$，$h_*=10$ m）', fontsize=10.5)
+    fig.tight_layout(); save(fig, P + 'bounce_map_linear.png')
+
+
+for f in [system_boundary, tank, first_order, zi_zs, block_algebra, second_order, feedback_loop, p_control, pi_control, membership, mamdani, partitions, linearize, euler, bouncing, event_location, pendulum, bounce_map]:
     f()
 
 place('10_自动控制与仿真.md', [
@@ -232,4 +255,6 @@ place('10_自动控制与仿真.md', [
     ('它利用起点斜率外推整个步长', P + 'euler_stability.png', '显式欧拉法的步长与稳定性'),
     ('第一次碰撞后的第 \\(k\\)', P + 'bouncing_ball.png', '弹跳球高度随时间的变化'),
     ('在积分步的两端发现高度由正变', P + 'event_location.png', '事件定位'),
+    ('这是阻尼比为零的振荡环节', P + 'pendulum_linearization.png', '单摆线性化的相对误差'),
+    ('验算：第一种情形', P + 'bounce_map_linear.png', '碰撞映射与线性模型的比较（示范数据）'),
 ])

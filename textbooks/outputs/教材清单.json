@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-06",
   "book_count": 11,
-  "book_pages": 557,
-  "combined_pages": 559,
+  "book_pages": 563,
+  "combined_pages": 565,
   "books": [
     {
       "code": "01",
@@ -163,10 +163,10 @@
       "route": "动态方程 → 响应与传递函数 → 反馈、稳定性与控制 → 状态和数值法 → 碰撞仿真",
       "file": "10_自动控制与仿真.pdf",
       "source": "10_自动控制与仿真.md",
-      "pages": 23,
-      "sha256": "cca7e0e04e4c1431a3ca40b35f6869b21a655b22892a99f012a627530a624b44",
+      "pages": 29,
+      "sha256": "4d44929a1bc2b5d60d903c88777eb75cbf6fe55ca2a0b96160217a2b37c7008a",
       "combined_start": 508,
-      "combined_end": 530,
+      "combined_end": 536,
       "source_sha256": "25e4c8f9bfb597927b97f0301cc54b4bfcd5862c8740da4a8208b64dcdf55e7b",
       "html": "10_自动控制与仿真.html",
       "html_sha256": "c1aebb14512d206594b96ecbad14ac7892e0a69b443ede3e7188910ec0adfd7e",
@@ -182,8 +182,8 @@
       "source": "13_计算机科学基础.md",
       "pages": 29,
       "sha256": "34505121306e0a5fc102addc6969ceee5413b22acb952fd55c17f643073eae8b",
-      "combined_start": 531,
-      "combined_end": 559,
+      "combined_start": 537,
+      "combined_end": 565,
       "source_sha256": "2903992e4f8319ec91a42d6eec76c602a04a311b6952da9c7a3a9a548a08547e",
       "html": "13_计算机科学基础.html",
       "html_sha256": "2ed3c2b0efbc6b19cdd65ef84bda28ef3166a5d34e49758e3fa372368841cc0c",
@@ -221,7 +221,7 @@
   "archive_excludes_current_pdfs": false,
   "source_threads": 147,
   "message_hashes": 1725,
-  "combined_sha256": "6118741f436ed185e946b23017cce640326940b008cef11b9f6cff315de0a3e4",
+  "combined_sha256": "edff8c5ff9cd79489ab2d5071f1c90f94974e521233a7553d715b8530fb7ad16",
   "removed_books": [
     {
       "code": "12",
@@ -238,6 +238,6 @@
       "backup": "work/backups/2026-10-28/removed_11_经济学与家庭财务/"
     }
   ],
-  "combined_built_at": "2026-12-02T23:22:19.967644+08:00",
+  "combined_built_at": "2026-12-06T15:24:36.157293+08:00",
   "combined_builder": "work/combine_books.py"
 }

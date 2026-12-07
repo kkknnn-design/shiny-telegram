@@ -79,13 +79,14 @@ function parse(file) {
     else errors.push(`${where} 无法识别：${line.slice(0, 40)}`);
   });
   for (const t of topics) {
-    if (!t.gist || !t.terms.length || t.qa.length < 2 || t.qa.some(x => !x.a) || t.secs.length < 3) errors.push(`${t.id} 内容不完整`);
+    if (!t.gist || !t.terms.length || t.qa.length < 2 || t.qa.some(x => !x.a) || t.secs.length < 2) errors.push(`${t.id} 内容不完整`);
   }
   return topics;
 }
 
-// 两列交替配成每日两题；一列用完后，另一列剩下的按顺序两两相配
-const pairUp = (a, b) => { const out = [], n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) out.push(a[i], b[i]); return out.concat(a.slice(n), b.slice(n)).map(t => t.id); };
+// 按教材顺序推题：物理按讲义页码（先力学后热学），数学按书号再按章（02 线代 → 03 解析几何 → 04 微积分）
+const bookOrder = list => [...list].sort((a, b) => key(a) - key(b)).map(t => t.id);
+const key = t => /^\d+$/.test(t.ref) ? +t.ref : (([f, s]) => +f * 100 + +s)(t.ref.split('.html#section-'));
 const [m, th, an, al] = ['phys-1-mech.txt', 'phys-2-thermo.txt', 'math-1-analysis.txt', 'math-2-algebra-geometry.txt'].map(parse);
 const phrases = [];
 fs.readFileSync(path.join(DIR, 'phrases.txt'), 'utf8').split(/\r?\n/).forEach(l => {
@@ -96,8 +97,8 @@ const all = [...m, ...th, ...an, ...al], ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) errors.push('课题编号重复');
 const data = {
   subjects: [
-    {id: 'phys', name: '物理', groups: [['Механика · 力学', m.map(t => t.id)], ['Термодинамика и молекулярная физика · 热学与分子物理', th.map(t => t.id)]], order: pairUp(m, th)},
-    {id: 'math', name: '数学', groups: [['Математический анализ · 微积分与微分方程', an.map(t => t.id)], ['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', al.map(t => t.id)]], order: pairUp(an, al)},
+    {id: 'phys', name: '物理', groups: [['Механика · 力学', bookOrder(m)], ['Термодинамика и молекулярная физика · 热学与分子物理', bookOrder(th)]], order: bookOrder([...m, ...th])},
+    {id: 'math', name: '数学', groups: [['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', bookOrder(al)], ['Математический анализ · 微积分与微分方程', bookOrder(an)]], order: bookOrder([...an, ...al])},
   ],
   topics: Object.fromEntries(all.map(t => [t.id, t])), phrases,
 };

@@ -85,12 +85,12 @@
     var n = 0, h = '', link = /^\d+$/.test(t.ref)
       ? '<a href="' + esc(root.ORAL_PDF) + '#page=' + t.ref + '">' + esc(t.src) + ' · 中文译本第 ' + t.ref + ' 页</a>'
       : '<a href="' + esc(t.ref) + '">' + esc(t.src) + '</a>';
-    h += '<p class="src">' + link + '</p><h1 lang="ru">' + esc(t.ru) + '</h1><div class="zh">' + esc(t.zh) + '</div><p class="hint">点任意一行可以听朗读。' + (subjOf(t.id).id === 'phys' ? '标 Шп 的是老师讲义里指定要背的公式。' : '') + '</p>';
+    h += '<p class="src">' + link + '</p><h1 lang="ru">' + esc(t.ru) + '</h1><div class="zh">' + esc(t.zh) + '</div><p class="hint">点一行可以听朗读，点公式显示俄语读法。' + (subjOf(t.id).id === 'phys' ? '标 Шп 的是老师讲义里指定要背的公式。' : '') + '</p>';
     h += '<div class="gist hide"' + sayAttr(t.gist[0]) + '><div class="k">一句话答案</div>' + two(t.gist) + COV + '</div>';
     t.secs.forEach(function (s) {
       h += '<h2 lang="ru">' + SEC[s.k][0] + '<span lang="zh">' + SEC[s.k][1] + '</span></h2>';
       s.items.forEach(function (x) {
-        if (x.f) h += '<div class="ln fx hide"' + sayAttr(x.r) + '><div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + esc(x.r) + '</div><div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
+        if (x.f) h += '<div class="ln fx hide"' + sayAttr(x.r) + '>' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + '<div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + esc(x.r) + '</div><div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
         else h += '<div class="ln hide"' + sayAttr(x.r) + '><span class="no">' + (++n) + '</span>' + two([x.r, x.z]) + COV + '</div>';
       });
     });
@@ -215,6 +215,7 @@
     var el = e.target.closest('[data-say]'); if (!el) return;
     if (app.classList.contains('m-test') && el.classList.contains('hide')) { el.classList.remove('hide'); return; }
     if (String(root.getSelection())) return;
+    if (el.classList.contains('fx') && el.classList.toggle('open') === false) { stop(); return; }
     if (el.classList.contains('say')) stop(); else speak([el]);
   });
   addEventListener('hashchange', route);
