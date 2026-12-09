@@ -24,10 +24,10 @@
     "built_at": "2026-12-02T23:20:03.975239+08:00"
   },
   "05_大学物理.md": {
-    "source_sha256": "2a86595f1ceb5d21e5ed84286b9ddad014280e0a1585532e91267078052408af",
-    "pdf_sha256": "0fc858eb82b59af0dd13ae9e6882d959dcc6042d3999ea3e00d2f62eb9029a4f",
+    "source_sha256": "6c9977a330c1de60ef4ce25fcef585c3253d32795b50ce18d6b0c60a9cb06886",
+    "pdf_sha256": "69136019a4698dc79eb2ba0737f1c7e144ebbe16fb47cd2a3874f30c5211bfed",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-12-02T23:22:18.502318+08:00"
+    "built_at": "2026-12-07T17:55:54.506915+08:00"
   },
   "06_概率统计与实验数据处理.md": {
     "source_sha256": "282d6ecb22519b55843e34bb11346a1192fdbc2655505c8a0ca6b19da0d6f117",

@@ -1,6 +1,6 @@
 {
  "schema_version": 3,
- "updated_at": "2026-12-06T08:25:21+08:00",
+ "updated_at": "2026-12-07T17:57:14+08:00",
  "meaning": "逐项记录来源或课程延伸、具体知识、章节和实际写入状态。消息哈希不是覆盖证明；源稿/HTML与PDF完成度分开记录。",
  "items": [
   {
@@ -9234,6 +9234,66 @@
    "textbook_section": "14.3 碰撞到碰撞的映射与离散传递函数",
    "curriculum_extension": true,
    "knowledge": "h_{k+1}=(e√(2gh_k)+u_k)^2/(2g) 在 h*=10 m、u*=2.80 m/s 线性化得 W(z)=1.43/(z−0.8)；以反弹速度为状态映射严格线性；稳态增益 7.14；δu=+0.2 与 −2 两例验算线性模型失效；模糊控制器斜率 0.45/0.75（引自会话）线性化为离散 PI，闭环极点 0.57、−0.48；配图 14-1"
+  },
+  {
+   "revision": "2026-12-07-daily-01",
+   "source_kind": "claude_desktop",
+   "source_read_method": "ccd_session_mgmt export_transcript + 会话产出的 outputs/复习资料/分子动理论与熵小测复习.md 全文（题目与答案已由该会话对照伊罗多夫原书核实）",
+   "pdf_status": "rebuilt",
+   "status": "integrated",
+   "change": "added",
+   "book_code": "05",
+   "source_thread": "local_dcc975b2-c486-4f97-ba1b-c01e0ac01df8",
+   "source_file": "outputs/教材/05_大学物理.md",
+   "id": "D1207-05-01",
+   "textbook_section": "13.2 气体动理论与能量均分",
+   "curriculum_extension": false,
+   "knowledge": "N 原子分子 3N 个自由度：线性转动 2、振动 3N−5，非线性转动 3、振动 3N−6；振动全激发 i=6N−5 / 6N−6；讲解例 2.69（C_V、γ，CO₂ 与 H₂O 验算）"
+  },
+  {
+   "revision": "2026-12-07-daily-01",
+   "source_kind": "claude_desktop",
+   "source_read_method": "ccd_session_mgmt export_transcript + 会话产出的 outputs/复习资料/分子动理论与熵小测复习.md 全文（题目与答案已由该会话对照伊罗多夫原书核实）",
+   "pdf_status": "rebuilt",
+   "status": "integrated",
+   "change": "added",
+   "book_code": "05",
+   "source_thread": "local_dcc975b2-c486-4f97-ba1b-c01e0ac01df8",
+   "source_file": "outputs/教材/05_大学物理.md",
+   "id": "D1207-05-02",
+   "textbook_section": "13.2 气体动理论与能量均分",
+   "curriculum_extension": false,
+   "knowledge": "由 γ 表示分子平均总能量 ε̄=kT/(γ−1)；讲解例 2.75（n=p/[(γ−1)ε̄]=1.0×10²⁵ m⁻³，含温度验算与易错点）"
+  },
+  {
+   "revision": "2026-12-07-daily-01",
+   "source_kind": "claude_desktop",
+   "source_read_method": "ccd_session_mgmt export_transcript + 会话产出的 outputs/复习资料/分子动理论与熵小测复习.md 全文（题目与答案已由该会话对照伊罗多夫原书核实）",
+   "pdf_status": "rebuilt",
+   "status": "integrated",
+   "change": "added",
+   "book_code": "05",
+   "source_thread": "local_dcc975b2-c486-4f97-ba1b-c01e0ac01df8",
+   "source_file": "outputs/教材/05_大学物理.md",
+   "id": "D1207-05-03",
+   "textbook_section": "13.6 重力场中的气体：气压公式与玻尔兹曼分布",
+   "curriculum_extension": false,
+   "knowledge": "两处浓度比 n1/n2=exp[(U2−U1)/kT]，与势能零点无关；均匀场 ΔU=FΔh；混合气体各自独立分布；讲解例 2.110（F=kT lnη/Δh≈0.9×10⁻¹⁹ N）、2.112（η/η0≈1.39）"
+  },
+  {
+   "revision": "2026-12-07-daily-01",
+   "source_kind": "claude_desktop",
+   "source_read_method": "ccd_session_mgmt export_transcript + 会话产出的 outputs/复习资料/分子动理论与熵小测复习.md 全文（题目与答案已由该会话对照伊罗多夫原书核实）",
+   "pdf_status": "rebuilt",
+   "status": "integrated",
+   "change": "added",
+   "book_code": "05",
+   "source_thread": "local_dcc975b2-c486-4f97-ba1b-c01e0ac01df8",
+   "source_file": "outputs/教材/05_大学物理.md",
+   "id": "D1207-05-04",
+   "textbook_section": "13.4 热机、卡诺循环与熵",
+   "curriculum_extension": true,
+   "knowledge": "凝聚态物体熵变 ΔS=mc ln(T2/T1)（1 kg 水 0→100 °C 约 1.3 kJ/K）；热力学基本方程 T dS=dU+p dV 及其适用范围；自由能 F=U−TS、dF=−p dV−S dT、等温 W_T=−ΔF、不可逆时 W_T≤−ΔF，以理想气体等温膨胀验算（伊罗多夫 (2.4д)(2.4е)；不可逆不等式与束缚能为课程延伸）"
   }
  ],
  "unresolved": [
