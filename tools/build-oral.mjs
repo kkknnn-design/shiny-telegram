@@ -3,7 +3,7 @@
 // 每行一条，字段用 “ || ” 分隔：
 //   @ 编号 || 出处 || 讲义页码或教材链接 || 俄语题目 || 中文题目
 //   ! 一句话答案 || 中文        # 分节代码（о 概念 з 公式 т 定理 в 推导 п 理解 г 适用条件 э 例子）
-//   - 要点 || 中文              = LaTeX || 俄语读法 || 备注（Шп-N = 老师讲义里要背的公式）
+//   - 要点 || 中文              = LaTeX || 俄语读法 || 读法的中文 [|| Шп-N = 老师讲义里要背的公式]
 //   ? 追问 || 中文              > 回答 || 中文        * 词语（标重音）= 中文; …
 // 要点里的俄语只写单词、不写符号，这样可以直接朗读。
 import fs from 'node:fs';
@@ -62,8 +62,8 @@ function parse(file) {
     else if (k === '#') { if (!CODES.includes(f[0]) || f[0].length !== 1) errors.push(`${where} 未知分节 ${f[0]}`); sec = {k: f[0], items: []}; cur.secs.push(sec); }
     else if (k === '-') { need(2); sec.items.push({r: ru(f[0], where), z: f[1]}); }
     else if (k === '=') {
-      if (f.length < 2 || f.length > 3) errors.push(`${where} 公式行字段数不对`);
-      sec.items.push({f: tex(f[0], where), r: ru(f[1], where), ...(f[2] ? {n: f[2]} : {})});
+      if (f.length < 3 || f.length > 4 || /^Шп/.test(f[2]) || (f[3] && !/^Шп-/.test(f[3]))) errors.push(`${where} 公式行应为 LaTeX || 俄语读法 || 中文 [|| Шп-N]`);
+      sec.items.push({f: tex(f[0], where), r: ru(f[1], where), z: f[2], ...(f[3] ? {n: f[3]} : {})});
     } else if (k === '?') { need(2); cur.qa.push({q: [ru(f[0], where), f[1]]}); }
     else if (k === '>') { need(2); cur.qa.at(-1).a = [ru(f[0], where), f[1]]; }
     else if (k === '*') cur.terms = f[0].split(';').map(x => x.trim()).filter(Boolean).map(x => {
@@ -95,12 +95,62 @@ fs.readFileSync(path.join(DIR, 'phrases.txt'), 'utf8').split(/\r?\n/).forEach(l 
 });
 const all = [...m, ...th, ...an, ...al], ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) errors.push('课题编号重复');
+
+// 词典：点单词弹出原形、释义和构词。dict-*.txt 每行 “词干[, 词干…] || 原形 || 中文 || 构词”，morph.txt 给前缀、后缀的含义。
+// 每个出现过的词形在构建时就查好，页面里只按词形取词条。
+const norm = s => s.normalize('NFD').replace(/́/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+const forms = new Set();
+const addForms = s => { for (const w of norm(s).match(/[а-я]+(?:-[а-я]+)*/g) || []) forms.add(w); };
+for (const t of all) {
+  [t.ru, t.gist[0], ...t.secs.flatMap(s => s.items.map(x => x.r)), ...t.qa.flatMap(x => [x.q[0], x.a[0]]), ...t.terms.map(x => x[0])].forEach(addForms);
+}
+phrases.forEach(p => p.items.forEach(i => addForms(i[0])));
+const morph = {};
+fs.readFileSync(path.join(DIR, 'morph.txt'), 'utf8').split(/\r?\n/).forEach((l, i) => {
+  if (!l.trim() || l.startsWith('#')) return;
+  const [k, z] = l.split(' || ').map(x => x.trim());
+  if (!z) errors.push(`morph.txt:${i + 1} 缺含义`);
+  for (const one of k.split(', ')) morph[one] = z;
+});
+const entries = [], stems = new Map(), exact = new Map(), badMorph = new Set();
+for (const file of fs.readdirSync(DIR).filter(f => /^dict-\d+\.txt$/.test(f)).sort()) {
+  fs.readFileSync(path.join(DIR, file), 'utf8').split(/\r?\n/).forEach((l, i) => {
+    if (!l.trim() || l.startsWith('#')) return;
+    const where = `${file}:${i + 1}`, f = l.split(' || ').map(x => x.trim());
+    if (f.length < 3 || f.length > 4) { errors.push(`${where} 字段数不对：${l.slice(0, 50)}`); return; }
+    // 前缀 “при-”、后缀 “-ени”、词尾 “+ый”、词根 “рост:生长”；前缀、后缀也可以就地写含义 “в-:向内”，否则查 morph.txt
+    const parts = (f[3] || '').split(/\s+/).filter(Boolean).map(p => {
+      const c = p.indexOf(':'), name = c < 0 ? p : p.slice(0, c), g = c < 0 ? '' : p.slice(c + 1);
+      if (name.startsWith('+')) return ['e', name.slice(1)];
+      const kind = name.startsWith('-') ? 's' : name.endsWith('-') ? 'p' : 'r';
+      if (kind === 'r' && !g) errors.push(`${where} 词根缺含义：${p}`);
+      if (kind !== 'r' && !g && !morph[name]) badMorph.add(name);
+      return [kind, ru(name, where), g || morph[name] || ''];
+    });
+    const idx = entries.push([ru(f[1], where), f[2], parts]) - 1;
+    for (const s0 of f[0].split(',').map(x => x.trim()).filter(Boolean)) {
+      const s = norm(s0), map = s.startsWith('=') ? exact : stems, k2 = s.replace(/^=/, '');
+      if (map.has(k2) && entries[map.get(k2)][0] !== entries[idx][0]) errors.push(`${where} 词干重复：${k2}`);
+      map.set(k2, idx);
+    }
+  });
+}
+if (badMorph.size) errors.push(`morph.txt 缺少这些前缀/后缀的含义：${[...badMorph].join(' ')}`);
+const words = {}, unknown = [];
+for (const w of forms) {
+  let hit = exact.get(w);
+  if (hit === undefined) for (let n = w.length; n >= 2 && hit === undefined; n--) if (w.length - n <= 5 && stems.has(w.slice(0, n))) hit = stems.get(w.slice(0, n));
+  if (hit === undefined) unknown.push(w); else words[w] = hit;
+}
+if (process.env.DICT_REPORT) fs.writeFileSync(process.env.DICT_REPORT, unknown.sort((a, b) => a.localeCompare(b, 'ru')).join('\n'));
+if (unknown.length) (process.env.DICT_PARTIAL ? console.warn : x => errors.push(x))(`词典缺 ${unknown.length} 个词形，例如：${unknown.slice(0, 12).join(' ')}`);
 const data = {
   subjects: [
     {id: 'phys', name: '物理', groups: [['Механика · 力学', bookOrder(m)], ['Термодинамика и молекулярная физика · 热学与分子物理', bookOrder(th)]], order: bookOrder([...m, ...th])},
     {id: 'math', name: '数学', groups: [['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', bookOrder(al)], ['Математический анализ · 微积分与微分方程', bookOrder(an)]], order: bookOrder([...an, ...al])},
   ],
   topics: Object.fromEntries(all.map(t => [t.id, t])), phrases,
+  dict: {e: entries, w: words},
 };
 errors.forEach(e => console.error(e));
 if (errors.length) { console.error(`共 ${errors.length} 处问题，未写出`); process.exit(1); }

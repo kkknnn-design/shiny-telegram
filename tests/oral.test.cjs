@@ -120,3 +120,24 @@ test('老师要求背的公式（Шп）都出现了', () => {
   assert.deepEqual(miss(tags(0), Array.from({length: 37}, (_, i) => i + 1)), []);
   assert.deepEqual(miss(tags(1), [...Array.from({length: 18}, (_, i) => i + 1), 35, 36]), []);
 });
+
+test('每条公式都有俄语读法的中文', () => {
+  const miss = Object.values(data.topics).flatMap(t => t.secs.flatMap(s => s.items.filter(x => x.f && !x.z).map(x => `${t.id}: ${x.r.slice(0, 40)}`)));
+  assert.deepEqual(miss, []);
+});
+
+test('页面上每个俄语词点开都有释义，构词各段都有含义', () => {
+  const nrm = s => s.normalize('NFD').replace(/́/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+  const texts = Object.values(data.topics).flatMap(t => [t.ru, t.gist[0], ...t.secs.flatMap(s => s.items.map(x => x.r)), ...t.qa.flatMap(x => [x.q[0], x.a[0]]), ...t.terms.map(x => x[0])])
+    .concat(data.phrases.flatMap(p => p.items.map(i => i[0])));
+  const words = new Set(texts.flatMap(s => s.match(/[А-Яа-яЁё́]+(?:-[А-Яа-яЁё́]+)*/g) || []).map(nrm));
+  assert.deepEqual([...words].filter(w => !(w in data.dict.w)), []);
+  const bad = data.dict.e.filter(e => !e[1] || e[2].some(p => p[0] !== 'e' && !p[2])).map(e => e[0]);
+  assert.deepEqual(bad, []);
+  // 常见词形要落到正确的原形上
+  const lemma = w => nrm(data.dict.e[data.dict.w[w]][0]);
+  assert.match(lemma('ускорения'), /^ускорение/);
+  assert.match(lemma('производной'), /^производная/);
+  assert.match(lemma('газов'), /^газ$/);
+  assert.match(lemma('скоростью'), /^скорость/);
+});

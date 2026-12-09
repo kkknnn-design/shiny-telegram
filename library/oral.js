@@ -79,33 +79,73 @@
 
   /* ---------- 课题 ---------- */
   function sayAttr(r) { return ' data-say="' + esc(r.replace(/́/g, '')) + '"'; }
-  function two(p) { return '<div class="ru" lang="ru">' + esc(p[0]) + '</div><div class="zh">' + esc(p[1]) + '</div>'; }
+  // 俄语里的每个词包成 <span class="w">，点了弹出释义和构词
+  var WRE = /[А-Яа-яЁё\u0301]+(?:-[А-Яа-яЁё\u0301]+)*/g;
+  function ruw(s) { return esc(s).replace(WRE, '<span class="w">$&</span>'); }
+  function two(p) { return '<div class="ru" lang="ru">' + ruw(p[0]) + '</div><div class="zh">' + esc(p[1]) + '</div>'; }
   var COV = '<div class="cov">先自己用俄语说，再点这里看答案</div>';
   function topicHTML(t) {
     var n = 0, h = '', link = /^\d+$/.test(t.ref)
       ? '<a href="' + esc(root.ORAL_PDF) + '#page=' + t.ref + '">' + esc(t.src) + ' · 中文译本第 ' + t.ref + ' 页</a>'
       : '<a href="' + esc(t.ref) + '">' + esc(t.src) + '</a>';
-    h += '<p class="src">' + link + '</p><h1 lang="ru">' + esc(t.ru) + '</h1><div class="zh">' + esc(t.zh) + '</div><p class="hint">点一行可以听朗读，点公式显示俄语读法。' + (subjOf(t.id).id === 'phys' ? '标 Шп 的是老师讲义里指定要背的公式。' : '') + '</p>';
+    h += '<p class="src">' + link + '</p><h1 lang="ru">' + ruw(t.ru) + '</h1><div class="zh">' + esc(t.zh) + '</div><p class="hint">点单词看释义和构词，点一行的空白处或中文听整句朗读，点公式显示俄语读法和中文。' + (subjOf(t.id).id === 'phys' ? '标 Шп 的是老师讲义里指定要背的公式。' : '') + '</p>';
     h += '<div class="gist hide"' + sayAttr(t.gist[0]) + '><div class="k">一句话答案</div>' + two(t.gist) + COV + '</div>';
     t.secs.forEach(function (s) {
       h += '<h2 lang="ru">' + SEC[s.k][0] + '<span lang="zh">' + SEC[s.k][1] + '</span></h2>';
       s.items.forEach(function (x) {
-        if (x.f) h += '<div class="ln fx hide"' + sayAttr(x.r) + '>' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + '<div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + esc(x.r) + '</div><div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
+        if (x.f) h += '<div class="ln fx hide"' + sayAttr(x.r) + '>' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + '<div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + ruw(x.r) + '</div>' + (x.z ? '<div class="zh rd">' + esc(x.z) + '</div>' : '') + '<div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
         else h += '<div class="ln hide"' + sayAttr(x.r) + '><span class="no">' + (++n) + '</span>' + two([x.r, x.z]) + COV + '</div>';
       });
     });
     h += '<h2 lang="ru">Вопросы преподавателя<span lang="zh">老师可能追问</span></h2>';
     t.qa.forEach(function (x) { h += '<div class="qa"><div class="q"' + sayAttr(x.q[0]) + '>' + two(x.q) + '</div><div class="a hide"' + sayAttr(x.a[0]) + '>' + two(x.a) + COV + '</div></div>'; });
     h += '<h2 lang="ru">Термины<span lang="zh">术语（带重音）</span></h2><div class="terms">';
-    t.terms.forEach(function (w) { h += '<div class="term"' + sayAttr(w[0]) + '><span class="ru" lang="ru">' + esc(w[0]) + '</span><span class="zh">' + esc(w[1]) + '</span></div>'; });
+    t.terms.forEach(function (w) { h += '<div class="term"' + sayAttr(w[0]) + '><span class="ru" lang="ru">' + ruw(w[0]) + '</span><span class="zh">' + esc(w[1]) + '</span></div>'; });
     return h + '</div>';
   }
+  /* ---------- 单词卡：原形、释义、构词 ---------- */
+  var KIND = { p: '前缀', r: '词根', s: '后缀', e: '词尾' }, card = document.createElement('div'), picked, line;
+  card.id = 'wd'; card.className = 'wd'; card.setAttribute('role', 'dialog'); document.body.appendChild(card);
+  function nrm(w) { return w.normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е'); }
+  function closeCard() { card.classList.remove('on'); if (picked) picked.classList.remove('sel'); picked = line = null; }
+  function openCard(span) {
+    closeCard(); stop();
+    var w = span.textContent, i = D.dict.w[nrm(w)], e = i == null ? null : D.dict.e[i];
+    picked = span; line = span.closest('[data-say]'); span.classList.add('sel');
+    var h = '<div class="wd-in"><div class="wd-top"><b lang="ru" data-say="' + esc(w.replace(/\u0301/g, '')) + '">' + esc(w) + '</b><button class="o-btn" data-a="w" aria-label="读这个词">读词</button><button class="wd-x" data-a="x" aria-label="关闭">×</button></div>';
+    if (!e) h += '<div class="wd-zh">词典里还没有这个词</div>';
+    else {
+      if (nrm(e[0]) !== nrm(w)) h += '<div class="wd-lem">原形 <span lang="ru">' + esc(e[0]) + '</span></div>';
+      h += '<div class="wd-zh">' + esc(e[1]) + '</div>';
+      if (e[2].length) {
+        h += '<div class="wd-seg" lang="ru">' + e[2].map(function (p) { return '<i class="k-' + p[0] + '">' + esc(p[1].replace(/^-|-$/g, '')) + '</i>'; }).join('') + '</div><ul class="wd-parts">';
+        e[2].forEach(function (p) {
+          if (p[0] === 'e') h += '<li><span class="k k-e">词尾</span><b lang="ru">-' + esc(p[1]) + '</b><span>随性、数、格或人称变化</span></li>';
+          else h += '<li><span class="k k-' + p[0] + '">' + KIND[p[0]] + '</span><b lang="ru">' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span></li>';
+        });
+        h += '</ul>';
+      }
+    }
+    if (line) h += '<button class="o-btn" data-a="s">朗读整句</button>';
+    card.innerHTML = h + '</div>';
+    card.classList.add('on');
+    speak([card.querySelector('[data-say]')]);
+  }
+  card.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-a]'); if (!a) return;
+    var k = a.getAttribute('data-a');
+    if (k === 'x') { stop(); closeCard(); }
+    else if (k === 'w') speak([card.querySelector('[data-say]')]);
+    else if (k === 's' && line) speak([line]);
+  });
+  document.addEventListener('click', function (e) { if (picked && !e.target.closest('#wd,.w')) closeCard(); });
+
   function modeBar() {
     var m = S.mode || 'both';
     return '<div class="o-mode"><div class="seg" id="mode">' + [['both', '俄中'], ['ru', '只看俄语'], ['test', '自测']].map(function (x) { return '<button data-m="' + x[0] + '"' + (x[0] === m ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button class="o-btn" id="play">朗读全文</button></div>';
   }
   function setMode(m) {
-    S.mode = m; save(); stop();
+    S.mode = m; save(); stop(); closeCard();
     app.classList.remove('m-both', 'm-ru', 'm-test'); app.classList.add('m-' + m);
     document.querySelectorAll('#mode button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-m') === m); });
     document.querySelectorAll('.gist,.ln:not(.phrase),.qa .a').forEach(function (e) { e.classList.add('hide'); });
@@ -198,7 +238,7 @@
   }
 
   function route() {
-    stop(); clearInterval(timer);
+    stop(); closeCard(); clearInterval(timer);
     var h = decodeURIComponent(location.hash.slice(1)), p = h.split('/'), s = subj(p[0]);
     if (!D.topics[h]) from = h;
     if (D.topics[h]) topic(h);
@@ -212,9 +252,11 @@
     var b = e.target.closest('#mode button'); if (b) { setMode(b.getAttribute('data-m')); return; }
     if (e.target.closest('#play')) { if (document.getElementById('play').textContent === '停止') stop(); else speak([].slice.call(document.querySelectorAll('.gist,.ln:not(.phrase)')), true); return; }
     if (e.target.closest('a,button,input,summary')) return;
-    var el = e.target.closest('[data-say]'); if (!el) return;
-    if (app.classList.contains('m-test') && el.classList.contains('hide')) { el.classList.remove('hide'); return; }
+    var el = e.target.closest('[data-say]'), w = e.target.closest('.w');
+    if (el && app.classList.contains('m-test') && el.classList.contains('hide')) { el.classList.remove('hide'); return; }
     if (String(root.getSelection())) return;
+    if (w) { openCard(w); return; }
+    if (!el) return;
     if (el.classList.contains('fx') && el.classList.toggle('open') === false) { stop(); return; }
     if (el.classList.contains('say')) stop(); else speak([el]);
   });
