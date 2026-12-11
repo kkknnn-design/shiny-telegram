@@ -40,3 +40,13 @@
 .empty{color:var(--muted);text-align:center;margin:40px 0}
 .fig{margin:8px 0 4px;text-align:center;color:var(--fg)}
 .fig svg{max-width:100%;height:auto}
+/* 跨设备同步 */
+.sync{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:13px;color:var(--muted);margin:4px 0 2px}
+.sync button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:3px 12px;font-size:13px;cursor:pointer}
+.sync .err{color:#c2410c}
+.sync-form{width:100%;background:var(--bg2);border-radius:12px;padding:10px 12px;line-height:1.6}
+.sync-form p{margin:0 0 8px}
+.sync-form label{display:block;margin:6px 0;color:var(--fg)}
+.sync-form input{display:block;width:100%;box-sizing:border-box;margin-top:3px;border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:15px;background:var(--card);color:var(--fg)}
+.sync-form .row{display:flex;gap:8px;margin-top:8px}
+.sync-form button.on{background:var(--accent);border-color:var(--accent);color:#fff}

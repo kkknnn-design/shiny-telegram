@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=81b7a16a">
+<link rel="stylesheet" href="library.css?v=75a30319">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -513,6 +513,7 @@
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=81b7a16a"></script>
+<script src="reader.js?v=75a30319"></script>
+<script>(function(){var V='75a30319';if(!/^https?:$/.test(location.protocol))return;var u=new URL(location.href);if(u.searchParams.has('fresh')){u.searchParams.delete('fresh');history.replaceState(null,'',u.pathname+u.search+u.hash);}fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(o){if(!o||!o.v||o.v===V)return;var k='lib-fresh-'+o.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}var go=function(){var x=new URL(location.href);x.searchParams.set('fresh',o.v);location.replace(x.href)};var sw=navigator.serviceWorker;sw&&sw.getRegistration?sw.getRegistration().then(function(g){return g&&g.update()}).then(go,go):go()}).catch(function(){})})();</script>
 </body>
 </html>

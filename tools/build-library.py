@@ -44,6 +44,18 @@ EARLY = ("<script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}
          "if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>")
 
 ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+
+
+def fresh(v):
+    """每页末尾的版本自检：向服务器要 version.json（不走任何缓存），发现自己是旧版就更新离线程序并带参数重新打开一次。
+    这样即使浏览器或旧的 Service Worker 还拿着旧页，打开一次也会换成最新版；sessionStorage 防止反复刷新。"""
+    return ("<script>(function(){var V='" + v + "';if(!/^https?:$/.test(location.protocol))return;"
+            "var u=new URL(location.href);if(u.searchParams.has('fresh')){u.searchParams.delete('fresh');history.replaceState(null,'',u.pathname+u.search+u.hash);}"
+            "fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(o){"
+            "if(!o||!o.v||o.v===V)return;var k='lib-fresh-'+o.v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}"
+            "var go=function(){var x=new URL(location.href);x.searchParams.set('fresh',o.v);location.replace(x.href)};"
+            "var sw=navigator.serviceWorker;sw&&sw.getRegistration?sw.getRegistration().then(function(g){return g&&g.update()}).then(go,go):go()"
+            "}).catch(function(){})})();</script>")
 ICON_TOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
 ICON_UP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>'
 ICON_THEME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
@@ -220,6 +232,7 @@ def reader_page(b, body, toc, v, next_book):
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部">{ICON_UP}</button>
 <script src="reader.js?v={v}"></script>
+{fresh(v)}
 </body>
 </html>
 '''
@@ -252,6 +265,7 @@ def oral_page(v):
 <script>window.ORAL_PDF={json.dumps(ORAL_PDF)}</script>
 <script src="oral-data.js?v={v}"></script>
 <script src="oral.js?v={v}"></script>
+{fresh(v)}
 </body>
 </html>
 '''
@@ -316,6 +330,7 @@ def quiz_page(qz, v):
 <main id="app" class="quiz"></main>
 <script src="{qz["data"]}?v={v}"></script>
 <script src="quiz.js?v={v}"></script>
+{fresh(v)}
 </body>
 </html>
 '''
@@ -380,6 +395,7 @@ def shelf_page(books, extras, meta, v, quizzes=()):
 </div>
 <script id="books-data" type="application/json">{data_json}</script>
 <script src="shelf.js?v={v}"></script>
+{fresh(v)}
 </body>
 </html>
 '''
@@ -524,6 +540,7 @@ self.addEventListener('fetch', e => {{
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const scope = new URL('./', self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;
+  if (url.pathname.endsWith('/version.json')) return;  // 版本自检每次都要问服务器，不进缓存
   const put = res => {{ if (res.ok) {{ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }} return res; }};
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === scope) {{
     // 页面一律向服务器确认是否有新版（no-cache：没变就回 304，很快），不用浏览器 HTTP 缓存里最多 10 分钟的旧页
@@ -534,6 +551,7 @@ self.addEventListener('fetch', e => {{
 }});
 '''
     builder.put('sw.js', sw)
+    builder.put('version.json', json.dumps({'v': v}))
 
     # 逐个覆盖并删除多余文件，而不是整个删除目录：预览服务器或 OneDrive 同步可能正占用目录
     wanted = {(OUT / rel).resolve() for rel in builder.files}
