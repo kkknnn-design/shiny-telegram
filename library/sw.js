@@ -14,7 +14,8 @@ self.addEventListener('fetch', e => {
   if (!url.pathname.startsWith(scope)) return;
   const put = res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); } return res; };
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === scope) {
-    e.respondWith(fetch(req).then(put).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+    // 页面一律向服务器确认是否有新版（no-cache：没变就回 304，很快），不用浏览器 HTTP 缓存里最多 10 分钟的旧页
+    e.respondWith(fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }).then(put).catch(() => caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
   } else {
     e.respondWith(caches.match(req).then(r => r || fetch(req).then(put)));
   }
