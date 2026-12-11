@@ -6,6 +6,8 @@
   拆出的 KaTeX 字体 library/fonts/ 与插图 library/img/、PWA 清单与 Service Worker。
 - 页面源码在 tools/library/（library.css、reader.js、shelf.js），不要直接改 library/ 下的生成文件。
 - 每日两题 · 俄语口述（library/oral.html）：oral.css、oral.js 与 oral/oral-data.json（由 tools/build-oral.mjs 生成）。
+- 机考练习（library/quiz-<id>.html）：quiz.css、quiz.js 与题库 tools/library/quiz/<id>.json（每个文件一页，书架顶部一张入口卡）。
+  题库格式：{id, title, sub, note, sections:[{name, items:[{q 俄语题面, zh 中文翻译, o:[[俄语选项, 中文]], a 正确选项下标, why 解析, new?}]}]}
 """
 import hashlib
 import html
@@ -27,6 +29,7 @@ ASSETS = ROOT / 'tools' / 'library'
 OUT = ROOT / 'library'
 ORAL_DATA = ASSETS / 'oral' / 'oral-data.json'
 ORAL_PDF = '../textbooks/outputs/' + quote('Козловский_物理第1学期_中文译本.pdf')
+QUIZ_DIR = ASSETS / 'quiz'
 
 COLORS = {
     '01': '#2f4858', '02': '#7a2e3a', '03': '#35573a', '04': '#2b3f6b', '05': '#8a5a2b',
@@ -261,7 +264,69 @@ def oral_card():
             f'<div class="b">每日两题</div><div class="c">物理期末口试 {n[0]} 题 · 数学专业俄语 {n[1]} 题</div></div><div class="go">打开 ›</div></a>')
 
 
-def shelf_page(books, extras, meta, v):
+def load_quizzes():
+    """读入并校验 tools/library/quiz/*.json 题库。"""
+    quizzes = []
+    for p in sorted(QUIZ_DIR.glob('*.json')) if QUIZ_DIR.exists() else []:
+        qz = json.loads(p.read_text(encoding='utf-8'))
+        seen = set()
+        for s in qz['sections']:
+            for it in s['items']:
+                where = f'{p.name} · {s["name"]} · {it.get("q", "")[:40]}'
+                for k in ('q', 'zh', 'o', 'a', 'why'):
+                    if not it.get(k) and it.get(k) != 0:
+                        raise SystemExit(f'题库缺少字段 {k}：{where}')
+                if not (0 <= it['a'] < len(it['o'])) or any(len(o) != 2 or not all(o) for o in it['o']):
+                    raise SystemExit(f'题库选项或答案下标有误：{where}')
+                if it['q'] in seen:
+                    raise SystemExit(f'题库题面重复（作答记录按题面保存）：{where}')
+                seen.add(it['q'])
+        qz['count'] = len(seen)
+        qz['new'] = sum(1 for s in qz['sections'] for it in s['items'] if it.get('new'))
+        qz['href'] = f'quiz-{qz["id"]}.html'
+        qz['data'] = f'quiz-{qz["id"]}.js'
+        quizzes.append(qz)
+    return quizzes
+
+
+def quiz_page(qz, v):
+    return f'''<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{html.escape(qz["title"])}</title>
+<meta name="description" content="{html.escape(qz["sub"])}">
+<meta name="theme-color" content="#8a4b2a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="library.css?v={v}">
+<link rel="stylesheet" href="quiz.css?v={v}">
+{EARLY}
+</head>
+<body>
+<header class="topbar"><div class="row">
+<a class="tb" href="./" aria-label="返回书架">{ICON_BACK}<span>书架</span></a>
+<div class="where"><span class="bk">机考练习</span><span class="ch">{html.escape(qz["title"])}</span></div>
+<span class="tb" aria-hidden="true" style="visibility:hidden">{ICON_BACK}<span>书架</span></span>
+</div></header>
+<main id="app" class="quiz"></main>
+<script src="{qz["data"]}?v={v}"></script>
+<script src="quiz.js?v={v}"></script>
+</body>
+</html>
+'''
+
+
+def quiz_cards(quizzes):
+    return ''.join(
+        f'<a class="continue" href="{q["href"]}"><div class="mini" style="background:#0f766e"></div><div class="info"><div class="t">机考练习</div>'
+        f'<div class="b">{html.escape(q["title"])}</div><div class="c">{q["count"]} 道选择题（新题 {q["new"]}）· 选完出中文翻译与解析</div></div><div class="go">开始 ›</div></a>'
+        for q in quizzes)
+
+
+def shelf_page(books, extras, meta, v, quizzes=()):
     # 复习资料按 section 分栏（默认“考试复习”），栏目顺序按清单里第一次出现的顺序
     groups = {}
     for b in extras:
@@ -305,7 +370,7 @@ def shelf_page(books, extras, meta, v):
 <div class="search">{ICON_SEARCH}<input id="q" type="search" placeholder="搜索书名或章节，如：特征值" autocomplete="off" enterkeyhint="search"></div>
 <a class="continue" id="continue" hidden href="#"><div class="mini"></div><div class="info"><div class="t">继续阅读</div><div class="b"></div><div class="c"></div></div><div class="go">打开 ›</div></a>
 <ul class="results" id="results" hidden></ul>
-<section id="shelf">{oral_card()}{review_section}<h2 class="section-title">全部教材</h2><div class="grid">
+<section id="shelf">{quiz_cards(quizzes)}{oral_card()}{review_section}<h2 class="section-title">全部教材</h2><div class="grid">
 {"".join(cards)}
 </div></section>
 <footer class="foot">阅读位置、字号与主题保存在本机浏览器。读过的册会缓存，断网也能打开。<br>
@@ -408,6 +473,13 @@ def main():
         builder.put('oral-data.js', 'window.ORAL=' + ORAL_DATA.read_text(encoding='utf-8'))
     else:
         print('缺少 oral-data.json，跳过俄语口述页；先运行 node tools/build-oral.mjs')
+    quizzes = load_quizzes()
+    if quizzes:
+        builder.put('quiz.css', (ASSETS / 'quiz.css').read_bytes())
+        builder.put('quiz.js', (ASSETS / 'quiz.js').read_bytes())
+        for qz in quizzes:
+            public = {k: qz[k] for k in ('id', 'title', 'sub', 'note', 'sections')}
+            builder.put(qz['data'], 'window.QUIZ=' + json.dumps(public, ensure_ascii=False))
     has_png = make_icons(builder)
 
     v = short_hash(b''.join(builder.files[k] for k in sorted(builder.files)) +
@@ -417,9 +489,11 @@ def main():
         builder.put(b['href'], reader_page(b, b['body'], b['toc'], v, nxt))
     for b in extras:
         builder.put(b['href'], reader_page(b, b['body'], b['toc'], v, None))
-    builder.put('index.html', shelf_page(books, extras, meta, v))
+    builder.put('index.html', shelf_page(books, extras, meta, v, quizzes))
     if has_oral:
         builder.put('oral.html', oral_page(v))
+    for qz in quizzes:
+        builder.put(qz['href'], quiz_page(qz, v))
 
     icons = [{'src': 'icon.svg', 'sizes': 'any', 'type': 'image/svg+xml'}]
     if has_png:
@@ -432,6 +506,7 @@ def main():
     core = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', f'library.css?v={v}',
             f'reader.js?v={v}', f'shelf.js?v={v}'] + \
         (['oral.html', f'oral.css?v={v}', f'oral.js?v={v}', f'oral-data.js?v={v}'] if has_oral else []) + \
+        ([f'quiz.css?v={v}', f'quiz.js?v={v}'] + [x for q in quizzes for x in (q['href'], f'{q["data"]}?v={v}')] if quizzes else []) + \
         sorted(k for k in builder.files if k.startswith('fonts/'))
     sw = f'''// 由 tools/build-library.py 生成。书架与公共资源预缓存；阅读过的册在打开时缓存，便于离线阅读。
 const CACHE = 'textbook-library-{v}';
