@@ -7,7 +7,8 @@
 - 页面源码在 tools/library/（library.css、reader.js、shelf.js），不要直接改 library/ 下的生成文件。
 - 每日两题 · 俄语口述（library/oral.html）：oral.css、oral.js 与 oral/oral-data.json（由 tools/build-oral.mjs 生成）。
 - 机考练习（library/quiz-<id>.html）：quiz.css、quiz.js 与题库 tools/library/quiz/<id>.json（每个文件一页，书架顶部一张入口卡）。
-  题库格式：{id, title, sub, note, sections:[{name, items:[{q 俄语题面, zh 中文翻译, o:[[俄语选项, 中文]], a 正确选项下标, why 解析, new?}]}]}
+  题库格式：{id, title, sub, note, label? 书架卡片与页顶的栏目名（默认“机考练习”）, sections:[{name, items:[{q 俄语题面, zh 中文翻译, o:[[俄语选项, 中文]], a 正确选项下标, why 解析, new?, fig? 内联 SVG 插图}]}]}
+  带插图的物理题库 mech-td.json 由 tools/build-quiz-mech-td.py 生成，改那个脚本，不要手改 JSON。
 """
 import hashlib
 import html
@@ -283,6 +284,7 @@ def load_quizzes():
                 seen.add(it['q'])
         qz['count'] = len(seen)
         qz['new'] = sum(1 for s in qz['sections'] for it in s['items'] if it.get('new'))
+        qz.setdefault('label', '机考练习')
         qz['href'] = f'quiz-{qz["id"]}.html'
         qz['data'] = f'quiz-{qz["id"]}.js'
         quizzes.append(qz)
@@ -308,7 +310,7 @@ def quiz_page(qz, v):
 <body>
 <header class="topbar"><div class="row">
 <a class="tb" href="./" aria-label="返回书架">{ICON_BACK}<span>书架</span></a>
-<div class="where"><span class="bk">机考练习</span><span class="ch">{html.escape(qz["title"])}</span></div>
+<div class="where"><span class="bk">{html.escape(qz["label"])}</span><span class="ch">{html.escape(qz["title"])}</span></div>
 <span class="tb" aria-hidden="true" style="visibility:hidden">{ICON_BACK}<span>书架</span></span>
 </div></header>
 <main id="app" class="quiz"></main>
@@ -321,7 +323,7 @@ def quiz_page(qz, v):
 
 def quiz_cards(quizzes):
     return ''.join(
-        f'<a class="continue" href="{q["href"]}"><div class="mini" style="background:#0f766e"></div><div class="info"><div class="t">机考练习</div>'
+        f'<a class="continue" href="{q["href"]}"><div class="mini" style="background:#0f766e"></div><div class="info"><div class="t">{html.escape(q["label"])}</div>'
         f'<div class="b">{html.escape(q["title"])}</div><div class="c">{q["count"]} 道选择题（新题 {q["new"]}）· 选完出中文翻译与解析</div></div><div class="go">开始 ›</div></a>'
         for q in quizzes)
 

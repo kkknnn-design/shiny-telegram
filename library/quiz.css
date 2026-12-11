@@ -38,3 +38,5 @@
 .why b{color:var(--accent);margin-right:6px}
 .redo{margin-top:8px;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;padding:0}
 .empty{color:var(--muted);text-align:center;margin:40px 0}
+.fig{margin:8px 0 4px;text-align:center;color:var(--fg)}
+.fig svg{max-width:100%;height:auto}

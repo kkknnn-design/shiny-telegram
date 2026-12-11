@@ -1,5 +1,6 @@
 // 机考练习页（library/quiz.html）：题库 window.QUIZ 由 tools/build-library.py 从 tools/library/quiz/*.json 嵌入。
 // 点选项后立刻判对错，显示题目与各选项的中文翻译和解析；作答记录存在 localStorage。
+// 题目可带插图 fig（题库里自带的内联 SVG，原样插入）；选项的中文与俄语相同时（公式、数字）不重复显示。
 (function () {
   const Q = window.QUIZ, KEY = 'quiz-v1';
   const app = document.getElementById('app');
@@ -25,12 +26,12 @@
       let cls = 'qopt';
       if (answered) cls += i === it.a ? ' ok' : i === pick ? ' bad' : ' dim';
       return `<button class="${cls}" data-k="${esc(it.key)}" data-i="${i}" ${answered ? 'disabled' : ''}>
-<span class="let">${LET[i]})</span><span class="txt"><span class="ru">${esc(ru)}</span>${answered ? `<span class="zh">${esc(zh)}</span>` : ''}</span></button>`;
+<span class="let">${LET[i]})</span><span class="txt"><span class="ru">${esc(ru)}</span>${answered && zh !== ru ? `<span class="zh">${esc(zh)}</span>` : ''}</span></button>`;
     }).join('');
     const verdict = answered ? (pick === it.a ? '<span class="v good">✓ 答对了</span>' : `<span class="v wrong">✗ 答错了，正确答案是 ${LET[it.a]})</span>`) : '';
     return `<article class="q${answered ? (pick === it.a ? ' is-ok' : ' is-bad') : ''}" id="q${it.n}">
 <div class="qh"><span class="num">${it.n}</span>${it.new ? '<span class="tag">新题</span>' : ''}${verdict}</div>
-<p class="ru-q">${esc(it.q)}</p>${answered ? `<p class="zh-q">${esc(it.zh)}</p>` : ''}
+<p class="ru-q">${esc(it.q)}</p>${it.fig ? `<div class="fig">${it.fig}</div>` : ''}${answered ? `<p class="zh-q">${esc(it.zh)}</p>` : ''}
 <div class="opts">${opts}</div>
 ${answered ? `<div class="why"><b>解析</b>${esc(it.why)}</div><button class="redo" data-redo="${esc(it.key)}">重做这题</button>` : ''}
 </article>`;
