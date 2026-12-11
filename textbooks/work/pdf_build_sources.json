@@ -12,22 +12,22 @@
     "built_at": "2026-11-20T15:41:57.862388+08:00"
   },
   "03_解析几何.md": {
-    "source_sha256": "8580fb9a4bf6b818c64be88b4574a6acd8170d87f27f7d71b177733a793be70a",
-    "pdf_sha256": "085251dcbeb51db82b201c53a2bccf9bac5de7b89b976599dc0039a3cbe8de2b",
+    "source_sha256": "1cc0337bac9ba68361083d2e359306e920fe97c740a3c9b8487fc72a44c9af00",
+    "pdf_sha256": "6b22a05fd0ec7eae09399b902d533bad7c98857509fdffb3d95a8fd6b8a2d0f4",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-12-02T23:18:11.524965+08:00"
+    "built_at": "2026-12-10T21:20:15.865292+08:00"
   },
   "04_微积分与微分方程.md": {
-    "source_sha256": "2674b359336cea77431f07d0cd977c4f420de5d7172c6140f1aabaf7bac9c665",
-    "pdf_sha256": "65dd94846759ec034ef0d3ece430e031b54f431a4f7e5f1936bbf499c56ed79a",
+    "source_sha256": "19323ed0f487772287d8cd094c471f99bfc0310a33aeb7cd5c2f160e09247cd2",
+    "pdf_sha256": "720e575c0a46beeff03cc1c020165d1b31c434f219b55c5ee42b1e919784b739",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-12-02T23:20:03.975239+08:00"
+    "built_at": "2026-12-10T21:20:34.308107+08:00"
   },
   "05_大学物理.md": {
-    "source_sha256": "6c9977a330c1de60ef4ce25fcef585c3253d32795b50ce18d6b0c60a9cb06886",
-    "pdf_sha256": "69136019a4698dc79eb2ba0737f1c7e144ebbe16fb47cd2a3874f30c5211bfed",
+    "source_sha256": "297443afc97c9cd2ac031563dc47b0a87a83fd4573a43382827b756af8d2f71a",
+    "pdf_sha256": "a3d0fc3a4f29b708615b42769d7f087d2a4f92f058a31f863bcde77f07397f6d",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-12-07T17:55:54.506915+08:00"
+    "built_at": "2026-12-10T21:21:03.285073+08:00"
   },
   "06_概率统计与实验数据处理.md": {
     "source_sha256": "282d6ecb22519b55843e34bb11346a1192fdbc2655505c8a0ca6b19da0d6f117",
@@ -48,10 +48,10 @@
     "built_at": "2026-11-20T15:42:43.379342+08:00"
   },
   "09_俄语.md": {
-    "source_sha256": "beb1fde21dbd26a18048683b865c9175e6dce0b0e8c84902552996e088ae3b91",
-    "pdf_sha256": "04fff1043f78cf7683a32f672b0c119bf09fee5729cb54b21f23625ce38692e7",
+    "source_sha256": "8b4b4e71d57b6011ee7ce940db08d4fcce9429af46f5456c6b03cea62f8c7eaa",
+    "pdf_sha256": "0e685d870fe99d47df77ba1b2dafeafabcd7567ef57b1e600dcc7025d24959fa",
     "renderer_sha256": "ada1a84b978b8e05f2033f7e6ebdaa3eb40c29fdd455655bcb6b0807d1e04118",
-    "built_at": "2026-11-30T22:58:10.970290+08:00"
+    "built_at": "2026-12-10T21:21:05.008230+08:00"
   },
   "10_自动控制与仿真.md": {
     "source_sha256": "059802ed4aa47fd4dc3f58aaae77b3046592e0051481b042b6d7c1a68b45fb53",

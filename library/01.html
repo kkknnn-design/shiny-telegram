@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=e449fb2c">
+<link rel="stylesheet" href="library.css?v=27d67c32">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <button class="tb" id="setBtn" aria-label="阅读设置" style="font-family:var(--serif);font-size:17px">Aa</button>
 </div><div class="progress"><i id="prog"></i></div></header>
 <main id="book" class="book">
-<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>C 语言程序设计</h1><div class="subtitle">程序构造、内存表示与算法</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-12-06-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">第一章 程序、数据与表达式</a></li><li><a href="#section-1">第二章 控制流</a></li><li><a href="#section-2">第三章 函数与程序结构</a></li><li><a href="#section-3">第四章 递归与数的表示</a></li><li><a href="#section-4">第五章 指针与间接访问</a></li><li><a href="#section-5">第六章 数组与存储边界</a></li><li><a href="#section-6">第七章 类型限定与数值表示</a></li><li><a href="#section-7">第八章 字符串与字符指针</a></li><li><a href="#section-8">第九章 字符串处理函数</a></li><li><a href="#section-9">第十章 动态内存</a></li><li><a href="#section-10">第十一章 交换与按位运算</a></li><li><a href="#section-11">第十二章 伪随机数与排序</a></li><li><a href="#section-12">第十三章 中位数与顺序统计</a></li><li><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li><a href="#section-15">第十六章 文件与命令行参数</a></li><li><a href="#section-16">附录 术语与阅读资料</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>本册从可以运行的小程序开始，逐步引入类型、控制流、函数、指针和数组，再用字符串处理、动态内存与排序把这些机制结合起来。每段代码的解释围绕执行时的对象变化展开；变量的名字不能代替类型和存储关系。</p>
+<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>C 语言程序设计</h1><div class="subtitle">程序构造、内存表示与算法</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-12-10-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">第一章 程序、数据与表达式</a></li><li><a href="#section-1">第二章 控制流</a></li><li><a href="#section-2">第三章 函数与程序结构</a></li><li><a href="#section-3">第四章 递归与数的表示</a></li><li><a href="#section-4">第五章 指针与间接访问</a></li><li><a href="#section-5">第六章 数组与存储边界</a></li><li><a href="#section-6">第七章 类型限定与数值表示</a></li><li><a href="#section-7">第八章 字符串与字符指针</a></li><li><a href="#section-8">第九章 字符串处理函数</a></li><li><a href="#section-9">第十章 动态内存</a></li><li><a href="#section-10">第十一章 交换与按位运算</a></li><li><a href="#section-11">第十二章 伪随机数与排序</a></li><li><a href="#section-12">第十三章 中位数与顺序统计</a></li><li><a href="#section-13">第十四章 网格最短路径与波算法</a></li><li><a href="#section-14">第十五章 结构体、共用体与枚举</a></li><li><a href="#section-15">第十六章 文件与命令行参数</a></li><li><a href="#section-16">附录 术语与阅读资料</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><p>本册从可以运行的小程序开始，逐步引入类型、控制流、函数、指针和数组，再用字符串处理、动态内存与排序把这些机制结合起来。每段代码的解释围绕执行时的对象变化展开；变量的名字不能代替类型和存储关系。</p>
 <p>编排参考 K&amp;R《C 程序设计语言》第 1 章的示例引入方法，以及第 5 章从地址到数组、从字符存储到复制函数的展开方式。示例按当前课程重写，采用显式返回类型与必要的边界检查。</p>
 <h2 id="section-0">第一章 程序、数据与表达式</h2>
 <p>一个计算任务必须先变成可以执行的程序。下面先用短程序建立源文件、函数、语句和输入输出之间的联系，再讨论数据类型如何决定运算结果。后续章节只是在这个结构中增加新的计算方式。</p>
@@ -4710,6 +4710,6 @@ if (fread(&amp;x, sizeof x, 1, fp) == 1)
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=e449fb2c"></script>
+<script src="reader.js?v=27d67c32"></script>
 </body>
 </html>

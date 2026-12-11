@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<link rel="stylesheet" href="library.css?v=e449fb2c">
+<link rel="stylesheet" href="library.css?v=27d67c32">
 <script>try{var s=JSON.parse(localStorage.getItem('lib-settings')||'{}'),r=document.documentElement;r.setAttribute('data-theme',s.theme||'auto');if(s.font)r.setAttribute('data-font',s.font);if(s.size)r.style.setProperty('--fs',s.size+'px')}catch(e){}</script>
 </head>
 <body>
@@ -20,7 +20,7 @@
 <button class="tb" id="setBtn" aria-label="阅读设置" style="font-family:var(--serif);font-size:17px">Aa</button>
 </div><div class="progress"><i id="prog"></i></div></header>
 <main id="book" class="book">
-<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">信息表示、算法正确性与计算模型</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-12-06-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><h2 id="section-0">1. 信息、符号与编码</h2>
+<section class="cover"><div class="eyebrow">个人学科教材 · 持续更新版</div><h1>计算机科学基础</h1><div class="subtitle">信息表示、算法正确性与计算模型</div><div class="note">中文正文：宋体　数学公式：KaTeX 数学字体<br>按知识依赖重组 · 配有概念、推导与讲解型例题<br>版本：2026-12-10-daily-01 · 扩充修订阅读版<br>历史图片未重读的细节不作为已核实原题</div></section><section class="toc"><h2>本册目录</h2><ul><li><a href="#section-0">1. 信息、符号与编码</a></li><li><a href="#section-1">2. 位置记数法与进制转换</a></li><li><a href="#section-2">3. 整数编码、溢出与解释类型</a></li><li><a href="#section-3">4. 字符、文本与近似数</a></li><li><a href="#section-4">5. 存储程序计算机的组成</a></li><li><a href="#section-5">6. 问题规格、算法与程序</a></li><li><a href="#section-6">7. 循环不变量与终止性</a></li><li><a href="#section-7">8. 时间与空间复杂度</a></li><li><a href="#section-8">9. 状态、字母表与有限自动机</a></li><li><a href="#section-9">10. 有限自动机的构造与正确性</a></li><li><a href="#section-10">11. 有限记忆的边界</a></li><li><a href="#section-11">12. 图灵机的计算机制</a></li><li><a href="#section-12">13. 通用计算与停机问题</a></li><li><a href="#section-13">14. 抽象层次之间的联系</a></li></ul><p class="meta">阅读方法：依目录顺序阅读；每个例题的条件、计算与解释均在正文中展开。</p></section><h2 id="section-0">1. 信息、符号与编码</h2>
 <p>屏幕上的字母 A、变量中的整数六十五和一条处理器指令，都可以由二进制位表示。但相同的位串并不自带相同含义：<code>01000001</code> 按无符号整数解释为六十五，在 ASCII 字符编码中对应 A；若作为某种指令的一部分，还需要具体指令集和上下文。区分“物理载体、符号表示、解释规则”，是理解计算机的第一步。</p>
 <p>比特取零或一，<span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> 个比特共有 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="katex-base"><span class="katex-strut" style="height:0.6644em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.6644em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="katex-sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span> 种不同组合。这个结论可由乘法计数原理得到：第一位两种选择，每一种再配第二位的两种选择，依次相乘。组合数说明可区分多少状态，并不规定这些状态分别代表什么。要编码至少一百种对象，六位只有六十四种不够，七位有一百二十八种才够；多出的编码可以保留或表示其他信息。</p>
 <p>字节在常见现代设备上为八比特。C 语言中一个字节由 <code>char</code> 的存储单位定义，<code>sizeof(char)</code> 恒为一，具体位数由 <code>CHAR_BIT</code> 给出。因此阅读语言规范时要区分“八位字节的常见机器”和“语言对所有实现的要求”。同理，写成四个字节的整数不自动说明有符号性、字节序或编码方案。</p>
@@ -768,6 +768,6 @@ l0,-144c-2,-159.3,-10,-310.7,-24,-454c-53.3,-528,-210,-949.7,
 <div id="scrim" class="scrim"></div>
 <div id="toast" class="toast" role="status"></div>
 <button id="totop" class="totop" aria-label="回到顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg></button>
-<script src="reader.js?v=e449fb2c"></script>
+<script src="reader.js?v=27d67c32"></script>
 </body>
 </html>
