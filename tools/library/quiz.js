@@ -1,27 +1,41 @@
 // 选择题页（library/quiz-<id>.html）：题库 window.QUIZ 由 tools/build-quiz.mjs 排好公式、标好单词，tools/build-library.py 嵌入。
 // 点选项后立刻判对错，显示题目与各选项的中文翻译、考点和逐步解析；答完的题里每个俄语单词都能点开看释义和构词（wordcard.js）。
 // 题目可带插图 fig（题库里自带的内联 SVG，原样插入）；选项的中文与俄语相同时（公式、数字）只有一段。
-// 错题重做：把当前全部错题收起答案重做一轮（选项重新排序，带图的不动），做对的从错题里去掉，一轮做完可以接着做剩下的。
+// 错题本：错过的题一直留着，后来做对、重做、清空作答都不去掉，并标出错过几次。每次答错记下时间（quiz-v1-miss：{题库: {题干: [时间, …]}}），
+// 次数 = 时间的个数；各设备的记录取并集，所以不会漏记也不会重复计。
+// 错题重做：把错题收起答案重做一轮（选项重新排序，带图的不动，错得多的在前），也可以只做还没做对的或错过两次以上的；一轮做完可以接着做剩下的。
 // 跨设备同步：作答记录推到用户自己的私有 GitHub 仓库（默认 <用户名>/sanlian-data）的 quiz.json。
 // 令牌优先用本页连接时存的 lib-sync，没有就沿用三练（同一网址）存的 sanlian-sync，所以连过三练的设备不用再设置。
 // 每道题记下最后一次改动的时间（quiz-v1-t），合并时同一道题以较新的为准；“重做”“清空”记为删除，也会同步。
 (function () {
-  const Q = window.QUIZ, KEY = 'quiz-v1', TKEY = 'quiz-v1-t', SYNC = 'lib-sync', FILE = 'quiz.json';
+  const Q = window.QUIZ, KEY = 'quiz-v1', TKEY = 'quiz-v1-t', MKEY = 'quiz-v1-miss', SYNC = 'lib-sync', FILE = 'quiz.json';
   const app = document.getElementById('app');
   const LET = ['а', 'б', 'в', 'г', 'д'];
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
-  let store = read(KEY, {}), times = read(TKEY, {});
+  let store = read(KEY, {}), times = read(TKEY, {}), misses = read(MKEY, {});
   const mine = store[Q.id] = store[Q.id] || {};
   const mineT = times[Q.id] = times[Q.id] || {};
-  let mode = 'all';  // all | wrong | todo | redo
+  const mineM = misses[Q.id] = misses[Q.id] || {};
+  let mode = 'all';  // all | wrong（错过的题）| todo | redo
   let redo = null;   // 错题重做这一轮：{items: [题], ans: {题干: 选项序号}, order: {题干: 选项显示顺序}}
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(TKEY, JSON.stringify(times)); } catch (e) {} };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(TKEY, JSON.stringify(times)); localStorage.setItem(MKEY, JSON.stringify(misses)); } catch (e) {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const all = [];
   Q.sections.forEach((s, si) => s.items.forEach(it => all.push({...it, key: it.q, si, n: all.length + 1})));
 
-  function setAns(k, i) { if (i === undefined) delete mine[k]; else mine[k] = i; mineT[k] = Date.now(); save(); queueSync(); }
+  function setAns(k, i) { if (i === undefined) delete mine[k]; else mine[k] = i; mineT[k] = Date.now(); noteMiss(k, i, mineT[k]); save(); queueSync(); }
   const isWrong = it => it.key in mine && mine[it.key] !== it.a;
+
+  const right = Object.fromEntries(all.map(it => [it.key, it.a]));
+  function addMiss(id, k, t) {
+    const m = misses[id] = misses[id] || {}, l = m[k] = m[k] || [];
+    if (!l.includes(t)) { l.push(t); l.sort((a, b) => a - b); }
+  }
+  function noteMiss(k, i, t) { if (Number.isInteger(i) && k in right && i !== right[k]) addMiss(Q.id, k, t); }
+  // 有了错题本之前答错的、旧版页面同步过来的：现在还错着的都补记一次
+  const noteDoc = o => { for (const k in o || {}) noteMiss(k, o[k][0], o[k][1] || 0); };
+  const missN = it => (mineM[it.key] || []).length;
+  const missed = () => all.filter(missN).sort((a, b) => missN(b) - missN(a) || a.n - b.n);
 
   function stats() {
     let done = 0, ok = 0;
@@ -32,7 +46,12 @@
     const bad = st.done - st.ok, pc = x => (x / st.total * 100).toFixed(2) + '%';
     return `<div class="score"><div class="nums"><span><span class="big">${st.done}</span><span class="of">/ ${st.total} 题</span></span><span class="rt">${st.done ? `对 <i class="g">${st.ok}</i>，错 <i class="b">${bad}</i>，正确率 ${Math.round(st.ok / st.done * 100)}%` : '还没开始'}</span></div><div class="bar">${st.ok ? `<i class="g" style="width:${pc(st.ok)}"></i>` : ''}${bad ? `<i class="b" style="width:${pc(bad)}"></i>` : ''}</div></div>`;
   }
-  const redoBtnHTML = n => n ? `<button class="go-redo" data-start>错题重做（${n} 道）</button>` : '';
+  // 可以重做的几组错题
+  const PICK = {all: missed, now: () => missed().filter(isWrong), many: () => missed().filter(it => missN(it) > 1)};
+  function redoBtnHTML() {
+    const n = missed().length, sub = (k, t) => { const c = PICK[k]().length; return c && c < n ? `<button data-start="${k}">${t} ${c} 道</button>` : ''; };
+    return n ? `<button class="go-redo" data-start="all">错题重做（${n} 道）</button><div class="redo-sub">${sub('now', '只做还没做对的')}${sub('many', '只做错过两次以上的')}</div>` : '';
+  }
 
   /* ---------- 题目 ---------- */
   // 这道题现在显示的作答：重做时只看这一轮的
@@ -61,7 +80,7 @@
     const verdict = answered ? (pick === it.a ? '<span class="v good">✓ 答对</span>' : `<span class="v wrong">✗ 答错，应选 ${LET[order.indexOf(it.a)]})</span>`) : '';
     const say = it.h.includes('class="m"') ? '' : ` data-say="${esc(it.q)}"`;  // 带公式的题干读不出来，只读单词
     return `<article class="q${answered ? (pick === it.a ? ' done is-ok' : ' done is-bad') : ''}" id="q${it.n}">
-<div class="qh"><span class="num">${it.n}</span>${it.new ? '<span class="tag">新题</span>' : ''}${verdict}</div>
+<div class="qh"><span class="num">${it.n}</span>${it.new ? '<span class="tag">新题</span>' : ''}${missN(it) ? `<span class="miss">错过 ${missN(it)} 次</span>` : ''}${verdict}</div>
 <p class="ru-q" lang="ru"${say}>${it.h}</p>${it.fig ? `<div class="fig">${it.fig}</div>` : ''}${answered ? `<p class="zh-q">${it.zh}</p>` : ''}
 <div class="opts">${opts}</div>
 ${answered ? whyHTML(it, order) + (mode === 'redo' ? '' : `<button class="redo" data-redo="${esc(it.key)}">重做这题</button>`) : ''}
@@ -69,16 +88,14 @@ ${answered ? whyHTML(it, order) + (mode === 'redo' ? '' : `<button class="redo" 
   }
 
   function visible(it) {
-    if (mode === 'redo') return redo.items.includes(it);
-    if (mode === 'wrong') return isWrong(it);
     if (mode === 'todo') return !(it.key in mine);
     return true;
   }
 
   /* ---------- 错题重做 ---------- */
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-  function startRedo() {
-    const items = all.filter(isWrong);
+  function startRedo(which) {
+    const items = which === 'left' ? redo.items.filter(it => redo.ans[it.key] !== it.a) : PICK[which]();
     if (!items.length) return;
     redo = {items, ans: {}, order: {}};
     for (const it of items) if (!it.fig) redo.order[it.key] = shuffle(it.o.map((_, i) => i));
@@ -92,18 +109,20 @@ ${answered ? whyHTML(it, order) + (mode === 'redo' ? '' : `<button class="redo" 
   function redoEndHTML() {
     const r = redoStat(), left = r.total - r.ok;
     if (r.done < r.total) return '';
-    return `<div class="redo-end"><p>这一轮 ${r.total} 道，答对 ${r.ok} 道${left ? `，还有 ${left} 道没做对。` : '，错题清空了。'}</p>${left ? `<button class="go-redo" data-start>再做剩下的 ${left} 道</button>` : ''}<button data-m="all">回到全部题目</button></div>`;
+    return `<div class="redo-end"><p>这一轮 ${r.total} 道，答对 ${r.ok} 道${left ? `，还有 ${left} 道没做对。` : '，全部做对了。'}</p>${left ? `<button class="go-redo" data-start="left">再做剩下的 ${left} 道</button>` : ''}<button data-m="all">回到全部题目</button></div>`;
   }
 
   function modesHTML() {
     if (mode === 'redo') return `<div class="modes redo-bar" id="redoBar">${redoBarHTML()}</div>`;
     const b = (m, t) => `<button data-m="${m}" class="${mode === m ? 'on' : ''}">${t}</button>`;
-    return `<div class="modes">${b('all', '全部')}${b('todo', '未做')}${b('wrong', '错题')}<button class="open-sheet" data-sheet aria-expanded="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="8" cy="3" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="3" cy="8" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="13" cy="8" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="8" cy="13" r="2"/><circle cx="13" cy="13" r="2"/></svg>答题卡</button><div class="sheet-card" id="sheet" hidden></div></div>`;
+    return `<div class="modes">${b('all', '全部')}${b('todo', '未做')}${b('wrong', `错题<span id="nMiss">${missed().length || ''}</span>`)}<button class="open-sheet" data-sheet aria-expanded="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="8" cy="3" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="3" cy="8" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="13" cy="8" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="8" cy="13" r="2"/><circle cx="13" cy="13" r="2"/></svg>答题卡</button><div class="sheet-card" id="sheet" hidden></div></div>`;
   }
-  // 答题卡：每题一个圆圈，绿底答对、红圈答错，点了跳到那一题
+  // 答题卡：每题一个圆圈，绿底答对、红圈答错，角上的数字是错过的次数，点了跳到那一题
   function sheetHTML() {
+    const cls = it => [it.key in mine ? (isWrong(it) ? 'b' : 'g') : '', missN(it) ? 'm' : ''].join(' ').trim();
+    const say = it => `第 ${it.n} 题${it.key in mine ? (isWrong(it) ? '，答错' : '，答对') : ''}${missN(it) ? `，错过 ${missN(it)} 次` : ''}`;
     return Q.sections.map((s, si) => `<h3>${esc(s.name)}</h3><div class="cells">${all.filter(it => it.si === si).map(it =>
-      `<button data-go="${it.n}"${it.key in mine ? ` class="${isWrong(it) ? 'b' : 'g'}" aria-label="第 ${it.n} 题，${isWrong(it) ? '答错' : '答对'}"` : ''}>${it.n}</button>`).join('')}</div>`).join('') + '<button data-reset class="reset">清空全部作答，从头再做</button>';
+      `<button data-go="${it.n}" class="${cls(it)}" aria-label="${say(it)}">${it.n}${missN(it) ? `<i>${missN(it)}</i>` : ''}</button>`).join('')}</div>`).join('') + (missed().length ? '<p class="key">右上角的数字是错过的次数</p>' : '') + '<button data-reset class="reset">清空全部作答，从头再做</button>';
   }
   function toggleSheet(on) {
     const el = document.getElementById('sheet'), btn = app.querySelector('.open-sheet');
@@ -120,13 +139,14 @@ ${answered ? whyHTML(it, order) + (mode === 'redo' ? '' : `<button class="redo" 
   function render() {
     words.close();
     let body = '';
-    Q.sections.forEach((s, si) => {
+    if (mode === 'wrong' || mode === 'redo') body = (mode === 'redo' ? redo.items : missed()).map(itemHTML).join('');
+    else Q.sections.forEach((s, si) => {
       const items = all.filter(it => it.si === si && visible(it));
       if (items.length) body += `<h2 class="sec">${esc(s.name)}</h2>` + items.map(itemHTML).join('');
     });
-    if (!body) body = `<p class="empty">${mode === 'wrong' ? '没有错题。' : '这一类题都做完了。'}</p>`;
-    app.innerHTML = `<header class="qz-head"><h1>${esc(Q.title)}</h1>${mode === 'redo' ? '<p class="note">答案已经收起，选项换了顺序。做对的题从错题里去掉。</p>' : `<p class="sub">${esc(Q.sub)}</p><details><summary>这套题怎么用</summary><p class="note">${esc(Q.note)}</p><p class="note">答完一题就能看到中文翻译、考点和逐步解析；这时点题目里任意一个俄语单词，会弹出释义和构词。</p></details>
-${scoreHTML(stats())}<div id="goRedo">${redoBtnHTML(all.filter(isWrong).length)}</div><div class="sync" id="sync">${syncHTML()}</div>`}</header>
+    if (!body) body = `<p class="empty">${mode === 'wrong' ? '还没有错过的题。' : '这一类题都做完了。'}</p>`;
+    app.innerHTML = `<header class="qz-head"><h1>${esc(Q.title)}</h1>${mode === 'redo' ? '<p class="note">答案已经收起，选项换了顺序，错得多的排在前面。再答错会多记一次。</p>' : `<p class="sub">${esc(Q.sub)}</p><details><summary>这套题怎么用</summary><p class="note">${esc(Q.note)}</p><p class="note">答完一题就能看到中文翻译、考点和逐步解析；这时点题目里任意一个俄语单词，会弹出释义和构词。</p><p class="note">答错过的题都留在“错题”里，按错的次数排，后来做对了也不去掉。</p></details>
+${scoreHTML(stats())}<div id="goRedo">${redoBtnHTML()}</div><div class="sync" id="sync">${syncHTML()}</div>`}</header>
 ${modesHTML()}
 ${body}<div id="redoEnd">${mode === 'redo' ? redoEndHTML() : ''}</div>`;
   }
@@ -155,10 +175,10 @@ ${body}<div id="redoEnd">${mode === 'redo' ? redoEndHTML() : ''}</div>`;
     if (b.dataset.m) { mode = b.dataset.m; redo = null; render(); window.scrollTo(0, 0); return; }
     if ('sheet' in b.dataset) { toggleSheet(); return; }
     if (b.dataset.go) { goTo(b.dataset.go); return; }
-    if ('start' in b.dataset) { startRedo(); return; }
+    if ('start' in b.dataset) { startRedo(b.dataset.start); return; }
     if (b.dataset.sync) { syncAction(b.dataset.sync); return; }
     if ('reset' in b.dataset) {
-      if (confirm('清空本页全部作答记录，从头再做？（连接同步的话，其他设备上也会清空）')) {
+      if (confirm('清空本页全部作答，从头再做？错过的题和次数会保留。（连接同步的话，其他设备上也会清空作答）')) {
         const now = Date.now();
         for (const k in mine) { delete mine[k]; mineT[k] = now; }
         save(); queueSync(); render();
@@ -183,7 +203,7 @@ ${body}<div id="redoEnd">${mode === 'redo' ? redoEndHTML() : ''}</div>`;
     card.replaceWith(tmp.firstElementChild);
     const sc = app.querySelector('.score');
     if (sc) sc.outerHTML = scoreHTML(stats());
-    set('goRedo', redoBtnHTML(all.filter(isWrong).length));
+    set('goRedo', redoBtnHTML()); set('nMiss', missed().length || '');
     if (mode === 'redo') { set('redoBar', redoBarHTML()); set('redoEnd', redoEndHTML()); }
   }
 
@@ -268,8 +288,18 @@ ${state.formErr ? `<p class="err">${esc(state.formErr)}</p>` : ''}
     }
     return here;
   }
+  // 错题本取并集；返回本页是否有变化
+  function mergeMiss(rm) {
+    const n = JSON.stringify(mineM).length;
+    for (const id in rm || {}) for (const k in rm[id]) if (Array.isArray(rm[id][k])) for (const t of rm[id][k]) if (Number.isInteger(t)) addMiss(id, k, t);
+    return JSON.stringify(mineM).length !== n;
+  }
   // 本地是否有远端没有或比远端新的条目
-  function ahead(remote) {
+  function ahead(remote, rm) {
+    for (const id in misses) for (const k in misses[id]) {
+      const r = rm[id] && rm[id][k] || [];
+      if (misses[id][k].some(t => !r.includes(t))) return true;
+    }
     const loc = localDoc();
     for (const id in loc) for (const k in loc[id]) {
       const r = remote[id] && remote[id][k];
@@ -281,17 +311,20 @@ ${state.formErr ? `<p class="err">${esc(state.formErr)}</p>` : ''}
     const s = read(KEY, {}), t = read(TKEY, {});
     for (const id in s) if (id !== Q.id) store[id] = s[id];
     for (const id in t) if (id !== Q.id) times[id] = t[id];
+    mergeMiss(read(MKEY, {}));
   }
 
   async function syncOnce(c) {
     reloadOthers();
-    let m = await gh(c, '/contents/' + FILE), remote = {};
-    if (m && m.content) { try { const d = JSON.parse(fromB64(m.content)); if (d && d.quizzes) remote = d.quizzes; } catch (e) {} }
+    let m = await gh(c, '/contents/' + FILE), remote = {}, rm = {};
+    if (m && m.content) { try { const d = JSON.parse(fromB64(m.content)); if (d && d.quizzes) { remote = d.quizzes; rm = d.misses || {}; } } catch (e) {} }
+    const newMiss = mergeMiss(rm);
+    noteDoc(remote[Q.id]);
     const changed = merge(remote);
     save();
-    if (changed) { const y = window.scrollY; render(); window.scrollTo(0, y); }
-    if (!ahead(remote)) return;
-    const txt = JSON.stringify({v: 1, app: 'library-quiz', updated: new Date().toISOString(), quizzes: localDoc()});
+    if (changed || newMiss) { const y = window.scrollY; render(); window.scrollTo(0, y); }
+    if (!ahead(remote, rm)) return;
+    const txt = JSON.stringify({v: 1, app: 'library-quiz', updated: new Date().toISOString(), quizzes: localDoc(), misses});
     await gh(c, '/contents/' + FILE, {method: 'PUT', body: {message: '同步选择题记录', content: toB64(txt), ...(m ? {sha: m.sha} : {})}});
   }
 
@@ -338,6 +371,7 @@ ${state.formErr ? `<p class="err">${esc(state.formErr)}</p>` : ''}
   });
   window.addEventListener('online', () => syncNow());
 
+  noteDoc(localDoc()[Q.id]); save();
   render();
   syncNow();
 })();
