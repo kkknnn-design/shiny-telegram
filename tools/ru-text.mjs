@@ -49,7 +49,7 @@ export const norm = s => s.normalize('NFD').replace(/\u0301/g, '').normalize('NF
 
 // 词典：点单词弹出原形、释义和构词。dict-*.txt 每行 “词干[, 词干…] || 原形 || 中文 || 构词”，morph.txt 给前缀、后缀的含义。
 // 每个出现过的词形在构建时就查好，页面里只按词形取词条；只带上用到的词条。
-export function buildDict(forms, errors) {
+export function buildDict(forms, errors, strict = !process.env.DICT_PARTIAL) {  // strict=false：缺词只提醒，不报错
   const ru = checkRu(errors), morph = {};
   fs.readFileSync(path.join(DIR, 'morph.txt'), 'utf8').split(/\r?\n/).forEach((l, i) => {
     if (!l.trim() || l.startsWith('#')) return;
@@ -90,6 +90,6 @@ export function buildDict(forms, errors) {
     w[form] = at.get(hit);
   }
   if (process.env.DICT_REPORT) fs.writeFileSync(process.env.DICT_REPORT, unknown.sort((a, b) => a.localeCompare(b, 'ru')).join('\n'));
-  if (unknown.length) (process.env.DICT_PARTIAL ? console.warn : x => errors.push(x))(`词典缺 ${unknown.length} 个词形，例如：${unknown.slice(0, 12).join(' ')}`);
+  if (unknown.length) (strict ? x => errors.push(x) : console.warn)(`词典缺 ${unknown.length} 个词形，例如：${unknown.slice(0, 12).join(' ')}`);
   return {e, w};
 }

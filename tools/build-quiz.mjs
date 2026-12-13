@@ -118,7 +118,10 @@ for (const file of fs.readdirSync(SRC).filter(f => f.endsWith('.json')).sort()) 
     return out;
   })}));
   table.filter(r => !r[2]).forEach(r => errors.push(`${id}.math.txt 没用到：${r[0]}`));
-  const dict = buildDict(forms, errors);
+  // 没有 why.txt 的题库（解析还是 JSON 里的简短版）允许缺词：没有词条的词去掉标记，不可点
+  const dict = buildDict(forms, errors, why.size > 0 && !process.env.DICT_PARTIAL);
+  const unmark = v => typeof v === 'string' ? v.replace(/<span class="w">([^<]*)<\/span>/g, (m, w) => norm(w) in dict.w ? m : w) : Array.isArray(v) ? v.map(unmark) : v;
+  for (const s of sections) for (const x of s.items) { x.h = unmark(x.h); x.o = unmark(x.o); }
   if (errors.length) {
     console.error(errors.slice(0, +process.env.MAX || 40).join('\n')); console.error(`${id}：共 ${errors.length} 处问题，未写出`); bad++;
     continue;
