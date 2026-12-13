@@ -1,6 +1,7 @@
-// 机考练习页（library/quiz.html）：题库 window.QUIZ 由 tools/build-library.py 从 tools/library/quiz/*.json 嵌入。
-// 点选项后立刻判对错，显示题目与各选项的中文翻译和解析；作答记录存在 localStorage。
-// 题目可带插图 fig（题库里自带的内联 SVG，原样插入）；选项的中文与俄语相同时（公式、数字）不重复显示。
+// 选择题页（library/quiz-<id>.html）：题库 window.QUIZ 由 tools/build-quiz.mjs 排好公式、标好单词，tools/build-library.py 嵌入。
+// 点选项后立刻判对错，显示题目与各选项的中文翻译、考点和逐步解析；答完的题里每个俄语单词都能点开看释义和构词（wordcard.js）。
+// 题目可带插图 fig（题库里自带的内联 SVG，原样插入）；选项的中文与俄语相同时（公式、数字）只有一段。
+// 错题重做：把当前全部错题收起答案重做一轮（选项重新排序，带图的不动），做对的从错题里去掉，一轮做完可以接着做剩下的。
 // 跨设备同步：作答记录推到用户自己的私有 GitHub 仓库（默认 <用户名>/sanlian-data）的 quiz.json。
 // 令牌优先用本页连接时存的 lib-sync，没有就沿用三练（同一网址）存的 sanlian-sync，所以连过三练的设备不用再设置。
 // 每道题记下最后一次改动的时间（quiz-v1-t），合并时同一道题以较新的为准；“重做”“清空”记为删除，也会同步。
@@ -12,62 +13,149 @@
   let store = read(KEY, {}), times = read(TKEY, {});
   const mine = store[Q.id] = store[Q.id] || {};
   const mineT = times[Q.id] = times[Q.id] || {};
-  let mode = 'all';  // all | wrong | todo
+  let mode = 'all';  // all | wrong | todo | redo
+  let redo = null;   // 错题重做这一轮：{items: [题], ans: {题干: 选项序号}, order: {题干: 选项显示顺序}}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); localStorage.setItem(TKEY, JSON.stringify(times)); } catch (e) {} };
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
   const all = [];
-  Q.sections.forEach((s, si) => s.items.forEach((it, ii) => all.push({...it, key: it.q, si, n: all.length + 1})));
+  Q.sections.forEach((s, si) => s.items.forEach(it => all.push({...it, key: it.q, si, n: all.length + 1})));
 
   function setAns(k, i) { if (i === undefined) delete mine[k]; else mine[k] = i; mineT[k] = Date.now(); save(); queueSync(); }
+  const isWrong = it => it.key in mine && mine[it.key] !== it.a;
 
   function stats() {
     let done = 0, ok = 0;
     for (const it of all) if (it.key in mine) { done++; if (mine[it.key] === it.a) ok++; }
     return {done, ok, total: all.length};
   }
-  const scoreHTML = st => `<div class="score"><div><b>${st.done}</b> / ${st.total}<span>已做</span></div><div><b>${st.ok}</b><span>答对</span></div><div><b>${st.done - st.ok}</b><span>答错</span></div><div><b>${st.done ? Math.round(st.ok / st.done * 100) : 0}%</b><span>正确率</span></div></div>`;
+  function scoreHTML(st) {
+    const bad = st.done - st.ok, pc = x => (x / st.total * 100).toFixed(2) + '%';
+    return `<div class="score"><div class="nums"><span><span class="big">${st.done}</span><span class="of">/ ${st.total} 题</span></span><span class="rt">${st.done ? `对 <i class="g">${st.ok}</i>，错 <i class="b">${bad}</i>，正确率 ${Math.round(st.ok / st.done * 100)}%` : '还没开始'}</span></div><div class="bar">${st.ok ? `<i class="g" style="width:${pc(st.ok)}"></i>` : ''}${bad ? `<i class="b" style="width:${pc(bad)}"></i>` : ''}</div></div>`;
+  }
+  const redoBtnHTML = n => n ? `<button class="go-redo" data-start>错题重做（${n} 道）</button>` : '';
+
+  /* ---------- 题目 ---------- */
+  // 这道题现在显示的作答：重做时只看这一轮的
+  const pickOf = it => mode === 'redo' ? redo.ans[it.key] : mine[it.key];
+  const orderOf = it => mode === 'redo' && redo.order[it.key] || it.o.map((_, i) => i);
+
+  function whyHTML(it, order) {
+    const w = it.why, letter = i => `<span class="let">${LET[order.indexOf(i)]})</span>`;
+    let h = '<div class="why">';
+    if (w.k) h += `<div class="kp"><span class="lab">考点</span>${w.k}${w.t ? `<a href="oral.html#${esc(w.t[0])}">讲义 ${esc(w.t[1])} · ${esc(w.t[2])} ›</a>` : ''}</div>`;
+    h += `<div class="res"><span class="lab">${w.k ? '结论' : '解析'}</span>${w.s}</div>`;
+    h += w.d.map(([k, x]) => k === 'f' ? `<div class="f">${x}</div>` : `<p>${x}</p>`).join('');
+    if (w.x.length) h += `<div class="wx"><span class="lab">其他选项错在哪</span><ul>${w.x.map(([ix, x, short]) =>
+      `<li><span class="wo">${[...ix].sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(i => letter(i) + (short ? ' ' + it.o[i][0] : '')).join(short ? '；' : ' ')}</span><span>${x}</span></li>`).join('')}</ul></div>`;
+    if (w.m.length) h += `<div class="mem"><span class="lab">记住</span>${w.m.map(x => `<p>${x}</p>`).join('')}</div>`;
+    return h + '</div>';
+  }
 
   function itemHTML(it) {
-    const pick = mine[it.key], answered = pick !== undefined;
-    const opts = it.o.map(([ru, zh], i) => {
-      let cls = 'qopt';
-      if (answered) cls += i === it.a ? ' ok' : i === pick ? ' bad' : ' dim';
-      return `<button class="${cls}" data-k="${esc(it.key)}" data-i="${i}" ${answered ? 'disabled' : ''}>
-<span class="let">${LET[i]})</span><span class="txt"><span class="ru">${esc(ru)}</span>${answered && zh !== ru ? `<span class="zh">${esc(zh)}</span>` : ''}</span></button>`;
+    const pick = pickOf(it), answered = pick !== undefined, order = orderOf(it);
+    const opts = order.map((i, pos) => {
+      const [ru, zh] = it.o[i], txt = `<span class="let">${LET[pos]}</span><span class="txt"><span class="ru" lang="ru">${ru}</span>${answered && zh ? `<span class="zh">${zh}</span>` : ''}</span>`;
+      // 答完换成普通 div：禁用的按钮收不到点击，里面的单词就点不开
+      return answered ? `<div class="qopt ${i === it.a ? 'ok' : i === pick ? 'bad' : 'dim'}">${txt}</div>` : `<button class="qopt" data-k="${esc(it.key)}" data-i="${i}">${txt}</button>`;
     }).join('');
-    const verdict = answered ? (pick === it.a ? '<span class="v good">✓ 答对了</span>' : `<span class="v wrong">✗ 答错了，正确答案是 ${LET[it.a]})</span>`) : '';
-    return `<article class="q${answered ? (pick === it.a ? ' is-ok' : ' is-bad') : ''}" id="q${it.n}">
+    const verdict = answered ? (pick === it.a ? '<span class="v good">✓ 答对</span>' : `<span class="v wrong">✗ 答错，应选 ${LET[order.indexOf(it.a)]})</span>`) : '';
+    const say = it.h.includes('class="m"') ? '' : ` data-say="${esc(it.q)}"`;  // 带公式的题干读不出来，只读单词
+    return `<article class="q${answered ? (pick === it.a ? ' done is-ok' : ' done is-bad') : ''}" id="q${it.n}">
 <div class="qh"><span class="num">${it.n}</span>${it.new ? '<span class="tag">新题</span>' : ''}${verdict}</div>
-<p class="ru-q">${esc(it.q)}</p>${it.fig ? `<div class="fig">${it.fig}</div>` : ''}${answered ? `<p class="zh-q">${esc(it.zh)}</p>` : ''}
+<p class="ru-q" lang="ru"${say}>${it.h}</p>${it.fig ? `<div class="fig">${it.fig}</div>` : ''}${answered ? `<p class="zh-q">${it.zh}</p>` : ''}
 <div class="opts">${opts}</div>
-${answered ? `<div class="why"><b>解析</b>${esc(it.why)}</div><button class="redo" data-redo="${esc(it.key)}">重做这题</button>` : ''}
+${answered ? whyHTML(it, order) + (mode === 'redo' ? '' : `<button class="redo" data-redo="${esc(it.key)}">重做这题</button>`) : ''}
 </article>`;
   }
 
   function visible(it) {
-    if (mode === 'wrong') return it.key in mine && mine[it.key] !== it.a;
+    if (mode === 'redo') return redo.items.includes(it);
+    if (mode === 'wrong') return isWrong(it);
     if (mode === 'todo') return !(it.key in mine);
     return true;
   }
 
+  /* ---------- 错题重做 ---------- */
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function startRedo() {
+    const items = all.filter(isWrong);
+    if (!items.length) return;
+    redo = {items, ans: {}, order: {}};
+    for (const it of items) if (!it.fig) redo.order[it.key] = shuffle(it.o.map((_, i) => i));
+    mode = 'redo'; render(); window.scrollTo(0, 0);
+  }
+  function redoStat() {
+    const done = redo.items.filter(it => it.key in redo.ans), ok = done.filter(it => redo.ans[it.key] === it.a).length;
+    return {total: redo.items.length, done: done.length, ok};
+  }
+  const redoBarHTML = () => { const r = redoStat(); return `<b>错题重做</b><span>${r.done} / ${r.total}${r.done ? ` · 答对 ${r.ok}` : ''}</span><button data-m="all">退出</button>`; };
+  function redoEndHTML() {
+    const r = redoStat(), left = r.total - r.ok;
+    if (r.done < r.total) return '';
+    return `<div class="redo-end"><p>这一轮 ${r.total} 道，答对 ${r.ok} 道${left ? `，还有 ${left} 道没做对。` : '，错题清空了。'}</p>${left ? `<button class="go-redo" data-start>再做剩下的 ${left} 道</button>` : ''}<button data-m="all">回到全部题目</button></div>`;
+  }
+
+  function modesHTML() {
+    if (mode === 'redo') return `<div class="modes redo-bar" id="redoBar">${redoBarHTML()}</div>`;
+    const b = (m, t) => `<button data-m="${m}" class="${mode === m ? 'on' : ''}">${t}</button>`;
+    return `<div class="modes">${b('all', '全部')}${b('todo', '未做')}${b('wrong', '错题')}<button class="open-sheet" data-sheet aria-expanded="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="2"/><circle cx="8" cy="3" r="2"/><circle cx="13" cy="3" r="2"/><circle cx="3" cy="8" r="2"/><circle cx="8" cy="8" r="2"/><circle cx="13" cy="8" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="8" cy="13" r="2"/><circle cx="13" cy="13" r="2"/></svg>答题卡</button><div class="sheet-card" id="sheet" hidden></div></div>`;
+  }
+  // 答题卡：每题一个圆圈，绿底答对、红圈答错，点了跳到那一题
+  function sheetHTML() {
+    return Q.sections.map((s, si) => `<h3>${esc(s.name)}</h3><div class="cells">${all.filter(it => it.si === si).map(it =>
+      `<button data-go="${it.n}"${it.key in mine ? ` class="${isWrong(it) ? 'b' : 'g'}" aria-label="第 ${it.n} 题，${isWrong(it) ? '答错' : '答对'}"` : ''}>${it.n}</button>`).join('')}</div>`).join('') + '<button data-reset class="reset">清空全部作答，从头再做</button>';
+  }
+  function toggleSheet(on) {
+    const el = document.getElementById('sheet'), btn = app.querySelector('.open-sheet');
+    if (!el || !btn) return;
+    if (on === undefined) on = el.hidden;
+    if (on) el.innerHTML = sheetHTML();
+    el.hidden = !on; btn.setAttribute('aria-expanded', on);
+  }
+  function goTo(n) {
+    toggleSheet(false);
+    if (!document.getElementById('q' + n)) { mode = 'all'; render(); }
+    document.getElementById('q' + n).scrollIntoView();
+  }
   function render() {
+    words.close();
     let body = '';
     Q.sections.forEach((s, si) => {
       const items = all.filter(it => it.si === si && visible(it));
       if (items.length) body += `<h2 class="sec">${esc(s.name)}</h2>` + items.map(itemHTML).join('');
     });
     if (!body) body = `<p class="empty">${mode === 'wrong' ? '没有错题。' : '这一类题都做完了。'}</p>`;
-    app.innerHTML = `<header class="qz-head"><h1>${esc(Q.title)}</h1><p class="sub">${esc(Q.sub)}</p><p class="note">${esc(Q.note)}</p>
-<div class="sync" id="sync">${syncHTML()}</div>
-${scoreHTML(stats())}
-<div class="modes"><button data-m="all" class="${mode === 'all' ? 'on' : ''}">全部</button><button data-m="todo" class="${mode === 'todo' ? 'on' : ''}">未做</button><button data-m="wrong" class="${mode === 'wrong' ? 'on' : ''}">错题</button><button data-reset class="reset">清空重做</button></div></header>
-${body}`;
+    app.innerHTML = `<header class="qz-head"><h1>${esc(Q.title)}</h1>${mode === 'redo' ? '<p class="note">答案已经收起，选项换了顺序。做对的题从错题里去掉。</p>' : `<p class="sub">${esc(Q.sub)}</p><details><summary>这套题怎么用</summary><p class="note">${esc(Q.note)}</p><p class="note">答完一题就能看到中文翻译、考点和逐步解析；这时点题目里任意一个俄语单词，会弹出释义和构词。</p></details>
+${scoreHTML(stats())}<div id="goRedo">${redoBtnHTML(all.filter(isWrong).length)}</div><div class="sync" id="sync">${syncHTML()}</div>`}</header>
+${modesHTML()}
+${body}<div id="redoEnd">${mode === 'redo' ? redoEndHTML() : ''}</div>`;
   }
 
+  /* ---------- 点词：只在答完的题里 ---------- */
+  const synth = window.speechSynthesis;
+  let utter;  // 留住引用，免得朗读中途被回收
+  const stopSay = () => { if (synth && (synth.speaking || synth.pending)) synth.cancel(); };
+  function say(el) {
+    if (!synth) return;
+    stopSay();
+    const v = (synth.getVoices() || []).find(x => /^ru/i.test(x.lang));
+    if (!v && synth.getVoices().length) return;  // 没有俄语语音就不读，免得用别的语言乱读
+    utter = new SpeechSynthesisUtterance(el.getAttribute('data-say').replace(/…/g, ''));
+    utter.lang = 'ru-RU'; if (v) utter.voice = v; utter.rate = 0.85;
+    synth.speak(utter);
+  }
+  if (synth) synth.getVoices();
+  const words = window.WordCard(Q.dict, say, stopSay);
+
   app.addEventListener('click', e => {
+    const w = e.target.closest('.q.done .w');
+    if (w) { if (!String(window.getSelection())) words.open(w); return; }
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.m) { mode = b.dataset.m; render(); window.scrollTo(0, 0); return; }
+    if (b.dataset.m) { mode = b.dataset.m; redo = null; render(); window.scrollTo(0, 0); return; }
+    if ('sheet' in b.dataset) { toggleSheet(); return; }
+    if (b.dataset.go) { goTo(b.dataset.go); return; }
+    if ('start' in b.dataset) { startRedo(); return; }
     if (b.dataset.sync) { syncAction(b.dataset.sync); return; }
     if ('reset' in b.dataset) {
       if (confirm('清空本页全部作答记录，从头再做？（连接同步的话，其他设备上也会清空）')) {
@@ -78,18 +166,25 @@ ${body}`;
       return;
     }
     if (b.dataset.redo !== undefined) { setAns(b.dataset.redo); rerender(b.closest('.q')); return; }
-    if (b.dataset.k !== undefined) { setAns(b.dataset.k, +b.dataset.i); rerender(b.closest('.q')); }
+    if (b.dataset.k !== undefined) {
+      if (mode === 'redo') redo.ans[b.dataset.k] = +b.dataset.i;
+      setAns(b.dataset.k, +b.dataset.i); rerender(b.closest('.q'));
+    }
   });
+  document.addEventListener('click', e => { if (!e.target.closest('.modes')) toggleSheet(false); });
   app.addEventListener('submit', e => { if (e.target.id === 'syncForm') { e.preventDefault(); connect(e.target); } });
 
   // 只替换这一题和顶部分数，不打乱滚动位置
   function rerender(card) {
-    const it = all.find(x => 'q' + x.n === card.id);
-    const tmp = document.createElement('div');
+    const it = all.find(x => 'q' + x.n === card.id), tmp = document.createElement('div'), set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+    words.close();
     tmp.innerHTML = itemHTML(it);
+    tmp.firstElementChild.classList.add('just');
     card.replaceWith(tmp.firstElementChild);
     const sc = app.querySelector('.score');
     if (sc) sc.outerHTML = scoreHTML(stats());
+    set('goRedo', redoBtnHTML(all.filter(isWrong).length));
+    if (mode === 'redo') { set('redoBar', redoBarHTML()); set('redoEnd', redoEndHTML()); }
   }
 
   /* ---------- 跨设备同步 ---------- */
@@ -114,9 +209,9 @@ ${state.formErr ? `<p class="err">${esc(state.formErr)}</p>` : ''}
 <div class="row"><button type="submit" class="on">${state.busy ? '连接中…' : '连接'}</button><button type="button" data-sync="cancel">取消</button></div></form>`;
     if (!c) return `<span>做题记录只保存在这台设备上。</span><button data-sync="open">连接同步</button>`;
     const via = c.from === 'sanlian' ? '（用三练的连接）' : '';
-    if (state.busy) return `<span>☁ 同步中…${via}</span>`;
-    if (state.err) return `<span class="err">☁ 同步失败：${esc(state.err)}</span><button data-sync="now">重试</button>`;
-    return `<span>☁ 已同步${state.at ? ' · ' + hhmm(state.at) : ''}${via}</span><button data-sync="now">立即同步</button>${c.from === 'own' ? '<button data-sync="off">断开</button>' : ''}`;
+    if (state.busy) return `<span>同步中…${via}</span>`;
+    if (state.err) return `<span class="err">同步失败：${esc(state.err)}</span><button data-sync="now">重试</button>`;
+    return `<span>已同步${state.at ? ' · ' + hhmm(state.at) : ''}${via}</span><button data-sync="now">立即同步</button>${c.from === 'own' ? '<button data-sync="off">断开</button>' : ''}`;
   }
   const showSync = () => { const el = document.getElementById('sync'); if (el) el.innerHTML = syncHTML(); };
 

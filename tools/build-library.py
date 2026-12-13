@@ -7,7 +7,9 @@
 - 页面源码在 tools/library/（library.css、reader.js、shelf.js），不要直接改 library/ 下的生成文件。
 - 每日两题 · 俄语口述（library/oral.html）：oral.css、oral.js 与 oral/oral-data.json（由 tools/build-oral.mjs 生成）。
 - 机考练习（library/quiz-<id>.html）：quiz.css、quiz.js 与题库 tools/library/quiz/<id>.json（每个文件一页，书架顶部一张入口卡）。
-  题库格式：{id, title, sub, note, label? 书架卡片与页顶的栏目名（默认“机考练习”）, sections:[{name, items:[{q 俄语题面, zh 中文翻译, o:[[俄语选项, 中文]], a 正确选项下标, why 解析, new?, fig? 内联 SVG 插图}]}]}
+  题库格式：{id, title, sub, note, label? 书架卡片与页顶的栏目名（默认“机考练习”）, sections:[{name, items:[{q 俄语题面, zh 中文翻译, o:[[俄语选项, 中文]], a 正确选项下标, new?, fig? 内联 SVG 插图}]}]}
+  考点与解析写在同目录 <id>.why.txt，公式对照在 <id>.math.txt；改完先运行 node tools/build-quiz.mjs（排公式、查词典、校验），生成 tools/library/quiz-data/。
+- 点单词弹出的卡片 wordcard.css / wordcard.js 由口述页和选择题页共用。
   带插图的物理题库 mech-td.json 由 tools/build-quiz-mech-td.py 生成，改那个脚本，不要手改 JSON。
 """
 import hashlib
@@ -31,6 +33,7 @@ OUT = ROOT / 'library'
 ORAL_DATA = ASSETS / 'oral' / 'oral-data.json'
 ORAL_PDF = '../textbooks/outputs/' + quote('Козловский_物理第1学期_中文译本.pdf')
 QUIZ_DIR = ASSETS / 'quiz'
+QUIZ_DATA = ASSETS / 'quiz-data'  # tools/build-quiz.mjs 的输出
 
 COLORS = {
     '01': '#2f4858', '02': '#7a2e3a', '03': '#35573a', '04': '#2b3f6b', '05': '#8a5a2b',
@@ -252,6 +255,7 @@ def oral_page(v):
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="library.css?v={v}">
 <link rel="stylesheet" href="oral.css?v={v}">
+<link rel="stylesheet" href="wordcard.css?v={v}">
 {EARLY}
 </head>
 <body>
@@ -264,6 +268,7 @@ def oral_page(v):
 <div id="toast" class="toast" role="status"></div>
 <script>window.ORAL_PDF={json.dumps(ORAL_PDF)}</script>
 <script src="oral-data.js?v={v}"></script>
+<script src="wordcard.js?v={v}"></script>
 <script src="oral.js?v={v}"></script>
 {fresh(v)}
 </body>
@@ -280,23 +285,16 @@ def oral_card():
 
 
 def load_quizzes():
-    """读入并校验 tools/library/quiz/*.json 题库。"""
+    """读入 tools/build-quiz.mjs 生成的题库数据；来源改过而没有重新生成就报错。"""
     quizzes = []
     for p in sorted(QUIZ_DIR.glob('*.json')) if QUIZ_DIR.exists() else []:
-        qz = json.loads(p.read_text(encoding='utf-8'))
-        seen = set()
-        for s in qz['sections']:
-            for it in s['items']:
-                where = f'{p.name} · {s["name"]} · {it.get("q", "")[:40]}'
-                for k in ('q', 'zh', 'o', 'a', 'why'):
-                    if not it.get(k) and it.get(k) != 0:
-                        raise SystemExit(f'题库缺少字段 {k}：{where}')
-                if not (0 <= it['a'] < len(it['o'])) or any(len(o) != 2 or not all(o) for o in it['o']):
-                    raise SystemExit(f'题库选项或答案下标有误：{where}')
-                if it['q'] in seen:
-                    raise SystemExit(f'题库题面重复（作答记录按题面保存）：{where}')
-                seen.add(it['q'])
-        qz['count'] = len(seen)
+        src = [QUIZ_DIR / (p.stem + ext) for ext in ('.json', '.why.txt', '.math.txt')]
+        want = hashlib.sha256(''.join(f.read_bytes().decode('utf-8').replace('\r', '') for f in src if f.exists()).encode('utf-8')).hexdigest()[:16]
+        data = QUIZ_DATA / p.name
+        qz = json.loads(data.read_text(encoding='utf-8')) if data.exists() else {}
+        if qz.get('src') != want:
+            raise SystemExit(f'题库 {p.stem} 改过，先运行 node tools/build-quiz.mjs')
+        qz['count'] = sum(len(s['items']) for s in qz['sections'])
         qz['new'] = sum(1 for s in qz['sections'] for it in s['items'] if it.get('new'))
         qz.setdefault('label', '机考练习')
         qz['href'] = f'quiz-{qz["id"]}.html'
@@ -319,6 +317,7 @@ def quiz_page(qz, v):
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="stylesheet" href="library.css?v={v}">
 <link rel="stylesheet" href="quiz.css?v={v}">
+<link rel="stylesheet" href="wordcard.css?v={v}">
 {EARLY}
 </head>
 <body>
@@ -329,6 +328,7 @@ def quiz_page(qz, v):
 </div></header>
 <main id="app" class="quiz"></main>
 <script src="{qz["data"]}?v={v}"></script>
+<script src="wordcard.js?v={v}"></script>
 <script src="quiz.js?v={v}"></script>
 {fresh(v)}
 </body>
@@ -339,7 +339,7 @@ def quiz_page(qz, v):
 def quiz_cards(quizzes):
     return ''.join(
         f'<a class="continue" href="{q["href"]}"><div class="mini" style="background:#0f766e"></div><div class="info"><div class="t">{html.escape(q["label"])}</div>'
-        f'<div class="b">{html.escape(q["title"])}</div><div class="c">{q["count"]} 道选择题（新题 {q["new"]}）· 选完出中文翻译与解析</div></div><div class="go">开始 ›</div></a>'
+        f'<div class="b">{html.escape(q["title"])}</div><div class="c">{q["count"]} 道选择题（新题 {q["new"]}）· 选完出考点与解析 · 点词看构词</div></div><div class="go">开始 ›</div></a>'
         for q in quizzes)
 
 
@@ -492,11 +492,14 @@ def main():
     else:
         print('缺少 oral-data.json，跳过俄语口述页；先运行 node tools/build-oral.mjs')
     quizzes = load_quizzes()
+    if has_oral or quizzes:
+        builder.put('wordcard.css', (ASSETS / 'wordcard.css').read_bytes())
+        builder.put('wordcard.js', (ASSETS / 'wordcard.js').read_bytes())
     if quizzes:
         builder.put('quiz.css', (ASSETS / 'quiz.css').read_bytes())
         builder.put('quiz.js', (ASSETS / 'quiz.js').read_bytes())
         for qz in quizzes:
-            public = {k: qz[k] for k in ('id', 'title', 'sub', 'note', 'sections')}
+            public = {k: qz[k] for k in ('id', 'title', 'sub', 'note', 'sections', 'dict')}
             builder.put(qz['data'], 'window.QUIZ=' + json.dumps(public, ensure_ascii=False))
     has_png = make_icons(builder)
 
@@ -524,6 +527,7 @@ def main():
     core = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', f'library.css?v={v}',
             f'reader.js?v={v}', f'shelf.js?v={v}'] + \
         (['oral.html', f'oral.css?v={v}', f'oral.js?v={v}', f'oral-data.js?v={v}'] if has_oral else []) + \
+        ([f'wordcard.css?v={v}', f'wordcard.js?v={v}'] if has_oral or quizzes else []) + \
         ([f'quiz.css?v={v}', f'quiz.js?v={v}'] + [x for q in quizzes for x in (q['href'], f'{q["data"]}?v={v}')] if quizzes else []) + \
         sorted(k for k in builder.files if k.startswith('fonts/'))
     sw = f'''// 由 tools/build-library.py 生成。书架与公共资源预缓存；阅读过的册在打开时缓存，便于离线阅读。

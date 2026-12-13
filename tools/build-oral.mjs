@@ -8,44 +8,14 @@
 // 要点里的俄语只写单词、不写符号，这样可以直接朗读。
 import fs from 'node:fs';
 import path from 'node:path';
-import {createRequire} from 'node:module';
-import {fileURLToPath} from 'node:url';
+import {ROOT, blockTex, buildDict, checkRu, norm} from './ru-text.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = path.join(ROOT, 'tools/library/oral');
-const katex = createRequire(path.join(ROOT, 'textbooks/work/math/package.json'))('katex');
 const errors = [];
 const CODES = 'озтвпгэ';
 
-// 一行里有几个并列公式时拆成几块，手机上放不下就自动换行（只在最外层的 \quad、\qquad、\Rightarrow 处拆）
-const split = s => {
-  const out = []; let depth = 0, cur = '';
-  for (let i = 0; i < s.length;) {
-    const rest = s.slice(i), m = /^\\(q?quad|Rightarrow|left|right|begin|end)(?![a-zA-Z])/.exec(rest);
-    if (m && /^(left|begin)$/.test(m[1])) depth++;
-    if (m && /^(right|end)$/.test(m[1])) depth--;
-    if (m && !depth && m[1].endsWith('quad')) { out.push(cur); cur = ''; i += m[0].length; continue; }
-    if (m && !depth && m[1] === 'Rightarrow' && cur.trim()) { out.push(cur); cur = ''; }
-    const step = m ? m[0] : /^\\./.test(rest) ? rest.slice(0, 2) : rest[0];
-    if (step === '{') depth++;
-    if (step === '}') depth--;
-    cur += step; i += step.length;
-  }
-  return [...out, cur].map(x => x.replace(/^(\\[ ,;]|\s)+|(\\ |\s)+$/g, '')).filter(Boolean);
-};
-const tex = (t, where) => split(t).map(p0 => {
-  const s = p0.split(/(\\(?:text|operatorname)\{[^}]*\})/).map((p, i) => i % 2 ? p : p.replace(/[а-яёА-ЯЁ]+/g, '\\text{$&}')).join('');
-  try { return '<span>' + katex.renderToString('\\displaystyle ' + s, {throwOnError: true, strict: 'ignore', output: 'html'}) + '</span>'; }
-  catch (e) { errors.push(`${where} 公式错误：${e.message}`); return ''; }
-}).join('');
-// 俄语文本检查：不允许拉丁字母混进俄语单词；重音统一为组合符 U+0301
-const ru = (s, where) => {
-  const t = s.normalize('NFD').replace(/й/g, 'й').replace(/Й/g, 'Й').replace(/ё/g, 'ё').replace(/Ё/g, 'Ё')
-    .replace(/á/g, 'а́').replace(/é/g, 'е́').replace(/ó/g, 'о́').replace(/ý/g, 'у́');
-  if (/[a-zA-Z]/.test(t)) errors.push(`${where} 俄语里混入拉丁字母：${t}`);
-  if (/[一-鿿]/.test(t)) errors.push(`${where} 俄语里混入汉字：${t}`);
-  return t;
-};
+const tex = (t, where) => blockTex(t, m => errors.push(`${where} 公式错误：${m}`));
+const ru = checkRu(errors);
 
 function parse(file) {
   const topics = [];
@@ -96,61 +66,20 @@ fs.readFileSync(path.join(DIR, 'phrases.txt'), 'utf8').split(/\r?\n/).forEach(l 
 const all = [...m, ...th, ...an, ...al], ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) errors.push('课题编号重复');
 
-// 词典：点单词弹出原形、释义和构词。dict-*.txt 每行 “词干[, 词干…] || 原形 || 中文 || 构词”，morph.txt 给前缀、后缀的含义。
-// 每个出现过的词形在构建时就查好，页面里只按词形取词条。
-const norm = s => s.normalize('NFD').replace(/́/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е');
+// 点单词用的词典见 ru-text.mjs；这里收集页面上出现的全部词形
 const forms = new Set();
 const addForms = s => { for (const w of norm(s).match(/[а-я]+(?:-[а-я]+)*/g) || []) forms.add(w); };
 for (const t of all) {
   [t.ru, t.gist[0], ...t.secs.flatMap(s => s.items.map(x => x.r)), ...t.qa.flatMap(x => [x.q[0], x.a[0]]), ...t.terms.map(x => x[0])].forEach(addForms);
 }
 phrases.forEach(p => p.items.forEach(i => addForms(i[0])));
-const morph = {};
-fs.readFileSync(path.join(DIR, 'morph.txt'), 'utf8').split(/\r?\n/).forEach((l, i) => {
-  if (!l.trim() || l.startsWith('#')) return;
-  const [k, z] = l.split(' || ').map(x => x.trim());
-  if (!z) errors.push(`morph.txt:${i + 1} 缺含义`);
-  for (const one of k.split(', ')) morph[one] = z;
-});
-const entries = [], stems = new Map(), exact = new Map(), badMorph = new Set();
-for (const file of fs.readdirSync(DIR).filter(f => /^dict-\d+\.txt$/.test(f)).sort()) {
-  fs.readFileSync(path.join(DIR, file), 'utf8').split(/\r?\n/).forEach((l, i) => {
-    if (!l.trim() || l.startsWith('#')) return;
-    const where = `${file}:${i + 1}`, f = l.split(' || ').map(x => x.trim());
-    if (f.length < 3 || f.length > 4) { errors.push(`${where} 字段数不对：${l.slice(0, 50)}`); return; }
-    // 前缀 “при-”、后缀 “-ени”、词尾 “+ый”、词根 “рост:生长”；前缀、后缀也可以就地写含义 “в-:向内”，否则查 morph.txt
-    const parts = (f[3] || '').split(/\s+/).filter(Boolean).map(p => {
-      const c = p.indexOf(':'), name = c < 0 ? p : p.slice(0, c), g = c < 0 ? '' : p.slice(c + 1);
-      if (name.startsWith('+')) return ['e', name.slice(1)];
-      const kind = name.startsWith('-') ? 's' : name.endsWith('-') ? 'p' : 'r';
-      if (kind === 'r' && !g) errors.push(`${where} 词根缺含义：${p}`);
-      if (kind !== 'r' && !g && !morph[name]) badMorph.add(name);
-      return [kind, ru(name, where), g || morph[name] || ''];
-    });
-    const idx = entries.push([ru(f[1], where), f[2], parts]) - 1;
-    for (const s0 of f[0].split(',').map(x => x.trim()).filter(Boolean)) {
-      const s = norm(s0), map = s.startsWith('=') ? exact : stems, k2 = s.replace(/^=/, '');
-      if (map.has(k2) && entries[map.get(k2)][0] !== entries[idx][0]) errors.push(`${where} 词干重复：${k2}`);
-      map.set(k2, idx);
-    }
-  });
-}
-if (badMorph.size) errors.push(`morph.txt 缺少这些前缀/后缀的含义：${[...badMorph].join(' ')}`);
-const words = {}, unknown = [];
-for (const w of forms) {
-  let hit = exact.get(w);
-  if (hit === undefined) for (let n = w.length; n >= 2 && hit === undefined; n--) if (w.length - n <= 5 && stems.has(w.slice(0, n))) hit = stems.get(w.slice(0, n));
-  if (hit === undefined) unknown.push(w); else words[w] = hit;
-}
-if (process.env.DICT_REPORT) fs.writeFileSync(process.env.DICT_REPORT, unknown.sort((a, b) => a.localeCompare(b, 'ru')).join('\n'));
-if (unknown.length) (process.env.DICT_PARTIAL ? console.warn : x => errors.push(x))(`词典缺 ${unknown.length} 个词形，例如：${unknown.slice(0, 12).join(' ')}`);
 const data = {
   subjects: [
     {id: 'phys', name: '物理', groups: [['Механика · 力学', bookOrder(m)], ['Термодинамика и молекулярная физика · 热学与分子物理', bookOrder(th)]], order: bookOrder([...m, ...th])},
     {id: 'math', name: '数学', groups: [['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', bookOrder(al)], ['Математический анализ · 微积分与微分方程', bookOrder(an)]], order: bookOrder([...an, ...al])},
   ],
   topics: Object.fromEntries(all.map(t => [t.id, t])), phrases,
-  dict: {e: entries, w: words},
+  dict: buildDict(forms, errors),
 };
 errors.forEach(e => console.error(e));
 if (errors.length) { console.error(`共 ${errors.length} 处问题，未写出`); process.exit(1); }

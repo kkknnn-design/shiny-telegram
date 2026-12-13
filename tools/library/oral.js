@@ -103,42 +103,8 @@
     t.terms.forEach(function (w) { h += '<div class="term"' + sayAttr(w[0]) + '><span class="ru" lang="ru">' + ruw(w[0]) + '</span><span class="zh">' + esc(w[1]) + '</span></div>'; });
     return h + '</div>';
   }
-  /* ---------- 单词卡：原形、释义、构词 ---------- */
-  var KIND = { p: '前缀', r: '词根', s: '后缀', e: '词尾' }, card = document.createElement('div'), picked, line;
-  card.id = 'wd'; card.className = 'wd'; card.setAttribute('role', 'dialog'); document.body.appendChild(card);
-  function nrm(w) { return w.normalize('NFD').replace(/\u0301/g, '').normalize('NFC').toLowerCase().replace(/ё/g, 'е'); }
-  function closeCard() { card.classList.remove('on'); if (picked) picked.classList.remove('sel'); picked = line = null; }
-  function openCard(span) {
-    closeCard(); stop();
-    var w = span.textContent, i = D.dict.w[nrm(w)], e = i == null ? null : D.dict.e[i];
-    picked = span; line = span.closest('[data-say]'); span.classList.add('sel');
-    var h = '<div class="wd-in"><div class="wd-top"><b lang="ru" data-say="' + esc(w.replace(/\u0301/g, '')) + '">' + esc(w) + '</b><button class="o-btn" data-a="w" aria-label="读这个词">读词</button><button class="wd-x" data-a="x" aria-label="关闭">×</button></div>';
-    if (!e) h += '<div class="wd-zh">词典里还没有这个词</div>';
-    else {
-      if (nrm(e[0]) !== nrm(w)) h += '<div class="wd-lem">原形 <span lang="ru">' + esc(e[0]) + '</span></div>';
-      h += '<div class="wd-zh">' + esc(e[1]) + '</div>';
-      if (e[2].length) {
-        h += '<div class="wd-seg" lang="ru">' + e[2].map(function (p) { return '<i class="k-' + p[0] + '">' + esc(p[1].replace(/^-|-$/g, '')) + '</i>'; }).join('') + '</div><ul class="wd-parts">';
-        e[2].forEach(function (p) {
-          if (p[0] === 'e') h += '<li><span class="k k-e">词尾</span><b lang="ru">-' + esc(p[1]) + '</b><span>随性、数、格或人称变化</span></li>';
-          else h += '<li><span class="k k-' + p[0] + '">' + KIND[p[0]] + '</span><b lang="ru">' + esc(p[1]) + '</b><span>' + esc(p[2]) + '</span></li>';
-        });
-        h += '</ul>';
-      }
-    }
-    if (line) h += '<button class="o-btn" data-a="s">朗读整句</button>';
-    card.innerHTML = h + '</div>';
-    card.classList.add('on');
-    speak([card.querySelector('[data-say]')]);
-  }
-  card.addEventListener('click', function (e) {
-    var a = e.target.closest('[data-a]'); if (!a) return;
-    var k = a.getAttribute('data-a');
-    if (k === 'x') { stop(); closeCard(); }
-    else if (k === 'w') speak([card.querySelector('[data-say]')]);
-    else if (k === 's' && line) speak([line]);
-  });
-  document.addEventListener('click', function (e) { if (picked && !e.target.closest('#wd,.w')) closeCard(); });
+  // 单词卡（原形、释义、构词）在 wordcard.js，和选择题页共用
+  var words = root.WordCard(D.dict, function (el) { speak([el]); }, stop), openCard = words.open, closeCard = words.close;
 
   function modeBar() {
     var m = S.mode || 'both';

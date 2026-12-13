@@ -1,0 +1,191 @@
+# 题干、选项里的公式对照：题库原文 || LaTeX。单个拉丁字母和“数字 + 单位”自动转换。
+# 力学
+x = 3t² − 2t + 1 || x=3t^2-2t+1
+x = 5 + 4t − t² || x=5+4t-t^2
+t = 2 || t=2
+L = at² || L=at^2
+L = at³ || L=at^3
+a > 0 || a>0
+a < g || a<g
+Iц = ½·Iд || I_ц=\tfrac12 I_д
+Iц = Iд || I_ц=I_д
+Iц = 2·Iд || I_ц=2I_д
+Iц = 4·Iд || I_ц=4I_д
+Iк = ½·Iд || I_к=\tfrac12 I_д
+Iк = Iд || I_к=I_д
+Iк = 2·Iд || I_к=2I_д
+Iк = 4·Iд || I_к=4I_д
+Wp || W_p
+Fx || F_x
+m(g − a) || m(g-a)
+m(g + a) || m(g+a)
+mg || mg
+2mv || 2mv
+mv/2 || \dfrac{mv}{2}
+mv || mv
+v/4 || \dfrac{v}{4}
+v/2 || \dfrac{v}{2}
+2v || 2v
+πR || \pi R
+2R || 2R
+mω²r || m\omega^2r
+mωr || m\omega r
+v = 0,6c || v=0,6c
+0,5c || 0,5c
+0,75c || 0,75c
+0,8c || 0,8c
+1,5c || 1,5c
+0,6·l₀ || 0,6\,l_0
+0,8·l₀ || 0,8\,l_0
+1,25·l₀ || 1,25\,l_0
+l₀ || l_0
+0,6·τ₀ || 0,6\,\tau_0
+1,25·τ₀ || 1,25\,\tau_0
+5/3·τ₀ || \dfrac{5}{3}\,\tau_0
+τ₀ || \tau_0
+c = 3·10⁸ м/с || c=3\cdot10^8\,м/с
+c = 3·10⁸ 米/秒 || c=3\cdot10^8\,м/с
+3·10⁵ Дж || 3\cdot10^5\,Дж
+3·10¹¹ Дж || 3\cdot10^{11}\,Дж
+9·10¹³ Дж || 9\cdot10^{13}\,Дж
+9·10¹⁶ Дж || 9\cdot10^{16}\,Дж
+g = 10 м/с² || g=10\,м/с^2
+g = 10 米/秒² || g=10\,м/с^2
+0,5 千克·米² || 0,5\,кг\cdot м^2
+2 牛·米 || 2\,Н\cdot м
+π/4 || \dfrac{\pi}{4}
+π/2 || \dfrac{\pi}{2}
+2π || 2\pi
+π || \pi
+p = 3t² + 2 || p=3t^2+2
+β = 2 рад/с² || \beta=2\,рад/с^2
+g/8 || \dfrac{g}{8}
+g/4 || \dfrac{g}{4}
+g/2 || \dfrac{g}{2}
+k/4 || \dfrac{k}{4}
+k/2 || \dfrac{k}{2}
+2k || 2k
+3m || 3m
+2x || 2x
+2A || 2A
+3A || 3A
+4A || 4A
+2,5R || 2,5R
+3R || 3R
+5R || 5R
+mvl || mvl
+mv²/2 || \dfrac{mv^2}{2}
+3mv²/4 || \dfrac{3mv^2}{4}
+2mv² || 2mv^2
+mv² || mv^2
+x = 0,1·cos(20t) || x=0,1\cos(20t)
+K′ || K'
+0,50c || 0,50c
+0,87c || 0,87c
+0,94c || 0,94c
+hν/c² || \dfrac{h\nu}{c^2}
+hν/c || \dfrac{h\nu}{c}
+hν || h\nu
+t = 5 с || t=5\,с
+t = 2 с || t=2\,с
+1/2 || \tfrac12
+1/4 || \tfrac14
+# 热学
+γ || \gamma
+C = M·c || C=M\,c
+C = c/M || C=\dfrac{c}{M}
+C = M/c || C=\dfrac{M}{c}
+C = R·c || C=R\,c
+γ = 1,4 || \gamma=1,4
+9/7 || \dfrac97
+4/3 || \dfrac43
+7/5 || \dfrac75
+5/3 || \dfrac53
+1/36 || \dfrac1{36}
+1/12 || \dfrac1{12}
+1/10 || \tfrac1{10}
+1/32 || \tfrac1{32}
+1/2,7 || \tfrac1{2,7}
+1/e || \tfrac1e
+1/6 || \dfrac16
+1/3 || \dfrac13
+2V || 2V
+H₂ || \mathrm{H_2}
+O₂ || \mathrm{O_2}
+CO₂ || \mathrm{CO_2}
+⟨x⟩ − σ || \langle x\rangle-\sigma
+⟨x⟩ + σ || \langle x\rangle+\sigma
+r₀ || r_0
+1/2·kT || \dfrac12 kT
+3/2·kT || \dfrac32 kT
+5/2·kT || \dfrac52 kT
+7/2·kT || \dfrac72 kT
+3·kT || 3kT
+kT || kT
+H₂O || \mathrm{H_2O}
+N₂ || \mathrm{N_2}
+He || \mathrm{He}
+A = p·ln(V₂ − V₁) || A=p\ln(V_2-V_1)
+A = V·ln(p₂ − p₁) || A=V\ln(p_2-p_1)
+A = RT·ln(V₂/V₁) || A=RT\ln\dfrac{V_2}{V_1}
+A = RT·ln(V₂ − V₁) || A=RT\ln(V_2-V_1)
+A = p(V₂ − V₁) || A=p\,(V_2-V_1)
+A = (i/2)·R·ΔT || A=\dfrac{i}{2}R\,\Delta T
+A = 0 || A=0
+T₁ < T₂ || T_1<T_2
+T₁ > T₂ || T_1>T_2
+T₁ = T₂ || T_1=T_2
+T₁ || T_1
+T₂ || T_2
+(T, S) || (T,\,S)
+(p, T) || (p,\,T)
+p–V || p\text{–}V
+(p + a/V²)(V − b) = RT || \Bigl(p+\dfrac{a}{V^2}\Bigr)(V-b)=RT
+a/V² || \dfrac{a}{V^2}
+Cp − CV || C_p-C_V
+CV || C_V
+(i/2)·R || \dfrac{i}{2}R
+γ·R || \gamma R
+(3/2)·R || \dfrac32 R
+(5/2)·R || \dfrac52 R
+6R || 6R
+f(v) = dN/(N·dv) || f(v)=\dfrac{dN}{N\,dv}
+v～v+dv || v\sim v+dv
+v + dv || v+dv
+dv || dv
+S = W/k || S=\dfrac{W}{k}
+S = k·eᵂ || S=k\,e^{W}
+S = k·ln W || S=k\ln W
+S = k·W || S=kW
+T = 300 К || T=300\,К
+T = 300 K || T=300\,К
+400 K || 400\,К
+300 K || 300\,К
+Q = 600 Дж || Q=600\,Дж
+Q = 600 焦 || Q=600\,Дж
+1,8·10⁵ Дж/К || 1,8\cdot10^5\,Дж/К
+pVⁿ = const || pV^n=\text{const}
+n = ∞ || n=\infty
+n = 1 || n=1
+n = 0 || n=0
+n = γ || n=\gamma
+∮ δA ≤ 0 || \displaystyle\oint\delta A\le 0
+∮ δQ/T ≥ 0 || \displaystyle\oint\frac{\delta Q}{T}\ge 0
+∮ δQ/T ≤ 0 || \displaystyle\oint\frac{\delta Q}{T}\le 0
+∮ δQ = 0 || \displaystyle\oint\delta Q=0
+T → 0 || T\to0
+∫ f(x) dx = 1 || \displaystyle\int f(x)\,dx=1
+∫ f(x) dx = 0 || \displaystyle\int f(x)\,dx=0
+∫ x·f(x) dx = 1 || \displaystyle\int x\,f(x)\,dx=1
+∫x·f(x)dx = 1 || \displaystyle\int x\,f(x)\,dx=1
+f(x) = 1 || f(x)=1
+f(x) || f(x)
+⟨x⟩ || \langle x\rangle
+v_вер < ⟨v⟩ < v_кв || v_{вер}<\langle v\rangle<v_{кв}
+v_вер = ⟨v⟩ = v_кв || v_{вер}=\langle v\rangle=v_{кв}
+v_кв < ⟨v⟩ < v_вер || v_{кв}<\langle v\rangle<v_{вер}
+⟨v⟩ < v_вер < v_кв || \langle v\rangle<v_{вер}<v_{кв}
+v_вер || v_{вер}
+v_кв || v_{кв}
+⟨v⟩ || \langle v\rangle
+√3 || \sqrt3
