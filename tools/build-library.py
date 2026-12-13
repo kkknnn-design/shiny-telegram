@@ -248,7 +248,7 @@ def oral_page(v):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>每日两题 · 俄语口述</title>
-<meta name="description" content="每天两个课题的俄语口述要点：物理期末口试与数学专业俄语。">
+<meta name="description" content="每天两个课题的俄语口述要点：物理、数学期末口试与数学专业俄语。">
 <meta name="theme-color" content="#8a4b2a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -281,7 +281,7 @@ def oral_card():
         return ''
     n = [len(s['order']) for s in json.loads(ORAL_DATA.read_text(encoding='utf-8'))['subjects']]
     return (f'<a class="continue" href="oral.html"><div class="mini" style="background:#be123c"></div><div class="info"><div class="t">俄语口述</div>'
-            f'<div class="b">每日两题</div><div class="c">物理期末口试 {n[0]} 题 · 数学专业俄语 {n[1]} 题</div></div><div class="go">打开 ›</div></a>')
+            f'<div class="b">每日两题</div><div class="c">期末口试：物理 {n[0]} 题 · 数学 {n[1]} 题</div></div><div class="go">打开 ›</div></a>')
 
 
 def load_quizzes():

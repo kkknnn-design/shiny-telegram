@@ -122,13 +122,14 @@
   function back(href, label) { var b = document.getElementById('back'); b.href = href; b.querySelector('span').textContent = label; b.setAttribute('aria-label', '返回' + label); }
   function tabs(cur) {
     return '<nav class="o-tabs">' + D.subjects.map(function (s) {
-      return '<a href="#' + s.id + '"' + (s.id === cur ? ' class="on" aria-current="page"' : '') + '>' + s.name + '<small>' + (s.id === 'phys' ? '期末口试' : '巩固专业俄语') + ' · ' + s.order.length + ' 题</small></a>';
+      return '<a href="#' + s.id + '"' + (s.id === cur ? ' class="on" aria-current="page"' : '') + '>' + s.name + '<small>' + (s.id === 'math' ? '按教材' : '期末口试') + ' · ' + s.order.length + ' 题</small></a>';
     }).join('') + '</nav>';
   }
+  function examKey(s) { return s.id === 'phys' ? 'exam' : 'examMath'; }
   function examLine(s, x) {
-    var left = s.order.filter(function (id) { return x.marks[id] !== 'ok'; }).length, h = '<div class="o-exam"><label>考试日期 <input type="date" id="exam" value="' + esc(S.exam || '') + '"></label>';
-    if (S.exam) {
-      var d = Math.round((new Date(S.exam + 'T00:00') - new Date(ymd(new Date()) + 'T00:00')) / 864e5);
+    var day = S[examKey(s)], left = s.order.filter(function (id) { return x.marks[id] !== 'ok'; }).length, h = '<div class="o-exam"><label>考试日期 <input type="date" id="exam" value="' + esc(day || '') + '"></label>';
+    if (day) {
+      var d = Math.round((new Date(day + 'T00:00') - new Date(ymd(new Date()) + 'T00:00')) / 864e5);
       if (d < 0) h += ' 已经过了';
       else if (d === 0) h += ' <strong>就是今天</strong>';
       else { h += ' 还有 <strong>' + d + ' 天</strong>，还没会的 ' + left + ' 题。'; if (left > d * 2) h += '每天两题来不及，<strong>每天要学 ' + Math.ceil(left / d) + ' 题</strong>：学完当天两题后点“再来两题”。'; }
@@ -148,7 +149,7 @@
     var d = Plan.day(x, s.order), ok = s.order.filter(function (id) { return x.marks[id] === 'ok'; }).length;
     title('俄语口述', '每日两题'); back('./', '书架');
     var h = tabs(s.id) + '<div class="o-day"><b>' + (x.round > 1 ? '第 ' + x.round + ' 轮 · ' : '') + '第 ' + d.n + ' 组</b><span>共 ' + d.of + ' 组，每天一组 · 会讲 ' + ok + ' / ' + s.order.length + ' 题</span></div><div class="o-bar"><i style="width:' + (ok / s.order.length * 100).toFixed(1) + '%"></i></div>';
-    if (s.id === 'phys') h += examLine(s, x);
+    if (s.id !== 'math') h += examLine(s, x);
     if (late) h += '<p class="hint">上次的两题还没学完，先把它们学完。</p>';
     h += '<div class="o-two">' + x.pair.map(function (id, i) {
       var t = D.topics[id];
@@ -159,7 +160,7 @@
     h += phrases();
     app.className = 'oral'; app.innerHTML = h;
     var m = document.getElementById('more'); if (m) m.onclick = function () { Plan.advance(x, s.order, ymd(new Date())); save(); home(s); scrollTo(0, 0); };
-    var e = document.getElementById('exam'); if (e) e.onchange = function () { S.exam = e.value; save(); home(s); };
+    var e = document.getElementById('exam'); if (e) e.onchange = function () { S[examKey(s)] = e.value; save(); home(s); };
   }
   function list(s) {
     var x = st(s); title(s.name, '全部课题'); back('#' + s.id, s.name);
@@ -167,7 +168,7 @@
     app.innerHTML = s.groups.map(function (g) {
       return '<h2>' + esc(g[0]) + '</h2>' + g[1].map(function (id, i) {
         var t = D.topics[id], m = x.marks[id];
-        return '<a href="#' + id + '"><span class="c">' + (s.id === 'phys' ? esc(t.src) : i + 1) + '</span><span class="t"><span class="ru" lang="ru">' + esc(t.ru) + '</span><span class="zh">' + esc(t.zh) + '</span></span><span class="st ' + (m || '') + '">' + stateText(m) + '</span></a>';
+        return '<a href="#' + id + '"><span class="c">' + (s.id === 'phys' ? esc(t.src) : s.id === 'mathex' ? id.slice(1) : i + 1) + '</span><span class="t"><span class="ru" lang="ru">' + esc(t.ru) + '</span><span class="zh">' + esc(t.zh) + '</span></span><span class="st ' + (m || '') + '">' + stateText(m) + '</span></a>';
       }).join('');
     }).join('');
   }
@@ -190,7 +191,7 @@
     title(s.name, '模拟抽题'); back('#' + s.id, s.name);
     var t0 = 0, ids = drawn[s.id] || (drawn[s.id] = s.groups.map(function (g) { return g[1][Math.floor(Math.random() * g[1].length)]; }));
     app.className = 'oral';
-    app.innerHTML = '<p class="hint">抽到两题，各讲一遍：先给定义，再讲规律和公式，然后说含义、适用条件和例子。讲完再打开要点核对。</p><div class="o-two">' + ids.map(function (id, i) {
+    app.innerHTML = '<p class="hint">抽到' + ['', '一', '两', '三'][ids.length] + '题，各讲一遍：先给定义，再讲规律和公式，然后说含义、适用条件和例子。讲完再打开要点核对。</p><div class="o-two">' + ids.map(function (id, i) {
       var t = D.topics[id];
       return '<div class="o-pick"><div class="n">' + (i + 1) + '</div><div class="t"><div class="ru" lang="ru">' + esc(t.ru) + '</div><div class="zh">' + esc(t.zh) + '</div></div><a class="go" href="#' + id + '">看要点</a></div>';
     }).join('') + '</div><div class="clock" id="clock">0:00</div><p class="center"><button class="o-btn pri" id="go">开始计时</button> <button class="o-btn" id="re">重新抽</button></p>';

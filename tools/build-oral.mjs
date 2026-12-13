@@ -57,13 +57,15 @@ function parse(file) {
 // 按教材顺序推题：物理按讲义页码（先力学后热学），数学按书号再按章（02 线代 → 03 解析几何 → 04 微积分）
 const bookOrder = list => [...list].sort((a, b) => key(a) - key(b)).map(t => t.id);
 const key = t => /^\d+$/.test(t.ref) ? +t.ref : (([f, s]) => +f * 100 + +s)(t.ref.split('.html#section-'));
-const [m, th, an, al] = ['phys-1-mech.txt', 'phys-2-thermo.txt', 'math-1-analysis.txt', 'math-2-algebra-geometry.txt'].map(parse);
+const [m, th, an, al, ex] = ['phys-1-mech.txt', 'phys-2-thermo.txt', 'math-1-analysis.txt', 'math-2-algebra-geometry.txt', 'math-3-exam.txt'].map(parse);
+// 数学口试：编号 q<考题号>，按老师清单的顺序
+const exam = (a, b) => ex.map(t => +t.id.slice(1)).filter(n => n >= a && n <= b).sort((x, y) => x - y).map(n => 'q' + n);
 const phrases = [];
 fs.readFileSync(path.join(DIR, 'phrases.txt'), 'utf8').split(/\r?\n/).forEach(l => {
   if (l.startsWith('# ')) phrases.push({t: l.slice(2), items: []});
   else if (l.trim()) phrases.at(-1).items.push(l.split(' || '));
 });
-const all = [...m, ...th, ...an, ...al], ids = new Set(all.map(t => t.id));
+const all = [...m, ...th, ...ex, ...an, ...al], ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) errors.push('课题编号重复');
 
 // 点单词用的词典见 ru-text.mjs；这里收集页面上出现的全部词形
@@ -76,7 +78,8 @@ phrases.forEach(p => p.items.forEach(i => addForms(i[0])));
 const data = {
   subjects: [
     {id: 'phys', name: '物理', groups: [['Механика · 力学', bookOrder(m)], ['Термодинамика и молекулярная физика · 热学与分子物理', bookOrder(th)]], order: bookOrder([...m, ...th])},
-    {id: 'math', name: '数学', groups: [['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', bookOrder(al)], ['Математический анализ · 微积分与微分方程', bookOrder(an)]], order: bookOrder([...an, ...al])},
+    {id: 'mathex', name: '数学', groups: [['Линейная алгебра и векторы · 线性代数与向量', exam(1, 20)], ['Аналитическая геометрия · 解析几何', exam(21, 34)], ['Пределы и производные · 极限与导数', exam(45, 60)]], order: exam(1, 60)},
+    {id: 'math', name: '数学俄语', groups: [['Линейная алгебра и аналитическая геометрия · 线性代数与解析几何', bookOrder(al)], ['Математический анализ · 微积分与微分方程', bookOrder(an)]], order: bookOrder([...an, ...al])},
   ],
   topics: Object.fromEntries(all.map(t => [t.id, t])), phrases,
   dict: buildDict(forms, errors),
@@ -85,4 +88,4 @@ errors.forEach(e => console.error(e));
 if (errors.length) { console.error(`共 ${errors.length} 处问题，未写出`); process.exit(1); }
 fs.writeFileSync(path.join(DIR, 'oral-data.json'), JSON.stringify(data));
 const items = all.flatMap(t => t.secs.flatMap(s => s.items));
-console.log(`物理 ${m.length + th.length} 题，数学 ${an.length + al.length} 题；要点 ${items.filter(x => !x.f).length} 条，公式 ${items.filter(x => x.f).length} 个；每题最少 ${Math.min(...all.map(t => t.secs.reduce((a, s) => a + s.items.length, 0)))} 条`);
+console.log(`物理 ${m.length + th.length} 题，数学口试 ${ex.length} 题，数学俄语 ${an.length + al.length} 题；要点 ${items.filter(x => !x.f).length} 条，公式 ${items.filter(x => x.f).length} 个；每题最少 ${Math.min(...all.map(t => t.secs.reduce((a, s) => a + s.items.length, 0)))} 条`);
