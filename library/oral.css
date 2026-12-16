@@ -66,7 +66,9 @@
 .m-ru .zh{display:none}
 .m-test .hide .cov{display:block}
 .cov{display:none;font-size:12px;color:var(--muted);padding:7px 10px;border:1px dashed var(--line);border-radius:8px;margin-top:5px}
-.m-test .hide .ru,.m-test .hide .eq{display:none}
+.fg .fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 6px;text-align:center;margin-bottom:8px}
+.fg .fig svg{max-width:100%;height:auto;vertical-align:top}
+.m-test .hide .ru,.m-test .hide .eq,.m-test .hide .fig{display:none}
 .m-test .ln .zh,.m-test .gist .zh,.m-test .qa .zh{font-size:.94em;color:var(--fg)}
 .o-mark{margin:30px 0 10px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:center}
 .o-mark p{margin:0 0 12px;font-size:14px;color:var(--muted)}

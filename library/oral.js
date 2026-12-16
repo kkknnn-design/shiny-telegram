@@ -97,6 +97,10 @@
         else h += '<div class="ln hide"' + sayAttr(x.r) + '><span class="no">' + (++n) + '</span>' + two([x.r, x.z]) + COV + '</div>';
       });
     });
+    if ((t.figs || []).length) {
+      h += '<h2 lang="ru">Рисунки<span lang="zh">图（边画边讲）</span></h2>';
+      t.figs.forEach(function (g) { h += '<div class="ln fg hide"' + sayAttr(g.r) + '><div class="fig">' + g.s + '</div>' + two([g.r, g.z]) + '<div class="cov">先自己把图画出来，边画边用俄语讲，再点这里看</div></div>'; });
+    }
     h += '<h2 lang="ru">Вопросы преподавателя<span lang="zh">老师可能追问</span></h2>';
     t.qa.forEach(function (x) { h += '<div class="qa"><div class="q"' + sayAttr(x.q[0]) + '>' + two(x.q) + '</div><div class="a hide"' + sayAttr(x.a[0]) + '>' + two(x.a) + COV + '</div></div>'; });
     h += '<h2 lang="ru">Термины<span lang="zh">术语（带重音）</span></h2><div class="terms">';
