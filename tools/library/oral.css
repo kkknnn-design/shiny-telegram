@@ -49,6 +49,10 @@
 .fx .rd{font-size:.86em;line-height:1.55;font-style:italic;margin-top:5px;display:none}
 .fx.open .rd{display:block}
 .fx .zh.rd{font-style:normal;margin-top:2px}
+/* 例子、推导里的公式不点开也要看得出在讲什么：默认显示中文说明，“只看俄语”时换成俄语读法 */
+.fx.ex .zh.rd{display:block;font-size:.82em;line-height:1.6;margin-top:5px}
+.m-ru .fx.ex .ru.rd{display:block}
+.m-ru .fx.ex:not(.open) .zh.rd{display:none}
 .fx .tag{position:absolute;top:-7px;right:8px;z-index:1;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--accent);background:var(--card);border:1px solid var(--accent);border-radius:5px;padding:0 5px}
 .terms{display:grid;grid-template-columns:1fr;gap:0 24px}
 @media(min-width:560px){.terms{grid-template-columns:1fr 1fr}}

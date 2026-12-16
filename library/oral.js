@@ -93,7 +93,7 @@
     t.secs.forEach(function (s) {
       h += '<h2 lang="ru">' + SEC[s.k][0] + '<span lang="zh">' + SEC[s.k][1] + '</span></h2>';
       s.items.forEach(function (x) {
-        if (x.f) h += '<div class="ln fx hide"' + sayAttr(x.r) + '>' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + '<div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + ruw(x.r) + '</div>' + (x.z ? '<div class="zh rd">' + esc(x.z) + '</div>' : '') + '<div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
+        if (x.f) h += '<div class="ln fx hide' + (s.k === 'э' || s.k === 'в' ? ' ex' : '') + '"' + sayAttr(x.r) + '>' + (x.n ? '<span class="tag">' + esc(x.n) + '</span>' : '') + '<div class="eq">' + x.f + '</div><div class="ru rd" lang="ru">' + ruw(x.r) + '</div>' + (x.z ? '<div class="zh rd">' + esc(x.z) + '</div>' : '') + '<div class="cov">写出并读出这个公式' + (x.n ? '（' + esc(x.n) + '）' : '') + '，再点这里看</div></div>';
         else h += '<div class="ln hide"' + sayAttr(x.r) + '><span class="no">' + (++n) + '</span>' + two([x.r, x.z]) + COV + '</div>';
       });
     });
