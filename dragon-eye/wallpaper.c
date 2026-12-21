@@ -224,7 +224,7 @@ static DWORD WINAPI render(LPVOID arg) {
       HDESK d = OpenInputDesktop(0, FALSE, DESKTOP_READOBJECTS); if (d) CloseDesktop(d); else hidden = TRUE;         // 锁屏
       SYSTEM_POWER_STATUS ps; lastBat = GetSystemPowerStatus(&ps) && ps.ACLineStatus == 0;
     }
-    if (shown && (hidden || paused)) { if (logf_ && t - stat > 2) { fprintf(logf_, "paused hidden=%d\n", hidden); fflush(logf_); stat = t; cnt = 0; } Sleep(60); last = now(); continue; }
+    if (fade >= 1 && (hidden || paused)) { if (logf_ && t - stat > 2) { fprintf(logf_, "paused hidden=%d\n", hidden); fflush(logf_); stat = t; cnt = 0; } Sleep(60); last = now(); continue; }
     POINT c; if (!GetCursorPos(&c)) c = pm; if (c.x != pm.x || c.y != pm.y) { still = t; pm = c; }
     float dt = (float)min(t - last, 0.1), s = (float)max(2.0 / H, 2.7 / W); last = t; time = fmodf(time + dt, 4096.0f);
     float mx_ = (c.x - mon.left - W * 0.5f) * s, my = -(c.y - mon.top - H * 0.5f) * s;
