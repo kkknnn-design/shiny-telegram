@@ -1,5 +1,5 @@
-// 巨龙之眼：把 index.html 里的着色器铺到桌面图标下面，视线跟随全局鼠标。
-// 用 build.py 编译（它会从 index.html 抽出着色器生成 shaders.h）。
+// 恶魔之眼 / 巨龙之眼：把 index.html 里的着色器铺到桌面图标下面，视线跟随全局鼠标。
+// 用 build.py 编译（它会从 index.html 抽出着色器生成 shaders.h，每种外观一个 exe，APP_NAME 是名字）。
 #define UNICODE
 #define _UNICODE
 #define WIN32_LEAN_AND_MEAN
@@ -46,7 +46,7 @@ static RECT mon;
 static FILE *logf_;
 static volatile BOOL paused, stopping;
 static HANDLE renderer;
-static const wchar_t *NAME = L"巨龙之眼", *RUNKEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
+static const wchar_t *NAME = APP_NAME, *RUNKEY = L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 #define WM_TRAY (WM_APP + 1)
 #define WM_READY (WM_APP + 2)
 
@@ -136,10 +136,11 @@ static void tray(DWORD msg) {
   n.hIcon = LoadIconW(GetModuleHandleW(NULL), MAKEINTRESOURCEW(1)); wcscpy_s(n.szTip, 128, NAME); Shell_NotifyIconW(msg, &n);
 }
 static BOOL autorun(int set) {                               // -1 查询，0 关，1 开
-  HKEY k; wchar_t p[MAX_PATH + 2] = L"\""; LSTATUS e;
-  if (set < 0) return RegGetValueW(HKEY_CURRENT_USER, RUNKEY, L"DragonEye", RRF_RT_REG_SZ, NULL, NULL, NULL) == 0;
+  HKEY k; wchar_t p[MAX_PATH + 2] = L"\"", v[MAX_PATH + 2]; DWORD n = sizeof v; LSTATUS e;
+  GetModuleFileNameW(NULL, p + 1, MAX_PATH); wcscat_s(p, MAX_PATH + 2, L"\"");
+  if (set < 0) return RegGetValueW(HKEY_CURRENT_USER, RUNKEY, L"DragonEye", RRF_RT_REG_SZ, NULL, v, &n) == 0 && !_wcsicmp(v, p);   // 两种外观共用一项，只会自动启动一个
   if (RegOpenKeyExW(HKEY_CURRENT_USER, RUNKEY, 0, KEY_SET_VALUE, &k)) return FALSE;
-  if (set) { GetModuleFileNameW(NULL, p + 1, MAX_PATH); wcscat_s(p, MAX_PATH + 2, L"\""); e = RegSetValueExW(k, L"DragonEye", 0, REG_SZ, (BYTE *)p, (DWORD)(wcslen(p) + 1) * 2); }
+  if (set) e = RegSetValueExW(k, L"DragonEye", 0, REG_SZ, (BYTE *)p, (DWORD)(wcslen(p) + 1) * 2);
   else e = RegDeleteValueW(k, L"DragonEye");
   RegCloseKey(k); return e == 0;
 }
@@ -254,7 +255,12 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE p0, LPWSTR cmd, int show) {
   (void)p0; (void)show;
   SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
   HANDLE mx = CreateMutexW(NULL, FALSE, L"DragonEyeWallpaper");
-  if (WaitForSingleObject(mx, wcsstr(cmd, L"-wait") ? 15000 : 0) == WAIT_TIMEOUT) return 0;     // 已经在运行
+  if (WaitForSingleObject(mx, wcsstr(cmd, L"-wait") ? 15000 : 0) == WAIT_TIMEOUT) {              // 已经有一个在运行
+    wchar_t t[32] = L""; HWND old = FindWindowW(L"DragonEyeCtl", NULL); if (old) GetWindowTextW(old, t, 32);
+    if (!old || !wcscmp(t, NAME)) return 0;
+    PostMessageW(old, WM_CLOSE, 0, 0);                                                          // 是另一种外观：请它退出，换自己上
+    if (WaitForSingleObject(mx, 8000) == WAIT_TIMEOUT) return 0;
+  }
   if (wcsstr(cmd, L"-log ")) logf_ = _wfopen(wcsstr(cmd, L"-log ") + 5, L"w");                    // 排查问题用：帧率、注视角写进文件
   MONITORINFO mi = { sizeof mi }; POINT z = { 0, 0 }; GetMonitorInfoW(MonitorFromPoint(z, MONITOR_DEFAULTTOPRIMARY), &mi);
   mon = mi.rcMonitor; W = mon.right - mon.left; H = mon.bottom - mon.top;

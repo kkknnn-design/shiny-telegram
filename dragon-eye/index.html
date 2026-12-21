@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>巨龙之眼</title>
+<title>恶魔之眼</title>
 <style>
 html,body{margin:0;height:100%;background:#050403;overflow:hidden}
 canvas{display:block;width:100vw;height:100vh}
@@ -24,18 +24,34 @@ precision highp int;
 precision highp sampler2D;
 #define PI 3.14159265359
 #define TAU 6.28318530718
+#define DEMON 1                 // 1 恶魔之眼，0 黑龙黄瞳（网页加 ?style=dragon；build.py 两种都编译）
 uniform vec2 uRes;
 
 // ---- 眼睛的几何：画面高度 = -1..1，x 向右，y 向上，z 朝观众 ----
+
+#if DEMON
+const vec2  CL = vec2(-1.21,-0.35);
+const vec2  CR = vec2( 1.19, 0.27);
+const float ZM = 0.86;                   // 画面拉近
+#else
 const vec2  CL = vec2(-1.04,-0.23);      // 内眼角（朝鼻吻）
 const vec2  CR = vec2( 0.98, 0.11);      // 外眼角
+const float ZM = 1.0;
+#endif
+
 const vec3  EC = vec3(0.0,-0.01,-1.25);  // 眼球中心
 const float ER = 1.25;                   // 眼球半径
+
+#if DEMON
+const float FC = 1.03;
+#else
 const float FC = 0.90;                   // 共焦椭圆坐标的半焦距
+#endif
+
 const vec3  KDIR = vec3(-0.520, 0.640, 0.566);  // 洞口天光
 const vec3  WDIR = vec3( 0.760,-0.470, 0.449);  // 火光
 
-float pxs(){ return max(2.0/uRes.y, 2.7/uRes.x); }
+float pxs(){ return ZM*max(2.0/uRes.y, 2.7/uRes.x); }
 vec2 toP(vec2 f){ return (f-0.5*uRes)*pxs(); }
 vec2 toF(vec2 p){ return p/pxs()+0.5*uRes; }
 
@@ -96,8 +112,15 @@ float shp(float t,float a,float b){
   return pow(t,a)*pow(1.0-t,b)/(pow(m,a)*pow(1.0-m,b));
 }
 float lidT(float x){ return (x-CL.x)/(CR.x-CL.x); }
+
+#if DEMON
+float yU0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)+0.430*shp(t,0.98,0.74); }
+float yL0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)-0.350*shp(t,1.36,1.22); }
+#else
 float yU0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)+0.500*shp(t,0.98,0.66); }
 float yL0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)-0.400*shp(t,1.12,0.80); }
+#endif
+
 float yC0(float x){ return mix(yL0(x),yU0(x),0.30); }      // 闭眼时上下睑相遇的线
 </script>
 
@@ -191,6 +214,9 @@ void main(){
   // ---- 大形：眼睑包着眼球，外面是眉骨、眼窝和颧面 ----
   float r2=dot(p-EC.xy,p-EC.xy);
   float ball=sqrt(max((ER+0.075)*(ER+0.075)-r2,0.12))-ER;
+#if DEMON
+  ball=0.5*(ball-0.25+sqrt((ball+0.25)*(ball+0.25)+0.012));       // 眼角伸到球面以外，托住底，免得塌成黑坑
+#endif
   float face=-0.13-0.10*smoothstep(0.7,1.9,abs(p.x-0.1))-0.10*smoothstep(0.6,1.2,-p.y);
   float h=mix(ball,face,smoothstep(0.03,0.50,max(d0,0.0)))+uClose*0.085*exp(-r2/0.26);
   float along=smoothstep(-1.75,-0.7,p.x)*(1.0-0.55*smoothstep(0.7,1.7,p.x));
@@ -198,6 +224,9 @@ void main(){
   h-=(1.0-0.60*uClose)*wU*0.105*bump(dU,0.165,0.045,0.075);                       // 上睑沟
   h-=wU*0.030*bump(dU,0.090,0.012,0.022)*smoothstep(-0.3,0.4,gn(p*vec2(2.0,3.0),35)+0.3);
   h+=wL*0.040*bump(dL,0.105,0.05,0.05);                         // 下睑卧蚕与几道褶
+#if DEMON
+  h+=wU*along*0.120*bump(dU,0.300,0.055,0.16);                  // 压在上睑上的眉棱
+#endif
   h-=(1.0-0.40*uClose)*wL*0.060*bump(dL,0.175,0.022,0.045);
   h+=wL*0.045*bump(dL,0.270,0.06,0.07);
   h-=wL*0.050*bump(dL,0.365,0.030,0.070);
@@ -244,6 +273,13 @@ void main(){
   float crack=smoothstep(0.93,0.995,1.0-abs(gn(p*13.0+0.35*vec2(gn(p*30.0,98),gn(p*30.0,99)),100)))*smoothstep(0.1,0.5,gn(p*3.0,101)+0.25);
   float groove=1.0-smoothstep(gw*0.35,gw+0.10,x);
   float gsk=0.0040*ridge(p*vec2(55.0,60.0),2,105)*groove;       // 鳞缝里的软皮
+#if DEMON
+  // 皮肤的细节：鳞面上的细皱、毛孔、旧伤，离眼睛近的地方皱得更深
+  vec2 dq=p+0.012*vec2(fbm(p*19.0,3,191),fbm(p*19.0,3,194));
+  float wr=ridge(dq*vec2(38.0,31.0),4,197)-0.45, sc1=1.0-abs(gn(vec2(dot(dq,vec2(0.80,0.60))*2.3,dot(dq,vec2(-0.60,0.80))*17.0),203));
+  micro+=0.0062*wr*(0.45+0.8*exp(-dd*4.0))-0.0060*smoothstep(0.970,0.998,sc1)*smoothstep(0.15,0.5,gn(p*1.9,207))*big;
+  pit+=0.0030*smoothstep(0.66,0.80,vn(p*155.0,211));
+#endif
   h+=sm*(hs+micro*(0.55+0.45*body)-pit*body-0.0045*crack*big*body+gsk);
 
   // ---- 眼睑缘：圆钝、湿润，有一排细小的睑缘鳞 ----
@@ -270,11 +306,22 @@ void main(){
   al=mix(al,vec3(0.0070,0.0068,0.0074),exp(-dd*dd/(0.085*0.085))*0.86);     // 眼线般的深色睑缘
   float flesh=exp(-dd*42.0);
   al=mix(al,vec3(0.0260,0.0185,0.0180),flesh*0.65);
+#if DEMON
+  // 焦黑的皮：炭黑打底，鳞尖磨灰，缝里积着烟灰
+  al=al*1.75+vec3(0.0050,0.0036,0.0026);
+  al=mix(al,vec3(0.052,0.046,0.042)*(0.7+0.6*vn(p*37.0,215)),0.42*wear*smoothstep(0.02,0.25,dd));
+  al*=1.0+0.75*fbm(p*70.0,3,209); al=mix(al,al*vec3(1.30,0.92,0.72),smoothstep(-0.1,0.5,fbm(p*2.7+30.0,4,205)));
+  al=mix(al,vec3(0.0050,0.0042,0.0038),groove*0.85);
+#endif
   float wet=1.0-smoothstep(0.012,0.075,dd);
   float ro=mix(0.33,0.50,vn(p*7.0,141))+0.08*(ch.y-0.5)+0.16*groove-0.06*wear+0.16*fbm(p*48.0,3,142);
   ro=mix(ro,0.21,wet*0.85);
+  float cut=groove*sm;
+#if DEMON
+  ro=mix(ro,0.30,0.35*wear)+0.10*fbm(p*90.0,3,213)+0.10*exp(-dd*3.0)*(1.0-wet);
+#endif
   o0=vec4(h,clamp(ro,0.16,0.9),wet,d);
-  o1=vec4(max(al,vec3(0.0025)),groove*sm);
+  o1=vec4(max(al,vec3(0.0025)),cut);
 }
 </script>
 
@@ -355,13 +402,33 @@ void main(){
   sw+=wc*ggx(N,WDIR,sqrt(al*al+0.03))*sf;
   vec3 al3=m.rgb; float cav=mix(1.0,0.55,m.a);
   vec2 pp=toP(gl_FragCoord.xy);
+#if DEMON
+  // 沿眼裂排一串火光，逐点算入射角、遮挡和衰减：朝着眼睛的鳞缘亮，背面落影
+  dc*=0.34; sc*=0.42; dw*=0.16; sw*=0.16;
+  for(int i=0;i<9;i++){
+    float t=(float(i)+0.5)/9.0, x=mix(CL.x,CR.x,t), y0=yL0(x), y1=yU0(x);
+    vec2 e=vec2(x,mix(y0,y1,0.5+0.35*(jit2-0.5))), dv=e-pp; float ds=length(dv)+1e-3;
+    vec3 L=normalize(vec3(dv,((i&1)==0?0.180:0.560)-h0));                          // 低处是眼里的火，高处是喷出来的焰
+    float vis=smoothstep(-0.10,0.12,L.z-horizon(f,dv/ds,h0,s,jit,min(ds,0.90),18));
+    vec3 q=vec3(1.0,0.560,0.200)*20.0*(y1-y0)*exp(-pow((t-0.5)/0.34,2.0))/(0.10+ds*ds*3.2)*0.42*vis;
+    dw+=q*max(dot(N,L),0.0); sw+=q*ggx(N,L,sqrt(al*al+0.012));
+  }
+#endif
   float ph=0.75*gn(pp*1.5,151)+0.22*gn(pp*7.0,152)+0.95*(1.0-N.z)+0.30*N.x;
   vec3 iw=0.5+0.5*cos(TAU*(vec3(ph)-vec3(0.0,0.333,0.667))); iw*=iw;
   vec3 ir=(iw.x*vec3(0.22,0.52,1.25)+iw.y*vec3(0.14,0.98,0.66)+iw.z*vec3(0.74,0.30,1.15))/(iw.x+iw.y+iw.z);
   float iq=1.0-0.75*g.z;                                         // 湿润的睑缘保持中性反光
+#if DEMON
+  sc*=mix(vec3(1.0),ir*vec3(1.45,1.40,1.75),0.26*iq);                             // 冷光面只带一点点幽蓝
+#else
   sc*=mix(vec3(1.0),ir*1.75,0.74*iq); al3+=ir*0.0050*iq*(1.0-m.a);
+#endif
   sw*=mix(vec3(1.0),vec3(1.10,0.78,0.52),0.6);
   o0=vec4((al3/PI*dc+sc)*cav,g.w);
+#if DEMON
+  // 眼睑薄，火光从里面透出一点
+  dw+=vec3(1.0,0.26,0.060)*1.6*exp(-max(g.w,0.0)*max(g.w,0.0)/(0.020*0.020));
+#endif
   o1=vec4((al3/PI*dw+sw)*cav,ao);
 }
 </script>
@@ -395,6 +462,39 @@ void main(){
 <script type="x-shader" id="iris">
 layout(location=0) out vec4 o0;   // 高度, 亮度, 色斑, 褐色网纹与色素斑
 layout(location=1) out vec4 o1;   // 血丝, 金属斑点, 斑点编号, 隐窝
+#if DEMON
+// 恶魔之眼不要纤维，要火：横向一圈、纵向一段都首尾相接，每帧让它从瞳孔往外流
+float gq(vec2 p,ivec2 P,int s){
+  vec2 fl=floor(p), f=p-fl; ivec2 i=ivec2(fl), j=i+1; i=((i%P)+P)%P; j=((j%P)+P)%P;
+  vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);
+  vec2 a=h3(i,s).xy*2.0-1.0, b=h3(ivec2(j.x,i.y),s).xy*2.0-1.0, c=h3(ivec2(i.x,j.y),s).xy*2.0-1.0, d=h3(j,s).xy*2.0-1.0;
+  return 1.3*mix(mix(dot(a,f),dot(b,f-vec2(1,0)),u.x),mix(dot(c,f-vec2(0,1)),dot(d,f-vec2(1,1)),u.x),u.y);
+}
+float fq(vec2 p,ivec2 P,int o,int s){ float a=0.5,r=0.0; for(int k=0;k<o;k++){ r+=a*gq(p,P,s+k); p*=2.0; P*=2; a*=0.5; } return r; }
+float rq(vec2 p,ivec2 P,int o,float e,int s){                 // 脊状噪声：细而亮的焰缘，粗的亮处才长细的
+  float a=0.56,r=0.0,w=1.0;
+  for(int k=0;k<o;k++){ float n=pow(1.0-min(abs(gq(p,P,s+k)),1.0),e); r+=a*n*w; w=clamp(n*1.7,0.0,1.0); p*=2.0; P*=2; a*=0.52; }
+  return r;
+}
+void main(){                       // o0: 大火舌, 焰丝, 湍流 xy    o1: 细焰丝, 火花, 焰片, 烟
+  vec2 q=gl_FragCoord.xy/uRes;
+  vec2 w1=vec2(fq(q*vec2(12,2),ivec2(12,2),4,1),fq(q*vec2(12,2),ivec2(12,2),4,11));
+  vec2 a=q+vec2(0.020*w1.x,0.17*w1.y);
+  vec2 w2=vec2(fq(a*vec2(44,6),ivec2(44,6),4,21),fq(a*vec2(44,6),ivec2(44,6),4,31));
+  vec2 b=a+vec2(0.0062*w2.x,0.060*w2.y);
+  vec2 w3=vec2(fq(b*vec2(150,14),ivec2(150,14),3,71),fq(b*vec2(150,14),ivec2(150,14),3,81));
+  vec2 c=b+vec2(0.0016*w3.x,0.020*w3.y);
+  float tg=rq(b*vec2(26,2),ivec2(26,2),6,2.6,41);
+  float fi=rq(c*vec2(84,3),ivec2(84,3),6,4.0,51);
+  float hr=rq(c*vec2(230,6),ivec2(230,6),5,5.0,61);
+  float sheet=0.5+0.9*fq(c*vec2(40,4),ivec2(40,4),6,91);
+  float smoke=0.5+0.95*fq(a*vec2(18,3),ivec2(18,3),6,101);
+  vec2 g=c*vec2(420,60), ig=floor(g); vec3 hh=h3(ivec2(ig),111);
+  float sp=step(hh.z,0.030)*smoothstep(0.10+7.0*hh.z,0.02,length((g-ig-0.3-0.4*hh.xy)*vec2(1.0,0.55)));
+  o0=vec4(tg,fi,0.5+0.9*w1);
+  o1=vec4(hr,sp,sheet,smoke);
+}
+#else
 float strands(vec2 uv,float N,int sd,float w,float t0,float t1,out float id){
   float x=uv.x*N, i0=floor(x), best=0.0; id=0.0;
   int n=int(N);
@@ -511,6 +611,7 @@ void main(){
   o0=vec4(h,max(br,0.0),mot,clamp(max(net*0.85,spot),0.0,1.0)*(1.0-0.6*pit));
   o1=vec4(ves,fk,fi,pit);
 }
+#endif
 </script>
 
 <!-- ============================ 烘焙 5：眼白（以视轴为中心的等距方位投影） ============================ -->
@@ -557,7 +658,7 @@ void main(){
   // 结膜的细褶，围着虹膜
   float wr=1.0-abs(gn(vec2(d*30.0+1.8*gn(q*4.0,681),an*26.0),682));
   h-=0.0032*pow(wr,6.0)*smoothstep(0.10,0.40,d);
-  o0=vec4(max(c,vec3(0.003)),h);
+  o0=vec4(max(c,vec3(0.0015)),h);
 }
 </script>
 
@@ -570,21 +671,25 @@ out vec4 o0;
 // 0: 注视 yaw,pitch + 速度   1: 上次指针 xy, 静止时长, 警觉
 // 2: 眨眼进度, 距下次眨眼, 瞳孔, 睑开合   3: 瞬膜进度, 距下次瞬膜, 微颤 xy
 void main(){
+  vec2 ms=uMouse*ZM;
   vec4 a=texelFetch(uT0,ivec2(0,0),0), b=texelFetch(uT0,ivec2(1,0),0), c=texelFetch(uT0,ivec2(2,0),0), d=texelFetch(uT0,ivec2(3,0),0);
-  if(uFrame<0.5){ a=vec4(0); b=vec4(uMouse,0,1); c=vec4(2,3.5,0.35,0.0); d=vec4(2,9.0,0,0); }
+  if(uFrame<0.5){ a=vec4(0); b=vec4(ms,0,1); c=vec4(2,3.5,0.35,0.0); d=vec4(2,9.0,0,0); }
   float dt=clamp(uDt,0.0,0.1);
   vec3 rn=h3(ivec2(int(uTime*997.0),int(uFrame)),7);
-  float mv=length(uMouse-b.xy);
+  float mv=length(ms-b.xy);
   float speed=mv/max(dt,0.004);
   float woke=0.0;
   if(mv>0.0015){ if(b.z>30.0) woke=1.0; b.z=0.0; } else b.z+=dt;
-  b.xy=uMouse;
+  b.xy=ms;
   float alert=clamp(speed*0.35,0.0,1.0);
   b.w+=(alert-b.w)*(1.0-exp(-dt*(alert>b.w?9.0:0.9)));
 
   // 注视：视线指向指针；眼球的转角有限，越靠边越“斜睨”
-  vec2 t=uMouse-EC.xy;
+  vec2 t=ms-EC.xy;
   vec2 goal=vec2(0.485*tanh(t.x/0.92),0.300*tanh(t.y/0.66));
+#if DEMON
+  goal*=vec2(1.10,0.66);
+#endif
   if(rn.x<dt*1.1) d.zw=(rn.yz-0.5)*vec2(0.020,0.014);          // 微扫视
   goal+=d.zw;
   float w=mix(15.0,24.0,b.w);
@@ -629,6 +734,16 @@ float eyeMap(vec3 q,out vec3 n){
 }
 float flick(float t){ return 0.86+0.13*gn(vec2(t*1.3,0.5),901)+0.10*gn(vec2(t*3.7,2.5),902)+0.05*gn(vec2(t*8.1,4.5),903); }
 
+// 皮肤的暖光
+float gOp=1.0;                          // 眼睛睁开多少，火光就有多少
+vec3 warm(vec4 w,vec2 q,float fl){
+  vec3 c=w.rgb*fl;
+#if DEMON
+  c*=gOp;
+#endif
+  return c;
+}
+
 // 角膜里映出的世界：洞口、远山、篝火
 vec3 world(vec3 R,float fl){
   vec3 c=vec3(0.140,0.175,0.230)*pow(max(0.5+0.5*R.y,0.0),2.0)+vec3(0.016,0.012,0.010);
@@ -643,7 +758,13 @@ vec3 world(vec3 R,float fl){
     float sky=mix(16.0,30.0,smoothstep(-0.30,0.20,a.y))*(0.80+0.45*fbm(a*vec2(5.0,9.0)+3.0,3,811));
     float hill=-0.150+0.16*fbm(vec2(a.x*6.0+2.0,0.5),5,821);
     float land=smoothstep(0.012,-0.012,a.y-hill);
-    vec3 s=mix(mix(vec3(1.30,0.74,0.46),vec3(0.56,0.80,1.22),smoothstep(-0.16,0.16,a.y))*sky,vec3(3.4,4.1,5.2)*(1.0+0.35*fbm(a*22.0,3,823)),land);
+    vec3 dusk=mix(vec3(1.30,0.74,0.46),vec3(0.56,0.80,1.22),smoothstep(-0.16,0.16,a.y));
+#if DEMON
+    dusk=mix(vec3(1.25,0.66,0.32),vec3(0.52,0.50,0.52),smoothstep(-0.16,0.20,a.y))*0.85;           // 烟灰的暮天
+    hill+=0.20*pow(1.0-abs(gn(vec2(a.x*9.0,0.5),825)),5.0);                                        // 尖峰
+    land=smoothstep(0.012,-0.012,a.y-hill);
+#endif
+    vec3 s=mix(dusk*sky,(DEMON==1?vec3(1.5,0.78,0.38):vec3(3.4,4.1,5.2))*(1.0+0.35*fbm(a*22.0,3,823)),land);
     c=mix(c,s,m);
     c+=vec3(0.55,0.66,0.80)*0.30*exp(-max(e,0.0)*2.6);
   }
@@ -685,6 +806,108 @@ vec3 irisRamp(float t,float m,float br){
   return c*mix(vec3(0.74,0.48,0.30),vec3(1.05,1.10,1.18),clamp(br,0.0,1.0));
 }
 
+#if DEMON
+// 火的颜色：0 冷却的黑，1 白热
+vec3 burn(float x){
+  vec3 c=vec3(0.060,0.0165,0.0030)*smoothstep(0.00,0.22,x);
+  c=mix(c,vec3(0.40,0.108,0.0090),smoothstep(0.16,0.44,x));
+  c=mix(c,vec3(0.92,0.360,0.036),smoothstep(0.38,0.70,x));
+  c=mix(c,vec3(1.55,0.770,0.120),smoothstep(0.66,0.98,x));
+  return mix(c,vec3(2.40,1.620,0.560),smoothstep(0.96,1.30,x));
+}
+// 竖缝周围的坐标：横向沿缝转一圈，t 从缝边 (0) 往外，不封顶，一直铺到眼角
+vec2 slitMap(vec2 q,float wp,out float t){
+  const float HP=0.640, CF=0.520;
+  float r=length(q)+1e-5, c=abs(q.x)/r, k=wp*q.y/r/HP, rp=2.0*wp/(c+sqrt(c*c+4.0*k*k));
+  t=(r-rp)/(1.0-rp);
+  vec2 z=vec2(q.y,q.x)/CF;
+  float a=length(z+vec2(1,0)),b=length(z-vec2(1,0)), nu=acos(clamp(0.5*(a-b),-0.99999,0.99999)); if(z.y<0.0) nu=-nu;
+  gLod=log2(max(pxs()/IR*8192.0/(TAU*CF*sqrt(max(a*b,0.05))),1.0))*0.92;
+  return vec2(nu/TAU+0.5,max(t,0.0));
+}
+// 火流：每道焰都从竖缝边长出来，沿放射线往外冲。眼球上和眼眶外用同一套坐标、同一个相位，所以是同一道焰
+float fireT(){ return uTime*2.5+0.8*gn(vec2(uTime*0.55,0.5),843); }
+float jets(float a,float T){                    // 哪些方向正喷得猛：一束一束，此起彼伏
+  return 0.58*textureLod(uT2,vec2(a+0.10,fract(0.2-T*0.018)),5.5).z+0.42*textureLod(uT2,vec2(a*2.0+0.37,fract(0.6-T*0.040)),5.0).w;
+}
+void flow(vec2 u,float T,float lod,out vec4 w,out vec2 d,out vec4 A,out vec4 B){
+  float s=u.y;
+  w=textureLod(uT2,vec2(u.x,fract(s*0.33-T*0.030)),lod+1.0);
+  d=(w.zw-0.5)*vec2(0.052,0.36)*smoothstep(0.0,1.1,s);                              // 离竖瞳越远卷得越厉害
+  A=textureLod(uT2,vec2(u.x+d.x,fract(s*0.50+d.y-T*0.075)),lod);
+  B=textureLod(uT4,vec2(u.x+0.7*d.x+0.31,fract(s*0.74+0.8*d.y-T*0.135)),lod);
+}
+// a 是前层火所在的平面，b 是深处那层：眼珠一转，两层错开，缝壁也露出来
+vec3 fireEye(vec2 a,vec2 b,float wp,float fl){
+  float t,tb,T=fireT();
+  vec2 ub=slitMap(b,wp,tb); float lb=gLod; vec2 ua=slitMap(a,wp,t); float lod=max(gLod-0.45,0.0), s=ua.y;
+  vec4 w,A,B; vec2 d; flow(ua,T,lod,w,d,A,B);
+  float hr=textureLod(uT4,vec2(ua.x*2.0+1.6*d.x+0.17,fract(s*1.25+1.5*d.y-T*0.210)),lod+0.6).x;   // 最细的一层焰丝
+  vec4 C=textureLod(uT2,vec2(ub.x-0.6*d.x+0.43,fract(ub.y*0.38-0.5*d.y-T*0.045)),lb+0.5);
+  float J=smoothstep(0.36,0.68,jets(ua.x,T));
+  float disc=smoothstep(1.36,0.80,s+0.42*(0.45-A.x)+0.30*(w.z-0.5)-0.22*J);       // 虹膜：边界被焰撕得参差，喷得猛的方向冲出去
+  float body=0.50*A.x+0.34*A.y+0.26*B.x+0.30*(B.z-0.5)+0.20*(hr-0.36), back=0.62*C.x+0.38*C.y;
+  body=0.50+(body-0.50)*1.34+0.13*(J-0.5)*smoothstep(0.05,0.6,s);
+  float lo=mix(0.37,0.31,disc);
+  float x=clamp((body-lo)/0.80,0.0,1.1)*mix(1.12,1.26,disc)+0.32*exp(-s/0.10);
+  float y=clamp((back-0.8*lo)/0.95,0.0,1.0)*mix(0.52,0.86,disc);
+  vec3 c=burn(y)*(0.85-0.75*smoothstep(0.10,0.55,x))+burn(x);
+  c*=mix(1.0,0.46+0.80*smoothstep(0.28,0.68,B.w),0.80*smoothstep(0.10,0.8,s));    // 夹着的黑烟
+  float gw=textureLod(uT4,vec2(ua.x+0.35*d.x+0.61,fract(s*0.42+0.3*d.y-T*0.018)),lod).x;       // 金丝
+  c+=vec3(1.70,0.80,0.150)*pow(gw,3.0)*smoothstep(0.02,0.12,s)*mix(0.08,0.36,disc)*smoothstep(0.25,0.75,x+0.4*A.x);
+  c*=1.0-0.30*exp(-pow((s-1.10-0.30*(A.x-0.45)-0.20*J)/0.13,2.0))*(1.0-0.75*J);     // 虹膜外缘那圈深色，被喷射处冲断
+  c+=vec3(1.9,1.02,0.26)*B.y*smoothstep(0.05,0.3,s)*0.9;                          // 金尘
+  c+=vec3(2.2,1.42,0.50)*exp(-pow((t-0.016)/0.016,2.0))*(0.35+0.9*A.y);           // 缝边白热的一圈
+  c*=mix(vec3(1.0,0.86,0.62),vec3(1.0),smoothstep(1.2,0.0,s)); c*=1.05*fl;
+  // 竖缝：深不见底，只有侧壁被火照亮一点
+  float wall=smoothstep(-0.02,0.16,tb)*smoothstep(-0.30,0.0,t), soft=textureLod(uT2,vec2(ua.x,fract(-T*0.04)),lod+3.5).y;
+  vec3 pc=vec3(0.0004)+burn(0.45)*0.24*wall+vec3(0.30,0.085,0.010)*exp(min(t,0.0)/0.030)*0.5;
+  return mix(pc,c,smoothstep(-0.009,0.012,t+0.016*(soft-0.40)+0.010*(A.y-0.4)));
+}
+// 冲出眼眶的焰：接着眼内那一道往外走，散开、卷曲、熄灭。pc 是竖瞳中心，o 是离开眼眶的距离（眼内为负）
+vec3 burst(vec2 p,vec2 pc,float o,float wp,float surge,out float cover){
+  cover=0.0; if(o>0.85) return vec3(0);
+  float t,T=fireT(), oo=max(o,0.0);
+  vec2 q=p-pc; q.y-=0.28*oo*oo;                                                    // 冲出去以后才慢慢往上飘
+  vec2 u=slitMap(q/IR,wp,t); float lod=max(gLod-0.3,0.0);
+  float J=jets(u.x,T), H=(0.055+0.60*smoothstep(0.42,0.72,J))*(0.55+0.62*surge), e=oo/H;
+  if(e>1.6) return vec3(0);
+  vec4 w,A,B; vec2 d; flow(u,T,lod,w,d,A,B);
+  vec4 v=textureLod(uT2,vec2(u.x*2.0+d.x+0.21,fract(u.y*0.62+d.y-T*0.110)),1.5);   // 冲出去的部分再卷一道
+  vec2 k=(v.zw-0.5)*vec2(0.030,0.12)*smoothstep(0.0,0.35,oo);
+  A=mix(A,textureLod(uT2,vec2(u.x+d.x+k.x,fract(u.y*0.50+d.y+k.y-T*0.075)),lod),step(0.004,oo));
+  float f=0.50*A.x+0.32*A.y+0.24*B.x+0.42*(B.w-0.5)+0.36*(B.z-0.5); f=0.46+(f-0.46)*1.5;
+  float x=clamp((f-0.33-0.36*e)/0.64,0.0,1.0)*mix(1.06,0.78,smoothstep(0.0,0.9,e))*smoothstep(1.55,0.65,e)*smoothstep(-0.200,0.010,o)*smoothstep(0.02,0.22,t);
+  float hr=textureLod(uT4,vec2(u.x*2.0+1.6*d.x+k.x+0.17,fract(u.y*1.25+1.5*d.y+k.y-T*0.210)),lod+0.6).x;
+  x*=mix(0.62,1.12,smoothstep(0.12,0.62,0.55*hr+0.45*A.y)); x-=0.16*smoothstep(0.70,1.10,x);
+  x*=1.0-0.97*exp(-pow((p.x-pc.x)/0.21,2.0))*smoothstep(-0.015,0.030,o);            // 竖瞳两端的焰会挤成细毛，越过睑缘的那段不要
+  cover=clamp(1.4*x,0.0,1.0);
+  return burn(x);
+}
+// 眼眶上方升起的烟：靠近眼睛的地方被火映亮
+vec4 smoke(vec2 p,float dn){
+  float T=uTime, ld=log2(max(pxs()*1700.0,1.0))+0.5;
+  vec4 w=textureLod(uT2,vec2(p.x*0.16+0.3,fract(p.y*0.22-T*0.020)),ld);
+  vec2 d=(w.zw-0.5)*vec2(0.20,0.42);
+  float a=textureLod(uT4,vec2(p.x*0.150+d.x,fract(p.y*0.34+d.y-T*0.030)),ld).w, b=textureLod(uT4,vec2(p.x*0.260-d.x+0.5,fract(p.y*0.60+d.y-T*0.052)),ld).w;
+  float k=smoothstep(0.46,0.86,0.62*a+0.38*b)*smoothstep(0.0,0.10,dn)*exp(-dn*1.7)*smoothstep(-0.10,0.35,p.y)*smoothstep(1.35,0.7,abs(p.x));
+  return vec4(vec3(1.0,0.46,0.13)*0.20*exp(-dn*3.4)+vec3(0.016,0.017,0.022),k);
+}
+// 飞溅的火星
+vec3 embers(vec2 p,vec2 pc){
+  vec3 c=vec3(0); vec2 q=(p-pc)*vec2(0.80,1.15); float R=length(q)+1e-4, an=atan(q.y,q.x)/TAU+0.5;
+  for(int i=0;i<4;i++){
+    float N=22.0+9.0*float(i), id=floor(an*N); vec3 h=h3(ivec2(int(id),i),881);
+    float ph=uTime*(0.16+0.22*h.x)+h.y*7.0, y=fract(ph); h=h3(ivec2(int(id),int(floor(ph))),884+i);
+    float e=1.0-(1.0-y)*(1.0-y), rd=mix(0.25,1.60,e);                             // 先快后慢
+    vec2 o=vec2((an*N-id-0.5-0.40*(h.x-0.5)-0.16*sin(y*7.0+h.z*TAU))/N*TAU*R,(R-rd)*0.40);
+    float r=mix(0.0017,0.0042,h.y*h.y), b=step(0.40,h.z)*smoothstep(0.0,0.10,y)*smoothstep(1.0,0.40,y)*(0.7+0.3*sin(uTime*9.0+h.x*40.0));
+    c+=vec3(1.0,0.46,0.10)*b*(5.0*exp(-dot(o,o)/(r*r))+0.10*exp(-dot(o,o)/(r*r*60.0)));
+  }
+  return c;
+}
+#endif
+
 void main(){
   vec4 s0=texelFetch(uT3,ivec2(0,0),0), s2=texelFetch(uT3,ivec2(2,0),0), s3=texelFetch(uT3,ivec2(3,0),0);
   float px=pxs(), fl=flick(uTime);
@@ -710,6 +933,10 @@ void main(){
   float mask=(p.x>CL.x&&p.x<CR.x)?smoothstep(-0.75*px,0.75*px,dl):0.0;
 
   vec3 col=vec3(0);
+#if DEMON
+  float op=1.0-0.93*max(bl,clamp(cu*1.6,0.0,1.0));
+  float fl0=fl; gOp=op; fl*=mix(1.0,0.80+0.42*vn(vec2(atan(p.y,p.x)*1.7,uTime*0.9),905),1.0-mask);
+#endif
   // ---------------- 皮肤 ----------------
   if(mask<1.0){
     vec2 q=p;
@@ -724,25 +951,39 @@ void main(){
       q.y=l0-s1;
     }
     q-=0.010*vec2(gz.x,gz.y)*exp(-max(-dl,0.0)*6.0);            // 眼球转动时牵动眼周
+#if DEMON
+    float hz=exp(-max(-dl,0.0)*3.2)*smoothstep(-0.2,0.3,p.y)*op;                     // 热浪
+    if(hz>0.02) q+=0.0052*hz*(textureLod(uT2,vec2(p.x*0.30,fract(p.y*0.9-uTime*0.16)),2.0).zw-0.5);
+#endif
     vec2 uv=toF(q)/uRes;
-    col=textureLod(uT0,uv,0.0).rgb+textureLod(uT1,uv,0.0).rgb*fl;
+    col=textureLod(uT0,uv,0.0).rgb+warm(textureLod(uT1,uv,0.0),q,fl);
     float up=smoothstep(-0.03,0.03,p.y-mid), cc=mix(cL,cU,up), kk=smoothstep(0.17,0.30,cc);
     if(kk>0.0){
       vec2 u1=toF(p)/uRes, u2=toF(p+vec2(0,c0-(p.y>=mid?yu:yl)))/uRes;
-      vec4 op=textureLod(uT0,u1,0.0); op.rgb+=textureLod(uT1,u1,0.0).rgb*fl;
-      vec3 cl=textureLod(uT6,u1,0.0).rgb+textureLod(uT7,u1,0.0).rgb*fl;
-      vec3 sh=textureLod(uT6,u2,0.0).rgb+textureLod(uT7,u2,0.0).rgb*fl;      // 随眼睑移动的眼皮
+      vec4 op=textureLod(uT0,u1,0.0); op.rgb+=warm(textureLod(uT1,u1,0.0),p,fl);
+      vec3 cl=textureLod(uT6,u1,0.0).rgb+warm(textureLod(uT7,u1,0.0),p,fl);
+      vec3 sh=textureLod(uT6,u2,0.0).rgb+warm(textureLod(uT7,u2,0.0),p,fl);      // 随眼睑移动的眼皮
       float fd=mix(0.120,0.150,up)+0.010*gn(p*6.0,741)-op.w, o=1.0-cc;        // 褶线以内为正
       sh*=1.0-0.80*o*exp(-max(fd,0.0)/0.055);
       vec3 rest=mix(op.rgb,cl,smoothstep(0.1,1.0,cc))*(1.0-0.45*o*exp(-max(-fd,0.0)/0.018));
       col=mix(col,mix(rest,sh,smoothstep(-0.008,0.008,fd)),kk);
     }
   }
+#if DEMON
+  if(mask<1.0){
+    float dn=max(textureLod(uT0,toF(p)/uRes,0.0).w,0.0);
+    if(p.y>-0.10&&dn<1.0){ vec4 sm=smoke(p,dn); col=mix(col,sm.rgb*(0.06+0.94*op)*fl,0.50*sm.a); }
+    col+=vec3(1.0,0.44,0.11)*0.060*exp(-dn*9.0)*op*fl;                              // 睑缘上一层薄薄的火气
+  }
+#endif
+#if DEMON
+  mem=0.0;
+#endif
   // ---------------- 眼球 ----------------
   if(mask>0.0){
     vec3 g=vec3(sin(gz.x)*cos(gz.y),sin(gz.y),cos(gz.x)*cos(gz.y));
     vec3 rx=normalize(cross(vec3(0,1,0),g)), uy=cross(g,rx);
-    const float ro=0.115; vec3 r1=rx*cos(ro)+uy*sin(ro), u1=uy*cos(ro)-rx*sin(ro);
+    const float ro=DEMON==1?0.030:0.115; vec3 r1=rx*cos(ro)+uy*sin(ro), u1=uy*cos(ro)-rx*sin(ro);
     mat3 M=mat3(r1,u1,g);
     vec3 q=vec3(p-EC.xy,ER+0.20)*M, l=vec3(0,0,-1)*M, n;
     for(int i=0;i<10;i++) q+=l*eyeMap(q,n);
@@ -757,6 +998,12 @@ void main(){
     float ao=(0.10+0.90*(1.0-exp(-max(dU,0.0)/0.105)))*(0.30+0.70*(1.0-exp(-max(dL,0.0)/0.050)));
     float edge=smoothstep(0.0,0.30,min(p.x-CL.x,CR.x-p.x)); ao*=mix(0.35,1.0,edge);
 
+#if DEMON
+    vec3 rl=refract(l,n,1.0/1.336);
+    vec3 eye=fireEye((q+rl*((ZI-q.z)/rl.z)).xy/IR,(q+rl*((ZI-0.20-q.z)/rl.z)).xy/IR,mix(0.036,0.180,clamp(pup,0.0,1.0)),fl);
+    eye*=(0.42+0.58*(1.0-exp(-max(dU,0.0)/0.085))*(1.0-exp(-max(dL,0.0)/0.045)))*mix(0.74,1.0,smoothstep(0.25,0.92,N.z));   // 眼睑的影子，加上球面往边上转过去的暗
+    vec3 Ns=N,lightS=vec3(0); float onS=0.0;
+#else
     // 眼白：血管、色素、结膜细褶都在贴图里，这里取它的起伏来打光
     float rr=length(q.xy)/IR;
     vec3 qd=normalize(q);
@@ -828,9 +1075,13 @@ void main(){
       eye=mix(eye,ic*(0.18+0.82*ao),lim);
       eye*=1.0-0.45*lim*(1.0-lim)*4.0*0.8;
     }
+#endif
     N=normalize(mix(N,Ns,onS*0.42));
     // 内眼角的泪阜
     float cz=1.0-smoothstep(0.02,0.20,p.x-CL.x+0.05*gn(p*9.0,711));
+#if DEMON
+    cz=0.0;
+#endif
     vec3 Nc=N;
     if(cz>0.0){
       vec2 gg=vec2(fbm(p*22.0+0.3,2,712)-fbm(p*22.0,2,712),fbm(p*22.0+vec2(0,0.3),2,712)-fbm(p*22.0,2,712));
@@ -859,10 +1110,23 @@ void main(){
     float hl=length(R.xy)+1e-4, dx=R.y>0.0?max(dU,0.0):max(dL,0.0);
     float rise=dx*R.z/max(abs(R.y),0.05);
     float vis=smoothstep(0.010,0.085,rise)*mix(1.0,0.42,exp(-pow(dL/0.016,2.0)));
+    #if DEMON
+    vec3 refl=vec3(1.0,0.50,0.16)*0.9*exp(-dL/0.020)*vis;                            // 火本身就是光，只留下睑一线泪光
+#else
     vec3 refl=mix(vec3(0.020,0.014,0.012),world(R,fl),vis);
+#endif
     eye+=refl*fr*mix(1.0,0.55,mem)*(0.25+0.75*smoothstep(0.0,0.02,dU));
     col=mix(col,eye,mask);
   }
+#if DEMON
+  float cv, hot2=uF1.y>0.5?0.62:clamp(0.42+0.45*vn(vec2(uTime*0.42,3.5),907)+0.55*texelFetch(uT3,ivec2(1,0),0).w,0.0,1.25);  // 一阵一阵；鼠标晃得快就更猛
+  float dn=textureLod(uT0,toF(p)/uRes,0.0).w, o=mask>0.5?-dl:max(max(dn,0.0),0.86*max(p.y-yu,yl-p.y)*smoothstep(0.02,0.20,max(bl,cu)));
+  vec2 pc=EC.xy+1.10*vec2(sin(gz.x)*cos(gz.y),sin(gz.y));
+  float po=max(op*1.08-0.08,0.26*smoothstep(0.03,0.30,o)*(1.0-0.9*clamp(cu*1.6,0.0,1.0)));   // 闭眼时不再有新的火，已经喷出去的慢慢熄
+  vec3 pl=burst(p,pc,o,mix(0.036,0.180,clamp(pup,0.0,1.0)),hot2,cv);
+  col=mix(col,col*0.15,cv*po)+pl*po*fl0;
+  col+=embers(p,pc)*op*(1.0-0.8*mask);
+#endif
   o0=vec4(max(col,vec3(0)),1.0);
 }
 </script>
@@ -886,7 +1150,7 @@ void main(){
     vec2 e=exp2(float(l))/uRes*0.75; float L=float(l);
     b+=(textureLod(uT0,uv+e*vec2(1,1),L).rgb+textureLod(uT0,uv+e*vec2(-1,1),L).rgb+textureLod(uT0,uv+e*vec2(1,-1),L).rgb+textureLod(uT0,uv+e*vec2(-1,-1),L).rgb)*0.25;
   }
-  col=mix(col,b/5.0,0.075);
+  col=mix(col,b/5.0,DEMON==1?0.130:0.075);
   float v=dot(c*vec2(1.05,1.15),c*vec2(1.05,1.15));
   col*=mix(1.0,0.26,smoothstep(0.12,0.56,v));
   col=aces(col*1.55);
@@ -906,7 +1170,8 @@ void main(){
   if (!gl) fail('这个浏览器打不开 WebGL2，巨龙之眼需要它才能渲染。');
   if (!gl.getExtension('EXT_color_buffer_float')) fail('显卡不支持浮点渲染目标（EXT_color_buffer_float）。');
 
-  const src = id => document.getElementById(id).textContent.trim() + '\n';
+  const dragon = P.get('style') === 'dragon'; if (dragon) document.title = '巨龙之眼';
+  const src = id => document.getElementById(id).textContent.trim().replace('#define DEMON 1', dragon ? '#define DEMON 0' : '$&') + '\n';
   const sh = (t, s, name) => {
     const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
     if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) fail(name + '\n' + gl.getShaderInfoLog(o));
