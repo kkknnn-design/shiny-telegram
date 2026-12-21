@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>巨龙之眼</title>
+<style>
+html,body{margin:0;height:100%;background:#050403;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#err{position:fixed;inset:0;display:none;padding:2rem;color:#d9b27c;font:16px/1.7 "Microsoft YaHei",sans-serif;white-space:pre-wrap;overflow:auto}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="err"></div>
+
+<!-- 着色器同时给网页和桌面程序用：build.py 会把下面每个 x-shader 段原样抽进 exe。 -->
+
+<!-- ============================ 公共部分 ============================ -->
+<script type="x-shader" id="common">
+#version 300 es
+precision highp float;
+precision highp int;
+precision highp sampler2D;
+#define PI 3.14159265359
+#define TAU 6.28318530718
+uniform vec2 uRes;
+
+// ---- 眼睛的几何：画面高度 = -1..1，x 向右，y 向上，z 朝观众 ----
+const vec2  CL = vec2(-1.04,-0.23);      // 内眼角（朝鼻吻）
+const vec2  CR = vec2( 0.98, 0.11);      // 外眼角
+const vec3  EC = vec3(0.0,-0.01,-1.25);  // 眼球中心
+const float ER = 1.25;                   // 眼球半径
+const float FC = 0.90;                   // 共焦椭圆坐标的半焦距
+const vec3  KDIR = vec3(-0.520, 0.640, 0.566);  // 洞口天光
+const vec3  WDIR = vec3( 0.760,-0.470, 0.449);  // 火光
+
+float pxs(){ return max(2.0/uRes.y, 2.7/uRes.x); }
+vec2 toP(vec2 f){ return (f-0.5*uRes)*pxs(); }
+vec2 toF(vec2 p){ return p/pxs()+0.5*uRes; }
+
+// ---- 噪声 ----
+uvec3 pcg(uvec3 v){
+  v=v*1664525u+1013904223u;
+  v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y;
+  v^=v>>16u;
+  v.x+=v.y*v.z; v.y+=v.z*v.x; v.z+=v.x*v.y;
+  return v;
+}
+vec3 h3(ivec2 i,int s){ return vec3(pcg(uvec3(uint(i.x),uint(i.y),uint(s))))*(1.0/4294967295.0); }
+float vnp(vec2 p,int per,int s){            // 值噪声，x 方向可周期
+  vec2 fl=floor(p), f=p-fl; ivec2 i=ivec2(fl);
+  f=f*f*f*(f*(f*6.0-15.0)+10.0);
+  int x0=i.x,x1=i.x+1;
+  if(per>0){ x0=((x0%per)+per)%per; x1=((x1%per)+per)%per; }
+  return mix(mix(h3(ivec2(x0,i.y),s).x,  h3(ivec2(x1,i.y),s).x,  f.x),
+             mix(h3(ivec2(x0,i.y+1),s).x,h3(ivec2(x1,i.y+1),s).x,f.x),f.y);
+}
+float vn(vec2 p,int s){ return vnp(p,0,s); }
+float gn(vec2 p,int s){                     // 梯度噪声，约 -1..1
+  vec2 fl=floor(p), f=p-fl; ivec2 i=ivec2(fl);
+  vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);
+  vec2 a=h3(i,s).xy*2.0-1.0, b=h3(i+ivec2(1,0),s).xy*2.0-1.0;
+  vec2 c=h3(i+ivec2(0,1),s).xy*2.0-1.0, d=h3(i+ivec2(1,1),s).xy*2.0-1.0;
+  return 1.3*mix(mix(dot(a,f),dot(b,f-vec2(1,0)),u.x),
+                 mix(dot(c,f-vec2(0,1)),dot(d,f-vec2(1,1)),u.x),u.y);
+}
+float gnp(vec2 p,int per,int s){            // 梯度噪声，x 方向以 per 为周期
+  vec2 fl=floor(p), f=p-fl; ivec2 i=ivec2(fl);
+  vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);
+  int x0=((i.x%per)+per)%per, x1=(x0+1)%per;
+  vec2 a=h3(ivec2(x0,i.y),s).xy*2.0-1.0, b=h3(ivec2(x1,i.y),s).xy*2.0-1.0;
+  vec2 c=h3(ivec2(x0,i.y+1),s).xy*2.0-1.0, d=h3(ivec2(x1,i.y+1),s).xy*2.0-1.0;
+  return 1.3*mix(mix(dot(a,f),dot(b,f-vec2(1,0)),u.x),
+                 mix(dot(c,f-vec2(0,1)),dot(d,f-vec2(1,1)),u.x),u.y);
+}
+float fbmp(vec2 p,int per,int o,int s){
+  float a=0.5,r=0.0;
+  for(int k=0;k<o;k++){ r+=a*gnp(p,per,s+k); p*=2.0; per*=2; a*=0.5; }
+  return r;
+}
+float fbm(vec2 p,int o,int s){
+  float a=0.5,r=0.0;
+  for(int k=0;k<o;k++){ r+=a*gn(p,s+k); p=mat2(0.8,0.6,-0.6,0.8)*p*2.03; a*=0.5; }
+  return r;
+}
+float ridge(vec2 p,int o,int s){
+  float a=0.5,r=0.0;
+  for(int k=0;k<o;k++){ float n=1.0-abs(gn(p,s+k)); r+=a*n*n; p=mat2(0.8,0.6,-0.6,0.8)*p*2.07; a*=0.5; }
+  return r;
+}
+
+// ---- 眼睑曲线（静止、睁开时） ----
+float shp(float t,float a,float b){
+  t=clamp(t,0.0,1.0); float m=a/(a+b);
+  return pow(t,a)*pow(1.0-t,b)/(pow(m,a)*pow(1.0-m,b));
+}
+float lidT(float x){ return (x-CL.x)/(CR.x-CL.x); }
+float yU0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)+0.500*shp(t,0.98,0.66); }
+float yL0(float x){ float t=lidT(x); return mix(CL.y,CR.y,t)-0.400*shp(t,1.12,0.80); }
+float yC0(float x){ return mix(yL0(x),yU0(x),0.30); }      // 闭眼时上下睑相遇的线
+</script>
+
+<!-- ============================ 全屏三角形 ============================ -->
+<script type="x-shader" id="vert">
+#version 300 es
+void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.0-1.0,0.0,1.0); }
+</script>
+
+<!-- ============================ 烘焙 1：皮肤高度与材质 ============================ -->
+<script type="x-shader" id="skinH">
+layout(location=0) out vec4 o0;   // 高度, 粗糙度, 湿润, 到眼睑边缘的距离
+layout(location=1) out vec4 o1;   // 反照率, 缝隙
+
+vec2 ellip(vec2 p){                          // -> (nu, mu)
+  vec2 m=0.5*(CL+CR), ax=normalize(CR-CL), z=p-m;
+  z=vec2(dot(z,ax),dot(z,vec2(-ax.y,ax.x)))/FC;
+  float a=length(z+vec2(1,0)), b=length(z-vec2(1,0));
+  float ch=max(0.5*(a+b),1.0), cn=clamp(0.5*(a-b),-1.0,1.0);
+  float nu=acos(cn); if(z.y<0.0) nu=-nu;
+  return vec2(nu,log(ch+sqrt(ch*ch-1.0)));
+}
+vec2 unellip(vec2 q){
+  vec2 m=0.5*(CL+CR), ax=normalize(CR-CL);
+  float e=exp(q.y), sh=0.5*(e-1.0/e), ch=0.5*(e+1.0/e);
+  vec2 z=vec2(ch*cos(q.x),sh*sin(q.x))*FC;
+  return m+ax*z.x+vec2(-ax.y,ax.x)*z.y;
+}
+float metric(vec2 q){ float e=exp(q.y), sh=0.5*(e-1.0/e), s=sin(q.x); return FC*sqrt(sh*sh+s*s)+1e-4; }
+float sizeF(vec2 q,vec2 p){                  // 该处鳞片应有的直径
+  float x=q.y-0.44, up=smoothstep(-0.3,0.6,sin(q.x));
+  float s=0.030+0.150*smoothstep(0.02,0.95,x)*(0.72+0.75*up);
+  return s*exp2(0.60*gn(p*2.1,11));
+}
+const float NB=11.0;
+// 多尺度加权 Voronoi：每个种子只属于与当地尺寸匹配的那一层
+void cells(vec2 p,vec2 nm,out vec2 bc,out float br,out vec3 bh,out float edge){
+  int L0=int(floor(log2(TAU*metric(nm)/(NB*sizeF(nm,p)))+0.5));
+  float best=1e9; bc=p; br=0.05; bh=vec3(0); edge=1e9;
+  for(int pass=0;pass<2;pass++)
+  for(int l=L0-1;l<=L0+1;l++){
+    if(l<0) continue;
+    float N=NB*exp2(float(l)), cs=TAU/N;
+    ivec2 b=ivec2(floor(vec2(nm.x/cs,nm.y/(cs*0.866))));
+    for(int k=0;k<25;k++){
+      ivec2 id=b+ivec2(k%5-2,k/5-2);
+      int n=int(N);
+      ivec2 hid=ivec2(((id.x%n)+n)%n,id.y);
+      vec3 h=h3(hid,100+l);
+      vec2 q=vec2(float(id.x)+0.5+0.5*float(id.y&1)+0.54*(h.x-0.5),(float(id.y)+0.5+0.54*(h.y-0.5))*0.866)*cs;
+      if(q.y<0.0) continue;
+      vec2 s=unellip(q);
+      float me=metric(q);
+      if(int(floor(log2(TAU*me/(NB*sizeF(q,s)))+0.5))!=l) continue;
+      float r=0.5*cs*me;
+      vec2 v=p-s; float d=dot(v,v)-0.36*r*r*(0.4+1.2*h.z);
+      if(pass==0){ if(d<best){ best=d; bc=s; br=r; bh=h3(hid,300+l); } }
+      else { float g=distance(s,bc); if(g>1e-5) edge=min(edge,(d-best)/(2.0*g)); }
+    }
+  }
+}
+// 到上下眼睑曲线的距离（外正内负）
+uniform float uClose;                       // 0 睁眼，1 闭眼（眼皮藏在褶里的那部分也露出来）
+vec2 lidDist(vec2 p,float cl){
+  float du=1e9,dl=1e9; vec2 pu=CL,pl=CL;
+  for(int i=1;i<=72;i++){
+    float t=0.5-0.5*cos(PI*float(i)/72.0), x=mix(CL.x,CR.x,t);
+    vec2 a=vec2(x,mix(yU0(x),yC0(x),cl)), b=vec2(x,mix(yL0(x),yC0(x),cl));
+    vec2 e=a-pu,w=p-pu; w-=e*clamp(dot(w,e)/dot(e,e),0.0,1.0); du=min(du,dot(w,w));
+    e=b-pl; w=p-pl; w-=e*clamp(dot(w,e)/dot(e,e),0.0,1.0); dl=min(dl,dot(w,w));
+    pu=a; pl=b;
+  }
+  du=sqrt(du); dl=sqrt(dl);
+  if(cl<0.5&&p.x>CL.x&&p.x<CR.x&&p.y<yU0(p.x)&&p.y>yL0(p.x)){ du=-du; dl=-dl; }
+  return vec2(du,dl);
+}
+float bump(float x,float c,float wl,float wr){ float t=(x-c)/(x<c?wl:wr); return exp(-t*t); }
+
+void main(){
+  vec2 p=toP(gl_FragCoord.xy);
+  vec2 D=lidDist(p,uClose), D0=uClose>0.5?lidDist(p,0.0):D;
+  float inside=D.x<0.0?1.0:0.0;
+  float d=inside>0.5?max(D.x,D.y):min(D.x,D.y);
+  vec2 nm=ellip(p);
+  vec2 pw=p+0.022*vec2(fbm(p*3.1,3,21),fbm(p*3.1,3,25));       // 让褶皱走得不那么规整
+  float wob=0.035*gn(p*2.6,31)+0.016*gn(p*7.0,32);
+  float dU=D0.x+wob, dL=D0.y+wob, d0=max(D0.x,D0.y)<0.0?max(D0.x,D0.y):min(D0.x,D0.y);
+  float wU=smoothstep(-0.16,0.16,abs(D0.y)-abs(D0.x)), wL=1.0-wU;           // 归上睑还是下睑管
+  float dd=max(d,0.0);
+
+  // ---- 大形：眼睑包着眼球，外面是眉骨、眼窝和颧面 ----
+  float r2=dot(p-EC.xy,p-EC.xy);
+  float ball=sqrt(max((ER+0.075)*(ER+0.075)-r2,0.12))-ER;
+  float face=-0.13-0.10*smoothstep(0.7,1.9,abs(p.x-0.1))-0.10*smoothstep(0.6,1.2,-p.y);
+  float h=mix(ball,face,smoothstep(0.03,0.50,max(d0,0.0)))+uClose*0.085*exp(-r2/0.26);
+  float along=smoothstep(-1.75,-0.7,p.x)*(1.0-0.55*smoothstep(0.7,1.7,p.x));
+  h+=wU*along*0.330*bump(dU,0.40,0.145,0.36);                   // 眉骨
+  h-=(1.0-0.60*uClose)*wU*0.105*bump(dU,0.165,0.045,0.075);                       // 上睑沟
+  h-=wU*0.030*bump(dU,0.090,0.012,0.022)*smoothstep(-0.3,0.4,gn(p*vec2(2.0,3.0),35)+0.3);
+  h+=wL*0.040*bump(dL,0.105,0.05,0.05);                         // 下睑卧蚕与几道褶
+  h-=(1.0-0.40*uClose)*wL*0.060*bump(dL,0.175,0.022,0.045);
+  h+=wL*0.045*bump(dL,0.270,0.06,0.07);
+  h-=wL*0.050*bump(dL,0.365,0.030,0.070);
+  h+=wL*0.070*bump(dL,0.560,0.13,0.25);
+  h+=0.055*fbm(p*1.7+3.0,3,41);
+  // 眼角放射状皱纹
+  float cr1=exp(-3.2*distance(p,CR)), cr2=exp(-3.6*distance(p,CL));
+  float a1=atan(p.y-CR.y,p.x-CR.x+0.10), a2=atan(p.y-CL.y,-(p.x-CL.x)+0.10);
+  float folds=cr1*pow(vn(vec2(a1*5.5+0.35*gn(p*5.0,51),1.5),52),2.0)*smoothstep(0.0,0.08,dd)
+             +cr2*pow(vn(vec2(a2*5.0+0.35*gn(p*5.0,53),4.5),54),2.0)*smoothstep(0.0,0.08,dd);
+  h-=0.085*folds;
+  // 与眼睑平行的细褶
+  float fw=exp(-dd*5.0)*smoothstep(0.045,0.09,dd);
+  float ln=dd*46.0+2.6*gn(p*vec2(3.0,4.0),61)+0.8*gn(p*11.0,62);
+  h-=0.011*fw*pow(0.5+0.5*sin(ln),3.0);
+
+  // ---- 鳞片 ----
+  vec2 c; float cr; vec3 ch; float ed;
+  vec2 ps=p+0.0035*vec2(gn(p*42.0,71),gn(p*42.0,72))+0.010*vec2(gn(p*9.0,73),gn(p*9.0,74));
+  cells(ps,ellip(ps),c,cr,ch,ed);
+  float mw=0.050;                                               // 眼睑缘宽度
+  float sm=smoothstep(mw*0.75,mw*1.7,dd);                       // 鳞片从睑缘外开始
+  float x=ed/cr;
+  vec2 v=ps-c;
+  vec2 dirO=normalize(mix(normalize(unellip(nm+vec2(0,0.02))-p+1e-5),vec2(1,0.1),0.45));
+  float big=smoothstep(0.022,0.055,cr);
+  float gw=mix(0.10,0.075,big);
+  float body=smoothstep(gw,gw+0.40,x);
+  float dome=1.0-pow(1.0-clamp((x-gw)/0.72,0.0,1.0),2.7);
+  float ang=atan(v.y,v.x), rl=length(v)/cr;
+  float hs=0.50*dome;
+  hs+=mix(0.24,0.46,big)*dot(v,dirO)/cr*body;                                 // 一片压一片
+  hs+=0.26*(ch.x-0.5)*body;
+  float kw=dot(v,vec2(-dirO.y,dirO.x))/cr+0.12*gn(v/cr*2.0+ch.xy*40.0,81);
+  hs+=big*(0.16+0.42*ch.y*ch.y)*exp(-kw*kw*13.0)*smoothstep(gw,gw+0.55,x); // 大鳞中央的棱
+  // 鳞面：放射刻纹、同心生长纹、凹坑、裂纹
+  float stri=gn(vec2(ang*7.0,rl*1.2)+ch.xy*60.0,82)*smoothstep(0.15,0.6,rl);
+  float rings=sin(ed/cr*34.0+3.0*gn(p*24.0,83))*(1.0-smoothstep(0.35,0.75,x));
+  hs+=big*body*(0.050*stri+0.016*rings);
+  hs*=cr;
+  float micro=0.0058*fbm(p*34.0,4,91)+0.0042*(ridge(p*66.0,3,95)-0.45)
+    -0.0030*smoothstep(0.90,1.0,1.0-abs(gn(vec2(dot(p,dirO)*9.0,dot(p,vec2(-dirO.y,dirO.x))*70.0)+0.6*gn(p*15.0,93),94)));   // 刮痕
+  float pit=smoothstep(0.62,0.80,vn(p*95.0,97))*0.0022;
+  float crack=smoothstep(0.93,0.995,1.0-abs(gn(p*13.0+0.35*vec2(gn(p*30.0,98),gn(p*30.0,99)),100)))*smoothstep(0.1,0.5,gn(p*3.0,101)+0.25);
+  float groove=1.0-smoothstep(gw*0.35,gw+0.10,x);
+  float gsk=0.0040*ridge(p*vec2(55.0,60.0),2,105)*groove;       // 鳞缝里的软皮
+  h+=sm*(hs+micro*(0.55+0.45*body)-pit*body-0.0045*crack*big*body+gsk);
+
+  // ---- 眼睑缘：圆钝、湿润，有一排细小的睑缘鳞 ----
+  float q=clamp((dd+0.006)/mw,0.0,1.0);
+  h-=0.085*(1.0-sqrt(max(1.0-(1.0-q)*(1.0-q),0.0)));
+  float beads=vn(vec2(nm.x*46.0,dd*30.0),111);
+  h+=(1.0-sm)*(0.0045*fbm(p*vec2(40.0,46.0),3,112)+0.0075*(beads-0.5)*smoothstep(0.012,0.035,dd));
+  if(inside>0.5) h-=min(-d,0.05)*2.0;
+
+  // ---- 颜色 ----
+  float n1=fbm(p*1.3+7.0,4,121), n2=fbm(p*5.0,4,125);
+  vec3 coal=vec3(0.0110,0.0115,0.0135), umber=vec3(0.0215,0.0215,0.0245), ox=vec3(0.0270,0.0245,0.0275), brz=vec3(0.0480,0.0475,0.0500);
+  vec3 al=mix(coal,umber,smoothstep(-0.35,0.45,n1+0.18*(ch.x-0.5)));
+  al=mix(al,ox,0.75*smoothstep(-0.10,0.55,0.8*n2+0.20*(ch.y-0.5)+0.18*wL+0.10));
+  al=mix(al,brz,(0.30*pow(ch.z,4.0)+0.45*smoothstep(0.1,0.6,fbm(p*2.2+20.0,3,128)))*smoothstep(0.1,0.6,dd));
+  float stripe=smoothstep(0.25,0.8,vn(vec2(nm.x*3.2+0.6*gn(p*2.0,131),nm.y*0.7),132));   // 从眼睛向外的深色辐条
+  al*=mix(1.0,0.42,stripe*smoothstep(0.05,0.3,dd));
+  al*=0.86+0.28*ch.x;
+  al*=mix(1.25,0.62,smoothstep(0.15,0.95,x+0.25*gn(p*19.0,136)));       // 鳞心深、鳞缘浅
+  al*=1.0+0.55*fbm(p*26.0,4,135);
+  float wear=smoothstep(0.45,1.0,dome)*(0.5+0.5*ch.z);          // 磨亮的鳞尖
+  al=mix(al,al*1.7+vec3(0.013,0.0135,0.0155),smoothstep(0.10,0.34,x)*(1.0-smoothstep(0.30,0.62,x))*(0.35+0.65*vn(p*31.0,137))*0.55*big);
+  al=mix(al,vec3(0.0055,0.0055,0.0062),groove*0.80);
+  al=mix(al,vec3(0.0070,0.0068,0.0074),exp(-dd*dd/(0.085*0.085))*0.86);     // 眼线般的深色睑缘
+  float flesh=exp(-dd*42.0);
+  al=mix(al,vec3(0.0260,0.0185,0.0180),flesh*0.65);
+  float wet=1.0-smoothstep(0.012,0.075,dd);
+  float ro=mix(0.33,0.50,vn(p*7.0,141))+0.08*(ch.y-0.5)+0.16*groove-0.06*wear+0.16*fbm(p*48.0,3,142);
+  ro=mix(ro,0.21,wet*0.85);
+  o0=vec4(h,clamp(ro,0.16,0.9),wet,d);
+  o1=vec4(max(al,vec3(0.0025)),groove*sm);
+}
+</script>
+
+<!-- ============================ 烘焙 2：给皮肤打光 ============================ -->
+<script type="x-shader" id="skinL">
+uniform sampler2D uT0,uT1;
+layout(location=0) out vec4 o0;   // 冷光（洞口天光 + 环境）
+layout(location=1) out vec4 o1;   // 暖光（火）
+float H(vec2 f){ return texelFetch(uT0,ivec2(clamp(f,vec2(0),uRes-1.0)),0).x; }
+float ign(vec2 p){ return fract(52.9829189*fract(dot(p,vec2(0.06711056,0.00583715)))); }
+float horizon(vec2 f,vec2 dir,float h0,float s,float jit,float reach,int n){   // 沿方向看出去被挡住的仰角正弦
+  float m=-1.0;
+  for(int i=0;i<n;i++){
+    float t=(float(i)+jit)/float(n); t=t*t*reach+1.5*s;
+    float dh=H(f+dir*t/s)-h0;
+    m=max(m,dh/sqrt(dh*dh+t*t));
+  }
+  return m;
+}
+float ggx(vec3 N,vec3 L,float a){          // V=(0,0,1)
+  float nl=max(dot(N,L),0.0), nv=max(N.z,0.05);
+  vec3 Hv=normalize(L+vec3(0,0,1));
+  float nh=max(dot(N,Hv),0.0), vh=max(Hv.z,0.0), a2=a*a;
+  float dn=nh*nh*(a2-1.0)+1.0, D=a2/(PI*dn*dn);
+  float k=a*0.5, G=1.0/((nl*(1.0-k)+k)*(nv*(1.0-k)+k)*4.0);
+  float F=0.045+0.955*pow(1.0-vh,5.0);
+  return D*G*F*nl;
+}
+void main(){
+  vec2 f=floor(gl_FragCoord.xy);
+  vec4 g=texelFetch(uT0,ivec2(f),0), m=texelFetch(uT1,ivec2(f),0);
+  float s=pxs(), h0=g.x;
+  vec2 gr=vec2(H(f+vec2(1,0))-H(f-vec2(1,0)),H(f+vec2(0,1))-H(f-vec2(0,1)))/(2.0*s);
+  vec3 N=normalize(vec3(-gr,1.0));
+  float al=max(g.y*g.y,0.03), jit=ign(f), jit2=ign(f+vec2(47.0,17.0));
+  vec3 dc=vec3(0),dw=vec3(0),sc=vec3(0),sw=vec3(0);
+  const int A=22, K=6;
+  float ao=0.0;
+  for(int i=0;i<A;i++){
+    float ph=(float(i)+jit)*TAU/float(A);
+    vec2 dir=vec2(cos(ph),sin(ph));
+    float hz=horizon(f,dir,h0,s,jit2,0.62,15);
+    for(int k=0;k<K;k++){
+      float z=(float(k)+0.5)/float(K), c=sqrt(1.0-z*z);
+      vec3 w=vec3(dir*c,z);
+      float nl=max(dot(N,w),0.0);
+      float vis=smoothstep(hz-0.06,hz+0.10,z);
+      vec3 ec=vec3(0.30,0.40,0.54)*pow(0.5+0.5*dot(w,normalize(vec3(-0.45,0.78,0.43))),4.0)+vec3(0.020,0.022,0.028);
+      vec3 ew=vec3(1.0,0.60,0.28)*0.55*pow(max(dot(w,WDIR),0.0),2.5);
+      ew+=vec3(0.9,0.58,0.32)*0.08*pow(0.5+0.5*dot(w,normalize(vec3(-0.2,-0.9,0.3))),3.0);
+      float sp=ggx(N,w,max(al,0.12));
+      dc+=(ec*vis+vec3(0.012,0.009,0.008)*(1.0-vis))*nl; dw+=(ew*vis+vec3(0.012,0.008,0.005)*(1.0-vis))*nl;
+      sc+=ec*vis*sp; sw+=ew*vis*sp;
+      ao+=vis*nl;
+    }
+  }
+  float dO=TAU/float(A*K);
+  dc*=dO; dw*=dO; sc*=dO; sw*=dO; ao*=dO/PI;
+  // 主光：洞口，面积光软影
+  float sh=0.0; float kz=KDIR.z; vec2 kd=normalize(KDIR.xy);
+  for(int i=0;i<7;i++){
+    float a=(float(i)+jit-3.5)*0.040; vec2 dir=mat2(cos(a),sin(a),-sin(a),cos(a))*kd;
+    sh+=smoothstep(-0.13,0.13,kz-horizon(f,dir,h0,s,jit2,0.95,30));
+  }
+  sh/=7.0;
+  vec3 kc=vec3(0.86,0.94,1.0)*4.6;
+  dc+=kc*max(dot(N,KDIR),0.0)*sh;
+  sc+=kc*ggx(N,KDIR,sqrt(al*al+0.010))*sh;
+  // 火光也给一个较集中的方向
+  float sf=0.0; vec2 fd=normalize(WDIR.xy);
+  for(int i=0;i<7;i++){
+    float a=(float(i)+jit-3.5)*0.085; vec2 dir=mat2(cos(a),sin(a),-sin(a),cos(a))*fd;
+    sf+=smoothstep(-0.20,0.20,WDIR.z-horizon(f,dir,h0,s,jit2,0.95,24));
+  }
+  sf/=7.0;
+  vec3 wc=vec3(1.0,0.60,0.27)*1.25;
+  dw+=wc*max(dot(N,WDIR),0.0)*sf;
+  sw+=wc*ggx(N,WDIR,sqrt(al*al+0.03))*sf;
+  vec3 al3=m.rgb; float cav=mix(1.0,0.55,m.a);
+  vec2 pp=toP(gl_FragCoord.xy);
+  float ph=0.75*gn(pp*1.5,151)+0.22*gn(pp*7.0,152)+0.95*(1.0-N.z)+0.30*N.x;
+  vec3 iw=0.5+0.5*cos(TAU*(vec3(ph)-vec3(0.0,0.333,0.667))); iw*=iw;
+  vec3 ir=(iw.x*vec3(0.22,0.52,1.25)+iw.y*vec3(0.14,0.98,0.66)+iw.z*vec3(0.74,0.30,1.15))/(iw.x+iw.y+iw.z);
+  float iq=1.0-0.75*g.z;                                         // 湿润的睑缘保持中性反光
+  sc*=mix(vec3(1.0),ir*1.75,0.74*iq); al3+=ir*0.0050*iq*(1.0-m.a);
+  sw*=mix(vec3(1.0),vec3(1.10,0.78,0.52),0.6);
+  o0=vec4((al3/PI*dc+sc)*cav,g.w);
+  o1=vec4((al3/PI*dw+sw)*cav,ao);
+}
+</script>
+
+<!-- ============================ 烘焙 3：微距镜头的景深 ============================ -->
+<script type="x-shader" id="skinD">
+uniform sampler2D uT0,uT1,uT2;
+layout(location=0) out vec4 o0;
+layout(location=1) out vec4 o1;
+void main(){
+  vec2 f=gl_FragCoord.xy; ivec2 i0=ivec2(f);
+  vec2 p=toP(f);
+  float d=texelFetch(uT2,i0,0).w;
+  float r=smoothstep(0.62,1.25,length((p-vec2(0.0,0.02))*vec2(0.66,0.92)))*0.0075/pxs();   // 离眼睛越远越虚
+  r*=smoothstep(0.0,0.35,max(d,0.0));
+  vec4 a=texelFetch(uT0,i0,0), b=texelFetch(uT1,i0,0);
+  if(r>0.4){
+    float w=1.0;
+    for(int i=1;i<64;i++){
+      float t=sqrt(float(i)/64.0)*r, an=float(i)*2.39996323;
+      ivec2 q=ivec2(clamp(f+t*vec2(cos(an),sin(an)),vec2(0),uRes-1.0));
+      a+=texelFetch(uT0,q,0); b+=texelFetch(uT1,q,0); w+=1.0;
+    }
+    a/=w; b/=w;
+  }
+  o0=a; o1=b;
+}
+</script>
+
+<!-- ============================ 烘焙 4：虹膜纤维（nu 横向一圈，t 从瞳孔到边缘） ============================ -->
+<script type="x-shader" id="iris">
+layout(location=0) out vec4 o0;   // 高度, 亮度, 色斑, 褐色网纹与色素斑
+layout(location=1) out vec4 o1;   // 血丝, 金属斑点, 斑点编号, 隐窝
+float strands(vec2 uv,float N,int sd,float w,float t0,float t1,out float id){
+  float x=uv.x*N, i0=floor(x), best=0.0; id=0.0;
+  int n=int(N);
+  for(int k=-3;k<=3;k++){
+    int ii=((int(i0)+k)%n+n)%n;
+    vec3 a=h3(ivec2(ii,1),sd), b=h3(ivec2(ii,2),sd);
+    float wig=(vn(vec2(uv.y*2.6+a.x*61.0,float(ii)*3.1),sd+5)-0.5)*2.0+(vn(vec2(uv.y*9.0+a.y*47.0,float(ii)*5.7),sd+6)-0.5)*0.7;
+    float c=i0+float(k)+0.5+(a.x-0.5)*0.9+wig;
+    float ww=w*(0.45+0.95*a.y)*(1.0-0.35*uv.y);
+    float s=clamp(1.0-abs(x-c)/ww,0.0,1.0);
+    float seg=smoothstep(t0+0.30*b.x-0.10,t0+0.30*b.x+0.06,uv.y)*(1.0-smoothstep(t1-0.45*b.y,t1-0.45*b.y+0.16,uv.y));
+    float h=sqrt(s*(2.0-s))*seg*(0.55+0.45*b.z);
+    if(h>best){ best=h; id=a.z; }
+  }
+  return best;
+}
+// 隐窝：梭形的坑，把经过的纤维向两边撑开
+void crypts(inout vec2 w,vec2 uv,float N,float rows,float t0,float t1,float W0,float L0,float dens,int sd,inout float pit,inout float rim){
+  float fx=uv.x*N, fy=(uv.y-t0)/(t1-t0)*rows, push=0.0; int n=int(N);
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+    ivec2 id=ivec2(int(floor(fx))+i,int(floor(fy))+j);
+    if(id.y<0||id.y>=int(rows)) continue;
+    ivec2 hid=ivec2(((id.x%n)+n)%n,id.y);
+    vec3 h=h3(hid,sd), g=h3(hid,sd+1);
+    if(g.x>dens) continue;
+    vec2 d=vec2(fx-(float(id.x)+0.5+0.6*(h.x-0.5)),(fy-(float(id.y)+0.5+0.8*(h.y-0.5)))/rows*(t1-t0));
+    float L=L0*(0.5+0.9*h.z), k=1.0-(d.y*d.y)/(L*L);
+    if(k<=0.0) continue;
+    float ww=W0*(0.35+0.9*g.y)*pow(k,1.5)*(1.0+0.40*gnp(vec2(uv.x*N,uv.y*17.0),n,sd+2)), R=ww*3.4, a=abs(d.x);
+    if(a<R){
+      push+=(sign(d.x)*max(a-ww,0.0)*R/(R-ww)-d.x)/N;
+      pit=max(pit,smoothstep(ww*1.10,ww*0.35,a)*smoothstep(0.0,0.45,k)*(0.55+0.45*g.z));
+      rim=max(rim,exp(-pow((a-ww*1.10)/(ww*0.28+0.012),2.0))*smoothstep(0.0,0.3,k));
+    }
+  }
+  w.x+=push;
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes, w=uv;
+  float u=uv.x,t=uv.y;
+  float col0=0.200+0.060*gnp(vec2(u*34.0,1.5),34,64)+0.034*gnp(vec2(u*102.0,1.5),102,65);   // 领状环（锯齿形的分界）
+  w.x+=0.0062*gnp(vec2(u*24.0,t*2.2),24,1)+0.0024*gnp(vec2(u*84.0,t*5.5),84,2);
+  float pit=0.0,rim=0.0;
+  crypts(w,uv,34.0,2.0,0.21,0.66,0.150,0.150,0.62,200,pit,rim);
+  crypts(w,uv,84.0,4.0,0.28,0.94,0.170,0.075,0.50,210,pit,rim);
+  crypts(w,uv,130.0,2.0,0.05,0.21,0.170,0.045,0.36,220,pit,rim);
+  float ia,ib,ic,id,ie;
+  float e=strands(uv,170.0,50,0.95,-0.4,1.7,ie);                              // 隐窝底下的后层
+  float a=strands(w,130.0,10,0.95,-0.4,1.6,ia);
+  float b=strands(w,240.0,20,0.66,-0.3,1.30,ib);
+  float c=strands(w,400.0,30,0.56,-0.3,1.15,ic);
+  float d=strands(w,680.0,40,0.55,-0.4,1.05,id);
+  float bun=0.5+0.75*gnp(vec2(w.x*40.0,t*1.5),40,3), bun2=0.5+0.75*gnp(vec2(w.x*96.0,t*3.0),96,4);
+  float br=0.07+0.20*a*(0.4+0.9*ia), h=0.30*a, ka=smoothstep(0.02,0.45,b)*0.80;
+  h=mix(h,max(h,0.26+0.26*b),ka); br=mix(br,0.13+0.48*b*(0.25+0.95*ib),ka);
+  ka=smoothstep(0.02,0.45,c)*smoothstep(0.28,0.50,0.6*ic+0.4*bun); h=mix(h,max(h,0.42+0.26*c),ka); br=mix(br,0.21+0.72*c*(0.25+0.95*ic),ka);
+  ka=smoothstep(0.02,0.45,d)*smoothstep(0.42,0.60,0.5*id+0.5*bun2); h=mix(h,max(h,0.56+0.22*d),ka); br=mix(br,0.30+0.85*d*(0.25+0.95*id),ka);
+  br*=mix(0.52,1.30,smoothstep(0.15,0.85,0.6*bun+0.4*bun2));
+  br*=1.0+0.22*fbmp(vec2(u*300.0,t*46.0),300,3,66);                           // 纤维表面的颗粒
+  // 隐窝：露出深处的后层，边缘是被挤密、翘起的亮纤维
+  h=mix(h,0.04+0.22*e,pit); br=mix(br,0.05+0.42*e*(0.2+0.9*ie),pit);
+  h+=0.10*rim*(1.0-pit); br*=1.0+0.35*rim*(1.0-pit);
+  // 收缩褶：同心的浅沟，断断续续
+  for(int k=0;k<4;k++){
+    float fk=float(k), c0=0.38+0.145*fk+0.045*gnp(vec2(u*9.0,fk*7.0+0.5),9,60)+0.012*gnp(vec2(u*70.0,fk*7.0+0.5),70,61);
+    float m=smoothstep(-0.15,0.35,gnp(vec2(u*13.0,fk*9.0+2.5),13,62)), x=(t-c0)/0.017;
+    h-=0.10*m*exp(-x*x); br*=1.0-0.34*m*exp(-x*x); br*=1.0+0.22*m*exp(-(x-1.9)*(x-1.9));
+  }
+  // 领状环：隆起、最亮，内侧是更低更细的瞳孔区
+  float x=(t-col0)/0.034;
+  h+=0.17*exp(-x*x); br*=1.0+0.55*exp(-x*x); br*=mix(0.80,1.0,smoothstep(-1.6,-0.2,x));
+  // 爬行动物的褐色网纹：弯弯曲曲、连成一片
+  vec2 vp=vec2(u*66.0,t*10.5)+0.55*vec2(gnp(vec2(u*132.0,t*21.0),132,72),gnp(vec2(u*132.0,t*21.0),132,73));
+  float net=1.0-smoothstep(0.010,0.120,abs(gnp(vp,66,74)));
+  net=max(net,0.75*(1.0-smoothstep(0.01,0.13,abs(gnp(vp*2.0+vec2(0,3.0),132,75)))));
+  net*=smoothstep(0.30,0.66,t+0.26*gnp(vec2(u*17.0,t*3.0),17,76))*smoothstep(-0.35,0.15,gnp(vec2(u*21.0,t*4.0),21,77));
+  // 色素斑
+  float spot=0.0;
+  { vec2 g=vec2(u*62.0,t*9.0), ig=floor(g);
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+      ivec2 q=ivec2(ig)+ivec2(i,j); ivec2 hq=ivec2(((q.x%62)+62)%62,q.y); vec3 hh=h3(hq,78);
+      if(hh.z>0.20) continue;
+      float l=length((g-vec2(q)-0.2-0.6*hh.xy)*vec2(1.0,0.8))+0.20*gnp(g*vec2(4.0,4.0),248,79);
+      spot=max(spot,smoothstep(0.10+1.7*hh.z,0.02+0.9*hh.z,l));
+    } }
+  // 血丝：从外缘爬进来，边走边分叉
+  vec2 bp=vec2(u*24.0,t*2.6)+vec2(0.34*gnp(vec2(u*48.0,t*9.0),48,81)+0.16*gnp(vec2(u*144.0,t*22.0),144,82),0.0);
+  float v1=abs(gnp(bp,24,83)), v2=abs(gnp(vec2(u*72.0,t*5.0)+vec2(0.40*gnp(vec2(u*144.0,t*15.0),144,84),0.0),72,85));
+  float reach=smoothstep(0.30,0.80,t+0.30*gnp(vec2(u*15.0,0.5),15,86));
+  float ves=(1.0-smoothstep(0.004,0.026*reach+0.006,v1))*reach+0.6*(1.0-smoothstep(0.006,0.034*reach+0.008,v2))*reach*smoothstep(0.28,0.05,v1);
+  ves=clamp(ves,0.0,1.0)*(1.0-pit); h+=0.10*ves;
+  // 金属斑点（虹彩细胞）
+  float fk=0.0,fi=0.0;
+  { vec2 g=vec2(u*330.0,t*52.0), ig=floor(g);
+    for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){
+      ivec2 q=ivec2(ig)+ivec2(i,j); ivec2 hq=ivec2(((q.x%330)+330)%330,q.y); vec3 hh=h3(hq,88),h2=h3(hq,89);
+      if(hh.z>0.24+0.42*gnp(vec2(u*24.0,t*4.0),24,87)) continue;
+      float l=length((g-vec2(q)-0.15-0.7*hh.xy)*vec2(1.25,0.62)), m=smoothstep(0.16+0.36*h2.x,0.04,l);
+      if(m>fk){ fk=m; fi=h2.y; }
+    } }
+  fk*=(1.0-0.85*pit)*(1.0-smoothstep(0.78,0.95,t))*smoothstep(0.05,0.12,t); h+=0.05*fk;
+  // 瞳孔边：一圈色素小珠，外面紧挨一道亮金细环
+  float bead=0.0;
+  for(int i=-2;i<=2;i++){
+    int bi=((int(floor(u*190.0))+i)%190+190)%190; vec3 bh=h3(ivec2(bi,1),92);
+    vec2 bd=vec2(u*190.0-floor(u*190.0)-float(i)-0.5-0.8*(bh.x-0.5),(t-0.012-0.016*bh.z)*62.0);
+    float rr=0.40+0.75*bh.y*bh.y; bead=max(bead,sqrt(max(1.0-dot(bd,bd)/(rr*rr),0.0))*(0.45+0.55*bh.z));
+  }
+  float fr=0.034+0.018*gnp(vec2(u*48.0,3.5),48,95)+0.010*gnp(vec2(u*190.0,3.5),190,96);
+  float gold=exp(-pow((t-fr-0.026)/0.012,2.0))*(0.45+0.8*smoothstep(-0.3,0.4,gnp(vec2(u*31.0,2.5),31,93)));
+  h=mix(h,0.30+0.34*bead,smoothstep(fr+0.014,fr-0.010,t)); br=mix(br,0.022+0.070*bead,smoothstep(fr+0.014,fr-0.010,t));
+  h+=0.10*gold; br+=gold*(0.42+0.40*gnp(vec2(u*210.0,t*20.0),210,94));
+  float mot=clamp(0.5+0.95*fbmp(vec2(u*16.0,t*3.2),16,5,70),0.0,1.0);
+  o0=vec4(h,max(br,0.0),mot,clamp(max(net*0.85,spot),0.0,1.0)*(1.0-0.6*pit));
+  o1=vec4(ves,fk,fi,pit);
+}
+</script>
+
+<!-- ============================ 烘焙 5：眼白（以视轴为中心的等距方位投影） ============================ -->
+<script type="x-shader" id="sclera">
+out vec4 o0;                       // 反照率, 高度
+// 两级血管的场：零线就是血管。除以梯度得到真实距离，粗细才均匀，不会在平缓处糊成一片
+vec2 vesF(vec2 q){
+  float r=length(q), an=atan(q.y,q.x)/TAU+0.5;
+  float tw=0.30*gnp(vec2(an*56.0,r*11.0),56,651)+0.14*gnp(vec2(an*168.0,r*31.0),168,652);
+  return vec2(gnp(vec2(an*20.0+tw*0.9,r*2.3),20,653),gnp(vec2(an*46.0+tw*1.6,r*4.4+0.5*tw),46,654));
+}
+void main(){
+  vec2 q=(gl_FragCoord.xy/uRes*2.0-1.0)*2.0;             // 球面弧长，虹膜边缘约在 0.62
+  float r=length(q), an=atan(q.y,q.x)/TAU+0.5, d=r-0.62;
+  float cloud=fbm(q*2.6,5,601), gr=fbm(q*34.0,4,611);
+  vec3 c=mix(vec3(0.078,0.050,0.024),vec3(0.020,0.0125,0.0150),smoothstep(-0.32,0.34,cloud));
+  c=mix(c,vec3(0.050,0.066,0.036),0.60*smoothstep(0.05,0.45,fbm(q*5.0+9.0,4,621)));
+  c*=1.0+0.55*gr;
+  float h=0.0016*gr;
+  // 色素小斑
+  float sp=smoothstep(0.22,0.50,gn(q*21.0,631)+0.45*gn(q*49.0,632))*smoothstep(-0.1,0.4,gn(q*3.0,633));
+  c*=1.0-0.62*sp;
+  // 深处的静脉：模糊、发青紫
+  vec2 w1=q+0.075*vec2(fbm(q*3.5,3,641),fbm(q*3.5,3,644));
+  float dv=1.0-smoothstep(0.0,0.17,abs(gn(w1*vec2(2.6,3.6),647)));
+  c=mix(c,vec3(0.026,0.014,0.046),dv*0.62);
+  // 表面血管：朝虹膜汇拢、迂曲、逐级分叉、越来越细
+  const float E=0.0025; vec2 f0=vesF(q), fx=(vesF(q+vec2(E,0))-f0)/E, fy=(vesF(q+vec2(0,E))-f0)/E;
+  vec2 dv2=abs(f0)/max(sqrt(fx*fx+fy*fy),vec2(1.6,2.4));                     // 到血管中线的距离
+  float a3=abs(gn(q*vec2(17.0,17.0)+1.1*vec2(gn(q*31.0,655),gn(q*31.0,656)),657));
+  float th=0.5+0.5*smoothstep(0.0,0.9,d);
+  float m1=smoothstep(-0.25,0.25,gn(q*2.2,658)), m2=smoothstep(-0.20,0.30,gn(q*3.4,659));
+  float wv=0.6+0.8*vn(q*5.0,661);
+  float v1=(1.0-smoothstep(0.0015,0.0125*th*wv,dv2.x))*m1, v2=(1.0-smoothstep(0.0010,0.0068*th*wv,dv2.y))*m2, v3=(1.0-smoothstep(0.01,0.085,a3))*smoothstep(-0.05,0.40,gn(q*4.0,660));
+  float v=max(v1,max(v2*0.75,v3*0.42));
+  c=mix(c,vec3(0.135,0.013,0.009)*(0.75+0.5*gr),clamp(v,0.0,1.0)*0.86);
+  c*=1.0-0.35*(1.0-smoothstep(0.010,0.030,dv2.x))*m1*(1.0-v1);                    // 血管两侧的暗影
+  h+=0.0075*v1*(1.0-0.4*v1)+0.0034*v2+0.0012*v3;
+  // 角膜缘：放射状色素条纹，向外散开
+  float st=0.55*gnp(vec2(an*150.0,r*4.0),150,671)+0.45*gnp(vec2(an*340.0,r*7.0),340,672);
+  float lm=1.0-smoothstep(0.0,0.16+0.22*st+0.06*gnp(vec2(an*22.0,0.5),22,673),d);
+  c=mix(c,vec3(0.0060,0.0050,0.0045),lm*0.90);
+  h+=0.0030*st*lm;
+  // 结膜的细褶，围着虹膜
+  float wr=1.0-abs(gn(vec2(d*30.0+1.8*gn(q*4.0,681),an*26.0),682));
+  h-=0.0032*pow(wr,6.0)*smoothstep(0.10,0.40,d);
+  o0=vec4(max(c,vec3(0.003)),h);
+}
+</script>
+
+<!-- ============================ 每帧 1：眼睛的“神经”——注视、眨眼、瞳孔 ============================ -->
+<script type="x-shader" id="state">
+uniform sampler2D uT0;
+uniform vec2 uMouse;      // 指针位置（与画面同一坐标）
+uniform float uDt,uTime,uFrame;
+out vec4 o0;
+// 0: 注视 yaw,pitch + 速度   1: 上次指针 xy, 静止时长, 警觉
+// 2: 眨眼进度, 距下次眨眼, 瞳孔, 睑开合   3: 瞬膜进度, 距下次瞬膜, 微颤 xy
+void main(){
+  vec4 a=texelFetch(uT0,ivec2(0,0),0), b=texelFetch(uT0,ivec2(1,0),0), c=texelFetch(uT0,ivec2(2,0),0), d=texelFetch(uT0,ivec2(3,0),0);
+  if(uFrame<0.5){ a=vec4(0); b=vec4(uMouse,0,1); c=vec4(2,3.5,0.35,0.0); d=vec4(2,9.0,0,0); }
+  float dt=clamp(uDt,0.0,0.1);
+  vec3 rn=h3(ivec2(int(uTime*997.0),int(uFrame)),7);
+  float mv=length(uMouse-b.xy);
+  float speed=mv/max(dt,0.004);
+  float woke=0.0;
+  if(mv>0.0015){ if(b.z>30.0) woke=1.0; b.z=0.0; } else b.z+=dt;
+  b.xy=uMouse;
+  float alert=clamp(speed*0.35,0.0,1.0);
+  b.w+=(alert-b.w)*(1.0-exp(-dt*(alert>b.w?9.0:0.9)));
+
+  // 注视：视线指向指针；眼球的转角有限，越靠边越“斜睨”
+  vec2 t=uMouse-EC.xy;
+  vec2 goal=vec2(0.485*tanh(t.x/0.92),0.300*tanh(t.y/0.66));
+  if(rn.x<dt*1.1) d.zw=(rn.yz-0.5)*vec2(0.020,0.014);          // 微扫视
+  goal+=d.zw;
+  float w=mix(15.0,24.0,b.w);
+  for(int i=0;i<4;i++){ float q=dt*0.25; a.zw+=(w*w*(goal-a.xy)-2.0*0.92*w*a.zw)*q; a.xy+=a.zw*q; }
+
+  // 眨眼
+  float drowsy=smoothstep(45.0,75.0,b.z);
+  c.x+=dt/mix(0.46,1.5,drowsy); c.y-=dt*(1.0-0.75*b.w);
+  if(c.y<0.0){ c.x=0.0; c.y=mix(4.5,12.0,rn.y); }
+  if(woke>0.5){ c.x=0.0; c.y=6.0; }
+  float lid=0.42*drowsy-0.075*b.w;
+  c.w+=(lid-c.w)*(1.0-exp(-dt*(lid<c.w?7.0:0.6)));
+  // 瞳孔：指针靠近时放大，快速晃动时收紧成一线
+  float near=exp(-dot(t,t)/0.35);
+  float pg=0.30+0.34*near-0.20*b.w+0.22*drowsy+0.030*sin(uTime*1.7)+0.02*sin(uTime*4.1);
+  c.z+=(pg-c.z)*(1.0-exp(-dt*(pg<c.z?5.5:2.2)));
+  // 瞬膜（第三眼睑）
+  d.x+=dt/0.62; d.y-=dt; if(d.y<0.0){ d.x=0.0; d.y=mix(14.0,30.0,rn.z); if(c.x>1.0) c.y=max(c.y,1.6); }
+
+  int i=int(gl_FragCoord.x);
+  o0=i==0?a:i==1?b:i==2?c:d;
+}
+</script>
+
+<!-- ============================ 每帧 2：画面 ============================ -->
+<script type="x-shader" id="scene">
+uniform sampler2D uT0,uT1,uT2,uT3;     // 冷光皮肤, 暖光皮肤, 虹膜, 状态
+uniform sampler2D uT4,uT5,uT6,uT7;     // 虹膜细部, 眼白, 闭眼皮肤的冷光与暖光
+uniform float uTime;
+uniform vec4 uF0; uniform vec2 uF1;    // 调试：固定 yaw,pitch,闭合,瞳孔 / 瞬膜,开关
+out vec4 o0;
+
+const float IR=0.600;                  // 虹膜半径
+const float RC=0.780, OC=0.612;        // 角膜球半径与前移量
+const float ZI=1.050;                  // 虹膜平面
+
+float eyeMap(vec3 q,out vec3 n){
+  float l1=length(q); vec3 q2=q-vec3(0,0,OC); float l2=length(q2);
+  float a=l1-ER,b=l2-RC,k=0.045,h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);
+  n=normalize(mix(q2/l2,q/l1,h));
+  return mix(b,a,h)-k*h*(1.0-h);
+}
+float flick(float t){ return 0.86+0.13*gn(vec2(t*1.3,0.5),901)+0.10*gn(vec2(t*3.7,2.5),902)+0.05*gn(vec2(t*8.1,4.5),903); }
+
+// 角膜里映出的世界：洞口、远山、篝火
+vec3 world(vec3 R,float fl){
+  vec3 c=vec3(0.140,0.175,0.230)*pow(max(0.5+0.5*R.y,0.0),2.0)+vec3(0.016,0.012,0.010);
+  c+=vec3(1.0,0.34,0.08)*0.55*fl*pow(max(dot(R,WDIR),0.0),7.0);
+  float kz=dot(R,KDIR);
+  if(kz>0.2){
+    vec3 kx=normalize(cross(vec3(0,1,0),KDIR)), ky=cross(KDIR,kx);
+    vec2 a=vec2(dot(R,kx),dot(R,ky))/kz;
+    vec2 q=a+0.040*vec2(fbm(a*8.0,4,801),fbm(a*8.0,4,802));
+    float e=length(vec2(q.x/0.33,(q.y+0.03)/(q.y>-0.03?0.46:0.34)))-1.0;      // 拱形洞口
+    float m=smoothstep(0.045,-0.045,e);
+    float sky=mix(16.0,30.0,smoothstep(-0.30,0.20,a.y))*(0.80+0.45*fbm(a*vec2(5.0,9.0)+3.0,3,811));
+    float hill=-0.150+0.16*fbm(vec2(a.x*6.0+2.0,0.5),5,821);
+    float land=smoothstep(0.012,-0.012,a.y-hill);
+    vec3 s=mix(mix(vec3(1.30,0.74,0.46),vec3(0.56,0.80,1.22),smoothstep(-0.16,0.16,a.y))*sky,vec3(3.4,4.1,5.2)*(1.0+0.35*fbm(a*22.0,3,823)),land);
+    c=mix(c,s,m);
+    c+=vec3(0.55,0.66,0.80)*0.30*exp(-max(e,0.0)*2.6);
+  }
+  // 火堆：一团跳动的火
+  float wz=dot(R,WDIR);
+  if(wz>0.6){
+    vec3 wx=normalize(cross(vec3(0,1,0),WDIR)), wy=cross(WDIR,wx);
+    vec2 a=vec2(dot(R,wx),dot(R,wy))/wz;
+    float y=(a.y+0.10)/0.36;
+    float n1=fbm(vec2(a.x*7.0,a.y*5.0-uTime*0.95),3,831), n2=gn(vec2(a.x*15.0,a.y*8.0-uTime*1.9),835);
+    float wd=0.165*pow(clamp(1.0-y,0.0,1.0),0.75)*smoothstep(-0.30,0.18,y);
+    float g=smoothstep(-0.25,0.85,(wd-abs(a.x+0.30*n1*max(y,0.0)))/0.10+0.8*n2*y-0.35)*smoothstep(-0.30,0.05,y)*smoothstep(1.05,0.55,y);
+    c+=mix(vec3(1.0,0.16,0.02),vec3(1.0,0.60,0.20),g)*g*11.0*fl;
+    c+=vec3(1.0,0.30,0.06)*0.9*fl*exp(-dot(a,a)*9.0);
+  }
+  return c;
+}
+
+// 虹膜：t 从瞳孔边缘 (0) 到虹膜边缘 (1)，nu 沿共焦双曲线，纤维因此从竖缝垂直长出
+float gLod;
+vec4 irisTex(vec2 q,float wp,out float t,out vec2 uv){
+  const float HP=0.835, CF=0.62;
+  float r=length(q)+1e-5, c=abs(q.x)/r, s=q.y/r, k=wp*s/HP;
+  float rp=2.0*wp/(c+sqrt(c*c+4.0*k*k));
+  t=(r-rp)/(1.0-rp);
+  vec2 z=vec2(q.y,q.x)/CF;
+  float a=length(z+vec2(1,0)),b=length(z-vec2(1,0));
+  float nu=acos(clamp(0.5*(a-b),-0.99999,0.99999)); if(z.y<0.0) nu=-nu;
+  uv=vec2(nu/TAU+0.5,clamp(t,0.002,0.998));
+  gLod=log2(max(pxs()/IR*8192.0/(TAU*CF*sqrt(max(a*b,0.05))),1.0))*0.92;
+  return textureLod(uT2,uv,gLod);
+}
+vec3 irisRamp(float t,float m,float br){
+  t+=0.24*(m-0.5);
+  vec3 c=mix(vec3(1.00,0.88,0.26),vec3(1.00,0.67,0.050),smoothstep(0.04,0.30,t));
+  c=mix(c,vec3(0.98,0.40,0.022),smoothstep(0.34,0.64,t));
+  c=mix(c,vec3(0.72,0.120,0.018),smoothstep(0.60,0.84,t));
+  c=mix(c,vec3(0.26,0.026,0.040),smoothstep(0.82,1.02,t));
+  return c*mix(vec3(0.74,0.48,0.30),vec3(1.05,1.10,1.18),clamp(br,0.0,1.0));
+}
+
+void main(){
+  vec4 s0=texelFetch(uT3,ivec2(0,0),0), s2=texelFetch(uT3,ivec2(2,0),0), s3=texelFetch(uT3,ivec2(3,0),0);
+  float px=pxs(), fl=flick(uTime);
+  vec2 gz=s0.xy;
+  float bl=smoothstep(0.0,0.26,s2.x)*(1.0-smoothstep(0.38,1.0,s2.x));
+  float cu=s2.w, pup=s2.z, mem=smoothstep(0.0,0.42,s3.x)*(1.0-smoothstep(0.52,1.0,s3.x));
+  if(uF1.y>0.5){ gz=uF0.xy; bl=uF0.z; cu=0.0; pup=uF0.w; mem=uF1.x; }
+  float cL=mix(cu*0.25,1.0,bl)+0.20*gz.y; float cU=mix(cu-0.26*gz.y,1.0,bl);
+  if(bl>0.0) cL=mix(cL,1.0,bl);
+  cL=clamp(cL,-0.10,1.0); cU=clamp(cU,-0.13,1.0);
+
+  vec2 p=toP(gl_FragCoord.xy);
+  float br=sin(uTime*0.85);
+  p=(p-vec2(0.1,-1.2))*(1.0-0.0022*br)+vec2(0.1,-1.2);         // 呼吸
+  // 当前眼睑位置
+  float u0=yU0(p.x),l0=yL0(p.x),c0=yC0(p.x);
+  float yu=mix(u0,c0,cU), yl=mix(l0,c0,cL);
+  const float E=0.004;
+  float su=(mix(yU0(p.x+E),yC0(p.x+E),cU)-mix(yU0(p.x-E),yC0(p.x-E),cU))/(2.0*E);
+  float sl=(mix(yL0(p.x+E),yC0(p.x+E),cL)-mix(yL0(p.x-E),yC0(p.x-E),cL))/(2.0*E);
+  float dU=(yu-p.y)/sqrt(1.0+su*su), dL=(p.y-yl)/sqrt(1.0+sl*sl);
+  float dl=min(dU,dL);
+  float mask=(p.x>CL.x&&p.x<CR.x)?smoothstep(-0.75*px,0.75*px,dl):0.0;
+
+  vec3 col=vec3(0);
+  // ---------------- 皮肤 ----------------
+  if(mask<1.0){
+    vec2 q=p;
+    float mid=mix(yl,yu,0.5);
+    if(p.y>=mid){                                               // 上睑：睑缘整体移动，拉伸集中在睑沟里
+      float s=p.y-yu, dy=yu-u0, a=0.10, b=0.52, e=b-dy;
+      float s1=s<a?s:(s<e?a+(b-a)*(s-a)/(e-a):s+dy);
+      q.y=u0+s1;
+    }else{
+      float s=yl-p.y, dy=l0-yl, a=0.08, b=0.46, e=b-dy;
+      float s1=s<a?s:(s<e?a+(b-a)*(s-a)/(e-a):s+dy);
+      q.y=l0-s1;
+    }
+    q-=0.010*vec2(gz.x,gz.y)*exp(-max(-dl,0.0)*6.0);            // 眼球转动时牵动眼周
+    vec2 uv=toF(q)/uRes;
+    col=textureLod(uT0,uv,0.0).rgb+textureLod(uT1,uv,0.0).rgb*fl;
+    float up=smoothstep(-0.03,0.03,p.y-mid), cc=mix(cL,cU,up), kk=smoothstep(0.17,0.30,cc);
+    if(kk>0.0){
+      vec2 u1=toF(p)/uRes, u2=toF(p+vec2(0,c0-(p.y>=mid?yu:yl)))/uRes;
+      vec4 op=textureLod(uT0,u1,0.0); op.rgb+=textureLod(uT1,u1,0.0).rgb*fl;
+      vec3 cl=textureLod(uT6,u1,0.0).rgb+textureLod(uT7,u1,0.0).rgb*fl;
+      vec3 sh=textureLod(uT6,u2,0.0).rgb+textureLod(uT7,u2,0.0).rgb*fl;      // 随眼睑移动的眼皮
+      float fd=mix(0.120,0.150,up)+0.010*gn(p*6.0,741)-op.w, o=1.0-cc;        // 褶线以内为正
+      sh*=1.0-0.80*o*exp(-max(fd,0.0)/0.055);
+      vec3 rest=mix(op.rgb,cl,smoothstep(0.1,1.0,cc))*(1.0-0.45*o*exp(-max(-fd,0.0)/0.018));
+      col=mix(col,mix(rest,sh,smoothstep(-0.008,0.008,fd)),kk);
+    }
+  }
+  // ---------------- 眼球 ----------------
+  if(mask>0.0){
+    vec3 g=vec3(sin(gz.x)*cos(gz.y),sin(gz.y),cos(gz.x)*cos(gz.y));
+    vec3 rx=normalize(cross(vec3(0,1,0),g)), uy=cross(g,rx);
+    const float ro=0.115; vec3 r1=rx*cos(ro)+uy*sin(ro), u1=uy*cos(ro)-rx*sin(ro);
+    mat3 M=mat3(r1,u1,g);
+    vec3 q=vec3(p-EC.xy,ER+0.20)*M, l=vec3(0,0,-1)*M, n;
+    for(int i=0;i<10;i++) q+=l*eyeMap(q,n);
+    eyeMap(q,n);
+    vec3 N=M*n;
+    vec3 K=KDIR*M, F=WDIR*M;
+
+    // 眼睑投影与接触阴影
+    vec2 off=KDIR.xy/KDIR.z*0.105;
+    float yus=mix(yU0(p.x+off.x),yC0(p.x+off.x),cU);
+    float sh=smoothstep(-0.035,0.150,yus-(p.y+off.y));
+    float ao=(0.10+0.90*(1.0-exp(-max(dU,0.0)/0.105)))*(0.30+0.70*(1.0-exp(-max(dL,0.0)/0.050)));
+    float edge=smoothstep(0.0,0.30,min(p.x-CL.x,CR.x-p.x)); ao*=mix(0.35,1.0,edge);
+
+    // 眼白：血管、色素、结膜细褶都在贴图里，这里取它的起伏来打光
+    float rr=length(q.xy)/IR;
+    vec3 qd=normalize(q);
+    vec2 sq=qd.xy/max(length(qd.xy),1e-4)*acos(clamp(qd.z,-1.0,1.0))*ER;
+    const float se=0.0022; vec2 suv=sq/4.0+0.5;
+    vec4 sx=textureLod(uT5,suv,0.0);
+    vec2 sg=vec2(textureLod(uT5,suv+vec2(se/4.0,0),0.0).w-sx.w,textureLod(uT5,suv+vec2(0,se/4.0),0.0).w-sx.w)/se;
+    float onS=smoothstep(0.98,1.10,rr);
+    vec3 Ns=normalize(M*normalize(n-vec3(sg*1.15,0.0)));
+    vec3 lightS=vec3(0.86,0.94,1.0)*3.1*max(dot(Ns,KDIR),0.0)*sh+vec3(1.0,0.36,0.10)*1.9*fl*max(dot(Ns,WDIR),0.0)+vec3(0.17,0.18,0.21);
+    vec3 eye=sx.rgb*lightS*ao/PI*2.0;
+
+    // 虹膜
+    float lim=smoothstep(1.075,0.93,rr);
+    if(lim>0.0){
+      vec3 rl=refract(l,n,1.0/1.336);
+      float wp=mix(0.050,0.420,clamp(pup,0.0,1.0));
+      vec3 hit=q+rl*((ZI-q.z)/rl.z);
+      vec2 ip=hit.xy/IR;
+      float t; vec2 uv; vec4 tx=irisTex(ip,wp,t,uv);
+      // 视差：按纤维高度重新求交一次
+      hit=q+rl*((ZI+0.052*(tx.x-0.55)-q.z)/rl.z); ip=hit.xy/IR;
+      tx=irisTex(ip,wp,t,uv);
+      float rad=length(ip);
+      // 纤维法线（在屏幕上相邻点取差）
+      float t2; vec2 uv2; float e=1.3*px/IR;
+      vec4 tz=textureLod(uT4,uv,gLod);
+      float hx=irisTex(ip+vec2(e,0),wp,t2,uv2).x-tx.x, hy=irisTex(ip+vec2(0,e),wp,t2,uv2).x-tx.x;
+      vec3 nI=normalize(vec3(-vec2(hx,hy)/e*0.040-ip*0.10,1.0));
+      vec3 Ki=normalize(vec3(K.xy*0.72,max(K.z,0.2))), Fi=normalize(vec3(F.xy*0.72,max(F.z,0.2)));
+      vec2 kd=normalize(K.xy), fd=normalize(F.xy);
+      float ca=0.75+1.55*smoothstep(0.05,1.0,dot(ip,-kd))*smoothstep(1.05,0.75,rad);      // 角膜把光聚到对侧
+      float cf=0.85+1.35*smoothstep(0.05,1.0,dot(ip,-fd))*smoothstep(1.05,0.75,rad);
+      float lk=max(dot(nI,Ki),0.0)*ca*sh, lf=max(dot(nI,Fi),0.0)*cf;
+      // 青绿与铜色：把色斑图横向压密、径向拉长，得到顺着纤维走的细丝
+      float m2=0.62*textureLod(uT2,vec2(uv.x*5.0+0.37,uv.y*0.30+0.12),gLod+2.0).z+0.38*textureLod(uT2,vec2(uv.x+0.37,uv.y*0.5+0.1),gLod+3.0).z;
+      float m3=0.62*textureLod(uT2,vec2(uv.x*4.0+0.71,uv.y*0.26+0.55),gLod+2.0).z+0.38*textureLod(uT2,vec2(uv.x+0.71,uv.y*0.5+0.3),gLod+3.0).z;
+      float teal=smoothstep(0.50,0.66,m2)*smoothstep(0.20,0.48,t)*(1.0-smoothstep(0.72,0.96,t));
+      float cop=smoothstep(0.50,0.66,m3)*smoothstep(0.08,0.30,t)*(1.0-smoothstep(0.80,0.98,t));
+      // 纤维之间互相投影
+      float hs=max(irisTex(ip+kd*0.016,wp,t2,uv2).x-0.10,irisTex(ip+kd*0.034,wp,t2,uv2).x-0.20)-tx.x;
+      lk*=1.0-0.72*smoothstep(0.0,0.26,hs);
+      vec3 rampC=irisRamp(t,tx.z,tx.y);
+      rampC=mix(rampC,vec3(0.92,0.20,0.040)*mix(0.7,1.15,tx.y),cop*0.62);
+      rampC=mix(rampC,vec3(0.025,0.42,0.235)*mix(0.6,1.30,tx.y),teal*0.78);
+      vec3 base=rampC*(0.035+1.15*tx.y);
+      base=mix(base,base*vec3(0.30,0.23,0.12),tx.w);
+      base=mix(base,base*vec3(0.60,0.42,0.22),tz.w);
+      base=mix(base,vec3(0.230,0.050,0.008)*(0.30+0.9*tx.y),tz.x*0.62);
+      vec3 fc=tz.z<0.40?vec3(1.0,0.74,0.18):tz.z<0.62?vec3(0.22,0.95,0.52):tz.z<0.82?vec3(1.0,0.40,0.14):vec3(0.20,0.78,1.0);
+      base+=fc*tz.y*0.24*(1.0-0.5*tx.w);
+      float cavity=mix(0.35,1.0,smoothstep(0.05,0.62,tx.x));
+      vec3 li=vec3(1.0,0.97,0.88)*2.05*lk+vec3(1.0,0.70,0.32)*1.25*fl*lf+vec3(0.20,0.19,0.20);
+      vec3 ic=base*li*cavity;
+      // 虹彩细胞：每粒朝向不同，眼珠一转就此起彼伏地闪
+      float fa=tz.z*61.0; vec3 fnn=normalize(vec3(0.62*vec2(cos(fa),sin(fa))*fract(tz.z*17.0),1.0));
+      vec3 fh=normalize(Ki+vec3(0,0,1)*M);
+      ic+=fc*tz.y*(pow(max(dot(fnn,fh),0.0),90.0)*2.6*sh+pow(max(dot(fnn,normalize(Fi+vec3(0,0,1)*M)),0.0),90.0)*1.5*fl*vec3(1.0,0.6,0.3));
+      // 纤维的金属光泽
+      vec3 hv=normalize(Ki+vec3(0,0,1)*1.0);
+      ic+=irisRamp(t,0.5,1.0)*pow(max(dot(nI,hv),0.0),42.0)*0.55*sh*tx.y*(1.0-smoothstep(0.55,0.9,t));
+      // 内里的余烬：靠近瞳孔处微微自发光
+      ic+=base*base*vec3(1.0,0.80,0.34)*(0.55+0.18*fl)*exp(-max(t,0.0)*2.8);
+      ic*=1.0-0.93*smoothstep(0.72,1.02,rad+0.10*(tx.y-0.35)+0.05*(tx.z-0.5));    // 虹膜外缘的深色环
+      float jag=0.020*(tx.z-0.5)+0.045*(tx.x-0.5);
+      float pm=smoothstep(-0.012,0.016,t+jag*0.6);
+      vec3 pc=vec3(0.0035,0.0022,0.0020)+vec3(0.050,0.012,0.004)*fl*smoothstep(-0.20,0.0,t)*0.35;
+      ic=mix(pc,ic,pm);
+      eye=mix(eye,ic*(0.18+0.82*ao),lim);
+      eye*=1.0-0.45*lim*(1.0-lim)*4.0*0.8;
+    }
+    N=normalize(mix(N,Ns,onS*0.42));
+    // 内眼角的泪阜
+    float cz=1.0-smoothstep(0.02,0.20,p.x-CL.x+0.05*gn(p*9.0,711));
+    vec3 Nc=N;
+    if(cz>0.0){
+      vec2 gg=vec2(fbm(p*22.0+0.3,2,712)-fbm(p*22.0,2,712),fbm(p*22.0+vec2(0,0.3),2,712)-fbm(p*22.0,2,712));
+      Nc=normalize(N+cz*vec3(-gg*1.6,0));
+      vec3 cc=vec3(0.055,0.022,0.018)*(0.6+0.8*vn(p*30.0,713));
+      eye=mix(eye,cc*(vec3(1.0,0.5,0.25)*fl*0.45*max(dot(Nc,WDIR),0.0)+vec3(0.8,0.9,1.0)*0.9*max(dot(Nc,KDIR),0.0)*sh+0.10)*ao,cz);
+    }
+    // 瞬膜
+    if(mem>0.0){
+      float mx=mix(CL.x-0.05,CR.x+0.25,mem)-0.30*p.y*p.y-0.16*p.y;
+      float md=mx-p.x, mm=smoothstep(-px,px,md);
+      float vv=pow(1.0-abs(gn(vec2(p.x*3.0-mem*4.0,p.y*11.0)+0.5*gn(p*6.0,722),721)),9.0);
+      vec3 mc=mix(vec3(0.30,0.25,0.21),vec3(0.30,0.07,0.04),vv*0.6)*lightS*ao*0.34;
+      vec3 cov=eye*vec3(0.30,0.24,0.20)+mc;
+      cov+=vec3(0.5,0.45,0.4)*exp(-md*md/0.0002)*0.35*ao;
+      eye=mix(eye,cov,mm*0.94);
+      eye*=1.0-0.45*(1.0-mm)*exp(-max(-md,0.0)/0.03);
+    }
+    // 泪膜：贴着眼睑处鼓起，形成那道湿亮的边
+    Nc.y+=(0.80+0.30*gn(vec2(p.x*24.0,3.5),733))*exp(-pow(dL/(0.0090+0.0030*gn(vec2(p.x*11.0,1.5),734)),2.0))-0.55*exp(-pow(dU/0.010,2.0));
+    Nc.xy+=0.0045*vec2(gn(p*17.0+uTime*0.05,731),gn(p*17.0-uTime*0.04,732));
+    Nc=normalize(Nc);
+    vec3 R=reflect(vec3(0,0,-1),Nc);
+    float fr=0.026+0.974*pow(1.0-clamp(Nc.z,0.0,1.0),5.0);
+    // 反射线向上/向下走出去会不会撞到眼睑、眉骨
+    float hl=length(R.xy)+1e-4, dx=R.y>0.0?max(dU,0.0):max(dL,0.0);
+    float rise=dx*R.z/max(abs(R.y),0.05);
+    float vis=smoothstep(0.010,0.085,rise)*mix(1.0,0.42,exp(-pow(dL/0.016,2.0)));
+    vec3 refl=mix(vec3(0.020,0.014,0.012),world(R,fl),vis);
+    eye+=refl*fr*mix(1.0,0.55,mem)*(0.25+0.75*smoothstep(0.0,0.02,dU));
+    col=mix(col,eye,mask);
+  }
+  o0=vec4(max(col,vec3(0)),1.0);
+}
+</script>
+
+<!-- ============================ 每帧 3：辉光、色调、颗粒 ============================ -->
+<script type="x-shader" id="post">
+uniform sampler2D uT0;
+uniform float uTime,uFade;
+out vec4 o0;
+vec3 aces(vec3 v){
+  v=mat3(0.59719,0.07600,0.02840,0.35458,0.90834,0.13383,0.04823,0.01566,0.83777)*v;
+  v=(v*(v+0.0245786)-0.000090537)/(v*(0.983729*v+0.4329510)+0.238081);
+  return clamp(mat3(1.60475,-0.10208,-0.00327,-0.53108,1.10813,-0.07276,-0.07367,-0.00605,1.07602)*v,0.0,1.0);
+}
+void main(){
+  vec2 uv=gl_FragCoord.xy/uRes, c=uv-0.5;
+  vec2 ca=c*dot(c,c)*0.0016;
+  vec3 col=vec3(textureLod(uT0,uv+ca,0.0).r,textureLod(uT0,uv,0.0).g,textureLod(uT0,uv-ca,0.0).b);
+  vec3 b=vec3(0);
+  for(int l=2;l<=6;l++){
+    vec2 e=exp2(float(l))/uRes*0.75; float L=float(l);
+    b+=(textureLod(uT0,uv+e*vec2(1,1),L).rgb+textureLod(uT0,uv+e*vec2(-1,1),L).rgb+textureLod(uT0,uv+e*vec2(1,-1),L).rgb+textureLod(uT0,uv+e*vec2(-1,-1),L).rgb)*0.25;
+  }
+  col=mix(col,b/5.0,0.075);
+  float v=dot(c*vec2(1.05,1.15),c*vec2(1.05,1.15));
+  col*=mix(1.0,0.26,smoothstep(0.12,0.56,v));
+  col=aces(col*1.55);
+  col=pow(col,vec3(1.0/2.2));
+  vec3 g=h3(ivec2(gl_FragCoord.xy),int(uTime*24.0)&1023);
+  col+=(g.x+g.y-1.0)*mix(0.020,0.007,dot(col,vec3(0.33)));
+  o0=vec4(col*uFade,1.0);
+}
+</script>
+
+<script>
+'use strict';
+(() => {
+  const cv = document.getElementById('c'), P = new URLSearchParams(location.search);
+  const fail = m => { const e = document.getElementById('err'); e.style.display = 'block'; e.textContent = m; throw new Error(m); };
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'default', preserveDrawingBuffer: P.has('shot') });
+  if (!gl) fail('这个浏览器打不开 WebGL2，巨龙之眼需要它才能渲染。');
+  if (!gl.getExtension('EXT_color_buffer_float')) fail('显卡不支持浮点渲染目标（EXT_color_buffer_float）。');
+
+  const src = id => document.getElementById(id).textContent.trim() + '\n';
+  const sh = (t, s, name) => {
+    const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o);
+    if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) fail(name + '\n' + gl.getShaderInfoLog(o));
+    return o;
+  };
+  const vs = sh(gl.VERTEX_SHADER, src('vert'), 'vert');
+  const prog = {};
+  for (const n of ['skinH', 'skinL', 'skinD', 'iris', 'sclera', 'state', 'scene', 'post']) {
+    const p = gl.createProgram(); gl.attachShader(p, vs);
+    gl.attachShader(p, sh(gl.FRAGMENT_SHADER, src('common') + src(n), n)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) fail(n + '\n' + gl.getProgramInfoLog(p));
+    const u = {}; for (let i = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) - 1; i >= 0; i--) { const a = gl.getActiveUniform(p, i); u[a.name] = gl.getUniformLocation(p, a.name); }
+    prog[n] = { p, u };
+  }
+  gl.bindVertexArray(gl.createVertexArray());
+
+  // 渲染目标：fmts 里每一项是一张贴图
+  const target = (w, h, fmts, filter, mips, wrapS) => {
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+    const tex = fmts.map((fmt, i) => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texStorage2D(gl.TEXTURE_2D, mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1, fmt, w, h);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mips ? gl.LINEAR_MIPMAP_LINEAR : filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS || gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0);
+      return t;
+    });
+    gl.drawBuffers(fmts.map((_, i) => gl.COLOR_ATTACHMENT0 + i));
+    return { f, tex, w, h, free() { tex.forEach(t => gl.deleteTexture(t)); gl.deleteFramebuffer(f); } };
+  };
+  const draw = (name, tgt, texs, uni, box) => {
+    const { p, u } = prog[name]; gl.useProgram(p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, tgt ? tgt.f : null);
+    const w = tgt ? tgt.w : cv.width, h = tgt ? tgt.h : cv.height;
+    gl.viewport(0, 0, w, h); if (u.uRes) gl.uniform2f(u.uRes, w, h);
+    texs.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); if (u['uT' + i]) gl.uniform1i(u['uT' + i], i); });
+    for (const k in uni) if (u[k]) gl['uniform' + (uni[k].length || 1) + 'fv'](u[k], [].concat(uni[k]));
+    if (box) { gl.enable(gl.SCISSOR_TEST); gl.scissor(...box); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (box) gl.disable(gl.SCISSOR_TEST);
+  };
+
+  const { RGBA32F, RGBA16F, NEAREST, LINEAR } = gl;
+  const mip = t => t.tex.forEach(x => { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, x); gl.generateMipmap(gl.TEXTURE_2D); });
+  const iris = target(8192, 1024, [RGBA16F, RGBA16F], LINEAR, true, gl.REPEAT);
+  draw('iris', iris, [], {}); mip(iris);
+  const scl = target(2560, 2560, [RGBA16F], LINEAR, false);
+  draw('sclera', scl, [], {});
+  let st = [0, 1].map(() => target(4, 1, [RGBA32F], NEAREST));
+
+  // 皮肤只需算一次：睁眼、闭眼各一张，分块打光，算完再揭幕
+  let H, L, S = [], scene, jobs = [], fade = 0, baked = false, frame = 0, last = 0, time = 0;
+  const setup = () => {
+    [H, L, ...S, scene].forEach(t => t && t.free());
+    const dpr = Math.min(devicePixelRatio || 1, 2), k = Math.min(1, Math.sqrt(8.3e6 / (innerWidth * innerHeight * dpr * dpr)));
+    const w = cv.width = Math.max(2, Math.round(innerWidth * dpr * k)), h = cv.height = Math.max(2, Math.round(innerHeight * dpr * k));
+    H = target(w, h, [RGBA32F, RGBA16F], NEAREST);
+    L = target(w, h, [RGBA16F, RGBA16F], NEAREST);
+    S = [0, 1].map(() => target(w, h, [RGBA16F, RGBA16F], LINEAR));
+    scene = target(w, h, [RGBA16F], LINEAR, true);
+    jobs = []; fade = 0; baked = false; const n = 256;
+    for (const c of [0, 1]) for (const pass of ['skinH', 'skinL', 'skinD'])
+      for (let y = 0; y < h; y += n) for (let x = 0; x < w; x += n) jobs.push([pass, c, [x, y, n, n]]);
+    jobs.reverse();
+  };
+  const bake = n => {
+    while (n-- && jobs.length) {
+      const [pass, c, b] = jobs.pop();
+      if (pass === 'skinH') draw(pass, H, [], { uClose: c }, b);
+      else if (pass === 'skinL') draw(pass, L, H.tex, {}, b);
+      else draw(pass, S[c], [...L.tex, H.tex[0]], {}, b);
+    }
+    if (!jobs.length && !baked) { baked = true; H.free(); L.free(); H = L = null; }
+  };
+
+  const mouse = [0.25, -0.1];
+  const aim = e => {
+    const s = Math.max(2 / innerHeight, 2.7 / innerWidth);
+    mouse[0] = (e.clientX - innerWidth / 2) * s; mouse[1] = -(e.clientY - innerHeight / 2) * s;
+  };
+  addEventListener('pointermove', aim); addEventListener('pointerdown', aim);
+
+  const force = P.has('gx') || P.has('shot');
+  const F0 = [+(P.get('gx') || 0), +(P.get('gy') || 0), +(P.get('cl') || 0), +(P.get('pu') || 0.3)], F1 = [+(P.get('me') || 0), force ? 1 : 0];
+  const tick = dt => {
+    time = (time + dt) % 4096;
+    draw('state', st[1], st[0].tex, { uMouse: mouse, uDt: dt, uTime: time, uFrame: frame }); st.reverse();
+    draw('scene', scene, [...S[0].tex, iris.tex[0], st[0].tex[0], iris.tex[1], scl.tex[0], ...S[1].tex], { uTime: time, uF0: F0, uF1: F1 });
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.tex[0]); gl.generateMipmap(gl.TEXTURE_2D);
+    fade = Math.min(1, fade + dt / 1.4);
+    draw('post', null, scene.tex, { uTime: time, uFade: P.has('shot') ? 1 : fade * fade * (3 - 2 * fade) });
+    frame++;
+  };
+  const loop = now => {
+    requestAnimationFrame(loop);
+    const dt = (now - last) / 1000; if (dt < 1 / 62) return; last = now;
+    if (!baked) { bake(8); return; }
+    tick(Math.min(dt, 0.1));
+  };
+  let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(setup, 250); });
+  setup();
+  if (P.has('shot')) { bake(1e9); time = +(P.get('t') || 5); tick(0.016); document.title = 'ready'; }
+  else requestAnimationFrame(loop);
+  // 测试用：读回当前注视角等状态
+  window.__eye = () => { const a = new Float32Array(16); gl.bindFramebuffer(gl.FRAMEBUFFER, st[0].f); gl.readPixels(0, 0, 4, 1, gl.RGBA, gl.FLOAT, a); return { gaze: [a[0], a[1]], idle: a[6], blink: a[8], pupil: a[10], lid: a[11], frame, baked }; };
+})();
+</script>
+</body>
+</html>
