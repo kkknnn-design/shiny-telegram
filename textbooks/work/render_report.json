@@ -13,17 +13,17 @@
     {
       "file": "03_解析几何.md",
       "title": "解析几何",
-      "formulas": 1456
+      "formulas": 1483
     },
     {
       "file": "04_微积分与微分方程.md",
       "title": "微积分与微分方程",
-      "formulas": 2507
+      "formulas": 2801
     },
     {
       "file": "05_大学物理.md",
       "title": "大学物理",
-      "formulas": 3718
+      "formulas": 3869
     },
     {
       "file": "06_概率统计与实验数据处理.md",
@@ -43,7 +43,7 @@
     {
       "file": "09_俄语.md",
       "title": "俄语",
-      "formulas": 36
+      "formulas": 38
     },
     {
       "file": "10_自动控制与仿真.md",
