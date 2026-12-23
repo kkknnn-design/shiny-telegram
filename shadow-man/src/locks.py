@@ -9,7 +9,7 @@ def nz(a):
     return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
 
 
-WH = np.array([-9.0, 107.0, -42.0])            # 发旋（角色右后）
+WH = np.array([-9.2, 100.3, -66.9])            # 发旋（角色右后）
 
 # 发型锚点：位置 | 走向 | 长度 | 蓬起 | 离头皮最大高度。x>0 是角色左侧。分缝在左额，金色左眼露出
 A_ = [
@@ -70,7 +70,8 @@ def style(p):
     rad = rad * np.cos(a) + np.column_stack([rad[:, 2], 0 * rl, -rad[:, 0]]) * np.sin(a)
     k = ga(rl / 40)[:, None]
     V = w @ AV
-    V[:, 1] *= 1 - 0.55 * k[:, 0]
+    V[:, 1] *= 1 - 0.85 * k[:, 0]                                      # 发旋附近贴着头皮倒伏，不翘
+    V[:, 2] *= 1 - 0.62 * k[:, 0]
     return nz(d * (1 - k) + rad * k), V
 
 
@@ -97,7 +98,8 @@ def guides(hd, root, lay, rng, k=30):
     D, V = style(root)
     L = V[:, 0] * (0.78 + 0.26 * lay) * rng.lognormal(0, 0.15, n)
     lift, hm = V[:, 1], V[:, 2] * (0.38 + 0.72 * lay)
-    yaw = np.radians(rng.normal(0, 15, n))
+    wk = ga(np.linalg.norm(root - WH, axis=1) / 34)
+    yaw = np.radians(rng.normal(0, 15, n)) * (1 - 0.7 * wk)
     N = nz(hd.pgrad(root, 4.0))
     S = np.cross(N, D)
     D = nz(D * np.cos(yaw)[:, None] + S * np.sin(yaw)[:, None])
@@ -109,7 +111,7 @@ def guides(hd, root, lay, rng, k=30):
     P[:, 0], F[:, 0] = root, N
     p = root.copy()
     g = np.array([0, -1.0, 0])
-    wa, wl, ph = rng.uniform(0.16, 0.52, n), rng.uniform(52, 96, n), rng.uniform(0, 6.283, n)
+    wa, wl, ph = rng.uniform(0.16, 0.52, n) * (1 - 0.75 * wk), rng.uniform(52, 96, n), rng.uniform(0, 6.283, n)
     off = np.zeros(n)
     for i in range(1, k):
         s = (i / (k - 1)) * L

@@ -100,7 +100,7 @@ def lashes(hd, seed=12):
     return P, np.concatenate(RR).astype(np.float32), rng.random(len(P)).astype(np.float32)
 
 
-def stubble(hd, v, q, seed=21, n=48000):
+def stubble(hd, v, q, seed=21, n=78000):
     """整片胡茬同一个密度；只有靠近上唇边的一部分留长，垂下来略微盖住唇缘"""
     rng = np.random.default_rng(seed)
     A = hd.attr(v)
