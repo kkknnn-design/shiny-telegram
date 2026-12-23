@@ -131,6 +131,7 @@ def beard_density(v, A):
     d = ss(7, -9, y - top + 2.5 * noise(v / 5, 61))
     # 咽喉下界
     d *= ss(-140, -122, y)
+    d *= 1 - 0.55 * ss(-108, -122, y) * ss(82, 66, z)                       # 颈部稀一些
     d *= ss(-8, 6, z)
     # 人中较淡、唇下两侧无毛区
     d *= 1 - 0.55 * ga(x / 3.2) * ss(-64, -56, y)
@@ -204,7 +205,7 @@ def skin(v, n, A, seed=3):
     tint(bd, (0.46, 0.53, 0.61), 0.70 * (0.85 + 0.3 * n2))
     # 头皮
     sc = scalp_mask(v, A)
-    tint(sc, (0.20, 0.17, 0.16), 0.9)
+    tint(sc**1.6, (0.035, 0.035, 0.037), 0.97)                         # 头发密处的头皮在阴影里，压到近黑
     tint(brow_mask(v, A), (0.70, 0.70, 0.74), 0.5)
     # 斑驳
     c *= (1 + 0.07 * n1 + 0.09 * n2 + 0.08 * n3)[:, None]
@@ -220,8 +221,8 @@ def skin(v, n, A, seed=3):
         tint(m, (0.55, 0.42, 0.36), k)
     # 唇
     lip = A["lip"]
-    lipc = np.array([0.385, 0.215, 0.185], np.float32) * (1 + 0.10 * n2 + 0.08 * n3)[:, None]
-    lipc = lipc * (1 - 0.25 * ga(A["lipy"] / 1.4))[:, None]
+    lipc = np.array([0.345, 0.182, 0.156], np.float32) * (1 + 0.10 * n2 + 0.08 * n3)[:, None]
+    lipc = lipc * (1 - 0.42 * ga(A["lipy"] / 2.4))[:, None]                 # 唇内侧更深
     upper = (A["lipy"] > 0)[:, None]
     lipc = np.where(upper, lipc * np.array([0.84, 0.80, 0.82]), lipc)
     c = c * (1 - lip[:, None] * 0.86) + lipc * lip[:, None] * 0.86
@@ -229,7 +230,7 @@ def skin(v, n, A, seed=3):
     wet = A["wet"][:, None]
     wc = np.where((s > 0.5)[:, None], np.array([0.66, 0.50, 0.46]), np.array([0.64, 0.33, 0.29])).astype(np.float32)
     c = c * (1 - wet) + wc * wet
-    c *= 1 - 0.75 * A["nostril"][:, None]
+    c *= 1 - 0.90 * A["nostril"][:, None]
     rough = 0.45 + 0.07 * n2 + 0.05 * n3
     rough = rough - 0.10 * ga(ax / 15) * ss(-55, -10, y) * ss(75, 95, z)       # T 区出油
     rough = rough - 0.05 * ga(ax / 34) * ss(18, 40, y) * face

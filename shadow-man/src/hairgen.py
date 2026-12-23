@@ -111,7 +111,8 @@ def stubble(hd, v, q, seed=21, n=95000):
     up = ss(-49, -56, y) * ss(-70, -62, y) * (np.abs(x) < 30)          # 上唇：向下向外
     dv = np.column_stack([np.sign(x) * (0.35 * up + 0.10 * (1 - up)) - x / 60 * 0.25 * (1 - up), np.full(n, -1.0), 0.15 - 0.35 * ss(-105, -122, y)]) + rng.normal(0, 0.22, (n, 3))
     dens = np.clip(np.interp(np.abs(x), [0, 25, 45, 70], [1.0, 0.95, 0.75, 0.6]), 0, 1)
-    L = rng.lognormal(np.log(1.75), 0.36, n) * dens * (0.9 + 0.5 * ga(x / 24) * ga((y + 101) / 16))
+    zone = np.clip(ga(x / 26) * ga((y + 104) / 17) + ga(x / 30) * ga((y + 56) / 8) + 0.8 * ss(-70, -84, y) * ss(24, 36, np.abs(x)), 0, 1)      # 上唇、下巴、下颌线最长
+    L = rng.lognormal(np.log(2.35), 0.34, n) * dens * (0.85 + 0.75 * zone) * (1 - 0.45 * ss(-110, -122, y) * ss(82, 66, root[:, 2]))
     P = short_hair(hd, root, dv, L, 5, np.clip(rng.normal(0.50, 0.13, n), 0.2, 0.9), rng.normal(0, 0.25, n), rng, 0.05)
     R = rng.uniform(0.034, 0.054, (n, 1)) * np.interp(np.linspace(0, 1, 5), [0, 0.6, 1], [1, 0.95, 0.5])[None]
     return P, R.astype(np.float32), rng.random(n).astype(np.float32)
