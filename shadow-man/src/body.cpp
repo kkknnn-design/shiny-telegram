@@ -17,8 +17,8 @@ static float tab(const float (*T)[6], int n, float y, int k) {  // y 递减表�
   float t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * T[i][k] + (t3 - 2 * t2 + t) * h * m(i) + (-2 * t3 + 3 * t2) * T[i + 1][k] + (t3 - t2) * h * m(i + 1);
 }
 //                                 y     半宽  中心z  前深  后深  中心x
-static const float TR[][6] = {{-140, 58, -38, 46, 46, 0}, {-180, 92, -42, 58, 60, 0}, {-210, 128, -46, 72, 68, 0}, {-245, 146, -48, 90, 74, 0}, {-295, 153, -48, 106, 80, 0}, {-345, 152, -47, 108, 80, 1}, {-395, 145, -46, 99, 75, 2},
-  {-455, 131, -45, 87, 68, 4}, {-515, 119, -44, 79, 62, 6}, {-560, 118, -44, 79, 62, 7}, {-610, 129, -46, 81, 72, 9}, {-660, 145, -49, 83, 88, 9}, {-710, 156, -52, 82, 102, 8}, {-760, 161, -54, 77, 108, 7}, {-820, 160, -54, 66, 96, 6}};
+static const float TR[][6] = {{-140, 58, -38, 46, 46, 0}, {-180, 92, -42, 56, 60, 0}, {-210, 128, -46, 70, 68, 0}, {-245, 148, -48, 88, 76, 0}, {-295, 156, -49, 101, 82, 0}, {-345, 155, -48, 102, 82, 1}, {-395, 148, -47, 95, 77, 2},
+  {-455, 137, -46, 86, 70, 4}, {-515, 128, -45, 80, 65, 6}, {-560, 126, -45, 79, 65, 7}, {-610, 130, -46, 79, 72, 9}, {-660, 138, -48, 80, 82, 9}, {-710, 145, -50, 79, 92, 8}, {-760, 149, -52, 75, 97, 7}, {-820, 150, -52, 66, 90, 6}};
 static float torso(V p) {
   const int n = 15; float y = p.y, a = tab(TR, n, y, 1), c = tab(TR, n, y, 2), bf = tab(TR, n, y, 3), bb = tab(TR, n, y, 4), cx = tab(TR, n, y, 5);
   float z = p.z - c, b = z > 0 ? bf : bb, x = std::fabs(p.x - cx), u = x / a, v = std::fabs(z) / b, e = 2.35f; float k = std::pow(std::pow(u, e) + std::pow(v, e), 1 / e);
@@ -26,12 +26,12 @@ static float torso(V p) {
   d = std::max(d, -std::min(a, b)); float cap = std::max(y + 150, -830 - y); d = smax(d, cap, 40.f);
   float X = std::fabs(p.x);
   V q{X, p.y, p.z};
-  d = smin(d, sdEll(q, V{66, -312, 40}, V{74, 54, 26}), 26.f);                       // 胸大肌
+  d = smin(d, sdEll(q, V{68, -306, 34}, V{80, 60, 22}), 40.f);                       // 胸大肌
   d = smin(d, sdCone(q, V{28, -128, -58}, V{150, -212, -56}, 30, 30), 34.f);        // 斜方肌
-  d = smin(d, sdEll(q, V{112, -372, -78}, V{42, 120, 50}), 40.f);                    // 背阔肌
-  d = smin(d, sdEll(q, V{66, -282, -112}, V{60, 74, 24}), 34.f);                     // 肩胛
+  d = smin(d, sdEll(q, V{114, -366, -78}, V{42, 122, 50}), 44.f);                    // 背阔肌
+  d = smin(d, sdEll(q, V{66, -282, -112}, V{62, 78, 22}), 44.f);                     // 肩胛
   d += 6.f * gauss(p.x / 26.f) * sstep(-180, -260, y) * sstep(-640, -480, y) * sstep(-60, -100, p.z);   // 脊柱沟
-  d = smin(d, sdEll(q, V{70, -772, -104}, V{76, 78, 62}), 40.f);                     // 臀
+  d = smin(d, sdEll(q, V{66, -768, -100}, V{70, 80, 54}), 46.f);                     // 臀
   return d;
 }
 static float limb(V p, V a, V b, float r0, float r1, float r2, float tm, V bulge) {  // 三段半径、带肌腹偏移的肢段
@@ -62,7 +62,8 @@ static float boot(V p, const Boot& B, bool fine) {
   float sx = 47 + 8 * t + 4 * t * t, sz = 56 + 6 * t + 4 * t * t; V e{(q.x - ax.x) / sx, 0, (q.z - ax.z + 4) / sz}; float shaft = (len(e) - 1) * sx; shaft = std::max(shaft, std::max(-h - 30, h - top));
   float foot = smin(sdCone(q, V{0, 88, 4}, V{2, 54, 104}, 45, 34), sdEll(q, V{4, 46, 132}, V{47, 30, 56}), 20.f);
   foot = smin(foot, sdEll(q, V{0, 58, -26}, V{38, 50, 40}), 22.f);
-  float up = smin(shaft, foot, 26.f); up = std::max(up, 24 - q.y);
+  foot = smin(foot, sdCone(q, V{0, 40, -20}, V{3, 34, 120}, 33, 36), 18.f);                                       // 足底到鞋底之间填实
+  float up = smin(shaft, foot, 26.f); up = std::max(up, 22 - q.y);
   if (fine && up < 14) {  // 皮面细节：踝部横褶、鞋头缝线、后跟片、筒口包边
     float fr = sstep(-10, 30, q.z);
     up -= 1.9f * fr * gauss((h - 6) / 34) * (std::sin(h / 5.2f + 1.3f * vnoise(q * (1 / 26.f))) + 0.6f * vnoise(q * (1 / 11.f)));

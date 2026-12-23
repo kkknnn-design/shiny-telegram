@@ -100,23 +100,35 @@ def lashes(hd, seed=12):
     return P, np.concatenate(RR).astype(np.float32), rng.random(len(P)).astype(np.float32)
 
 
-def stubble(hd, v, q, seed=21, n=70000):
+def stubble(hd, v, q, seed=21, n=48000):
+    """整片胡茬同一个密度；只有靠近上唇边的一部分留长，垂下来略微盖住唇缘"""
     rng = np.random.default_rng(seed)
     A = hd.attr(v)
-    b = beard_density(v, A)
-    m = b * (0.76 + 0.24 * noise(v / 3.5, 6))
+    m = beard_density(v, A) * (0.84 + 0.16 * noise(v / 3.5, 6))
     root, _ = sample(v, q, np.clip(m, 0, 1), n, rng)
     a = hd.attr(root)
-    x, y = a["x"], a["y"]
-    up = ss(-49, -56, y) * ss(-70, -62, y) * (np.abs(x) < 30)          # 上唇：向下向外
+    x, y, ax = a["x"], a["y"], np.abs(a["x"])
+    up = ss(-49, -56, y) * ss(-70, -62, y) * (ax < 30)                 # 上唇：向下向外
     dv = np.column_stack([np.sign(x) * (0.35 * up + 0.10 * (1 - up)) - x / 60 * 0.25 * (1 - up), np.full(n, -1.0), 0.15 - 0.35 * ss(-105, -122, y)])
     dv = dv + rng.normal(0, 0.24, (n, 3))
-    dens = np.clip(np.interp(np.abs(x), [0, 25, 45, 70], [1.0, 0.95, 0.75, 0.6]), 0, 1)
-    zone = np.clip(ga(x / 26) * ga((y + 104) / 17) + ga(x / 30) * ga((y + 56) / 8) + 0.8 * ss(-70, -84, y) * ss(24, 36, np.abs(x)), 0, 1)      # 上唇、下巴、下颌线最长
-    L = rng.lognormal(np.log(2.1), 0.34, n) * dens * (0.82 + 0.50 * zone)
-    P = short_hair(hd, root, dv, L, 5, np.clip(rng.normal(0.50, 0.13, n), 0.2, 0.9), rng.normal(0, 0.25, n), rng, 0.05)
+    dens = np.interp(ax, [0, 25, 45, 70], [1.0, 1.0, 0.88, 0.72])
+    L = rng.lognormal(np.log(2.5), 0.32, n) * dens
+    lie = np.clip(rng.normal(0.50, 0.13, n), 0.2, 0.9)
+    # 盖住唇缘的长须
+    d0 = a["lipy"] - np.interp(ax, [0, 2.4, 5.5, 9, 13, 17, 21, 24.2, 30], [5.6, 6.0, 6.9, 6.2, 4.5, 2.8, 1.2, 0.1, -3.5])
+    ov = (root[:, 2] > 70) & (d0 > 0) & (d0 < 6.0) & (ax < 28) & (rng.random(n) < 0.42 * ss(6.5, 2.5, d0))
+    over = rng.gamma(2.6, 0.62, n) * np.interp(ax, [0, 8, 18, 25], [1.0, 1.1, 0.85, 0.4])
+    L = np.where(ov, np.maximum(L, (np.maximum(d0, 0.3) + over) * 1.06), L)
+    lie = np.where(ov, np.clip(lie * 0.7, 0.12, 0.6), lie)
+    P = short_hair(hd, root, dv, L, 5, lie, rng.normal(0, 0.25, n), rng, 0.05)
+    # 每根都浮在皮肤上面：下唇与下巴之间是凹沟，直着长会扎进肉里，看上去就空了一块
+    hmin = np.where(ov[:, None], 0.16, np.array([0.05, 0.22, 0.36, 0.44]) * (lie / 0.5)[:, None]).reshape(-1)
+    X = P[:, 1:].reshape(-1, 3)
+    for _ in range(5):
+        X = X + hd.grad(X, 0.15) * np.clip(hmin - hd.eval(X), 0, 1.2)[:, None]
+    P[:, 1:] = X.reshape(n, 4, 3)
     R = rng.uniform(0.034, 0.054, (n, 1)) * np.interp(np.linspace(0, 1, 5), [0, 0.6, 1], [1, 0.95, 0.5])[None]
-    return P, R.astype(np.float32), rng.random(n).astype(np.float32)
+    return P, R.astype(np.float32), np.where(ov, 0.5, rng.random(n)).astype(np.float32)
 
 
 def main(n=90000, what="all"):
