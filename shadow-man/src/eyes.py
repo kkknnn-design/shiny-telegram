@@ -1,10 +1,10 @@
 """眼球：巩膜/虹膜内层、角膜与泪膜外层、泪线。坐标为头部 mm。"""
 import numpy as np
 import mark
-from headlib import EYE, ER, fbm, noise, ss, ga
+from headlib import EYE, EK, fbm, noise, ss, ga
 
-IR = 6.12          # 虹膜半径
-COR_R, COR_C = 7.8, 5.4  # 角膜曲率半径与球心（距眼球心）
+IR = 6.12 * EK          # 虹膜半径
+COR_R, COR_C = 7.8 * EK, 5.4 * EK  # 角膜曲率半径与球心（距眼球心）
 
 
 def rot(yaw, pitch):
@@ -29,9 +29,10 @@ def build(side, gaze=(0, 0), seed=5):
     na = 720
     # 内层：虹膜盘 + 巩膜
     r1 = np.concatenate([[0.001], np.linspace(0.3, IR, 150)])
-    z1 = 9.55 + 0.55 * (r1 / IR) ** 1.6
-    th = np.linspace(np.arcsin((IR + 0.12) / 11.9), np.pi * 0.62, 190)
-    r2, z2 = 11.9 * np.sin(th), 11.9 * np.cos(th)
+    RI, RO = 11.9 * EK, 12.0 * EK
+    z1 = 9.55 * EK + 0.55 * (r1 / IR) ** 1.6
+    th = np.linspace(np.arcsin((IR + 0.12) / RI), np.pi * 0.62, 190)
+    r2, z2 = RI * np.sin(th), RI * np.cos(th)
     v, q = polar(np.concatenate([r1, r2]), np.concatenate([z1, z2]), na)
     r = np.hypot(v[:, 0], v[:, 1])
     ph = np.arctan2(v[:, 1], v[:, 0])
@@ -43,7 +44,7 @@ def build(side, gaze=(0, 0), seed=5):
     f2 = fbm(np.column_stack([cs * 26, rr * 2.4]), 3, seed + 9)
     f3 = 1 - np.abs(noise(np.column_stack([cs * 15, rr * 1.2]), seed + 21))
     fib = np.clip(0.45 + 0.55 * f1 + 0.55 * f2 + 0.35 * (f3 - 0.6), 0, 1.4)
-    col_i = np.array([0.0052, 0.0036, 0.0028]) + np.array([0.0150, 0.0088, 0.0054]) * fib[:, None]
+    col_i = np.array([0.0030, 0.0022, 0.0018]) + np.array([0.0085, 0.0050, 0.0032]) * fib[:, None]
     col_i *= (1 + 0.55 * ga((rr - 0.46) / 0.10) * (0.6 + 0.6 * f1))[:, None]
     col_i *= (1 - 0.90 * ss(0.80, 0.985, rr))[:, None]
     col_i *= ss(0.300, 0.335, rr + 0.012 * f2)[:, None]                       # 瞳孔
@@ -59,7 +60,7 @@ def build(side, gaze=(0, 0), seed=5):
         vein += am * ga(rn / wd)
     away = ss(6.3, 9.6, r) * (0.45 + 0.55 * ss(3.5, 8.5, np.abs(v[:, 0])))
     vein = np.clip(vein * away * (0.4 + 0.6 * ss(-0.35, 0.25, fbm(p3 / 5, 2, seed + 70))), 0, 1)
-    col_s = np.repeat(np.array([[0.600, 0.545, 0.490]]), len(v), 0)
+    col_s = np.repeat(np.array([[0.420, 0.385, 0.350]]), len(v), 0)
     col_s *= (1 + 0.03 * fbm(p3 / 1.7, 3, seed + 80))[:, None]
     pk = (ss(6.5, 11.5, np.abs(v[:, 0])) * 0.78 + 0.16)[:, None]
     col_s = col_s * (1 - pk) + col_s * np.array([1.0, 0.72, 0.68]) * pk
@@ -72,12 +73,12 @@ def build(side, gaze=(0, 0), seed=5):
         gold[iris] = mark.sd(v[iris][:, :2] / IR, mark.IRIS) * IR
     # 外层：巩膜泪膜 + 角膜
     th = np.concatenate([np.linspace(0.0005, 0.62, 90), np.linspace(0.63, np.pi * 0.62, 90)])
-    zc = COR_C + np.sqrt(np.maximum(COR_R**2 - (np.minimum(12.0 * np.sin(th), COR_R - 1e-3)) ** 2, 0))
-    zs = 12.0 * np.cos(th)
-    rad = 12.0 * np.sin(th)
+    zc = COR_C + np.sqrt(np.maximum(COR_R**2 - (np.minimum(RO * np.sin(th), COR_R - 1e-3)) ** 2, 0))
+    zs = RO * np.cos(th)
+    rad = RO * np.sin(th)
     k = 0.5
     h = np.maximum(k - np.abs(zc - zs), 0) / k
-    zz = np.where(rad < 7.4, np.maximum(zc, zs) + h**3 * k / 6, zs)
+    zz = np.where(rad < 7.4 * EK, np.maximum(zc, zs) + h**3 * k / 6, zs)
     vo, qo = polar(rad, zz, 256)
     R = rot(gaze[0], gaze[1])
     E = EYE * np.array([side, 1, 1])
@@ -87,16 +88,16 @@ def build(side, gaze=(0, 0), seed=5):
 def tearline(head, side, n=90):
     """上下睑缘与眼球接触处的细水线。返回曲线点与半径。"""
     from headlib import Head  # noqa: F401
-    u = np.linspace(-14.0, 12.6, n)
+    u = np.linspace(-14.4, 13.4, n)
     up, lo = head.lids(u)
     out = []
     for vv, rr in ((lo + 0.10, 0.30), (up - 0.05, 0.16)):
-        z = np.sqrt(np.maximum(12.02**2 - u**2 - vv**2, 0))
+        z = np.sqrt(np.maximum((12.02 * EK)**2 - u**2 - vv**2, 0))
         zc = COR_C + np.sqrt(np.maximum(COR_R**2 - u**2 - vv**2, 0))
         r2 = np.hypot(u, vv)
-        z = np.where(r2 < 6.0, np.maximum(z, zc), z)
+        z = np.where(r2 < 6.0 * EK, np.maximum(z, zc), z)
         z = np.maximum(z, 4.6 - 0.12 * (u + 9) * (u > -9) * 0)
-        ok = np.abs(u) < 11.4
+        ok = np.abs(u) < 12.0
         P = np.column_stack([u, vv, z])[ok] + EYE
         P[:, 0] *= side
         rad = rr * (0.35 + 0.65 * ss(0, 0.12, np.linspace(0, 1, ok.sum())) * ss(1, 0.88, np.linspace(0, 1, ok.sum())))

@@ -10,7 +10,9 @@ def load(grey=0.10, scalp=True):
     blk = B.mat_black_hair("黑发")
     if scalp:
         B.hair("头发", d["hP"], d["hR"], blk)
-    fine = B.mat_black_hair("眉睫", (2.6, 3.0, 3.8), 0.35, 0.5)
+        if "yP" in d:
+            B.hair("碎发", d["yP"], d["yR"], blk)
+    fine = B.mat_black_hair("眉睫", (4.4, 4.8, 5.4), 0.35, 0.5)
     B.hair("眉", d["bP"], d["bR"], fine)
     B.hair("睫毛", d["lP"], d["lR"], B.mat_black_hair("睫毛", (4, 4.6, 5.4), 0.35, 0.5))
     g = d["sr"] < grey

@@ -202,7 +202,7 @@ def mat_skin(detail, bump=1.25):
     h = t.math("ADD", t.math("MULTIPLY", t.tex(ip, uv), pore), t.math("MULTIPLY", t.tex(iw, wuv), t.attr("wamt")))
     nrm = t.bump(h, 0.001, bump)
     c2 = t.mix(t.math("MULTIPLY", t.tex(idk, uv, "Linear"), t.math("MULTIPLY", pore, 0.26), clamp=True), col, (0.17, 0.075, 0.05))
-    sk = t.principled(Base_Color=c2, Roughness=rough, IOR=1.42, Subsurface_Weight=1.0, Subsurface_Scale=0.0018, Subsurface_Radius=(1.0, 0.40, 0.21),
+    sk = t.principled(Base_Color=c2, Roughness=rough, IOR=1.42, Subsurface_Weight=1.0, Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0013), Subsurface_Radius=(1.0, 0.42, 0.24),
                       Specular_IOR_Level=0.5, Coat_Weight=t.math("ADD", 0.10, t.math("MULTIPLY", lip, 0.10)), Coat_Roughness=0.24, Coat_IOR=1.4)
     t.link(nrm, sk.inputs["Normal"])
     t.link(nrm, sk.inputs["Coat Normal"])
@@ -215,8 +215,8 @@ def mat_eye(gold=6.0):
     col, gsd = t.attr("col", True), t.attr("gold")
     m = t.rng(gsd, -0.03, 0.07)
     halo = t.math("POWER", t.rng(gsd, -1.1, 0.0), 2.0)
-    es = t.math("ADD", t.math("MULTIPLY", m, gold), t.math("MULTIPLY", halo, gold * 0.07))
-    b = t.principled(Base_Color=t.mix(m, col, (0.9, 0.5, 0.12)), Roughness=0.55, Subsurface_Weight=0.35, Subsurface_Scale=0.0012, Subsurface_Radius=(1.0, 0.45, 0.3), Specular_IOR_Level=0.2,
+    es = t.math("ADD", t.math("MULTIPLY", m, gold), t.math("MULTIPLY", halo, gold * 0.05))
+    b = t.principled(Base_Color=t.mix(m, col, (0.9, 0.5, 0.12)), Roughness=0.55, Subsurface_Weight=0.35, Subsurface_Scale=0.0012, Subsurface_Radius=(1.0, 0.45, 0.3), Specular_IOR_Level=0.0,
                      Emission_Color=(1.0, 0.50, 0.09), Emission_Strength=es)
     return t.done(b.outputs[0])
 

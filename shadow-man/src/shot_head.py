@@ -9,9 +9,9 @@ OUT = os.environ.get("OUT", "/tmp/shadow-man")
 
 def load_head(gold=1.0):
     d = np.load(f"{OUT}/head.npz")
-    B.mesh("头", d["v"], d["q"], B.mat_skin(np.load(f"{OUT}/detail.npz")), {k: d[k] for k in ("col", "rough", "pore", "lip", "uvd", "wuv", "wamt")})
+    B.mesh("头", d["v"], d["q"], B.mat_skin(np.load(f"{OUT}/detail.npz")), {k: d[k] for k in ("col", "rough", "pore", "lip", "sss", "uvd", "wuv", "wamt")})
     e = np.load(f"{OUT}/eyes.npz")
-    me, mw, mt = B.mat_eye(2.0 * gold), B.mat_wet(), B.mat_wet("泪", 1.336)
+    me, mw, mt = B.mat_eye(1.05 * gold), B.mat_wet(), B.mat_wet("泪", 1.336)
     for s in "LR":
         B.mesh("眼" + s, e[s + "iv"], e[s + "iq"], me, {"col": e[s + "col"], "gold": e[s + "gold"]})
         B.mesh("角膜" + s, e[s + "ov"], e[s + "oq"], mw)
@@ -33,12 +33,58 @@ def tube(name, P, r, mat, m=10):
     return B.mesh(name, v, q, mat)
 
 
-FR = {"full": ((0, 0, -0.02), 1.25, 85, 1.25), "face": ((0, -0.08, -0.022), 1.25, 135, 1.2), "eyes": ((0, -0.085, 0.002), 1.0, 230, 0.5), "eyeL": ((0.032, -0.085, 0.0), 1.0, 420, 0.75),
-      "eyeR": ((-0.032, -0.085, 0.0), 1.0, 420, 0.75), "mouth": ((0, -0.1, -0.062), 1.0, 300, 0.9), "nose": ((0, -0.1, -0.03), 1.0, 300, 1.0), "ear": ((0.075, 0, 0), 1.0, 280, 1.1), "head": ((0, -0.02, 0.0), 1.25, 105, 1.25)}
+# 取景：目标点(m)、画面宽(m)、高宽比。相机固定在 2.6 m 外，避免近距离把脸拍宽
+FR = {"mid": ((0, -0.085, -0.036), 0.19, 1.12), "face": ((0, -0.08, -0.03), 0.34, 1.2), "bust": ((0, -0.05, -0.055), 0.46, 1.25), "eyes": ((0, -0.085, 0.002), 0.16, 0.5), "eyeL": ((0.032, -0.085, 0.0), 0.085, 0.75), "eyeR": ((-0.032, -0.085, 0.0), 0.085, 0.75),
+      "mouth": ((0, -0.1, -0.062), 0.12, 0.9), "nose": ((0, -0.1, -0.03), 0.12, 1.0), "ear": ((0.075, 0, 0), 0.13, 1.1), "head": ((0, -0.01, 0.005), 0.36, 1.2)}
+DIST = 2.6
+
+
+def backdrop(c0=(0.115, 0.12, 0.128), c1=(0.020, 0.022, 0.025), at=(0.10, 0.02), r=0.62):
+    """只给相机看的灰雾背景，不参与照明"""
+    t = B.NT("雾")
+    tc = t.n("ShaderNodeTexCoord")
+    mp = t.n("ShaderNodeMapping")
+    mp.inputs["Location"].default_value = (-0.5 - at[0], -0.5 - at[1], 0)
+    t.link(tc.outputs["Window"], mp.inputs["Vector"])
+    ln = t.n("ShaderNodeVectorMath", operation="LENGTH")
+    t.link(mp.outputs[0], ln.inputs[0])
+    e = t.n("ShaderNodeEmission")
+    t.link(t.mix(t.rng(ln.outputs["Value"], 0.02, r), c0, c1), e.inputs["Color"])
+    m = t.done(e.outputs[0])
+    m.cycles.emission_sampling = "NONE"
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=6, segments=48, ring_count=24)
+    o = bpy.context.object
+    o.data.materials.append(m)
+    o.visible_diffuse = o.visible_glossy = o.visible_transmission = o.visible_shadow = o.visible_volume_scatter = False
+
+
+def load_cowl():
+    d = np.load(f"{OUT}/cowl.npz")
+    t = B.NT("黑呢")
+    o = t.obj((1, 1, 1))
+    h = t.math("ADD", t.noise(o, 900, 3, 0.65), t.math("MULTIPLY", t.noise(o, 160, 3, 0.6), 1.5))
+    b = t.principled(Base_Color=(0.011, 0.011, 0.012), Roughness=0.82, Specular_IOR_Level=0.30, Sheen_Weight=0.22, Sheen_Roughness=0.45, Sheen_Tint=(0.55, 0.57, 0.60))
+    t.link(t.bump(h, 0.0009, 0.55), b.inputs["Normal"])
+    B.mesh("围领", d["v"], d["q"], t.done(b.outputs[0]))
+
+
+def eyelight():
+    """眼神光：只在角膜上留一个小亮斑，不照亮皮肤"""
+    o = B.area((-0.75, -2.2, 0.75), (0, -0.085, 0), 0.62, 9)
+    o.visible_diffuse = False
+    o.data.cycles.is_caustics_light = False
 
 
 def rig(kind="soft"):
     T = (0, -0.085, -0.015)
+    if kind == "hero":                                                 # 成片用光：左前高位主光、右后冷轮廓光、极弱补光
+        B.world((0.022, 0.024, 0.027), 1.0)
+        B.area((-0.95, -1.15, 0.85), T, 0.55, 30, (1, 0.965, 0.925))
+        B.area((1.15, 0.75, 0.30), T, 0.40, 14, (0.86, 0.93, 1))
+        B.area((-0.95, 0.95, 0.35), T, 0.40, 9, (0.9, 0.95, 1))
+        B.area((1.1, -1.2, -0.05), T, 1.0, 3.6, (0.88, 0.94, 1))
+        eyelight()
+        return
     if kind == "soft":
         B.world((0.05, 0.052, 0.056), 1.0)
         B.area((-0.55, -0.95, 0.45), T, 0.45, 15, (1, 0.965, 0.92))
@@ -50,6 +96,11 @@ def rig(kind="soft"):
         B.area((-0.45, -1.3, 0.55), T, 0.8, 16)
         B.area((0.6, -1.2, 0.25), T, 0.8, 9)
         B.area((0.0, 0.8, 0.6), T, 0.5, 6)
+    elif kind == "port":                                               # 仿人像照：正前上方大柔光 + 弱补光 + 轮廓光
+        B.world((0.075, 0.08, 0.088), 1.0)
+        B.area((-0.42, -1.25, 0.72), T, 0.55, 20, (1, 0.97, 0.94))
+        B.area((0.95, -0.95, 0.0), T, 0.9, 2.2, (0.9, 0.95, 1))
+        B.area((0.7, 0.75, 0.45), T, 0.4, 9, (0.92, 0.96, 1))
     elif kind == "mood":
         B.world((0.012, 0.013, 0.015), 1.0)
         B.area((-0.75, -0.75, 0.55), T, 0.38, 15, (1, 0.955, 0.90))
@@ -58,9 +109,10 @@ def rig(kind="soft"):
         B.area((0.9, -0.8, -0.1), T, 0.9, 0.9, (0.8, 0.9, 1))
 
 
-def shoot(out, views, crop, res, spp, bounces=6):
-    from PIL import Image
-    tc, dist, lens, asp = FR[crop]
+def shoot(out, views, crop, res, spp, bounces=6, tag="过程图 · 不是成品"):
+    from PIL import Image, ImageDraw, ImageFont
+    tc, wid, asp = FR[crop]
+    dist, lens = DIST, 36 * DIST / wid / max(asp, 1)
     tc = mathutils.Vector(tc)
     ims = []
     B.setup(res, int(res * asp), spp, bounces=bounces)
@@ -69,7 +121,7 @@ def shoot(out, views, crop, res, spp, bounces=6):
         p = vw.split(":")
         az, el = math.radians(float(p[0])), math.radians(float(p[1]) if len(p) > 1 else 0)
         dr = mathutils.Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
-        B.camera(tc + dr * dist, tc, lens)
+        B.camera(tc + dr * dist, tc, lens, roll=float(p[2]) if len(p) > 2 else 0)
         f = f"{OUT}/_v{i}.png"
         B.render(f)
         ims.append(Image.open(f).convert("RGB"))
@@ -78,6 +130,9 @@ def shoot(out, views, crop, res, spp, bounces=6):
     for i in ims:
         im.paste(i, (x, 0))
         x += i.width
+    if tag:
+        fp = [f for f in ("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc") if os.path.exists(f)]
+        ImageDraw.Draw(im).text((10, 8), tag if fp else "work in progress", fill=(150, 150, 150), font=ImageFont.truetype(fp[0], 16) if fp else None)
     im.save(out)
 
 
@@ -88,5 +143,9 @@ if __name__ == "__main__":
     if os.path.exists(f"{OUT}/hair.npz") and "nohair" not in a:
         import hairload
         hairload.load(scalp="bald" not in a)
-    rig("mood" if "mood" in a else "flat" if "flat" in a else "soft")
+    rig(next((k for k in ("mood", "flat", "port", "hero") if k in a), "soft"))
+    if os.path.exists(f"{OUT}/cowl.npz") and "nocowl" not in a:
+        load_cowl()
+    if "nobg" not in a:
+        backdrop()
     shoot(a[1], a[2].split(","), a[3], int(a[4]), int(a[5]))
