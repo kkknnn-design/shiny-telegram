@@ -42,6 +42,7 @@ test('a sound review passes, is published once, and shows up in the summary', ()
 test('unsafe or unfounded changes are refused', () => {
   const dir = fixture(), errs = c => check(dir, {...base(), changes: [].concat(c)}).join('\n');
   assert.match(errs(ch({op: 'weight', key: 'bench5', w: 70})), /加重幅度过大/);
+  assert.match(errs(ch({op: 'weight', key: 'bench5', w: 58.75})), /2\.5 kg 的倍数/);
   assert.match(errs(ch({op: 'weight', key: 'row', w: 50})), /还没有/);
   assert.match(errs(ch({op: 'set', key: 'bench5', fields: {name: 'x'}})), /不能改/);
   assert.match(errs(ch({op: 'set', key: 'row', fields: {sets: 6}})), /最多增减 2 组/);

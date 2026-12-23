@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0c0f16" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,12 +15,14 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
-  --bg:#f2f4f8;--card:#ffffff;--ink:#151a26;--mute:#5c6576;--faint:#7c8596;--line:#e1e5ed;--soft:#edf0f5;--acc:#2450e0;--fill:#2450e0;--acc-soft:#e6ecff;--ok:#0f7d55;--ok-soft:#def4ea;--warn:#8f5a00;--warn-soft:#fdf0d3;--bad:#c42f3f;--bad-soft:#fde7e9; /* acc = text and lines, fill = under white text */
+  --bg:#f4f4f4;--card:#fff;--ink:#111;--mute:#5f5f5f;--faint:#828282;--line:#e2e2e2;--soft:#efefef;
+  --acc:#111;--acc-soft:#e8e8e8;--fill:#111;--on:#fff;--ok:#111;--ok-soft:#e8e8e8;--warn:#111;--warn-soft:#e8e8e8;--bad:#111;--bad-soft:#e8e8e8;
   --num:"DIN Alternate","Bahnschrift","DIN Condensed","Roboto Condensed",system-ui,sans-serif;
   --r:18px;--shadow:0 1px 2px rgba(20,20,20,.04),0 4px 14px rgba(20,20,20,.04);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0c0f16;--card:#161b26;--ink:#e9ecf3;--mute:#9aa4b6;--faint:#7c8699;--line:#262d3b;--soft:#202735;--acc:#8ca6ff;--fill:#3d62f0;--acc-soft:#1c2748;--ok:#45cd98;--ok-soft:#12302a;--warn:#e8b453;--warn-soft:#33290f;--bad:#ff8790;--bad-soft:#3a1c24;
+  --bg:#0a0a0a;--card:#181818;--ink:#f2f2f2;--mute:#a3a3a3;--faint:#828282;--line:#2c2c2c;--soft:#242424;
+  --acc:#f2f2f2;--acc-soft:#303030;--fill:#f2f2f2;--on:#111;--ok:#f2f2f2;--ok-soft:#303030;--warn:#f2f2f2;--warn-soft:#303030;--bad:#f2f2f2;--bad-soft:#303030;
   --shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -188,11 +190,11 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .steps a{color:var(--acc);font-weight:600}
 textarea{width:100%;min-height:76px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;resize:vertical;outline:none;font-size:14.5px}
 textarea:focus{box-shadow:0 0 0 1.5px var(--acc)}
-.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--fill);color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--fill);color:var(--on);font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
 .btn.ghost{background:transparent;color:var(--mute);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .btn.danger{background:transparent;color:var(--bad);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .sbtn{border:0;background:var(--card);border-radius:9px;padding:6px 12px;font-size:13px;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
-.sbtn.p{background:var(--fill);color:#fff;box-shadow:none}
+.sbtn.p{background:var(--fill);color:var(--on);box-shadow:none}
 .sbtn:disabled{opacity:.4}
 .chips{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
@@ -273,13 +275,24 @@ body.timing #timer{display:flex}
 #timer .tt{flex:1;min-width:0}
 #timer .tl{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #timer .tv{font-family:var(--num);font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-#timer.over{background:var(--fill);color:#fff}
+#timer.over{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 12px 32px rgba(0,0,0,.25)}
+#timer.over button{background:var(--soft)}
 #timer button{border:0;border-radius:12px;height:40px;min-width:46px;padding:0 10px;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;font-size:14px;font-weight:600}
 #timer .bar{position:absolute;left:18px;right:18px;bottom:6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--bg) 18%,transparent);overflow:hidden}
-#timer .bar i{display:block;height:100%;background:#5f82ff;width:0}
-#timer.over .bar i{background:#fff}
+#timer .bar i{display:block;height:100%;background:var(--bg);width:0}
+#timer.over .bar i{background:var(--ink)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
+/* black and white only: states differ by fill, outline and weight, always next to a word or sign */
+.bd.up,.fbadge.f5,.pbadge,.tag,.pa.on,.pa.q.on,.pa.q.on.good,.pa.q.on.form,.pa.q.on.lost,.fe.on{background:var(--fill);color:var(--on);box-shadow:none}
+.bd.down,.bd.dl,.bd.new,.tag.dl,.fbadge.f4{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.exq.ask .pa.on{background:var(--fill)}
+.banner.warn{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.prog .wk.dl i{background:transparent;box-shadow:inset 0 0 0 1px var(--faint)}
+.seg button.on b{font-weight:800}
+@media (prefers-color-scheme:dark){.seg button.on,.rir.on{background:#454545}}
+.steps a{text-decoration:underline}
+.line.err,small b.bad{font-weight:700}
 .hide{display:none!important}
 /* iOS zooms the page when a field under 16px gets focus */
 @supports (-webkit-touch-callout:none){input:not(.in),select,textarea{font-size:16px!important}}
@@ -387,7 +400,17 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const cycle = () => S.cycles[S.cycles.length - 1];
 function weekOf(date, c = cycle()) { return Math.floor(Math.round((mondayOf(date) - mondayOf(c.start)) / 864e5) / 7) + 1; }
 const clampW = w => Math.min(5, Math.max(1, w));
-const incOf = e => typeof e.inc === 'number' ? e.inc : e.inc === 'db' ? S.settings.dbInc : S.settings.bbInc;
+// smallest plate 1.25 kg, one on each side: a barbell's total only moves in 2.5 kg steps, whatever settings or old data say
+const BAR_STEP = 2.5, BAR = 20;
+const incOf = e => { const st = typeof e.inc === 'number' ? e.inc : e.inc === 'db' ? S.settings.dbInc : S.settings.bbInc; return e.kind === 'bb' ? Math.max(BAR_STEP, floorStep(st, BAR_STEP)) : st; };
+const onBar = (w, e) => e.kind !== 'bb' || w == null || Math.abs(w / BAR_STEP - Math.round(w / BAR_STEP)) < 1e-6;
+const loadable = (w, e) => onBar(w, e) ? w : floorStep(w, BAR_STEP);
+// `pct` of w, rounded down to a weight that exists; `near` = to the nearest one (a deload should stay close to −12%)
+function cut(w, pct, e, near) {
+  if (e.kind !== 'bb') return floorStep(w * pct, incOf(e));
+  const x = near ? r2(Math.ceil(w * pct / BAR_STEP - 0.5 - 1e-9) * BAR_STEP) : floorStep(w * pct, BAR_STEP);
+  return Math.max(Math.min(x, r2(w - BAR_STEP)), Math.min(w, BAR));
+}
 const floorStep = (x, st) => r2(Math.floor(x / st + 1e-9) * st);
 const doneSets = ent => ent ? ent.sets.filter(x => x.done) : [];
 const anyDone = s => !!s && Object.values(s.ex).some(en => en.sets.some(x => x.done));
@@ -404,6 +427,12 @@ function norm(e) {
   e.prog = e.hold ? 'hold' : e.kind === 'bw' && PULLS.includes(e.key) ? 'pullup' : e.kind !== 'none' && e.reps[0] === e.reps[1] ? 'fixed' : 'range';
   e.tip = e.tip || '';
   return e;
+}
+// once: a barbell step below 2.5 kg came from entering the plate, not the total; workouts prefilled with it are planned again
+function fixBarStep() {
+  const old = S.settings.bbInc; S.settings.bbInc = old >= 5 ? 5 : BAR_STEP;
+  if (S.barStep === BAR_STEP) return old !== S.settings.bbInc;
+  S.barStep = BAR_STEP; refreshDraft(); return true;
 }
 function applyPlan() { EX = (S.plan || DEFAULT_EX).map(e => norm(clone(e))); EXMAP = Object.fromEntries(EX.map(e => [e.key, e])); }
 const mainCols = () => MAIN.filter(m => EXMAP[m[0]]);
@@ -461,11 +490,17 @@ function stampTargets() {
 }
 // feelings: 5 = 很吃力 → don't add weight next time even if the sets went fine
 function suggest(e, s) {
+  const g = suggestRules(e, s), L = history(e.key, s)[0], lw = L ? workW(L.ent) : null;
+  if (!onBar(lw, e) && L.s.cycle === s.cycle) g.text += `（上次记的 ${r2(lw)} kg 杠铃配不出，按 ${r2(loadable(lw, e))} kg 算）`;
+  return g;
+}
+const workLoad = (ent, e) => loadable(workW(ent), e);
+function suggestRules(e, s) {
   const g = suggestCore(e, s);
   if (g.tone === 'up' && !isDL(s)) {
     const L = history(e.key, s)[0];
     if (L && L.s.feel >= 5 && L.s.cycle === s.cycle) {
-      const lw = workW(L.ent);
+      const lw = workLoad(L.ent, e);
       if (lw != null || e.kind === 'none') { g.w = e.kind === 'none' ? null : lw; g.r = e.reps[0]; g.tone = 'hold'; g.text = `上次整体感觉很吃力 → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}，状态好了再加`; }
     }
   }
@@ -473,31 +508,32 @@ function suggest(e, s) {
     const ents = e.prog === 'pullup' ? history(PULLS, s).slice(0, 2).map(h => h.ent) : history(e.key, s).slice(0, 1).map(h => h.ent);
     const b = ents.find(x => x.bad) || ents.find(x => x.q === 'form');
     if (b) {
-      const lw = workW(b); g.tone = 'hold'; g.r = e.reps[0]; if (e.kind !== 'none') g.w = lw;
+      const lw = workLoad(b, e); g.tone = 'hold'; g.r = e.reps[0]; if (e.kind !== 'none') g.w = lw;
       g.text = (b.bad ? `上次这个动作${(b.pain || []).join('、')}不舒服` : '上次动作变形') + ` → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}${b.bad ? '；再不舒服就停下换动作' : '，把动作做稳'}`;
     }
   }
   const cw = S.coach && S.coach.w && S.coach.w[e.key];
   if (cw && e.kind !== 'none' && !isDL(s) && s.date >= cw.date) {
     const L = history(e.key, s)[0];
-    if (!L || L.s.date <= cw.date) { const lw = L ? workW(L.ent) : null; g.w = cw.w; g.r = e.reps[0]; g.tone = lw == null || cw.w === lw ? 'hold' : cw.w > lw ? 'up' : 'down'; g.text = '每周复盘：' + cw.why; }
+    if (!L || L.s.date <= cw.date) { const lw = L ? workLoad(L.ent, e) : null, w = loadable(cw.w, e); g.w = w; g.r = e.reps[0]; g.tone = lw == null || w === lw ? 'hold' : w > lw ? 'up' : 'down'; g.text = '每周复盘：' + cw.why + (w === cw.w ? '' : `（${cw.w} kg 配不出，改用 ${w} kg）`); }
   }
   return g;
 }
 function suggestCore(e, s) {
   const H = history(e.key, s), st = incOf(e), [lo, hi] = e.reps;
-  const out = {w: e.kind === 'none' ? null : e.start, r: lo, sets: e.sets, text: '', tone: 'new'};
-  const last = H[0], lw = last ? workW(last.ent) : null;
+  const start = loadable(e.start, e);
+  const out = {w: e.kind === 'none' ? null : start, r: lo, sets: e.sets, text: '', tone: 'new'};
+  const last = H[0], raw = last ? workW(last.ent) : null, lw = loadable(raw, e);
   if (isDL(s)) {
     out.sets = Math.ceil(e.sets / 2); out.tone = 'dl';
     if (e.kind === 'none' || (e.kind === 'bw' && !lw)) {
       out.w = e.kind === 'none' ? null : 0; out.r = Math.max(4, lo - 3);
       out.text = `组数 ${e.sets}→${out.sets}，次数减少，保持至少 4 次余力`;
     } else {
-      const base = lw ?? e.start;
-      out.w = base == null ? null : floorStep(base * 0.875, st);
+      const base = lw ?? start;
+      out.w = base == null ? null : cut(base, 0.875, e, true);
       out.text = base == null ? `组数 ${e.sets}→${out.sets}，重量比第 4 周降约 10–15%`
-        : `组数 ${e.sets}→${out.sets}，重量约降 12%（${fmtW(base, e)} → ${fmtW(out.w, e)}）`;
+        : `组数 ${e.sets}→${out.sets}，重量约降 ${base ? Math.round((1 - out.w / base) * 100) : 12}%（${fmtW(base, e)} → ${fmtW(out.w, e)}）`;
     }
     return out;
   }
@@ -510,13 +546,13 @@ function suggestCore(e, s) {
   if (last.s.cycle < s.cycle) {
     const c = S.cycles.find(x => x.n === s.cycle);
     const good = H.find(h => okEnt(e, h.ent, 'lo'));
-    const base = good ? workW(good.ent) : lw;
-    out.w = e.kind === 'none' ? null : (c && c.backoff && base ? floorStep(base * 0.95, st) : base);
+    const base = good ? workLoad(good.ent, e) : lw;
+    out.w = e.kind === 'none' ? null : (c && c.backoff && base ? cut(base, 0.95, e) : base);
     out.text = `新一轮：从上一轮稳定完成的重量起步${c && c.backoff ? '（已回退约 5%）' : ''}`;
     return out;
   }
   const ent = last.ent, prev = H[1];
-  const failTwice = target => !okEnt(e, ent, target) && prev && workW(prev.ent) === lw && !okEnt(e, prev.ent, target);
+  const failTwice = target => !okEnt(e, ent, target) && prev && workW(prev.ent) === raw && !okEnt(e, prev.ent, target);
   out.w = e.kind === 'none' ? null : lw;
   out.tone = 'hold';
   if (ent.t && lo > ent.t.lo && e.kind !== 'none') { out.text = `次数目标从 ${ent.t.lo} 提到 ${lo} → 先保持 ${fmtW(lw, e)}`; return out; }
@@ -530,15 +566,15 @@ function suggestCore(e, s) {
   }
   // every set met its target but at different weights: settle on one weight first, add next time
   const even = () => {
-    const top = topW(ent);
-    if (lastW(ent) === top) { out.w = top; out.tone = 'up'; out.text = `上次各组重量不同、都达标 → 这次每组都用 ${fmtW(top, e)}，做稳再加`; }
+    const top = loadable(topW(ent), e);
+    if (lastW(ent) === topW(ent)) { out.w = top; out.tone = 'up'; out.text = `上次各组重量不同、都达标 → 这次每组都用 ${fmtW(top, e)}，做稳再加`; }
     else out.text = `上次后面几组降过重量 → 这次每组都用 ${fmtW(lw, e)}，做稳再加`;
     return out;
   };
   if (e.prog === 'fixed') {
     if (okEnt(e, ent, 'lo') && mixedW(ent)) return even();
-    if (okEnt(e, ent, 'lo')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(lw, e)} 全部完成、余力达标 → 加 ${st} kg`; }
-    else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 减重约 7.5% 重新推进`; }
+    if (okEnt(e, ent, 'lo')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(raw, e)} 全部完成、余力达标 → 加到 ${fmtW(out.w, e)}`; }
+    else if (failTwice('lo')) { out.w = cut(lw, 0.925, e); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 降到 ${fmtW(out.w, e)} 重新推进`; }
     else out.text = `上次未全部完成或余力不足 → 保持 ${fmtW(lw, e)}，检查组间休息与动作`;
     return out;
   }
@@ -549,8 +585,8 @@ function suggestCore(e, s) {
     return out;
   }
   if (okEnt(e, ent, 'hi') && mixedW(ent)) return even();
-  if (okEnt(e, ent, 'hi')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加 ${st} kg，回到 ${lo} 次`; }
-  else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 减重约 7.5%`; }
+  if (okEnt(e, ent, 'hi')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加到 ${fmtW(out.w, e)}，回到 ${lo} 次`; }
+  else if (failTwice('lo')) { out.w = cut(lw, 0.925, e); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 降到 ${fmtW(out.w, e)}`; }
   else out.text = `保持 ${fmtW(lw, e)}，先把每组做到 ${hi} 次`;
   return out;
 }
@@ -576,7 +612,7 @@ function defaultDay(date) {
 }
 function warmup(e, w) {
   if (!e.warm || !w || w < 40) return '';
-  const rd = x => floorStep(x, 2.5);
+  const rd = x => Math.max(BAR, floorStep(x, BAR_STEP));
   if (e.warm === 'pull') return `热身：轻松活动 5 分钟 → ${rd(w * 0.6)} kg×5 → ${rd(w * 0.85)} kg×2（标准高度杠铃片或垫高）`;
   return `热身：轻松活动 5 分钟 → 空杆×8–10 → ${rd(w * 0.7)} kg×5 → ${rd(w * 0.87)} kg×2`;
 }
@@ -748,7 +784,7 @@ function nextWeekInfo() {
   return {mon, cycle: c.n, week: Math.max(1, wNow + 1), newRound: false};
 }
 function badge(e, g, last) {
-  const lw = last ? workW(last.ent) : null;
+  const lw = last ? workLoad(last.ent, e) : null;
   if (g.tone === 'dl') return '<span class="bd dl">减载</span>';
   if (!last) return '<span class="bd new">首次</span>';
   if (g.w != null && lw != null && g.w !== lw) { const d = r2(g.w - lw); return `<span class="bd ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d} kg</span>`; }
@@ -902,6 +938,7 @@ function coachCheck(op, plan, topOf) {
     for (const f of ['sets', 'reps', 'rir', 'rest']) if (!COACH_FIELDS[f](x[f])) return f + ' 超出范围';
     for (const f of ['start', 'side', 'tip', 'hold']) if (x[f] !== undefined && !COACH_FIELDS[f](x[f])) return f + ' 超出范围';
     if (x.sets > 4) return '新动作最多 4 组';
+    if (x.kind === 'bb' && x.start && Math.abs(x.start / 2.5 - Math.round(x.start / 2.5)) > 1e-6) return '杠铃总重要是 2.5 kg 的倍数';
     return '';
   }
   if (!e) return '计划里没有这个动作';
@@ -919,6 +956,7 @@ function coachCheck(op, plan, topOf) {
     const top = topOf(op.key);
     if (e.kind === 'none' || typeof op.w !== 'number' || !(op.w >= 0) || op.w > 300) return '重量不对';
     if (top == null) return '还没有这个动作的重量记录';
+    if (e.kind === 'bb' && Math.abs(op.w / 2.5 - Math.round(op.w / 2.5)) > 1e-6) return '杠铃总重要是 2.5 kg 的倍数';
     if (op.w > Math.max(top * 1.05, top + 2.5) + 1e-9) return '加重幅度过大';
     if (op.w < top * 0.75 - 1e-9) return '减重幅度过大';
     return '';
@@ -1024,7 +1062,7 @@ function mergeRemote(txt) {
     const have = new Set([...S.sessions.map(x => x.id), ...gone]); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
     const ph = new Set((S.photos || []).map(x => x.id)); for (const p of R.photos) if (!ph.has(p.id)) (S.photos = S.photos || []).push(p);
   }
-  applyPlan(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
+  applyPlan(); fixBarStep(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
 }
 async function pushPhotos() {
   for (const path of [...(SY.del || [])]) {
@@ -1284,7 +1322,7 @@ function renderPlan() {
   }
   h += `<div class="doc"><h3>加重规则（App 会自动给出建议）</h3><ul>
 <li>第一周确认负荷，第 2–4 周按完成质量推进。只有<b>全部正式组完成、动作稳定、最后一组仍达到目标余力</b>，下次才加重。</li>
-<li>周一卧推 5×5、周五卧推 4×8 各自独立判断，满足条件加 1–2.5 kg。</li>
+<li>周一卧推 5×5、周五卧推 4×8 各自独立判断，满足条件加 2.5 kg（两边各加一片 1.25 kg，这是杠铃能加的最小一档）。</li>
 <li>周三深蹲 4×8 满足条件加 2.5 kg；本轮周一深蹲先保持 60 kg。传统硬拉 2×5 稳定且留约 3 次余力后加 2.5 kg。</li>
 <li>实力推等次数区间动作：先把全部组做到次数上限，再加最小一档，回到次数下限。</li>
 <li>引体向上：两次引体训练都稳定做到 3×10 且有余力，再负重 1–2.5 kg，从 3×8 开始。</li>
@@ -1297,7 +1335,7 @@ function renderPlan() {
 <li>卧推和深蹲设好保护杆。出现关节疼痛时停止该动作并调整。周二、周四、周末以休息或轻松步行为主。</li></ul></div>`;
   h += `<h2>设置</h2><div class="doc">
 <div class="set-row"><span>本轮开始日期<small>第 ${c.n} 轮 · 周次按这一天所在周的周一起算</small></span><input type="date" data-act="cstart" value="${c.start}"></div>
-<div class="set-row"><span>杠铃最小加重<small>用于卧推、实力推、划船、罗马尼亚硬拉；深蹲和硬拉按计划固定 2.5 kg</small></span><select data-act="bbInc">${[1, 1.25, 2, 2.5, 5].map(v => `<option${v === S.settings.bbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+<div class="set-row"><span>杠铃每次加重（总重）<small>最小片 1.25 kg，两边各加一片，总重一次至少加 2.5 kg。用于卧推、实力推、划船、罗马尼亚硬拉；深蹲和硬拉固定 2.5 kg</small></span><select data-act="bbInc">${[2.5, 5].map(v => `<option${v === S.settings.bbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
 <div class="set-row"><span>哑铃最小加重（单只）<small>也用于引体负重</small></span><select data-act="dbInc">${[0.5, 1, 1.25, 2, 2.5].map(v => `<option${v === S.settings.dbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
 <div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
 <div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
@@ -1351,6 +1389,7 @@ $('#app').addEventListener('change', ev => {
       if (inp) inp.value = nw == null || (nw === 0 && zeroIsBW(e)) ? '' : nw;
     }
     el.dataset.old = el.value;
+    if (!onBar(nw, e)) toast(`${r2(nw)} kg 配不出：最小片 1.25 kg，两边各一片，总重要是 2.5 的倍数`);
     save(); return;
   }
   if (a === 'date' && s && el.value) {
@@ -1433,7 +1472,7 @@ $('#app').addEventListener('click', ev => {
           const d = JSON.parse(await f.files[0].text());
           if (!(d && d.v === 1 && Array.isArray(d.sessions) && Array.isArray(d.cycles) && d.cycles.length)) throw 0;
           if (!confirm(`导入备份：${d.sessions.length} 条训练记录。会覆盖本机现有数据，确定？`)) return;
-          S = {...d, settings: {...blank().settings, ...d.settings}}; editId = null; applyPlan(); stampTargets(); save(); toast('已导入'); render();
+          S = {...d, settings: {...blank().settings, ...d.settings}}; editId = null; applyPlan(); fixBarStep(); stampTargets(); save(); toast('已导入'); render();
         } catch (_) { alert('这个文件不是有效的三练备份。'); }
       };
       f.click(); break;
@@ -1526,6 +1565,7 @@ $('#sheet').addEventListener('submit', ev => {
   let start = parseNum(F.get('start'));
   if (kind === 'none') start = null; else if (kind === 'bw' && start == null) start = 0;
   if (start != null && (start < 0 || start > 500)) return toast('起始重量不对');
+  if (!onBar(start, {kind})) return toast('杠铃总重要是 2.5 kg 的倍数');
   const patch = {name, kind, sets, reps: [lo, hi], side: !!F.get('side'), start, rest: [Math.round(ra * 60), Math.round(Math.max(ra, rb || ra) * 60)], rir: +F.get('rir'), hold: F.get('hold') === '1', tip: String(F.get('tip') || '').trim()};
   const plan = S.plan || clone(DEFAULT_EX), key = f.dataset.key;
   if (key) {
@@ -1778,7 +1818,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-if (stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
+if (fixBarStep() | stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
 applyReviews();
 render();
 T = readJSON(T_KEY, null); if (T && Date.now() - T.start - T.dur < 10 * 60e3) showRest(); else { T = null; saveT(); }
