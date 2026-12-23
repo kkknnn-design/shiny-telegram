@@ -254,7 +254,10 @@ static float eyeCut(V p, float d) {
   return std::min(d, std::max(fill, -(w + 2)));
 }
 
-static V asym(V p) {  // 轻微不对称，真人的脸从不对称
+static V asym(V p) {
+  { // 脸稍放宽：颧骨到脸颊最多，下颌少量带过；五官不动，眼角外侧才开始
+    float ax = std::fabs(p.x), x0 = mix(24.f, 50.f, sstep(-34, -8, p.y));
+    float g = 2.7f * sstep(42, -14, p.y) * (1 - sstep(-34, -100, p.y)) * sstep(x0, x0 + 20.f, ax) * sstep(-60, -15, p.z); p.x -= p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
   p.y -= 4.6f * sstep(-70, -104, p.y) * sstep(-5, 45, p.z);                          // 下唇以下整体收短
   float f = sstep(-10, 60, p.z);
   p.x += f * (0.9f * gauss((p.y + 42) / 26.f) * gauss(p.x / 22.f) - 0.7f * gauss((p.y + 100) / 22.f));
