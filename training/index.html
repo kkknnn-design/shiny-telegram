@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f2f4f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0f16" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,14 +15,12 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
 :root{
-  --bg:#f4f3f0;--card:#fff;--ink:#1b1c1e;--mute:#7a7d83;--faint:#a6a8ad;--line:#e8e6e1;--soft:#f1efeb;
-  --acc:#e2511a;--acc-soft:#fdebe3;--ok:#1f9254;--ok-soft:#e3f4ea;--warn:#a86b12;--warn-soft:#fbf1dc;--bad:#cc3d3d;--bad-soft:#fbe6e6;
+  --bg:#f2f4f8;--card:#ffffff;--ink:#151a26;--mute:#5c6576;--faint:#7c8596;--line:#e1e5ed;--soft:#edf0f5;--acc:#2450e0;--fill:#2450e0;--acc-soft:#e6ecff;--ok:#0f7d55;--ok-soft:#def4ea;--warn:#8f5a00;--warn-soft:#fdf0d3;--bad:#c42f3f;--bad-soft:#fde7e9; /* acc = text and lines, fill = under white text */
   --num:"DIN Alternate","Bahnschrift","DIN Condensed","Roboto Condensed",system-ui,sans-serif;
   --r:18px;--shadow:0 1px 2px rgba(20,20,20,.04),0 4px 14px rgba(20,20,20,.04);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0e0f11;--card:#18191c;--ink:#ecebe8;--mute:#9a9ca2;--faint:#6c6e74;--line:#26272b;--soft:#212226;
-  --acc:#ff6a2b;--acc-soft:#33211a;--ok:#41c47c;--ok-soft:#16291f;--warn:#e2ae4e;--warn-soft:#30281a;--bad:#ff7b7b;--bad-soft:#341d1d;
+  --bg:#0c0f16;--card:#161b26;--ink:#e9ecf3;--mute:#9aa4b6;--faint:#7c8699;--line:#262d3b;--soft:#202735;--acc:#8ca6ff;--fill:#3d62f0;--acc-soft:#1c2748;--ok:#45cd98;--ok-soft:#12302a;--warn:#e8b453;--warn-soft:#33290f;--bad:#ff8790;--bad-soft:#3a1c24;
   --shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -93,7 +91,7 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .chk{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--faint);display:grid;place-items:center;padding:0}
 .chk svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .set.done .in{background:var(--ok-soft);color:var(--ok)}
-.set.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.set.done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}
 .ex-f{display:flex;align-items:center;gap:8px;margin-top:14px}
 .ex-f .lab{font-size:12.5px;color:var(--mute);white-space:nowrap}
 .rirs{display:flex;background:var(--soft);border-radius:10px;padding:2px}
@@ -118,7 +116,8 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .fl{font-size:12.5px;color:var(--mute);margin:0 0 8px 2px}
 .feels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
 .fe{border:0;background:var(--soft);border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;color:var(--mute)}
-.fe span{font-size:22px;line-height:1.2}
+.fe span{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink)}
+.fe.on span{color:inherit}
 .fe.on{background:var(--acc-soft);color:var(--acc);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .pains{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .pa{border:0;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute)}
@@ -142,7 +141,7 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .fbadge.f1,.fbadge.f2{background:var(--ok-soft);color:var(--ok)}.fbadge.f4{background:var(--warn-soft);color:var(--warn)}.fbadge.f5{background:var(--bad-soft);color:var(--bad)}
 .pbadge{background:var(--bad-soft);color:var(--bad)}
 .donehero{text-align:center;padding:18px 0 6px}
-.donehero .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;line-height:64px;margin:0 auto 10px;font-weight:700}
+.donehero .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:var(--card);font-size:34px;line-height:64px;margin:0 auto 10px;font-weight:700}
 .donehero p{color:var(--mute);font-size:13.5px;margin:6px 0 0}
 .h2s{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:6px}
 .doc.nx{padding-top:2px;padding-bottom:6px}
@@ -189,11 +188,11 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .steps a{color:var(--acc);font-weight:600}
 textarea{width:100%;min-height:76px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;resize:vertical;outline:none;font-size:14.5px}
 textarea:focus{box-shadow:0 0 0 1.5px var(--acc)}
-.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--fill);color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
 .btn.ghost{background:transparent;color:var(--mute);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .btn.danger{background:transparent;color:var(--bad);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .sbtn{border:0;background:var(--card);border-radius:9px;padding:6px 12px;font-size:13px;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
-.sbtn.p{background:var(--acc);color:#fff;box-shadow:none}
+.sbtn.p{background:var(--fill);color:#fff;box-shadow:none}
 .sbtn:disabled{opacity:.4}
 .chips{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
@@ -274,10 +273,10 @@ body.timing #timer{display:flex}
 #timer .tt{flex:1;min-width:0}
 #timer .tl{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #timer .tv{font-family:var(--num);font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-#timer.over{background:var(--acc);color:#fff}
+#timer.over{background:var(--fill);color:#fff}
 #timer button{border:0;border-radius:12px;height:40px;min-width:46px;padding:0 10px;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;font-size:14px;font-weight:600}
 #timer .bar{position:absolute;left:18px;right:18px;bottom:6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--bg) 18%,transparent);overflow:hidden}
-#timer .bar i{display:block;height:100%;background:var(--acc);width:0}
+#timer .bar i{display:block;height:100%;background:#5f82ff;width:0}
 #timer.over .bar i{background:#fff}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
@@ -695,7 +694,7 @@ function renderToday() {
     if (more) h += `<div class="morep">${wu ? `<p>${wu}</p>` : ''}${e.tip ? `<p>${esc(e.tip)}</p>` : ''}</div>`;
     h += `</section>`;
   });
-  h += `<h2>训练感受</h2><div class="feel"><div class="fl">今天整体感觉</div><div class="feels">${FEELS.map(([v, em, t]) => `<button class="fe${s.feel === v ? ' on' : ''}" data-act="feel" data-v="${v}"><span>${em}</span>${t}</button>`).join('')}</div>`;
+  h += `<h2>训练感受</h2><div class="feel"><div class="fl">今天整体感觉</div><div class="feels">${FEELS.map(([v, t]) => `<button class="fe${s.feel === v ? ' on' : ''}" data-act="feel" data-v="${v}"><span class="num">${v}</span>${t}</button>`).join('')}</div>`;
   h += `<div class="fl">哪里不舒服（可多选）</div><div class="pains">${PAINS.map(p => `<button class="pa${(s.pain || []).includes(p) ? ' on' : ''}" data-act="pain" data-v="${p}">${p}</button>`).join('')}</div>`;
   h += `<textarea data-act="note" placeholder="记下今天的状态：睡眠、精力、哪组最吃力、动作哪里不顺……">${esc(s.note)}</textarea></div>`;
   if (editing) h += `<button class="btn" data-act="close">完成修改</button><button class="btn danger" data-act="delsess">删除这条记录</button>`;
@@ -708,7 +707,7 @@ function renderToday() {
 }
 
 /* ---------- feelings ---------- */
-const FEELS = [[1, '😌', '很轻松'], [2, '🙂', '轻松'], [3, '😐', '正常'], [4, '😣', '吃力'], [5, '🥵', '很吃力']];
+const FEELS = [[1, '很轻松'], [2, '轻松'], [3, '正常'], [4, '吃力'], [5, '很吃力']];
 const PAINS = ['肩', '肘', '腕', '下背', '髋', '膝', '其他'];
 const openNote = new Set();
 // per exercise: en.q = how it went, en.bad + en.pain = discomfort, en.note = free text
@@ -726,7 +725,7 @@ function feelHTML(s) {
   const ex = exOfDay(s.day, s).filter(e => s.ex[e.key] && exAnswered(s.ex[e.key])).map(e => `${esc(e.name)}：${esc(exFeelTxt(s.ex[e.key]))}`);
   if (!f && !(s.pain && s.pain.length) && !s.note && !ex.length) return '';
   let h = '<div class="fsum">';
-  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">${f[1]} ${f[2]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${esc(p)}不适</span>`).join('')}</div>`;
+  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">感觉${f[1]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${esc(p)}不适</span>`).join('')}</div>`;
   if (s.note) h += `<p>${esc(s.note)}</p>`;
   for (const x of ex) h += `<p class="exn">${x}</p>`;
   return h + '</div>';
@@ -772,7 +771,7 @@ function renderDone() {
   const nx = nextOf(s.cycle, s.week, iso(mondayOf(s.date)));
   const nd = iso(addDays(parseD(s.date), 7));
   const probe = {id: 'nx', date: nd, day: s.day, cycle: nx.cycle, week: nx.week, deload: false, done: false, ex: {}};
-  let h = `<div class="donehero"><div class="big">✓</div><h1>练完了</h1><p>${sessTitle(s)} · ${st.done}/${st.total} 组${st.vol ? ' · 容量 ' + st.vol.toLocaleString() + ' kg' : ''}${f ? ` · ${f[1]} ${f[2]}` : ''}</p></div>`;
+  let h = `<div class="donehero"><div class="big">✓</div><h1>练完了</h1><p>${sessTitle(s)} · ${st.done}/${st.total} 组${st.vol ? ' · 容量 ' + st.vol.toLocaleString() + ' kg' : ''}${f ? ` · 感觉${f[1]}` : ''}</p></div>`;
   h += `<h2>下${DAYS[s.day].label}的安排 <small class="h2s">${cnDate(nd)} · ${nx.newRound ? `第 ${nx.cycle} 轮第 1 周` : `第 ${nx.week} 周${nx.week === 5 ? '（减载）' : ''}`}</small></h2>`;
   if (nx.newRound) h += `<p class="note">这一轮练完了，下周进入第 ${nx.cycle} 轮。到时在训练页点「开始新一轮」，这里是按本轮稳定重量算出的起步安排。</p>`;
   h += `<div class="doc nx">${planRows(s.day, probe)}</div>`;
