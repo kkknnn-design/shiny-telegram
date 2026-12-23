@@ -57,3 +57,31 @@ test('dumbbells keep their own step; warm-ups never go below the bar', () => {
   const A = app(1.25, [s]); assert.equal(A.suggest(A.EXMAP.skull, probe('bench8', 1, 2)).w, 11);
   for (const w of A.warmup(A.EXMAP.bench5, 42.5).matchAll(/([\d.]+) kg/g)) assert.ok(+w[1] >= 20 && w[1] % 2.5 === 0);
 });
+
+test('first open after the 1.25 → 2.5 fix keeps what a weekly review set, in either order', () => {
+  const block = (a, b) => html.slice(html.indexOf(a), html.indexOf(b, html.indexOf(a)));
+  const more = block('/* coach:start', '/* coach:end') + '\n' + block('const coachState = ', 'function undoReview');
+  const add = (key, dayOf, name, start) => ({op: 'add', key, why: 'x', ex: {day: dayOf, name, kind: 'db', sets: 3, reps: [12, 20], rir: 2, rest: [60, 90], start}});
+  const w = {bench5: 57.5, bench8: 45, dl: 75, squat3: 55, rdl: 57.5};
+  const review = {id: 'r1', date: '2026-01-18', changes: [...Object.entries(w).map(([key, x]) => ({op: 'weight', key, w: x, why: 'made up'})), {op: 'set', key: 'squat3', fields: {sets: 2}}, add('c_lateral_wed', 'wed', 'A', 6), add('c_reardelt', 'fri', 'B', 5)]};
+  // logged in 1.25 steps, every set done: the app's own rule would add weight to each of them
+  const logged = {bench5: 58.75, bench8: 46.25, dl: 80, squat3: 60, rdl: 60};
+  const sessions = Object.entries(logged).flatMap(([k, x]) => [sess(k, 0, x, 12, 5), sess(k, 1, x, 12, 5)]).map((s, i) => ({...s, id: 's' + i}));
+  const draft = () => ({...probe('dl', 2, 3), id: 'd', ex: {dl: {sets: [{w: 81.25, r: 5, done: false}], t: {w: 81.25}}}});
+  const run = steps => {
+    const S = {v: 1, settings: {bbInc: 1.25, dbInc: 2}, cycles: [{n: 1, start: '2026-01-05', backoff: false}], sessions, draft: draft()};
+    const ctx = vm.createContext({localStorage: {getItem: () => JSON.stringify(S), setItem() {}}, queueSync() {}, toast() {}, document: {}, R: [review]});
+    vm.runInContext(code + '\n' + more + '\nconst REVIEWS = R;' + steps + '; globalThis.A = {suggest, EXMAP, S};', ctx);
+    return ctx.A;
+  };
+  const upgradeFirst = run('fixBarStep(); applyReviews()'), syncFirst = run('applyReviews(); fixBarStep()'), again = run('fixBarStep(); applyReviews(); fixBarStep(); applyReviews()');
+  const strip = A => JSON.parse(JSON.stringify(A.S, (k, v) => k === 'at' ? 0 : v));
+  assert.deepEqual(strip(syncFirst), strip(upgradeFirst)); assert.deepEqual(strip(again), strip(upgradeFirst));
+  for (const A of [upgradeFirst, syncFirst]) {
+    assert.deepEqual([...A.S.coach.applied.r1.skipped], []); assert.equal(A.S.settings.bbInc, 2.5);
+    for (const k in w) { assert.equal(A.S.coach.w[k].w, w[k]); assert.equal(A.suggest(A.EXMAP[k], probe(k, 2, 3)).w, w[k], k); }
+    assert.equal(A.EXMAP.squat3.sets, 2); assert.equal(A.suggest(A.EXMAP.squat3, probe('squat3', 2, 3)).sets, 2);
+    for (const k of ['c_lateral_wed', 'c_reardelt']) assert.ok(A.EXMAP[k] && !A.EXMAP[k].off, k);
+    assert.equal(A.S.draft.ex.dl.sets[0].w, 75); // an opened but untouched workout follows the review
+  }
+});
