@@ -193,17 +193,20 @@ def image(name, a, color=False):
     return im
 
 
-def mat_skin(detail, bump=1.25):
-    """detail: detail.npz（毛孔/皱纹高度，mm）"""
+def mat_skin(detail, bump=1.7):
+    """detail: detail.npz（毛孔/皱纹高度，mm）。两层高光：宽的皮肤反光 + 窄的油光，都被毛孔打碎"""
     t = NT("皮肤")
-    col, rough, pore, lip = t.attr("col", True), t.attr("rough"), t.attr("pore"), t.attr("lip")
+    col, rough, pore, lip, oil = t.attr("col", True), t.attr("rough"), t.attr("pore"), t.attr("lip"), t.attr("oil")
     ip, iw, idk = image("毛孔高度", detail["pore"]), image("皱纹高度", detail["wr"]), image("毛孔色", detail["dark"])
     uv, wuv = t.attr("uvd", vec=True), t.attr("wuv", vec=True)
-    h = t.math("ADD", t.math("MULTIPLY", t.tex(ip, uv), pore), t.math("MULTIPLY", t.tex(iw, wuv), t.attr("wamt")))
-    nrm = t.bump(h, 0.001, bump)
-    c2 = t.mix(t.math("MULTIPLY", t.tex(idk, uv, "Linear"), t.math("MULTIPLY", pore, 0.26), clamp=True), col, (0.17, 0.075, 0.05))
-    sk = t.principled(Base_Color=c2, Roughness=rough, IOR=1.42, Subsurface_Weight=1.0, Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0013), Subsurface_Radius=(1.0, 0.42, 0.24),
-                      Specular_IOR_Level=0.5, Coat_Weight=t.math("ADD", 0.10, t.math("MULTIPLY", lip, 0.10)), Coat_Roughness=0.24, Coat_IOR=1.4)
+    ph, dk = t.tex(ip, uv), t.tex(idk, uv, "Linear")
+    h = t.math("ADD", t.math("MULTIPLY", ph, pore), t.math("MULTIPLY", t.tex(iw, wuv), t.attr("wamt")))
+    nrm = t.bump(h, 0.001 * bump)                                      # 强度上限是 1，要更深就加距离
+    c2 = t.mix(t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.27), clamp=True), col, (0.20, 0.085, 0.06))
+    r2 = t.math("ADD", rough, t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.16)), clamp=True)
+    cw = t.math("MULTIPLY", oil, t.math("SUBTRACT", 1.0, t.math("MULTIPLY", dk, 0.8, clamp=True)), clamp=True)
+    sk = t.principled(Base_Color=c2, Roughness=r2, IOR=1.42, Subsurface_Weight=0.76, Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0011), Subsurface_Radius=(1.0, 0.40, 0.22),
+                      Specular_IOR_Level=0.5, Coat_Weight=cw, Coat_Roughness=0.27, Coat_IOR=1.42, Sheen_Weight=0.05, Sheen_Roughness=0.35, Sheen_Tint=(1.0, 0.88, 0.80))
     t.link(nrm, sk.inputs["Normal"])
     t.link(nrm, sk.inputs["Coat Normal"])
     return t.done(sk.outputs[0])

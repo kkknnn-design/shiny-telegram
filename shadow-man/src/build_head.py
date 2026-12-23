@@ -30,9 +30,20 @@ def main(h=0.8, gaze=(0, 0)):
     print("head", len(v), "verts", round(time.time() - t, 1), "s")
 
 
+def recolor():
+    """几何不变，只重算皮肤颜色与各项属性"""
+    t = time.time()
+    d = dict(np.load(f"{OUT}/head.npz"))
+    d.update(skin(d["v"], d["n"], Head().attr(d["v"])))
+    np.savez(f"{OUT}/head.npz", **d)
+    print("skin", len(d["v"]), "verts", round(time.time() - t, 1), "s")
+
+
 if __name__ == "__main__":
     g = tuple(float(x) for x in sys.argv[2].split(",")) if len(sys.argv) > 2 else (0, 0)          # 视线：左右、上下（度）
     if sys.argv[1:2] == ["eyes"]:
         build_eyes(Head(), g)
+    elif sys.argv[1:2] == ["skin"]:
+        recolor()
     else:
         main(float(sys.argv[1]) if len(sys.argv) > 1 else 0.8, g)

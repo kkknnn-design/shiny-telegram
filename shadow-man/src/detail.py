@@ -31,13 +31,13 @@ def pores(n=2048, period=36.0, seed=1):
     h = np.zeros(n * n, np.float32)
     dark = np.zeros(n * n, np.float32)
     # 皮沟网络：两层细胞边界
-    for sp, amp, w in ((0.95, 0.030, 0.10), (0.50, 0.016, 0.06)):
+    for sp, amp, w in ((1.05, 0.042, 0.12), (0.55, 0.022, 0.07)):
         pt, _ = _pts(period, sp, seed + int(sp * 100))
         d, _ = cKDTree(pt, boxsize=period).query(P, k=2, workers=-1)
         e = (d[:, 1] - d[:, 0])
         h -= (amp * np.exp(-((e / w) ** 2))).astype(np.float32)
     # 毛孔：大小、深浅不一
-    for sp, amp, r0, frac in ((1.25, 0.075, 0.13, 0.62), (0.85, 0.035, 0.08, 0.7)):
+    for sp, amp, r0, frac in ((1.45, 0.120, 0.19, 0.60), (0.90, 0.055, 0.11, 0.7)):
         pt, rng = _pts(period, sp, seed + 7 + int(sp * 100), 1.0)
         keep = rng.random(len(pt)) < frac
         pt = pt[keep]
@@ -47,9 +47,9 @@ def pores(n=2048, period=36.0, seed=1):
         g = np.exp(-((d / rad[i]) ** 2)) * am[i]
         h -= g.astype(np.float32)
         dark += g.astype(np.float32)
-    h = h.reshape(n, n) + 0.010 * _tile_noise(n, period, seed + 30, 1.0, 40, 700) + 0.030 * _tile_noise(n, period, seed + 31, 1.2, 3, 40)
+    h = h.reshape(n, n) + 0.012 * _tile_noise(n, period, seed + 30, 1.0, 40, 700) + 0.030 * _tile_noise(n, period, seed + 31, 1.2, 3, 40) + 0.020 * _tile_noise(n, period, seed + 32, 0.2, 9, 22)
     h = gaussian_filter(h, 0.7, mode="wrap")
-    return h.astype(np.float32), (dark.reshape(n, n) / 0.075).astype(np.float32)
+    return h.astype(np.float32), (dark.reshape(n, n) / 0.12).astype(np.float32)
 
 
 def wrinkles(n=1024, period=24.0, seed=9):
