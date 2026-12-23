@@ -161,7 +161,7 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .bd.up{background:var(--ok-soft);color:var(--ok)}.bd.down{background:var(--bad-soft);color:var(--bad)}.bd.hold{background:var(--soft);color:var(--mute)}.bd.dl{background:var(--warn-soft);color:var(--warn)}.bd.new{background:var(--acc-soft);color:var(--acc)}
 .ptabs{margin:14px 0 4px}
 .ptabs button{padding:9px 4px}
-.line.err{color:var(--bad)}
+.line.err,small b.bad{color:var(--bad)}
 .lnk.on{font-weight:600}
 .doc.rv{padding-bottom:12px}
 .doc.rv.off{opacity:.55}
@@ -248,6 +248,7 @@ table.main .z{color:var(--faint)}
 .padd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 .set-row:last-child{border-bottom:0}
+.set-row>span:last-child:not(:first-child){display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:0 1 auto;max-width:42%}
 .set-row small{display:block;color:var(--mute);font-size:12px;margin-top:1px;line-height:1.45}
 .set-row select,.set-row input{border:0;background:var(--soft);border-radius:8px;padding:6px 10px;font-size:14px;outline:none}
 
@@ -281,12 +282,14 @@ body.timing #timer{display:flex}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
 .hide{display:none!important}
+/* iOS zooms the page when a field under 16px gets focus */
+@supports (-webkit-touch-callout:none){input:not(.in),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 
-<div id="timer" role="timer" aria-live="polite">
+<div id="timer" role="timer" aria-live="off">
   <div class="tt"><div class="tl" id="tLabel">组间休息</div><div class="tv" id="tVal">0:00</div></div>
   <button data-t="-30">−30</button><button data-t="30">+30</button><button data-t="x">结束</button>
   <div class="bar"><i id="tBar"></i></div>
@@ -377,10 +380,11 @@ function blank() {
 }
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && Array.isArray(s.sessions)) return s; } catch (_) {}
+  const raw = localStorage.getItem(KEY); if (raw) { try { localStorage.setItem(KEY + '-bad', raw); } catch (_) {} } // unreadable: keep a copy, the next save overwrites it
   return blank();
 }
 let S = load();
-const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); queueSync(); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('手机存储满了，刚才的改动没存下。请清理空间'); } queueSync(); };
 const cycle = () => S.cycles[S.cycles.length - 1];
 function weekOf(date, c = cycle()) { return Math.floor(Math.round((mondayOf(date) - mondayOf(c.start)) / 864e5) / 7) + 1; }
 const clampW = w => Math.min(5, Math.max(1, w));
@@ -637,7 +641,10 @@ function renderToday() {
       const st = sessStats(x);
       h += `<div class="banner ok"><span>✓ 今天的${sessTitle(x)}已完成，${st.done}/${st.total} 组</span><span class="btns"><button class="sbtn" data-act="open" data-id="${x.id}">查看</button></span></div>`;
     }
-    if (!ntActive() && NT.ask && ntSupported() && Notification.permission !== 'denied') h += `<div class="banner"><span>休息时切到别的 App，也能收到结束提醒。</span><span class="btns"><button class="sbtn p" data-act="nton">开启</button><button class="sbtn" data-act="ntno">不用</button></span></div>`;
+    if (ntOld() && ntSupported()) h += `<div class="banner warn"><span>休息提醒停用了：原来的推送服务不再接收网站发来的提醒，要换成你自己的。</span><span class="btns"><button class="sbtn p" data-act="nton">设置</button></span></div>`;
+    else if (ntBlocked()) h += `<div class="banner warn"><span>休息提醒开着，但系统里的通知权限没有打开，现在收不到。</span><span class="btns"><button class="sbtn p" data-act="nton">重新开启</button></span></div>`;
+    else if (ntActive() && NT.miss >= 2) h += `<div class="banner warn"><span>最近 ${NT.miss} 次休息提醒没有送到手机。</span><span class="btns"><button class="sbtn p" data-act="nttest">测试</button></span></div>`;
+    else if (!ntActive() && NT.ask && ntSupported() && Notification.permission !== 'denied') h += `<div class="banner"><span>休息时切到别的 App，也能收到结束提醒。</span><span class="btns"><button class="sbtn p" data-act="nton">开启</button><button class="sbtn" data-act="ntno">不用</button></span></div>`;
     const rv = latestReview(), ra = rv && coachState().applied[rv.id];
     if (rv && ra && coachState().seen !== rv.id) h += `<div class="banner acc"><span>${md(rv.date)} 的复盘写好了，${ra.undo.length ? `计划调整了 ${ra.undo.length} 处` : '计划不变'}。</span><span class="btns"><button class="sbtn p" data-act="ptab" data-v="review">查看</button></span></div>`;
     const dlOver = c.earlyDeload && mondayOf(t) > parseD(c.earlyDeload);
@@ -648,6 +655,7 @@ function renderToday() {
       const why = [st.length >= 2 ? `${st.map(x => `${esc(x.e.name)}（${DAYS[x.e.day].label}）`).join('、')}都连续两次没完成目标` : '', tired ? '最近两次训练都感觉吃力' : ''].filter(Boolean).join('；');
       if ((st.length >= 2 || tired) && S.dlDismiss !== sig) h += `<div class="banner warn" style="display:block"><b>建议提前减载</b><br>${why}。按计划，多个动作同时退步或疲劳影响训练时，应提前减载，再开始新一轮。<div class="btns" style="margin-top:10px"><button class="sbtn p" data-act="earlydl">本周提前减载</button><button class="sbtn" data-act="dlno" data-sig="${esc(sig)}">先不</button></div></div>`;
     } else if (wNow < 1) h += `<div class="banner warn"><span>本轮从 ${md(c.start)} 开始，还没到。可在「计划 → 设置」里修改。</span></div>`;
+    if (anyDone(s) && s.date < t) h += `<div class="banner warn"><span>这是 ${cnDate(s.date)} 的训练，还没有点「完成训练」。</span><span class="btns"><button class="sbtn p" data-act="finish">现在完成</button></span></div>`;
     const wd = parseD(t).getDay();
     if (![1, 3, 5].includes(wd) && !anyDone(s)) h += `<p class="note">今天${WD[wd]}按计划休息或轻松步行。下面是下一次训练，要补练也可以直接开始。</p>`;
     if (doneIn(s.cycle, s.week, s.day) && !anyDone(s)) h += `<p class="note">第 ${s.week} 周的${DAYS[s.day].label}训练已经记过，再记会算作额外一次。</p>`;
@@ -718,7 +726,7 @@ function feelHTML(s) {
   const ex = exOfDay(s.day, s).filter(e => s.ex[e.key] && exAnswered(s.ex[e.key])).map(e => `${esc(e.name)}：${esc(exFeelTxt(s.ex[e.key]))}`);
   if (!f && !(s.pain && s.pain.length) && !s.note && !ex.length) return '';
   let h = '<div class="fsum">';
-  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">${f[1]} ${f[2]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${p}不适</span>`).join('')}</div>`;
+  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">${f[1]} ${f[2]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${esc(p)}不适</span>`).join('')}</div>`;
   if (s.note) h += `<p>${esc(s.note)}</p>`;
   for (const x of ex) h += `<p class="exn">${x}</p>`;
   return h + '</div>';
@@ -855,9 +863,9 @@ function renderChart() {
   let h = '';
   const have = EX.filter(e => series(e.key).length);
   const order = [...mainCols().map(m => EXMAP[m[0]]), ...EX.filter(e => !MAIN.some(m => m[0] === e.key))].filter(e => !e.off || series(e.key).length);
-  h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${e.name.replace('杠铃', '').replace('哑铃', '')}</button>`).join('')}</div>`;
+  h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${esc(e.name.replace('杠铃', '').replace('哑铃', ''))}</button>`).join('')}</div>`;
   const e = EXMAP[progKey], pts = series(progKey);
-  if (!pts.length) return h + `<div class="empty">${e.name}（${DAYS[e.day].label}）还没有记录。${have.length ? '' : '<br>完成训练后，这里会画出重量与估算 1RM 的变化。'}</div>`;
+  if (!pts.length) return h + `<div class="empty">${esc(e.name)}（${DAYS[e.day].label}）还没有记录。${have.length ? '' : '<br>完成训练后，这里会画出重量与估算 1RM 的变化。'}</div>`;
   const useReps = e.kind === 'none' || pts.every(p => !p.w);
   h += `<div class="chart">${chartSVG(pts, useReps)}<div class="legend">${useReps ? '<span><i></i>总次数</span>' : '<span><i></i>重量</span><span><i class="d"></i>估算 1RM</span>'}<span>空心点＝减载周</span></div></div>`;
   const real = pts.filter(p => !p.dl), a = (real[0] || pts[0]), b = (real[real.length - 1] || pts[pts.length - 1]);
@@ -1011,9 +1019,10 @@ function mergeRemote(txt) {
   let d; try { d = JSON.parse(txt); } catch (_) { return; }
   const R = d && d.state; if (!R || R.v !== 1 || !Array.isArray(R.sessions)) return;
   R.photos = (R.photos || []).filter(p => p && /^\w{6,24}$/.test(p.id) && /^photos\/[\w\/.-]+$/.test(p.path) && /^\d{4}-\d\d-\d\d$/.test(p.date) && POSES.some(x => x[0] === p.pose));
-  if (!S.sessions.length && !S.plan && !(S.photos || []).length) { S = {...R, draft: S.draft && anyDone(S.draft) ? S.draft : null}; }
+  if (!S.sessions.length && !S.plan && !(S.photos || []).length && !(S.gone || []).length) { S = {...R, draft: S.draft && anyDone(S.draft) ? S.draft : null}; }
   else {
-    const have = new Set(S.sessions.map(x => x.id)); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
+    const gone = S.gone = [...new Set([...(S.gone || []), ...(Array.isArray(R.gone) ? R.gone : [])])]; S.sessions = S.sessions.filter(x => !gone.includes(x.id));
+    const have = new Set([...S.sessions.map(x => x.id), ...gone]); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
     const ph = new Set((S.photos || []).map(x => x.id)); for (const p of R.photos) if (!ph.has(p.id)) (S.photos = S.photos || []).push(p);
   }
   applyPlan(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
@@ -1294,7 +1303,7 @@ function renderPlan() {
 <div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
 <div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
 <div class="set-row"><span>开始新一轮<small>当前第 ${c.n} 轮，自 ${c.start} 起</small></span><button class="sbtn" data-act="newcycle">开始第 ${c.n + 1} 轮</button></div>
-<div class="set-row"><span>休息结束的系统通知<small>${ntActive() ? '已开启：锁屏或切到别的 App 也会提醒，可能晚几秒' : '切到别的 App 时，网页不能响铃，要靠系统通知提醒'}。由 ntfy.sh 定时推送，只发送时间和“休息结束”几个字</small></span><span>${ntActive() ? '<button class="sbtn" data-act="nttest">测试</button> <button class="sbtn" data-act="ntoff">关闭</button>' : '<button class="sbtn p" data-act="nton">开启</button>'}</span></div>
+<div class="set-row"><span>休息结束的系统通知<small>${ntStatus()}。由你自己的 Cloudflare 小服务定时推送，不含训练内容</small></span><span>${ntActive() ? '<button class="sbtn" data-act="nttest">测试</button> <button class="sbtn" data-act="ntoff">关闭</button> <button class="sbtn" data-act="ntrelay">换服务</button>' : `<button class="sbtn p" data-act="nton">${NT.url ? '开启' : '设置'}</button>`}</span></div>
 <div class="set-row"><span>私有同步与每周复盘<small>${SY ? `${esc(SY.repo)} · ${SY.err ? esc(SY.err) : SY.at ? '上次同步 ' + ago(SY.at) : '等待同步'}` : '没连接。每周复盘需要它才能读到记录和照片'}</small></span><span>${SY ? '<button class="sbtn" data-act="connect">重连</button> <button class="sbtn" data-act="disconnect">断开</button>' : '<button class="sbtn p" data-act="connect">连接</button>'}</span></div>
 <div class="set-row"><span>备份数据<small>${SY ? '记录已同步到私有仓库；这里可另存一份文件，不含照片' : '记录只保存在本机浏览器里，换手机或清缓存前先导出；不含照片'}</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
 <div class="set-row"><span>清空所有记录</span><button class="sbtn" data-act="wipe" style="color:var(--bad)">清空</button></div></div>
@@ -1309,7 +1318,7 @@ function render() {
   app.innerHTML = view === 'today' ? renderToday() : view === 'done' ? renderDone() : view === 'next' ? renderNext() : view === 'log' ? renderLog() : view === 'prog' ? renderProg() : renderPlan();
   fillPhotos(app);
   const tab = view === 'done' ? 'today' : view;
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === tab));
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.view === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function go(v) { view = v; render(); window.scrollTo(0, 0); }
 
@@ -1367,9 +1376,12 @@ $('#app').addEventListener('click', ev => {
       x.done = !x.done;
       if (x.done && (x.r == null)) x.r = e.reps[0];
       save(); render();
+      const src = e.key + ':' + b.dataset.i;
+      if (editId) break; // correcting an old record is not training: no rest timer
+      if (!x.done && T && T.src === src) stopRest(); // ticked by mistake
       if (x.done) {
         const lastOfDay = exOfDay(s.day, s).every(f => !s.ex[f.key] || s.ex[f.key].sets.every(y => y.done));
-        if (!lastOfDay) startRest(e, en.sets.every(y => y.done));
+        if (!lastOfDay) startRest(e, en.sets.every(y => y.done), src);
         else { stopRest(); toast('全部组都完成了，记得点「完成训练」'); }
         if (en.sets.every(y => y.done) && !exAnswered(en)) $(`[data-q="${e.key}"]`).scrollIntoView({behavior: 'smooth', block: 'center'});
       }
@@ -1377,7 +1389,7 @@ $('#app').addEventListener('click', ev => {
     }
     case 'rir': { const en = s.ex[b.dataset.k], v = +b.dataset.v; en.rir = en.rir === v ? null : v; save(); render(); break; }
     case 'addset': { const en = s.ex[b.dataset.k], l = en.sets[en.sets.length - 1] || {w: null, r: null}; en.sets.push({w: l.w, r: l.r, done: false}); save(); render(); break; }
-    case 'delset': { const en = s.ex[b.dataset.k]; if (en.sets.length > 1) { en.sets.pop(); save(); render(); } break; }
+    case 'delset': { const en = s.ex[b.dataset.k]; if (en.sets.length > 1) { if (en.sets[en.sets.length - 1].done && !confirm('最后一组已经打勾，删掉这组的记录？')) break; en.sets.pop(); save(); render(); } break; }
     case 'day': {
       const d = b.dataset.day; if (d === s.day) break;
       if (anyDone(s) && !confirm('当前训练已经记了组，切换训练日会丢掉这些记录。确定切换？')) break;
@@ -1398,7 +1410,7 @@ $('#app').addEventListener('click', ev => {
     case 'discard': if (confirm('放弃本次未保存的记录？')) { S.draft = null; save(); stopRest(); render(); } break;
     case 'open': editId = b.dataset.id; view = 'today'; render(); window.scrollTo(0, 0); break;
     case 'close': editId = null; save(); go('log'); break;
-    case 'delsess': if (confirm('删除这条训练记录？删除后无法恢复。')) { S.sessions = S.sessions.filter(x => x.id !== editId); editId = null; save(); toast('已删除'); go('log'); } break;
+    case 'delsess': if (confirm('删除这条训练记录？删除后无法恢复。')) { S.sessions = S.sessions.filter(x => x.id !== editId); (S.gone = S.gone || []).push(editId); editId = null; save(); toast('已删除'); go('log'); } break;
     case 'logcycle': logCycle = +b.dataset.n; render(); break;
     case 'prog': { const sx = $('#progChips').scrollLeft; progKey = b.dataset.k; render(); $('#progChips').scrollLeft = sx; break; }
     case 'newcycle': {
@@ -1422,7 +1434,7 @@ $('#app').addEventListener('click', ev => {
           const d = JSON.parse(await f.files[0].text());
           if (!(d && d.v === 1 && Array.isArray(d.sessions) && Array.isArray(d.cycles) && d.cycles.length)) throw 0;
           if (!confirm(`导入备份：${d.sessions.length} 条训练记录。会覆盖本机现有数据，确定？`)) return;
-          S = d; applyPlan(); stampTargets(); save(); toast('已导入'); render();
+          S = {...d, settings: {...blank().settings, ...d.settings}}; editId = null; applyPlan(); stampTargets(); save(); toast('已导入'); render();
         } catch (_) { alert('这个文件不是有效的三练备份。'); }
       };
       f.click(); break;
@@ -1456,8 +1468,9 @@ $('#app').addEventListener('click', ev => {
     }
     case 'nton': ntEnable(); break;
     case 'ntoff': ntDisable(); break;
+    case 'ntrelay': openRelay(); break;
     case 'ntno': NT.ask = false; saveNT(); render(); break;
-    case 'nttest': if (T && T.start + T.dur > Date.now()) { toast('正在休息计时，结束时就会提醒'); break; } ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你').then(ok => { if (ok) toast('切到别的 App，约 15–25 秒后会收到通知'); }); break;
+    case 'nttest': if (T && T.start + T.dur > Date.now()) { toast('正在休息计时，结束时就会提醒'); break; } ntTest(); break;
     case 'dlno': S.dlDismiss = b.dataset.sig; save(); render(); break;
   }
 });
@@ -1500,6 +1513,7 @@ function commitPlan(plan, msg) { S.plan = plan; applyPlan(); refreshDraft(); sav
 $('#sheet').addEventListener('submit', ev => {
   ev.preventDefault();
   if (ev.target.id === 'syForm') return submitConnect(ev.target);
+  if (ev.target.id === 'ntForm') return submitRelay(ev.target);
   const f = ev.target, F = new FormData(f);
   const name = String(F.get('name') || '').trim(), kind = F.get('kind');
   const sets = Math.round(parseNum(F.get('sets')) || 0);
@@ -1542,59 +1556,156 @@ $('#sheet').addEventListener('click', ev => {
   }
 });
 
-/* ---------- rest-end notification while another app is open ----------
+/* notify:start — rest-end notification while another app is open; tests/training-notify.test.mjs runs this block on its own.
    A page is frozen once it leaves the screen (and iOS gives pages no vibration at all), so the reminder must be a push sent
-   by a server at the right moment: ntfy.sh holds a delayed message and web-pushes it to this app's service worker.
-   ntfy only ever sees a random channel name, a time and the fixed text below — nothing about the training.
-   Cancelling a delayed message makes ntfy push a second, empty event (iOS revokes permission for pushes that show nothing),
-   so a rest is cancelled by switching the subscription to a new random channel: the old message then reaches nobody. */
-const NT_KEY = 'sanlian-notify', NT_URL = 'https://ntfy.sh';
-const NT_VAPID = 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
-let NT = readJSON(NT_KEY, {on: false, ask: true}), ntJob = 0, ntChain = Promise.resolve();
+   by a server at the right moment: the user's own Cloudflare Worker (tools/rest-relay). It only ever sees this phone's push
+   address, a time and the fixed text below — nothing about the training. (ntfy.sh did this until it began refusing messages
+   from other websites on 2026-12-16.)
+   People tick a set and lock the phone at once, so the one request must leave immediately, with nothing awaited before it.
+   A push address can die without any error here; sw.js therefore leaves a receipt for each push, and a missing one
+   (ntVerify) makes the app ask the browser for a new address. */
+const NT_KEY = 'sanlian-notify', NT_RECEIPT = 'slnt-receipt';
+const NT_LATE = 45e3; // a push this long overdue counts as lost
+// NT.url/key = the Worker and its public key; NT.wait = {id, at, sent}: the reminder on its way; NT.miss = lost in a row;
+// NT.renew = get a new push address; NT.err = last failure
+let NT = readJSON(NT_KEY, {on: false, ask: true}), ntJob = 0, ntChain = Promise.resolve(), ntSub = null;
+const ntOpen = new Map(); // running requests → when they started
 const saveNT = () => localStorage.setItem(NT_KEY, JSON.stringify(NT));
 const ntSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const ntActive = () => NT.on && ntSupported() && Notification.permission === 'granted';
-const ntChannel = () => 'sl' + [...crypto.getRandomValues(new Uint8Array(15))].map(x => x.toString(16).padStart(2, '0')).join('');
-async function ntSubscription() {
-  const reg = await navigator.serviceWorker.ready;
-  return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(NT_VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))});
+const ntActive = () => !!(NT.on && NT.url && NT.key) && ntSupported() && Notification.permission === 'granted';
+const ntOld = () => NT.on && !NT.url; // switched on in the ntfy.sh days
+const ntBlocked = () => NT.on && !!NT.url && ntSupported() && Notification.permission !== 'granted'; // was on, permission since withdrawn
+const ntError = (msg, status) => Object.assign(new Error(msg), {status});
+// no request may hang: the next reminder waits for this one. A string body keeps it a simple request, without a preflight
+async function ntFetch(path, body, url = NT.url) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+  ntOpen.set(ac, Date.now());
+  try {
+    const r = await fetch(url + path, {method: body ? 'POST' : 'GET', keepalive: true, signal: ac.signal, body: body && JSON.stringify(body)});
+    if (!r.ok) throw ntError('提醒服务返回错误 ' + r.status, r.status);
+    return await r.json();
+  } catch (e) { throw e.status ? e : ntError('连不上提醒服务，检查网络'); }
+  finally { clearTimeout(t); ntOpen.delete(ac); }
 }
-async function ntListen(topics) {
-  const j = (await ntSubscription()).toJSON();
-  const r = await fetch(NT_URL + '/v1/webpush', {method: 'POST', keepalive: true, body: JSON.stringify({endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics})});
-  if (!r.ok) throw new Error('webpush ' + r.status);
+const ntKeys = sub => { const j = sub.toJSON(); return {endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh}; };
+async function ntSubscribe() {
+  const reg = await navigator.serviceWorker.ready;
+  if (NT.renew) { const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); }
+  try {
+    ntSub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(NT.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))});
+  } catch (_) { ntSub = null; throw ntError('系统没有给出推送地址，稍后再试'); }
+  if (NT.renew) { NT.renew = false; saveNT(); }
+  return ntSub;
 }
 // end = ms timestamp the reminder should arrive at, or 0 to cancel; only the latest request counts
 function ntSchedule(end, text = '休息结束，开始下一组') {
   if (!ntActive()) return Promise.resolve(false);
-  const job = ++ntJob;
+  ntVerify();
+  const job = ++ntJob, now = Date.now();
+  const wait = end > now ? {id: uid(), at: end, sent: false} : null;
+  NT.wait = wait; saveNT();
+  for (const [ac, t] of ntOpen) if (now - t > 1500) ac.abort(); // stuck, and no longer wanted
   return ntChain = ntChain.then(async () => {
-    if (job !== ntJob) return false;
-    try {
-      if (end - Date.now() < 12e3) { await ntListen([]); return false; } // ntfy's shortest delay is 10 s
-      const ch = ntChannel(); await ntListen([ch]);
-      if (job !== ntJob) return false;
-      // ntfy releases delayed messages every 10 s, so ask for 4 s early
-      const at = Math.max(Math.ceil(Date.now() / 1000) + 11, Math.round(end / 1000) - 4);
-      const r = await fetch(NT_URL + '/', {method: 'POST', keepalive: true, body: JSON.stringify({topic: ch, title: '三练', message: text, delay: String(at), priority: 4})});
-      if (!r.ok) throw new Error('publish ' + r.status);
-      return true;
-    } catch (_) { if (end && job === ntJob) toast('这次的系统提醒没设上，请留意 App 里的计时'); return false; }
+    for (let i = 0; job === ntJob; i++) {
+      try {
+        const sub = NT.renew || !ntSub ? await ntSubscribe() : ntSub; // ready beforehand → the request goes out right now
+        const r = await ntFetch('/rest', {sub: ntKeys(sub), end: wait ? wait.at : 0, id: wait ? wait.id : '', text});
+        if (r.gone) { NT.renew = true; throw ntError('推送地址已失效'); }
+        if (wait) wait.sent = true;
+        NT.err = ''; saveNT(); return !!wait;
+      } catch (e) {
+        if (i < 1) continue;
+        NT.err = e.message; saveNT();
+        if (wait && job === ntJob) toast('这次的系统提醒没设上：' + e.message);
+        return false;
+      }
+    }
+    return false;
   });
+}
+const ntReceipt = async () => { try { const r = await caches.match(NT_RECEIPT); return r ? await r.json() : null; } catch (_) { return null; } };
+// did the last reminder reach this phone? → true / false / null (nothing to check yet)
+async function ntVerify(late = NT_LATE) {
+  const w = NT.wait; if (!w || !w.sent) return null;
+  const got = await ntReceipt(), ok = !!got && got.id === w.id;
+  if (w.seen || (!ok && Date.now() < w.at + late)) return null;
+  w.seen = true; if (NT.wait === w) NT.wait = null;
+  if (ok) { NT.miss = 0; NT.okAt = got.t; } else { NT.miss = (NT.miss || 0) + 1; NT.renew = true; }
+  saveNT(); return ok;
+}
+// on opening and on returning to the app: check the last reminder, keep the push address at hand
+async function ntRefresh() {
+  if (!ntActive()) return;
+  await ntVerify();
+  if (NT.wait && NT.renew) return; // a reminder is on its way to the present address; the next rest renews it
+  ntChain = ntChain.then(() => ntSubscribe()).catch(() => {});
+  await ntChain;
+}
+/* notify:end */
+const NT_HELP = '请检查：\n1. iPhone「设置 → 通知 → 三练」：打开「允许通知」「锁定屏幕」「横幅」和「声音」。\n2. 没有开「勿扰」或「专注模式」（或把三练加入允许的 App）。\n3. 网络正常；开着 VPN 的话换个状态再试。\n4. 从主屏幕的「三练」图标打开，不是在 Safari 里。';
+let ntTestIv = 0;
+async function ntTest() {
+  toast('正在设置测试通知…');
+  if (!await ntSchedule(Date.now() + 10e3, '测试成功：休息结束时会这样提醒你')) return false;
+  toast('现在锁屏或切到别的 App，约 10 秒后会收到通知');
+  const w = NT.wait; clearInterval(ntTestIv);
+  ntTestIv = setInterval(async () => {
+    if (document.visibilityState !== 'visible') return;
+    if (NT.wait === w) await ntVerify();
+    if (!w.seen) { if (NT.wait !== w) clearInterval(ntTestIv); return; } // replaced by a real rest
+    clearInterval(ntTestIv); softRender();
+    if (NT.miss) { alert('手机没有收到测试通知。推送地址已标记为重新申请，可以再测一次。\n\n还是不行，' + NT_HELP); ntRefresh(); }
+    else toast('手机已收到测试通知，提醒正常');
+  }, 2000);
+  return true;
 }
 async function ntEnable() {
   if (!ntSupported()) { alert('这里收不到系统通知。\n\niPhone 需要 iOS 16.4 以上，并且从主屏幕的「三练」图标打开（不是在 Safari 里）。'); return; }
+  if (!NT.url || !NT.key) return openRelay();
   let perm = Notification.permission;
   if (perm === 'default') perm = await Notification.requestPermission();
   if (perm !== 'granted') { alert('通知没有允许。\n\n到 iPhone「设置 → 通知 → 三练」里打开「允许通知」和「声音」，再回来开启。'); NT.ask = false; saveNT(); render(); return; }
-  NT.on = true; NT.ask = false; saveNT(); render();
-  if (T && T.start + T.dur > Date.now()) { ntSchedule(T.start + T.dur); toast('已开启，这次休息结束就会提醒'); return; }
-  const ok = await ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你');
-  if (ok) toast('已开启。现在切到别的 App，约 15–25 秒后会收到测试通知');
-  else { NT.on = false; saveNT(); render(); alert('没有开启成功，可能是网络连不上推送服务。稍后再试一次。'); }
+  Object.assign(NT, {on: true, ask: false, miss: 0, renew: true, wait: null, err: ''}); saveNT(); render();
+  if (T && T.start + T.dur > Date.now()) { if (await ntSchedule(T.start + T.dur)) toast('已开启，这次休息结束就会提醒'); return; }
+  if (!await ntTest()) { NT.on = false; saveNT(); render(); alert('没有开启成功：' + (NT.err || '请再试一次')); }
 }
-async function ntDisable() { ntJob++; NT.on = false; saveNT(); render(); try { const r = await navigator.serviceWorker.ready, x = await r.pushManager.getSubscription(); if (x) { await fetch(NT_URL + '/v1/webpush', {method: 'DELETE', body: JSON.stringify({endpoint: x.endpoint})}); await x.unsubscribe(); } } catch (_) {} toast('已关闭系统提醒'); }
+const RELAY_DEPLOY = 'https://deploy.workers.cloudflare.com/?url=https://github.com/kkknnn-design/shiny-telegram/tree/main/tools/rest-relay';
+function openRelay() {
+  openSheet(`<form class="sheet-box" id="ntForm" novalidate><h2 style="margin:2px 0 8px">设置休息提醒</h2>
+<p class="line">锁屏后网页会停住，要由一个小服务到点推送。它放在你自己的 Cloudflare 免费账号里，只存这台手机的推送地址和结束时间。只需设置一次。</p><ol class="steps">
+<li><a href="${RELAY_DEPLOY}" target="_blank" rel="noopener">部署提醒服务</a>：登录或注册 Cloudflare，一路默认，点 Deploy。用电脑做更方便。</li>
+<li>完成后复制它的网址，结尾是 <b>workers.dev</b>，粘贴到下面。</li></ol>
+<div class="fg"><label class="fi full">服务网址<input name="url" value="${esc(NT.url || '')}" placeholder="sanlian-rest.….workers.dev" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
+<p class="line err" id="ntErr"></p><button class="btn" type="submit">连接并测试</button><button type="button" class="btn ghost" data-sh="close">取消</button></form>`);
+}
+async function submitRelay(f) {
+  const b = f.querySelector('[type=submit]'), err = f.querySelector('#ntErr');
+  if (b.disabled) return; err.textContent = '';
+  // ask first, while this still counts as the user's tap
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  b.disabled = true; b.textContent = '正在连接…';
+  try {
+    let u; try { u = new URL(String(new FormData(f).get('url')).trim().replace(/^(https?:\/\/)?/i, 'https://')); } catch (_) { throw new Error('网址不对，请重新复制'); }
+    const r = await ntFetch('/key', null, u.origin).catch(e => { throw new Error(e.status ? '这个网址不是提醒服务，请检查' : '连不上这个网址，请检查网址和网络'); });
+    if (!/^[\w-]{87}$/.test(r.key || '')) throw new Error('这个网址不是提醒服务，请检查');
+    Object.assign(NT, {url: u.origin, key: r.key, renew: true}); saveNT(); closeSheet(); await ntEnable();
+  } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = '连接并测试'; }
+}
+async function ntDisable() {
+  clearInterval(ntTestIv); ntSchedule(0); Object.assign(NT, {on: false, wait: null, miss: 0, err: ''}); saveNT(); render(); ntSub = null;
+  try { const r = await navigator.serviceWorker.ready, x = await r.pushManager.getSubscription(); if (x) await x.unsubscribe(); } catch (_) {}
+  toast('已关闭系统提醒');
+}
 const ntClear = () => { if (ntSupported()) navigator.serviceWorker.ready.then(r => r.getNotifications({tag: 'rest'})).then(a => a.forEach(n => n.close())).catch(() => {}); };
+// one line for the settings page
+function ntStatus() {
+  if (ntOld()) return '<b class="bad">原来的推送服务不再接收网站发来的提醒</b>，点「设置」换成你自己的';
+  if (ntBlocked()) return '<b class="bad">系统里的通知权限没有打开，现在收不到提醒</b>';
+  if (!ntActive()) return '切到别的 App 时，网页不能响铃，要靠系统通知提醒';
+  if (NT.err) return `<b class="bad">最近一次没设上：${esc(NT.err)}</b>`;
+  if (NT.miss) return `<b class="bad">最近 ${NT.miss} 次提醒没有送到手机</b>，已换新的推送地址，点「测试」确认`;
+  return `已开启：锁屏或切到别的 App 也会提醒，可能晚几秒${NT.okAt ? ` · 上次送达 ${ago(NT.okAt)}` : ''}`;
+}
 
 /* ---------- rest timer ---------- */
 const T_KEY = 'sanlian-timer'; // the running rest survives a reload or iOS closing the app in the background
@@ -1603,19 +1714,23 @@ let T = null, tIv = null, actx = null, wake = null;
 function beep() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state !== 'running') actx.resume(); // iOS interrupts audio while the app is away
     [0, 0.28, 0.56].forEach(dt => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); const t0 = actx.currentTime + dt; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.start(t0); o.stop(t0 + 0.25); });
   } catch (_) {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
 }
-function startRest(e, exDone) {
+function startRest(e, exDone, src) {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {}
-  T = {start: Date.now(), dur: e.rest[0] * 1000, label: `${exDone ? e.name + ' 完成 · 下一个动作前' : e.name + ' · 组间'}休息 ${restTxt(e)}`, fired: false};
+  T = {start: Date.now(), dur: e.rest[0] * 1000, label: `${exDone ? e.name + ' 完成 · 下一个动作前' : e.name + ' · 组间'}休息 ${restTxt(e)}`, fired: false, src};
   saveT(); ntClear(); ntSchedule(T.start + T.dur); showRest();
 }
 function showRest() {
   document.body.classList.add('timing'); $('#tLabel').textContent = T.label;
   clearInterval(tIv); tIv = setInterval(tick, 250); tick();
-  if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {});
+  keepAwake();
+}
+function keepAwake() {
+  if (T && navigator.wakeLock && !wake && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(w => { if (!T) return w.release(); wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {});
 }
 function stopRest() { if (T && T.start + T.dur > Date.now()) ntSchedule(0); ntClear(); T = null; saveT(); clearInterval(tIv); document.body.classList.remove('timing'); $('#timer').classList.remove('over'); if (wake) { wake.release().catch(() => {}); wake = null; } }
 function tick() {
@@ -1625,18 +1740,25 @@ function tick() {
   $('#tVal').textContent = (over ? '+' : '') + Math.floor(s / 60) + ':' + pad(s % 60);
   $('#tBar').style.width = Math.min(100, (Date.now() - T.start) / T.dur * 100) + '%';
   $('#timer').classList.toggle('over', over);
-  if (over && !T.fired) { T.fired = true; saveT(); if (-left < 5000) beep(); } // back from another app long after the end: no late beep
+  if (over && !T.fired) { T.fired = true; saveT(); if (-left < 5000) beep(); restOver(-left); } // back from another app long after the end: no late beep
   if (over) $('#tLabel').textContent = '休息结束，开始下一组';
   if (over && -left > 10 * 60e3) stopRest();
+}
+// the page saw the rest end by itself
+function restOver(late) {
+  if (!ntActive()) return;
+  if (document.visibilityState === 'visible') { if (NT.wait && NT.wait.at > Date.now() + 1500) ntSchedule(0); return; } // already told on screen
+  if (late < 5000 && !(NT.wait && NT.wait.sent)) // Android and computers keep a hidden page running: stand in for a push that wasn't set
+    navigator.serviceWorker.ready.then(r => r.showNotification('三练', {body: '休息结束，开始下一组', tag: 'rest', icon: 'icon-192.png'})).catch(() => {});
 }
 $('#timer').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || !T) return;
   if (b.dataset.t === 'x') return stopRest();
-  T.dur = Math.max(0, T.dur + (+b.dataset.t) * 1000);
+  T.dur = Math.max(+b.dataset.t > 0 ? Date.now() - T.start : 0, T.dur) + (+b.dataset.t) * 1000; // after the end, +30 means 30 s from now
+  T.dur = Math.max(0, T.dur);
   if (T.start + T.dur > Date.now()) { T.fired = false; $('#tLabel').textContent = T.label; }
   saveT(); ntSchedule(T.start + T.dur); tick();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); });
 
 /* ---------- PWA ---------- */
 let installEvt = null;
@@ -1650,7 +1772,10 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true;
+    // not under the user's fingers: wait until typing is done and no sheet is open
+    const busy = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || !$('#sheet').classList.contains('hide');
+    const go = () => { if (busy() && document.visibilityState === 'visible') setTimeout(go, 1500); else location.reload(); }; go(); });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
@@ -1658,8 +1783,14 @@ if (stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
 applyReviews();
 render();
 T = readJSON(T_KEY, null); if (T && Date.now() - T.start - T.dur < 10 * 60e3) showRest(); else { T = null; saveT(); }
-ntClear();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); ntClear(); } });
+ntClear(); ntRefresh();
+let shownDay = todayISO();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  tick(); keepAwake(); ntClear(); ntRefresh().then(() => { if (NT.miss || ntBlocked()) softRender(); });
+  // a home-screen app resumes rather than reloads: move on to today's workout when the date has changed
+  if (shownDay !== todayISO()) { shownDay = todayISO(); softRender(); }
+});
 syncNow();
 window.addEventListener('online', () => syncNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SY && Date.now() - (SY.at || 0) > 6e4) syncNow(); });
