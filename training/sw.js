@@ -3,11 +3,15 @@ const CACHE = 'sanlian-v10';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // GitHub Pages sends max-age=600, so every fetch here bypasses the HTTP cache —
 // otherwise a fresh install could precache (or a navigation could return) a page up to 10 minutes old
+// 1.4 MB that rarely changes: kept in its own cache, so an app update doesn't download it again. Rename the cache after rebuilding the fonts
+const FONTS = 'slfont-v1', FONT_CORE = ['source-serif', 'noto-serif-sc-text-a', 'noto-serif-sc-bold-a'].map(f => `fonts/${f}.woff2`);
+const font = async req => { const c = await caches.open(FONTS), m = await c.match(req); if (m) return m; const r = await fetch(req); if (r.ok) await c.put(req, r.clone()); return r; };
 self.addEventListener('install', ev => {
+  ev.waitUntil(Promise.all(FONT_CORE.map(u => font(new Request(u)).catch(() => {})))); // without them the system font shows; never blocks the app
   ev.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', ev => {
-  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('sanlian-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  ev.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('sanlian-') && k !== CACHE) || (k.startsWith('slfont-') && k !== FONTS)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', ev => {
   const req = ev.request, url = new URL(req.url);
@@ -20,7 +24,8 @@ self.addEventListener('fetch', ev => {
     const slow = new Promise(ok => setTimeout(ok, 3000)).then(saved).then(m => m || net);
     ev.respondWith(Promise.race([net, slow]).catch(() => saved()));
     ev.waitUntil(net.catch(() => {}));
-  } else {
+  } else if (url.pathname.endsWith('.woff2')) ev.respondWith(font(req));
+  else {
     ev.respondWith(caches.match(req).then(m => m || fetch(req)));
   }
 });

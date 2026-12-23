@@ -13,11 +13,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/noto-serif-sc-text-a.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* built by tools/build-training-font.py. Later rules win: Latin and digits, then the common characters (a); b loads only for a character a lacks */
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-text-b.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+4E00-9FFF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-bold-b.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+4E00-9FFF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-text-a.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+A1-FF,U+2010-2026,U+2030-FFEF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-bold-a.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+A1-FF,U+2010-2026,U+2030-FFEF}
+@font-face{font-family:"SL Latin";src:url(fonts/source-serif.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+20-7E,U+B7,U+D7,U+2013}
 :root{
   --bg:#f4f4f4;--card:#fff;--ink:#111;--mute:#5f5f5f;--faint:#828282;--line:#e2e2e2;--soft:#efefef;
   --acc:#111;--acc-soft:#e8e8e8;--fill:#111;--on:#fff;--ok:#111;--ok-soft:#e8e8e8;--warn:#111;--warn-soft:#e8e8e8;--bad:#111;--bad-soft:#e8e8e8;
-  --num:"DIN Alternate","Bahnschrift","DIN Condensed","Roboto Condensed",system-ui,sans-serif;
+  --serif:"SL Latin","SL Serif",Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;--num:var(--serif);
   --r:18px;--shadow:0 1px 2px rgba(20,20,20,.04),0 4px 14px rgba(20,20,20,.04);
 }
 @media (prefers-color-scheme:dark){:root{
@@ -27,7 +34,7 @@
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:15px/1.55 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--serif);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.timing{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 main{max-width:600px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 32px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -86,10 +93,11 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .nw .set,.nw .sh{grid-template-columns:20px 1fr 44px}
 .sh{font-size:11.5px;color:var(--faint);margin-bottom:-2px}
 .sh span{text-align:center}
+.set .no,.in,.rir,.stat .v,table.main{font-variant-numeric:lining-nums tabular-nums}
 .set .no{font-family:var(--num);color:var(--faint);text-align:center;font-size:15px}
 .in{width:100%;min-width:0;height:44px;border:1.5px solid transparent;border-radius:12px;background:var(--soft);outline:none;font-family:var(--num);font-size:20px;font-weight:600;text-align:center;padding:0 4px;font-variant-numeric:tabular-nums}
 .in:focus{border-color:var(--acc);background:var(--card)}
-.in::placeholder{color:var(--faint);font-family:-apple-system,system-ui,sans-serif;font-size:14px;font-weight:400}
+.in::placeholder{color:var(--faint);font-size:14px;font-weight:400}
 .chk{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--faint);display:grid;place-items:center;padding:0}
 .chk svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .set.done .in{background:var(--ok-soft);color:var(--ok)}
