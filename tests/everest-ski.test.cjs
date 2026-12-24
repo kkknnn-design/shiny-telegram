@@ -9,7 +9,7 @@ for (const f of ['core', 'terrain-data', 'towers-data', 'data', 'weather', 'phys
 const SKI = globalThis.SKI || require(dir + 'core.js');
 const gearAt = (n, ride) => Object.assign({ ride: ride || 0, cut: 0 }, Object.fromEntries(SKI.GEAR.map(g => [g.id, n])));
 // 每关按正常进度该有的装备档次
-const EXPECT = { 1: 0, 2: 0, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 3, 11: 3, 12: 3, 13: 3, 14: 3, 15: 3, 16: 2 };
+const EXPECT = { 1: 0, 2: 0, 3: 1, 4: 1, 5: 1, 6: 2, 7: 2, 8: 2, 9: 2, 10: 3, 11: 3, 12: 3, 13: 3, 14: 3, 15: 3, 16: 2, 17: 2, 18: 2, 19: 2, 20: 2, 21: 1 };
 
 async function ride(id, plan, board) {
   const w = await SKI.World.create(globalThis.TERRAIN), lv = SKI.LEVELS.find(l => l.id === id), s = new SKI.Sim(w, SKI.buildCourse(w, lv), gearAt(EXPECT[id], board));
@@ -28,7 +28,7 @@ else {
     assert.equal(out.length, 2 * SKI.LEVELS.reduce((n, l) => n + (l.id === 11 ? 1 : 1 + l.alts.length), 0));
     for (const r of out) { assert.ok(r.time > 30, '太快了，不像真滑过'); const who = `第 ${r.id} 关 ${r.plan} ${r.board ? '单板' : '双板'}`; assert.equal(r.phase, 'done', `${who} 没滑到底：${r.phase}`); assert.ok(r.falls <= 2, `${who} 摔了 ${r.falls} 次`); }
     // 不能太简单：主线最顺的一次也不该比金牌快太多
-    for (const r of out.filter(r => !r.plan.length)) assert.ok(r.time > r.medal[0] * .8, `第 ${r.id} 关金牌太松：${r.time.toFixed(1)} / ${r.medal[0]}`);
+    for (const r of out.filter(r => !r.plan.length && !SKI.level(r.id).points)) assert.ok(r.time > r.medal[0] * .8, `第 ${r.id} 关金牌太松：${r.time.toFixed(1)} / ${r.medal[0]}`);
   });
 
   test('地形是真的珠峰：几处海拔对得上', async () => {
@@ -45,7 +45,7 @@ else {
   });
 
   test('关卡、金牌、目标、旧物都齐', () => {
-    assert.equal(SKI.LEVELS.length, 16); assert.equal(new Set(SKI.LEVELS.map(l => l.id)).size, 16); assert.equal(SKI.level(11).id, 11);
+    assert.equal(SKI.LEVELS.length, 21); assert.equal(new Set(SKI.LEVELS.map(l => l.id)).size, 21); assert.equal(SKI.level(11).id, 11);
     for (const l of SKI.LEVELS) { assert.ok(l.medal[0] < l.medal[1] && l.medal[1] < l.medal[2], l.name); assert.equal(l.goals.length, 3, l.name); assert.ok(l.alts.length, l.name + ' 没有岔路'); for (const k of [l.route, ...l.alts]) assert.ok(SKI.ROUTES[k], k); }
     for (const r of SKI.RELICS) assert.ok(SKI.LEVELS.some(l => l.id === r.level), r.name);
     for (let i = 1; i < SKI.LEVELS.length; i++) assert.ok(SKI.LEVELS[i].hour > SKI.LEVELS[0].hour, '天色只会越来越晚');
@@ -108,16 +108,16 @@ else {
     const st = store(), Q = new SKI.Progress(st); Q.S.lines.push({ name: '试', pts: P }); Q.save(); assert.deepEqual(new SKI.Progress(st).S.lines[0].pts.map(p => p.map(Math.round)), P.map(p => p.map(Math.round)));
   });
 
-  test('34 个成就各有各的图标', () => {
-    assert.equal(SKI.ACHIEVEMENTS.length, 34); const all = SKI.ACHIEVEMENTS.map(a => SKI.icon(a.id, 1, 64).replaceAll(a.id, ''));
-    all.forEach((q, i) => assert.match(q, /<svg/, SKI.ACHIEVEMENTS[i].name)); assert.equal(new Set(all).size, 34, '有两个图标是一样的');
+  test('37 个成就各有各的图标', () => {
+    assert.equal(SKI.ACHIEVEMENTS.length, 37); const all = SKI.ACHIEVEMENTS.map(a => SKI.icon(a.id, 1, 64).replaceAll(a.id, ''));
+    all.forEach((q, i) => assert.match(q, /<svg/, SKI.ACHIEVEMENTS[i].name)); assert.equal(new Set(all).size, 37, '有两个图标是一样的');
   });
 
   test('九种语言：界面上每一句都有译文', () => {
     const fs = require('node:fs'), HAN = /[\u4e00-\u9fff]/, keys = new Set();
-    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !/terrain-data|towers-data/.test(f)) for (const m of fs.readFileSync(dir + f, 'utf8').matchAll(/(?:\$t|\btr|SKI\.t)\(\s*'((?:[^'\\]|\\.)*)'/g)) { const k = m[1].replace(/\\'/g, "'").replace(/\\n/g, '\n'); if (HAN.test(k)) keys.add(k); }
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !/terrain-data|towers-data|people-data/.test(f)) for (const m of fs.readFileSync(dir + f, 'utf8').matchAll(/(?:\$t|\btr|SKI\.t)\(\s*'((?:[^'\\]|\\.)*)'/g)) { const k = m[1].replace(/\\'/g, "'").replace(/\\n/g, '\n'); if (HAN.test(k)) keys.add(k); }
     // 当参数传进去的句子：板型、动作、装备说明、落脚点、和朋友比时的报错
-    const src = f => fs.readFileSync(dir + f + '.js', 'utf8'); for (const f of ['share', 'live', 'duo']) for (const m of src(f).replace(/\/\/.*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) if (HAN.test(m[1])) keys.add(m[1]); for (const m of src('main').match(/DROPS = (\[\[.*?\]\]);/)[1].matchAll(/'([^']*)'/g)) if (HAN.test(m[1])) keys.add(m[1]);
+    const src = f => fs.readFileSync(dir + f + '.js', 'utf8'); for (const f of ['share', 'live', 'duo', 'craft']) for (const m of src(f).replace(/\/\/.*$/gm, '').matchAll(/'((?:[^'\\\n]|\\.)*)'/g)) if (HAN.test(m[1])) keys.add(m[1]); for (const m of src('main').match(/DROPS = (\[\[.*?\]\]);/)[1].matchAll(/'([^']*)'/g)) if (HAN.test(m[1])) keys.add(m[1]);
     for (const c of SKI.CUTS) keys.add(c.name).add(c.text); for (const T of [SKI.STYLE, SKI.STYLE_B]) for (const k in T) if (HAN.test(T[k][0])) keys.add(T[k][0]); for (const g of SKI.GEAR) for (const r of [0, 1]) for (const q of SKI.gains(g.id, gearAt(2, r))) if (HAN.test(q[0])) keys.add(q[0]);
     assert.ok(keys.size > 250, '只找到 ' + keys.size + ' 句');
     const put = o => { if (typeof o === 'string') { if (HAN.test(o)) keys.add(o); } else if (o && typeof o === 'object') for (const k in o) if (k !== 'sections') put(o[k]); };
@@ -128,7 +128,7 @@ else {
 
   test('类里没有变量把同名方法盖掉', () => {   // 出过一次：this.wake = 0 盖掉 wake()，结算页去装备页就回不来
     const fs = require('node:fs'), bad = [];
-    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !/terrain-data|towers-data/.test(f)) for (const b of fs.readFileSync(dir + f, 'utf8').split(/\n  class /).slice(1)) for (const m of b.matchAll(/^    (?:async )?([a-zA-Z_]\w*)\([^)]*\) \{/gm)) if (m[1] !== 'constructor' && new RegExp('this\\.' + m[1] + ' *(=(?!=)|\\+=|-=)').test(b)) bad.push(`${f} ${m[1]}`);
+    for (const f of fs.readdirSync(dir)) if (f.endsWith('.js') && !/terrain-data|towers-data|people-data/.test(f)) for (const b of fs.readFileSync(dir + f, 'utf8').split(/\n  class /).slice(1)) for (const m of b.matchAll(/^    (?:async )?([a-zA-Z_]\w*)\([^)]*\) \{/gm)) if (m[1] !== 'constructor' && new RegExp('this\\.' + m[1] + ' *(=(?!=)|\\+=|-=)').test(b)) bad.push(`${f} ${m[1]}`);
     assert.deepEqual(bad, []);
   });
 

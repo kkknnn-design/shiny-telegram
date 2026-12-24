@@ -21,13 +21,15 @@
       this.events = []; this.ghost = []; this.acc = 0;
       this.phase = 'ready';
       Object.assign(this, {
-        time: 0, score: 0, falls: 0, crevasse: 0, tricks: 0, trickLog: [], maxSpeed: 0, maxAir: 0, dist: 0, chain: null, bestChain: 0, carves: 0, carveT: 0, carveS: 0, fastT: 0, drops: 0, gaps: 0, arches: 0, gates: 0, relic: null, lines: new Set(), prog: {}, camps: new Set(),
+        time: 0, score: 0, falls: 0, crevasse: 0, tricks: 0, trickLog: [], maxSpeed: 0, maxAir: 0, dist: 0, chain: null, bestChain: 0, carves: 0, carveT: 0, carveS: 0, fastT: 0, drops: 0, gaps: 0, arches: 0, gates: 0, miss: 0, relic: null, lines: new Set(), prog: {}, camps: new Set(),
         junk: 0, bottles: 0, ladders: 0, near: 0, o2: this.g.o2Cap, next: 0, minLead: 999, lead: 999, ava: null, brakeTime: 0, main: 0, safes: [], flips: 0, maxSpin: 0, did: {}, kinds: new Set(), style: null, held: {}, open: 0, left: 0,
         bags: this.g.bags, bagT: 0, dim: 0, numb: 0, balance: 1, warm: 1, hypoxia: 0, lean: 0, skid: 0, slip: 0, spray: 0, pushT: 0, bump: 0, wind: 0, rough: 0, ice: 0, offT: 0, tuck: 0, plow: 0, gone: new Set(), nearSet: new Set(), rode: new Set(), fell: new Map(),
       });
-      // 沿线的机关：雪檐、落冰、气浪。只放这一关里会经过的
+      // 沿线会动的东西：雪檐、落冰、气浪。只放这一关里会经过的
+      this.batt = course.level.batt ? 1 : null;   // 头灯的电：只有“省电”的关才会没电
+      this.pal = course.level.guide ? { s: course.s0 + 15, d: 0, v: 0, t: 0, lost: 0, out: false, dist: 15 } : null;   // 带路的狗
       this.acts = []; this.blocks = []; this.white = 0; this.push = 0; this.leanT = 0;
-      for (const R of course.routes) for (const a of SKI.ROUTES[R.key].acts || []) if (R.main || this.free || (a.s > course.s0 + 25 && a.s < course.s1 - 60)) this.acts.push(Object.assign({ R, t: -1 }, a));
+      for (const R of course.routes) for (const a of R.def.acts || []) if (R.main || this.free || (a.s > course.s0 + 25 && a.s < course.s1 - 60)) this.acts.push(Object.assign({ R, t: -1 }, a));
       const at = course.level.at; if (at) { this.spot(at.x, at.z, at.yaw, 0); this.safes = [{ x: at.x, z: at.z, yaw: at.yaw }]; }
       else { this.place(course.route, course.s0 + (course.s0 === 0 ? 3 : 0), 0, 0); this.safes = [{ R: this.R, s: this.s }]; }
     }
@@ -60,7 +62,7 @@
       this.ice = o.ice; this.on = o.on; this.rockHere = o.rock; this.pow = o.pow; this.crust = o.crust; this.rub = o.rub; this.grav = o.grav;
       let hf = w.sample(x + dx * .8, z + dz * .8, 0, o), hb = w.sample(x - dx * .8, z - dz * .8, 0, o);
       const hr = w.sample(x - dz * .5, z + dx * .5, 0, o), hl = w.sample(x + dz * .5, z - dx * .5, 0, o);
-      if (h0 * 2 - hf - hb > .45) { if (hf < hb) hf = h0 * 2 - hb; else hb = h0 * 2 - hf; }   // 跳台唇口、岩坎边：板头已经悬空，坡度还按身后的算
+      if (h0 * 2 - hf - hb > .45) { if (hf < hb) hf = h0 * 2 - hb; else hb = h0 * 2 - hf; }   // 雪坎唇口、岩坎边：板头已经悬空，坡度还按身后的算
       let h = Math.max(h0, (hf + hb) / 2 - .06), sf = (hf - hb) / 1.6, sr = clamp((hr - hl), -1.6, 1.6);
       if (Math.abs(sf) > 2.2) sf = clamp(sf, -2.2, 2.2);
       this.ladder = null;
@@ -102,7 +104,15 @@
       if (this.phase === 'crash') { this.tumble(dt); return; }
       if (this.grounded) this.slide(dt, inp); else this.fly(dt, inp);
       if (this.phase === 'run' || this.phase === 'done') this.track(dt);
+      if (this.pal) this.lead2(dt);
       this.bump = damp(this.bump, 0, 7, dt); this.bagT = Math.max(0, this.bagT - dt);
+    }
+    // 狗在前面跑：你快它也快，你停它就停下来回头等。离它太远超过两秒半，就算跟丢了一回
+    lead2(dt) {
+      const g = this.pal, R = this.c.route, run = this.phase === 'run' || this.phase === 'crash', gap = g.s - this.main, want = clamp(9 + this.v * .4, 10, 21), far = gap > 46 || this.phase === 'crash';
+      const to = !run || this.phase === 'crash' || far ? 0 : clamp(Math.min(this.v * 1.02, 27) + (want - gap) * 1.1, this.v > 1.5 ? 1.5 : 0, 29); g.v = damp(g.v, to, to > g.v ? 3.4 : 2.2, dt);
+      g.s = Math.min(g.s + g.v * dt, this.c.s1 + 9); g.d = damp(g.d, R.line(g.s), 2.6, dt); const p = R.point(g.s, g.d); g.x = p.x; g.z = p.z; g.yaw = p.yaw; g.dist = Math.hypot(p.x - this.x, p.z - this.z);
+      if (this.phase !== 'run' || !this.went || this.main > this.c.s1 - 60) return; if (g.dist > 50) { g.t += dt; if (g.t > 2.5 && !g.out) { g.out = true; g.lost++; this.emit('dogfar'); } } else { g.t = 0; if (g.out && g.dist < 34) { g.out = false; this.emit('dogback'); } }
     }
     // 滑过的每一点：20 分之一秒记一次。最后一个数 1 腾空 2 从这里断开（摔倒后换了地方）4 刹车
     trace(end) {
@@ -115,7 +125,7 @@
       // 体温：海拔、风和速度都在带走热量，摔进雪里掉得更快；掉光了就只能放弃
       this.warm = Math.max(0, this.warm - g.cold * (.0011 + .0009 * alt + .0007 * (this.wxNow ? this.wxNow.st : this.c.level.storm || 0) + .00003 * this.v) * dt);
       // 手先冻僵：越高、风越大、身上越冷，僵得越厉害
-      this.numb = damp(this.numb || 0, sat(.62 * smooth(.85, .15, this.warm) + .30 * alt + .10 * (this.wxNow ? this.wxNow.st : this.c.level.storm || 0)) * this.g.numb, .4, dt); this.dim = sat((this.v - g.see) / 24);
+      this.numb = damp(this.numb || 0, sat(.62 * smooth(.85, .15, this.warm) + .30 * alt + .10 * (this.wxNow ? this.wxNow.st : this.c.level.storm || 0)) * this.g.numb, .4, dt); { const L = this.batt === null || (this.batt > 0 && !this.lampOff); if (this.batt !== null && !this.lampOff && this.went !== false) { const b = this.batt; this.batt = Math.max(0, b - dt / this.c.level.batt * (1 - .25 * smooth(1, 1.6, g.lampPower))); if (b > .2 && this.batt <= .2) this.emit('low'); if (b > 0 && !this.batt) this.emit('dark'); } this.dim = sat((this.v - g.see * (L ? 1 : .5)) / 24); }
       if (this.free) this.warm = Math.max(.4, this.warm);
       if (this.warm < .3 && !this.chill) { this.chill = true; this.emit('cold'); } else if (this.warm > .5) this.chill = false;
       if (this.warm <= 0 && this.phase === 'run') { this.phase = 'fail'; this.why = 'cold'; this.emit('frozen'); return; }
@@ -217,9 +227,9 @@
       if (!inp.turn || Math.sign(inp.turn) !== this.lockT) this.lockT = 0;
       if (!inp.brake) this.lockB = false; if (!inp.go) this.lockF = false; if (!inp.edge) this.lockE = false;
       // 照现在的速度，还有多久碰到雪面
-      { const hg = Math.max(0, this.y - this.gy), up = this.vy + (this.nx * this.vx + this.nz * this.vz) / Math.max(this.ny, .3); this.left = (up + Math.sqrt(up * up + 2 * G * hg)) / G; }
+      { const hg = Math.max(0, this.y - this.gy), up = this.vy + (this.nx * this.vx + this.nz * this.vz) / Math.max(this.ny, .3), Gk = G * (1 - (this.c.level.lift || 0) * .8); this.left = (up + Math.sqrt(up * up + 2 * Gk * hg)) / Gk; }
       const v = Math.hypot(this.vx, this.vy, this.vz), k = this.g.drag * .55 * v;
-      this.vx -= this.vx * k * dt; this.vz -= this.vz * k * dt; this.vy -= (G + this.vy * k) * dt; if (this.y - this.gy > (this.apex && this.airT > dt * 1.5 ? this.apex.h : -9)) this.apex = { x: this.x, y: this.y, z: this.z, t: this.time, h: this.y - this.gy };
+      this.vx -= this.vx * k * dt; this.vz -= this.vz * k * dt; this.vy -= (G * (1 - (this.c.level.lift || 0) * smooth(0, .4, this.airT)) + this.vy * k) * dt; if (this.y - this.gy > (this.apex && this.airT > dt * 1.5 ? this.apex.h : -9)) this.apex = { x: this.x, y: this.y, z: this.z, t: this.time, h: this.y - this.gy };
       if (this.wind) { const i = this.loc.i, a = this.wind * 1.7 * dt; this.vx += -this.R.tz[i] * a; this.vz += this.R.tx[i] * a; }
       const vyaw = Math.atan2(this.vx, -this.vz), turn = this.lockT ? 0 : inp.turn || 0;
       if (turn) this.spin = damp(this.spin, turn * 5.1 * this.g.spin, 6, dt);
@@ -304,7 +314,7 @@
         const far = this.safes.length > 1, v = far ? (this.ava ? 15 : 10) : 0, q = this.safes[this.ava && far ? 1 : 0]; this.safes = [q];
         // 同一个地方连摔三次：从那道坎的下面接着滑，不把人困在这里
         const T = this.stuck, R = this.R; let past = 0;
-        if (T && T.n >= 3 && !this.c.level.free && this.loc.ok) { past = this.s + 26; const bad = x => R.shapes.some(f => f.kind !== 'roll' && f.kind !== 'bumps' && f.s > x - 14 && f.s < x + 46); while (past < R.length - 60 && past < this.s + 260 && bad(past)) past += 6; if (R.toMain(past) > this.c.s1 - 40) past = 0; }
+        if (T && T.n >= 3 && (!this.c.level.free || this.c.level.R) && this.loc.ok) { past = this.s + 26; const bad = x => R.shapes.some(f => f.kind !== 'roll' && f.kind !== 'bumps' && f.s > x - 14 && f.s < x + 46); while (past < R.length - 60 && past < this.s + 260 && bad(past)) past += 6; if (R.toMain(past) > this.c.s1 - 40) past = 0; }
         if (past) { this.stuck = null; this.safes = [{ R, s: past }]; this.place(R, past, R.line(past), 8); this.emit('past'); }
         else if (q.R) this.place(q.R, q.s, q.R.line(q.s), v); else this.spot(q.x, q.z, q.yaw, Math.min(v, 5));
         this.phase = 'run'; this.offT = 0; this.emit('respawn');
@@ -349,16 +359,16 @@
     }
     // 上方掉下来的冰：算好大约在你到的时候横穿雪道，看准了再过
     drop3(a) {
-      const R = a.R, v = Math.max(this.v, 15), q = rng((a.s | 0) * 77 + this.falls), hi = m => { const p = R.point(Math.min(R.length - 2, this.s + 40), m * 44); return this.w.height(p.x, p.z); }, side = hi(1) > hi(-1) ? 1 : -1, P0 = R.point(Math.min(R.length - 2, this.s + 60), side * 50); this.emit('sound', { name: 'crack', k: 1, rel: this.rel(P0.x, this.y + 24, P0.z) });   // 从高的那边掉下来
+      const R = a.R, v = Math.max(this.v, 15), q = rng((a.s | 0) * 77 + this.falls), hi = m => { const p = R.point(Math.min(R.length - 2, this.s + 40), m * 44); return this.w.height(p.x, p.z); }, side = a.m || (hi(1) > hi(-1) ? 1 : -1), top = a.m ? 11 : 0, P0 = R.point(Math.min(R.length - 2, this.s + 60), side * 50); this.emit('sound', { name: 'crack', k: 1, rel: this.rel(P0.x, this.y + 24, P0.z) });   // 从高的那边掉下来
       for (let i = 0; i < a.n; i++) {
-        const tc = 2.5 + i * .62 + q() * .4, st = Math.min(R.length - 6, this.s + v * 1.05 * tc), td = (q() - .5) * R.at(R.hw, st) * .8, m = side, A = R.point(Math.max(1, st - 20 - q() * 16), m * (38 + q() * 10)), B = R.point(st, td), r = .95 + q() * q() * 1.5;
-        this.blocks.push({ x: A.x, z: A.z, y: this.w.height(A.x, A.z) + r + 1.5, vx: (B.x - A.x) / tc, vz: (B.z - A.z) / tc, vy: 0, r, t: 0, a: q() * 6, w: 6, hop: .7 + q() * .9, k: q() * 5 | 0, ax: q() * 6.3 });
+        const tc = 2.5 + i * .62 + q() * .4, st = Math.min(R.length - 6, this.s + v * 1.05 * tc), td = (q() - .5) * R.at(R.hw, st) * .8, m = side, A = R.point(Math.max(1, st - 20 - q() * 16), m * (38 + q() * (a.m ? 4 : 10))), B = R.point(st, td), r = .95 + q() * q() * 1.5;
+        this.blocks.push({ x: A.x, z: A.z, y: this.w.height(A.x, A.z) + r + 1.5 + top * (.45 + .55 * q()), vx: (B.x - A.x) / tc, vz: (B.z - A.z) / tc, vy: 0, r, t: 0, a: q() * 6, w: 6, hop: .7 + q() * .9, k: q() * 5 | 0, ax: q() * 6.3 });
       }
     }
     avalanche(dt) {
       const A = this.ava, gap = this.main - A.s;   // 用主线的里程算，走岔线也追得上
       A.t += dt;
-      A.v = damp(A.v, (this.phase === 'crash' ? .35 : 1) * clamp(14.5 + A.t * .03 + (gap - 55) * .15, 9, 46) * smooth(3250, 2750, A.s), 1.2, dt);
+      A.v = damp(A.v, (this.phase === 'crash' ? .35 : 1) * clamp(14.5 + A.t * .03 + (gap - 55) * .15, 9, 46) * smooth(this.c.s1 - 50, this.c.s1 - 550, A.s), 1.2, dt);
       A.s += A.v * dt;
       this.lead = this.main - A.s;
       if (A.t > 3) this.minLead = Math.min(this.minLead, this.lead);
@@ -398,9 +408,9 @@
         else if (f.kind === 'arch' && Math.abs(this.d - f.d) < 4) { this.arches++; if (s - (this.lastArch || -999) > 60 || s < this.lastArch) this.add($t('穿过冰拱'), 260); else this.score += 20; this.lastArch = s; }   // 连成一条冰洞的，只算第一道
       }
       // 竹竿门：从两根竹竿中间过去
-      if (L.ok && R === was && R.def.gates) for (const [q, gd] of R.def.gates) if (ps < q && s >= q && q > c.s0 && q < c.s1) { const ok = Math.abs(this.d - gd) < 3.5; if (ok) { this.gates++; this.add($t('穿过竹竿门'), 180); } this.emit('gate', { ok, s: q, n: this.gates }); }
+      if (L.ok && R === was && R.def.gates) for (const [q, gd] of R.def.gates) if (ps < q && s >= q && q > c.s0 && q < c.s1) { const ok = Math.abs(this.d - gd) < 3.5; if (ok) { this.gates++; this.add($t('穿过竹竿门'), 180); } else this.miss++; this.emit('gate', { ok, s: q, n: this.gates }); }
       if (this.chain) { if (this.grounded) this.chain.t -= dt; if (this.chain.t <= 0) { const k = Math.round(this.chain.pts * this.chain.mul); this.score += k; this.bestChain = Math.max(this.bestChain, k); this.emit('bank', { sum: k, n: this.chain.n }); this.chain = null; } }
-      const lv = c.level, places = SKI.PLACES[lv.route];
+      const lv = c.level, places = lv.R ? [] : SKI.PLACES[lv.route];
       if (!R.main && L.ok) for (const q of places) if (ps < q.s && s >= q.s && q.s > c.s0 + 30) { this.emit('place', { name: q.name, alt: q.alt, camp: q.camp }); if (q.camp) { this.o2 = this.g.o2Cap; this.warm = Math.min(1, this.warm + .5); } }
       this.around = c.near(this.x, this.z); this.aroundT = this.time;
       for (const q of this.around) this.touch(q, dt);
@@ -418,6 +428,7 @@
         if (e < (q.relic ? 4.5 : 2.6) && !this.gone.has(q.id) && this.y < q.y + 4) {
           this.gone.add(q.id);
           if (q.type === 'o2') { this.o2 = Math.min(this.g.o2Cap, this.o2 + 28); this.bottles++; this.emit('o2'); }
+          else if (q.type === 'batt') { this.batt = Math.min(1, (this.batt || 0) + .5); this.emit('batt'); }
           else if (q.relic) { this.relic = q.relic; this.emit('relic', { id: q.relic }); }
           else { this.junk++; this.score += 60; this.emit('junk'); }
         }
@@ -437,28 +448,28 @@
           if (a > .62 && q.R === this.R) { const along = (this.d - q.d) * -q.fall.m; if (Math.abs(ds) < q.scale * .62 && along > -1 && along < q.fall.len * .96 && this.y < q.y + q.scale * .95) { if (this.v > 6.5) return this.crash('serac'); } else if (f < 1 && Math.abs(ds) < 5 && along < q.fall.len + 2 && !this.nearSet.has(q.id)) { this.nearSet.add(q.id); this.near++; this.add($t('冰塔擦身'), 320); } }
         }
       }
-      const R = q.r * .82 + .3, top = q.y + (q.type === 'serac' ? q.scale * (q.spire ? 4 : 2.6) : q.scale * .95);
+      const R = q.r * .82 + .3, top = q.y + (q.type === 'serac' ? q.scale * (q.spire ? 4 : 2.6) : (q.sc3 ? q.sc3[1] : q.scale) * .95);
       if (this.y > top) return;
-      if (q.sc3 && !q.solo) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), X = dx * c + dz * s, Z = dz * c - dx * s, az = q.sc3[2] * 1.05, k = Math.hypot(X / (q.sc3[0] * 2.75), Z / az); e = R + (k - 1) * az; }   // 冰帆是长的，不能按圆算
+      if (q.spire && q.sc3 && !q.solo) { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), X = dx * c + dz * s, Z = dz * c - dx * s, az = q.sc3[2] * 1.05, k = Math.hypot(X / (q.sc3[0] * 2.75), Z / az); e = R + (k - 1) * az; }   // 冰帆是长的，不能按圆算
       if (e < R) {
-        if (this.v > 6.5) return this.crash({ serac: 'serac', rock: 'rock', climber: 'climber', stander: 'climber', sitter: 'climber' }[q.type] || 'tent');
+        if (this.v > 6.5) return this.crash({ serac: 'serac', icewall: 'serac', rock: 'rock', climber: 'climber', stander: 'climber', sitter: 'climber' }[q.type] || 'tent');
         const k = (R - e) / Math.max(e, .01); this.x += dx * k; this.z += dz * k; this.vx *= .6; this.vz *= .6;
       } else if (e < R + 1.3 && this.v > 14 && !this.nearSet.has(q.id) && this.grounded) { this.nearSet.add(q.id); this.near++; this.add(q.type === 'rock' ? $t('擦石而过') : $t('擦身而过'), 70 + this.v * 2); }
     }
     finish() { this.trace(true); this.phase = 'done'; this.ghost.push([this.x, this.y, this.z, this.yaw, 0, 0]); if (this.chain) { const k = Math.round(this.chain.pts * this.chain.mul); this.score += k; this.bestChain = Math.max(this.bestChain, k); this.chain = null; } }
     result() {
       const c = this.c, lv = c.level, m = lv.medal, main = c.route;
-      const medal = this.phase !== 'done' ? 0 : this.time <= m[0] ? 3 : this.time <= m[1] ? 2 : this.time <= m[2] ? 1 : 0;
+      const pt = lv.points, medal = this.phase !== 'done' ? 0 : pt ? (this.score >= pt[0] ? 3 : this.score >= pt[1] ? 2 : this.score >= pt[2] ? 1 : 0) : this.time <= m[0] ? 3 : this.time <= m[1] ? 2 : this.time <= m[2] ? 1 : 0;
       const r = {
         ride: this.board ? 1 : 0, saved: this.saved || 0, level: lv.id, finished: this.phase === 'done', time: this.time, medal, falls: this.falls, crevasse: this.crevasse,
-        maxSpeed: this.maxSpeed * 3.6, maxAir: this.maxAir, tricks: this.tricks, flips: this.flips, maxSpin: this.maxSpin, kinds: this.kinds.size, chain: this.bestChain, carves: this.carves, drops: this.drops, gaps: this.gaps, arches: this.arches, gates: this.gates, relic: this.relic, lines: [...this.lines], junk: this.junk, bottles: this.bottles, ladders: this.ladders, near: this.near,
+        maxSpeed: this.maxSpeed * 3.6, maxAir: this.maxAir, tricks: this.tricks, flips: this.flips, maxSpin: this.maxSpin, kinds: this.kinds.size, chain: this.bestChain, carves: this.carves, drops: this.drops, gaps: this.gaps, arches: this.arches, gates: this.gates, miss: this.miss, batt: this.batt, lost: this.pal ? this.pal.lost : 0, relic: this.relic, lines: [...this.lines], junk: this.junk, bottles: this.bottles, ladders: this.ladders, near: this.near,
         o2: this.o2 / this.g.o2Cap, warm: this.warm, dist: this.dist, brakeTime: this.brakeTime, minLead: this.minLead, drop: 1 / SKI.VX * Math.max(0, main.at(main.y, c.s0) - main.at(main.y, Math.min(this.main, c.s1))),
       };
-      r.score = this.score + (r.finished ? [300, 800, 1600, 2800][medal] : 0);
+      r.score0 = Math.round(this.score); r.score = this.score + (r.finished ? [300, 800, 1600, 2800][medal] : 0);
       const had = (this.had || {}), lines = new Set([...r.lines, ...(had.lines || [])]);
       r.goals = lv.goals.map(q => r.finished && ({
         finish: () => true, nofall: () => !r.falls, o2: () => r.o2 >= q.v, speed: () => r.maxSpeed >= q.v, tricks: () => r.tricks >= q.v, kinds: () => r.kinds >= q.v, nocrevasse: () => !r.crevasse, lead: () => r.minLead >= q.v, falls: () => r.falls <= q.v,
-        relic: () => !!r.relic || !!had.relic, lines: () => lines.size >= q.v, chain: () => r.chain >= q.v, carve: () => r.carves >= q.v, drops: () => r.drops >= q.v, gates: () => r.gates >= q.v, air: () => r.maxAir >= q.v,
+        relic: () => !!r.relic || !!had.relic, lines: () => lines.size >= q.v, chain: () => r.chain >= q.v, carve: () => r.carves >= q.v, drops: () => r.drops >= q.v, gates: () => r.gates >= q.v, air: () => r.maxAir >= q.v, dog: () => r.lost === 0, batt: () => r.batt * 100 >= q.v, near: () => r.near >= q.v,
       })[q.t]());
       return r;
     }

@@ -20,9 +20,9 @@
   const TURN = { clear: '云散了，星星又出来了。', halo: '薄云上来了，月亮外面多了一圈。', snow: '下雪了。', wind: '起风了，雪贴着地面跑。', fog: '钻进云里了。', squall: '暴雪来了。', dust: '风停了，空气里全是冰晶。' };
   // 哪一关可能碰上什么。窄刀脊上没有云雾和暴雪：本来就容易掉下去；月食那晚不会阴天；雪崩那关得看得见后面
   const ANY = { own: 2.2, clear: 1, halo: 1.2, snow: 1.6, wind: 1.5, fog: 1, squall: 1, dust: 1 };
-  const POOL = { 7: { own: 2, clear: 1.5, halo: .8, wind: 1, dust: 1.5 }, 8: { own: 4, squall: 1, wind: 1.6, clear: .8, dust: .5 }, 9: { own: 2, clear: 1, halo: .8, snow: 1, wind: 1.2, dust: 1 }, 10: { own: 2, clear: 1, halo: 1.2, snow: 1.4, wind: 1.4, dust: 1 }, 14: { own: 1.6, clear: 1, halo: 1.2, snow: 1.4, wind: 1, dust: 1 }, 16: { own: 3, squall: 1, wind: 1, snow: 1 } };
+  const POOL = { 7: { own: 2, clear: 1.5, halo: .8, wind: 1, dust: 1.5 }, 8: { own: 4, squall: 1, wind: 1.6, clear: .8, dust: .5 }, 9: { own: 2, clear: 1, halo: .8, snow: 1, wind: 1.2, dust: 1 }, 10: { own: 2, clear: 1, halo: 1.2, snow: 1.4, wind: 1.4, dust: 1 }, 14: { own: 1.6, clear: 1, halo: 1.2, snow: 1.4, wind: 1, dust: 1 }, 16: { own: 3, squall: 1, wind: 1, snow: 1 }, 17: { own: 2, clear: 1, halo: 1, snow: 1.6, dust: 1 }, 18: { own: 2, clear: 1.2, snow: 1.2, wind: 1.2, dust: .8 }, 19: { own: 2, clear: 1, halo: 1, snow: 1.2, wind: 1 }, 20: { own: 2, clear: 1, halo: 1, snow: 1.2, wind: 1.4, dust: .8 }, 21: { own: 3, snow: 1, dust: .8 } };
   const CAP = { 14: 1.35, 10: 1.0 };   // 太窄的地方，横风再大人就站不住了
-  const LIKE = { 2: 'halo', 5: 'snow', 8: 'squall', 13: 'snow', 14: 'wind', 16: 'squall' };   // “本来的天气”该叫什么
+  const LIKE = { 2: 'halo', 5: 'snow', 8: 'squall', 13: 'snow', 14: 'wind', 16: 'squall', 20: 'wind', 21: 'fog' };   // “本来的天气”该叫什么
   const base = lv => { const x = lv.wx || (SKI.WEATHER || {})[lv.id] || {}; return { wind: lv.wind || .3, gusts: lv.gusts || 0, snow: x.snow || 300, flake: x.flake || .8, drift: x.drift || 0, cover: x.cover || 0, halo: x.halo || 0, haze: x.haze || .25, vis: lv.storm ? 5200 : 30000, st: lv.storm ? 1 : 0 }; };
   const pick = (r, W, not) => { let s = 0; for (const k in W) if (!not.includes(k)) s += W[k]; let q = r() * s; for (const k in W) if (!not.includes(k) && (q -= W[k]) <= 0) return k; return Object.keys(W)[0]; };
   // w = 0：不随机，就是这一关本来的天气

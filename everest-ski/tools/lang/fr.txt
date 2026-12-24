@@ -39,14 +39,14 @@ De 8848,86 mètres jusqu’au Balcon par l’arête sud-est. À gauche, la corni
 En 1992, le Français Pierre Tardivel a skié du sommet sud jusqu’en haut de la combe.
 Zone de la mort
 Balcon → Col sud
-Au-dessus de huit mille mètres, il ne reste qu’un tiers de l’oxygène. Le vent de travers souffle par vagues, et les trois tremplins sont en plein dedans. À la fin, on saute de la barre rocheuse sur le col sud.
+Au-dessus de huit mille mètres, il ne reste qu’un tiers de l’oxygène. Le vent de travers souffle par vagues, et les trois lèvres de neige sont en plein dedans. À la fin, on saute de la barre rocheuse sur le col sud.
 En 1970, Yuichiro Miura a dévalé la face du Lhotse depuis le col sud, un parachute dans le dos, à plus de 150 km/h.
 Col sud → haut de la combe
 Une grande pente de 1100 mètres de dénivelé, trois lignes au choix. La glace bleue du centre est la plus rapide, le névé de l’Éperon celui qui envoie le plus loin. Si ça craque au-dessus, lève la tête et cherche la glace qui tombe.
 Le 7 octobre 2000, le Slovène Davo Karničar est descendu du sommet au camp de base sans jamais déchausser. Quatre heures quarante.
 La combe du silence
 Haut de la combe → camp I
-Quatre kilomètres de vallée glaciaire : des vagues de neige, de grands tremplins, des crevasses en travers. Envole-toi où tu veux. De temps en temps, un pan entier du Nuptse s’effondre.
+Quatre kilomètres de vallée glaciaire : des vagues de neige, de grandes lèvres de neige, des crevasses en travers. Envole-toi où tu veux. De temps en temps, un pan entier du Nuptse s’effondre.
 En 1952, les Suisses l’ont appelée la « vallée du silence ». En 1973, un hélicoptère de l’expédition italienne s’y est écrasé.
 Camp I → camp de base
 Les séracs peuvent tomber à tout moment, les crevasses n’ont pas de fond. Passe les ponts de neige, les échelles, les arches de glace, ou enfonce-toi dans le canyon bleu.
@@ -1062,7 +1062,7 @@ Lame supérieure
 Épaule neigeuse
 Lame inférieure
 Bout de l’arête ouest
-Au bout de l’arête, à droite : une immense pente intacte, avec de plus gros sauts
+Au bout de l’arête, à droite : une immense pente intacte, avec de plus grandes lèvres de neige
 #1030
 Lumières du parcours
 Aucune
@@ -1070,6 +1070,140 @@ Peu
 Normal
 Beaucoup
 Partout
+#1040
+Frôler {n} fois un rocher ou une tour de glace
+Réussir {n} figures différentes
+Ne jamais perdre le chien
+Finir avec au moins {n} % de batterie
+La ligne du jour
+La ligne du jour ne se modifie pas. Pour la changer, enregistre-la d’abord dans « Tes lignes ».
+Trace d’abord une ligne, puis pose des choses dessus.
+Clique bien sur la ligne pour poser.
+Soixante au maximum.
+La ligne se croise, impossible de la skier.
+Une seule avalanche par ligne, et il faut de la place en dessous.
+Pas de place ici : trop près d’autre chose ou du bout de la ligne.
+Tu as déjà quarante lignes. Supprimes-en une d’abord.
+Pas de bonne ligne cette fois. Relance.
+Ligne au hasard {n}
+Tu l’as perdu. Skie vers les aboiements, il s’est arrêté pour t’attendre.
+Rattrapé.
+Batterie neuve.
+La frontale est presque vide. Il y a une batterie qui brille en vert plus loin.
+La lampe est morte. Il ne reste que les étoiles.
+La lampe est morte. Il ne reste que la lune.
+Ligne du jour, {n} jours de suite
+Cette ligne utilise des choses que ta version du jeu n’a pas encore. Mets-la à jour d’abord.
+{n} jours de suite
+Repérage de la ligne…
+Pas encore skiée
+On cherche une ligne qui passe…
+Une ligne au hasard
+La ligne se croise : on ne peut ni la skier ni rien y poser.
+Trop courte pour être skiée. Prolonge-la vers le bas.
+Clique sur la ligne et ça se pose là.
+La ligne du jour est déjà prête. C’est la même pour tout le monde.
+Choisis, puis clique sur la ligne. Glisse pour déplacer, clic droit pour enlever.
+{n} sont mal placés et n’apparaîtront pas pendant la descente.
+Tout enlever
+Essai : {t}, chutes : {n}.
+Essai : {t}, sans chute.
+Le skieur d’essai n’est pas arrivé en bas, il s’est arrêté à {n} m du départ.
+Essai en cours…
+Pente
+Comme la montagne l’a faite
+Un peu lissée
+Neige
+On compare quoi
+Tu skies la montagne telle quelle. Rien à poser, pas de médaille, juste ton meilleur temps.
+Enregistrer dans tes lignes
+Une nouvelle ligne chaque jour, la même pour tout le monde.
+Tracer
+Règles
+Le chien t’appelle devant, {n} m
+{a} pts　Or {b}
+Suivre le chien
+Lho La → Camp de base
+Le brouillard touche le sol et la glace est pleine de crevasses cachées sous une fine neige. Le chien du camp est monté te chercher, une petite lampe au cou. Là où il va, tu vas.
+En novembre 2018, une chienne errante nommée Mera a suivi une expédition jusqu’au sommet du Baruntse, à plus de sept mille mètres.
+La pente noire du Kala Patthar
+Kala Patthar → Gorak Shep
+Oublie le chrono, seuls les points comptent. Le vent a formé des lèvres de neige de deux à quatre mètres, et la roche noire perce entre elles. Enchaîne les figures et le multiplicateur grimpe. En bas, des gens t’attendent en jouant du tambour.
+En avril 2009, deux équipes ont joué au cricket sur le lac asséché de Gorak Shep, à 5164 mètres.
+Face sud du Lhotse
+La marche des 7000 m → Glacier du Lhotse
+Le vent d’ouest frappe un mur de trois mille mètres et ne peut que monter. Saute des ruptures : le vent te porte par en dessous et tu retombes plus lentement.
+En 1989, Jerzy Kukuczka est mort en tombant dans cette face. Le 16 octobre suivant, les Soviétiques Berchov et Karataïev ont atteint le sommet par ici.
+Plus de batterie
+Épaule ouest → Glacier central de Rongbuk
+La lune est passée derrière la montagne. La frontale tient à peine plus d’une demi-minute. Quelqu’un a semé des batteries sur la neige : une lueur verte, prends-la. Dans les lignes droites, tu peux éteindre pour économiser.
+En mai 1979, une équipe yougoslave est montée du Lho La sur l’épaule ouest et a suivi toute l’arête ouest jusqu’au sommet.
+Slalom du Changtse
+Changtse → Glacier du Changtse
+Un rocher à gauche, une tour de glace à droite : la montagne a tracé son propre slalom géant. Le vent a rendu la neige dure et lisse, et frôler rapporte des points. Regarde le rocher suivant, pas celui de devant.
+Le Changtse culmine à 7543 mètres. Son nom veut dire « pic nord » en tibétain, et le creux entre lui et l’Everest est le col nord.
+Gorak Shep
+Épaule ouest
+Glacier du Changtse
+Face sud du Lhotse · marche des 7000 m
+Glacier du Lhotse
+Lho La
+Faiseur de montagnes
+Skier une ligne avec huit reliefs posés par toi
+Ta propre piste
+Gagner cinq médailles d’or sur tes lignes
+Chaque nuit
+Skier la ligne du jour trois jours de suite
+La longue pente du lac
+La pente sombre de l’épaule ouest
+Sous la falaise de glace
+La large pente extérieure
+Trois marches de neige
+Sans le chien
+Petite lèvre
+Une lèvre de neige façonnée par le vent, 1,8 m de haut. Idéale pour s’exercer aux figures.
+Grande lèvre
+Une longue rampe au vent, une chute nette de plus de trois mètres sous le vent. De quoi faire deux saltos.
+Marche rocheuse
+Plus de quatre mètres à pic, la roche à nu dans la coupe. Une pente permet de contourner d’un côté.
+Vagues de neige
+Trois bosses à la suite. Absorbe-les et tu restes au sol.
+Sastrugi
+140 mètres de neige dure rongée par le vent, tout en creux et en bosses. Ça secoue.
+Glace bleue
+120 mètres de glace dure. Si les carres n’accrochent pas, tu pars de travers.
+Crevasse
+Elle coupe toute la pente. Il faut la sauter.
+Pont de neige
+Une seule bande de neige tient encore au-dessus de la crevasse.
+Arche de glace
+Un trou ouvert parmi des tours de glace brisées. Passe dessous.
+Champ de rochers
+De gros rochers sortent de la neige, un à gauche, un à droite. Slalome.
+Des tours de glace de toutes tailles barrent la route. Trouve ton passage.
+Tour qui s’écroule
+Approche, et elle tombe vers le milieu de la piste.
+Chute de glace
+La falaise de glace casse et des blocs descendent. Regarde bien, puis passe.
+Avalanche
+À partir d’ici, toute la pente te poursuit. Une seule par ligne.
+Naturelle
+Neige dure
+Glace bleue
+Chrono
+Figures
+Batterie faible
+Plus c’est rapide, mieux c’est.
+Pas de chrono, des points. Saute, fais des figures et enchaîne-les pour marquer plus.
+La frontale tient à peine plus d’une demi-minute, il y a des batteries en route. Après, il ne reste que la lune.
+Il n’y a pas de tours de glace si haut. Essaie un champ de rochers.
+Pas de glacier sur l’arête, donc pas de crevasse.
+Aucune pente haute sur les côtés, la glace n’a pas d’où tomber.
+Cette pente ne peut pas retenir autant de neige. Mets-la là où c’est plus raide.
+Trop doux pour une marche rocheuse.
+Facile
+Corsée
+Folle
 #spec
 patin # mm
 # kg par ski

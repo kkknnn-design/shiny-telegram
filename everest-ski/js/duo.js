@@ -18,7 +18,7 @@
     codeBox(c, cls) { return `<textarea class="code ${cls || ''}" readonly spellcheck="false" aria-label="${$t('代码')}">${c || ''}</textarea>`; }
 
     // 发给朋友
-    mine() { const S = this.P.S, o = []; for (const l of SKI.LEVELS) { const q = S.levels[l.id]; if (q && q.time && q.ghost && !Array.isArray(q.ghost)) o.push({ id: 'L' + l.id, name: l.name, lv: l.id, t: q.time, g: q.ghost, land: q.land }); } (S.lines || []).forEach((q, i) => { if (q.time && q.ghost && q.pts.length > 1) o.push({ id: 'P' + i, name: q.name, pts: q.pts, ln: q.name, t: q.time, g: q.ghost, land: q.land }); }); return o; }
+    mine() { const S = this.P.S, o = []; for (const l of SKI.LEVELS) { const q = S.levels[l.id]; if (q && q.time && q.ghost && !Array.isArray(q.ghost)) o.push({ id: 'L' + l.id, name: l.name, lv: l.id, t: q.time, g: q.ghost, land: q.land }); } (S.lines || []).forEach((q, i) => { if (q.time && q.ghost && q.pts.length > 1) o.push({ id: 'P' + i, name: q.name, pts: q.pts, sp: SKI.specOf(q), ln: q.name, t: q.time, g: q.ghost, land: q.land }); }); { const q = S.day; if (q && q.time && q.ghost) o.push({ id: 'D', name: `${$t('今天的线')} ${q.d.slice(5)}`, pts: q.pts, sp: SKI.specOf(q), ln: `${$t('今天的线')} ${q.d.slice(5)}`, t: q.time, g: q.ghost, land: q.land }); } return o; }
     outPage() {
       let L = this.mine(); const x = this.extra; if (x) L = [x].concat(L); if (!L.length) { this.put('', `<h4>${$t('还没有能发的')}</h4><p>${$t('先滑完一关，才有东西可发。')}</p>`); return; }
       const e = L.find(q => q.id === this.sel) || L[0]; this.sel = e.id; const key = e.id + e.t + this.myName(), c = this.code.key === key ? this.code.c : '';
@@ -26,15 +26,15 @@
       if (!c) SKI.packRun(Object.assign({}, e, { n: this.P.S.set.name })).then(s => { this.code = { key, c: s, name: e.name }; if (this.tab === 'out' && this.app.mode() === 'duo') this.outPage(); }).catch(x => { this.msg = $t(x.message); this.code = { key, c: '', name: e.name }; const p = q1(this.d, '.side'); if (this.tab === 'out' && !q1(p, '.tell')) p.insertAdjacentHTML('beforeend', `<p class="tell">${this.msg}</p>`); });
     }
     // 收下朋友的
-    where(f) { if (f.lv) { const l = SKI.level(f.lv); return l ? l.name : ''; } const q = (this.P.S.lines || []).find(l => l.pts.length > 1 && 'P' + this.app.lineKey(l.pts) === f.k); return q ? q.name : f.ln || $t('自己画的线'); }
+    where(f) { if (f.lv) { const l = SKI.level(f.lv); return l ? l.name : ''; } const q = (this.P.S.lines || []).find(l => l.pts.length > 1 && 'P' + this.app.lineKey(l.pts, SKI.specOf(l)) === f.k); return q ? q.name : f.ln || $t('自己画的线'); }
     inPage() {
       const F = this.P.S.friends; this.put(`<h3>${$t('收到的幻影')}</h3>` + (F.length ? F.map(f => `<div class="ln"><button data-a="duo:chase:${f.id}"><em>${esc(f.n || $t('朋友'))}<i>${esc(this.where(f))}</i></em><span>${T(f.t)}</span></button><button class="x" data-a="duo:drop:${f.id}" title="${$t('删掉')}" aria-label="${$t('删掉')}">×</button></div>`).join('') : `<p class="none">${$t('还没有收到过。')}</p>`), `<h4>${$t('收下朋友的')}</h4><p>${$t('把朋友发来的代码贴在这里，或者把文件拖进来。')}</p><textarea class="code paste" spellcheck="false" aria-label="${$t('代码')}"></textarea><div class="acts"><button class="go" data-a="duo:take">${$t('收下')}</button><button class="ghost" data-a="duo:file">${$t('从文件里读')}</button></div>`);
     }
     async take(text) {
       try {
-        const r = await SKI.openRun(text), A = this.app, S = this.P.S; let k, p0; if (r.pts) { k = 'P' + A.lineKey(r.pts); p0 = A.lineAt(r.pts); if (!p0) throw new Error('这段代码读不出来，可能没复制全。'); } else { k = 'L' + r.lv; p0 = A.startOf(r.lv); }
+        const r = await SKI.openRun(text), A = this.app, S = this.P.S; let k, p0; if (r.pts) { k = 'P' + A.lineKey(r.pts, r.sp); p0 = A.lineAt(r.pts); if (!p0) throw new Error('这段代码读不出来，可能没复制全。'); } else { k = 'L' + r.lv; p0 = A.startOf(r.lv); }
         if (!SKI.fits(r, p0.x, p0.z)) throw new Error('它的起点跟你的山对不上，两边的游戏版本不一样。');
-        const had = S.friends.find(f => f.k === k && f.n === r.n && Math.abs(f.t - r.t) < .006); if (r.pts && !S.lines.some(l => l.pts.length > 1 && 'P' + A.lineKey(l.pts) === k)) { if (S.lines.length >= 40) throw new Error('画过的线已经有四十条了，先删掉一条再收。'); const e = S.lines.findIndex(l => !l.pts.length); if (e >= 0) S.lines.splice(e, 1); S.lines.push({ name: r.ln || $t('朋友的线'), pts: r.pts, time: 0 }); }
+        const had = S.friends.find(f => f.k === k && f.n === r.n && Math.abs(f.t - r.t) < .006); if (r.pts && !S.lines.some(l => l.pts.length > 1 && 'P' + A.lineKey(l.pts, SKI.specOf(l)) === k)) { if (S.lines.length >= 40) throw new Error('画过的线已经有四十条了，先删掉一条再收。'); const e = S.lines.findIndex(l => !l.pts.length); if (e >= 0) S.lines.splice(e, 1); S.lines.push({ name: r.ln || $t('朋友的线'), pts: r.pts, time: 0, it: r.sp.it, g: r.sp.g, s: r.sp.s, r: r.sp.r }); }
         const f = had || this.P.addFriend({ k, lv: r.lv || 0, ln: r.ln || '', n: r.n, t: r.t, g: r.g, land: r.land }); this.P.save(); this.app.au.play(had ? 'tick' : 'relic', 1);
         this.msg = `${had ? $t('这一份已经有了。') : $t('收下了：{n}，{l}，{t}。', { n: esc(f.n || $t('朋友')), l: esc(this.where(f)), t: T(f.t) })}${f.lv && !this.P.unlocked(f.lv) ? ' ' + $t('这一关还没解锁，解锁以后它会在那儿等你。') : ` <button class="lnk" data-a="duo:chase:${f.id}">${$t('现在就去追')}</button>`}`; this.inPage();
       } catch (e) { this.app.au.play('no', 1); this.msg = $t(e.message); const v = q1(this.d, '.paste'), t = v ? v.value : ''; this.inPage(); const w = q1(this.d, '.paste'); if (w) w.value = t.slice(0, 400000); }

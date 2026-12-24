@@ -93,7 +93,7 @@
       if (this.creak && s.R.section(s.s).id === 'cwm' || (this.creak && s.main > 4300 && s.main < 7300)) { this.creakT -= dt; if (this.creakT < 0) { this.creakT = 9 + Math.random() * 16; const a = Math.random() * TAU, p = [P[0] + Math.cos(a) * 60, P[1] - 8, P[2] + Math.sin(a) * 60]; this.say('creak', 1, p); this.cn = (this.cn || 0) + 1; if (this.cn >= 2) this.mark('creak'); } }
       // 努子峰北壁上的雪崩
       const sl = this.slideAt; if (sl && !this.slide && s.main > sl.s) { const R = st.course.route, p = R.point(Math.min(R.length, s.main + 620), 0), n = R.point(s.main + 620, -760); this.slide = { t: 0, x: n.x, z: n.z, ux: (p.x - n.x) / 760, uz: (p.z - n.z) / 760, heard: 0 }; } if (this.slide) { const q = this.slide; q.t += dt; q.f = Math.min(520, q.t * 30); q.p = [q.x + q.ux * q.f, 0, q.z + q.uz * q.f]; q.p[1] = st.w.height(q.p[0], q.p[2]); if (q.t < 24) this.see('slide', q.p, 3000, .70, .7, dt); if (q.t > 2.4 && !q.heard) { q.heard = 1; this.say('boom', 1, q.p); } }
-      this.herd(dt, P);
+      this.herd(dt, P); this.lead(dt, P);
     }
     herd(dt, P) {
       const st = this.st, s = st.sim; for (const b of this.beasts) {
@@ -103,7 +103,16 @@
         if (b.k === 'yak' && d < 60 && Math.random() < dt * .35) this.say('bell', .8, [b.x, b.y + .7, b.z]);
         b.sp = damp(b.sp, want, 3, dt); if (b.sp > .1) { b.yaw += clamp(wrap(yaw - b.yaw), -3.2 * dt, 3.2 * dt); b.x += Math.sin(b.yaw) * b.sp * dt; b.z -= Math.cos(b.yaw) * b.sp * dt; b.ph += b.sp * dt * 3.0; b.y = st.w.height(b.x, b.z); } b.head = b.shy || b.dog ? clamp(wrap(Math.atan2(dx, -dz) - b.yaw), -.5, .5) : 0; }
     }
-    lights() { /* 活物不发光 */ }
+    // 带路的狗：步子跟着真实速度走，停下来就回头看你；脖子上的小灯是雾里唯一看得见的东西
+    lead(dt, P) {
+      const st = this.st, g = st.sim.pal; if (!g || g.x === undefined) return; const y = st.w.height(g.x, g.z), q = this.dg || (this.dg = { yaw: g.yaw, ph: 0, y, bark: 3, step: 0, side: 1 }), back = Math.atan2(P[0] - g.x, -(P[2] - g.z));
+      const want = g.v < .7 ? back : g.yaw; q.yaw += clamp(wrap(want - q.yaw), -4 * dt, 4 * dt); q.ph += g.v * dt * 1.55; q.y = y; q.t = (q.t || 0) + dt; q.pitch = damp(q.pitch || 0, g.v < .7 ? 0 : clamp(Math.atan2(st.w.height(g.x + Math.sin(q.yaw) * .8, g.z - Math.cos(q.yaw) * .8) - st.w.height(g.x - Math.sin(q.yaw) * .8, g.z + Math.cos(q.yaw) * .8), 1.6), -.9, .6), 8, dt);
+      const at = [g.x, y + .6, g.z]; this.see('dog', at, 38, .74, .3, dt);
+      if ((q.bark -= dt) < 0) { const far = g.out || g.dist > 40; this.say('bark', far ? 1.5 : .7, at); q.bark = far ? 1.3 + Math.random() * .8 : 5 + Math.random() * 6; } if (g.v > 1 && (q.ring = (q.ring || 0) - dt) < 0) { this.say('bell', .34, at); q.ring = .42 + 3 / (4 + g.v); }
+      q.step += g.v * dt; if (q.step > 1.5 && st.putPrint) { q.step = 0; q.side = -q.side; st.putPrint(g.x + Math.cos(q.yaw) * .11 * q.side, g.z + Math.sin(q.yaw) * .11 * q.side, q.yaw, 1, .55, 1); }
+    }
+    collar() { const g = this.st.sim.pal, q = this.dg; return g && q ? [g.x + Math.sin(q.yaw) * .34, q.y + .62, g.z - Math.cos(q.yaw) * .34] : null; }
+    lights(put) { const p = this.collar(); if (p) put([p[0], p[1] + .5, p[2]], 9, [1.15, .62, .24], 2); }
     beast(b, t) { beastDraw(this.st.R, b.k, [b.x, b.y, b.z], b.yaw, b.sp, b.ph + (b.sp < .1 ? 0 : 0), b.sc, t); }
     draw(cam, t, dt) {
       const st = this.st, R = st.R, E = st.E, M = SKI.M;
@@ -115,6 +124,7 @@
       if (this.flock && this.flock.t < 26) for (const q of this.flock.n) { const F = this.flock, dx = -.5, dz = -.86, bk = q.k * 1.7 + .4 * q.w, sd = q.side * q.k * 1.5, p = [F.p[0] - dx * bk - dz * sd, F.p[1] + .4 * Math.sin(t * .9 + q.ph), F.p[2] - dz * bk + dx * sd]; bird(R, 'goose', p, Math.atan2(dx, -dz), .10 + .62 * Math.sin(t * 9.4 + q.ph), 0, 1.35); }
       if (this.chp && Math.hypot(this.chp[0] - cam[0], this.chp[2] - cam[2]) < 260) for (let i = 0; i < 3; i++) { const a = t * .5 + i * 2.1, c = this.chough; bird(R, 'chough', [c[0] + Math.cos(a) * (11 + i * 2), c[1] + 7 + i + Math.sin(t * .7 + i) * 1.5, c[2] + Math.sin(a) * (11 + i * 2)], a + Math.PI, .16 + .18 * Math.sin(t * 5 + i) * smooth(.2, .8, Math.sin(t * .8 + i)), -.4, 1.3); }
       for (const b of this.beasts) if (b.d === undefined || b.d < 300) this.beast(b, t);
+      { const g = st.sim.pal, q = this.dg, p = this.collar(); if (p) { beastDraw(R, 'dog', [g.x, q.y, g.z], q.yaw, g.v, q.ph, 1.12, t, q.pitch); const d = Math.hypot(p[0] - cam[0], p[1] - cam[1], p[2] - cam[2]), k = (g.out && t % .5 < .25 ? .35 : 1) * smooth(.6, 3, d); R.puff(p[0], p[1], p[2], .07 + d * .0042, 3.4 * k, 1.7 * k, .46 * k, 1, 1, 0, 1, 2.2); const o = 1.1 / Math.max(d, .5); R.puff(p[0] + (p[0] - cam[0]) * o, p[1] + .05 + (p[1] - cam[1]) * o, p[2] + (p[2] - cam[2]) * o, .85 + d * .018, .55 * k, .28 * k, .09 * k, .24, 1, 0, 1, 1.2); } }   // 光晕放在狗的后面一点，不然会从身上切过去
       if (this.spots.station) { const p = this.spots.station; if (Math.hypot(p[0] - cam[0], p[2] - cam[2]) < 300) { R.add('mast', SKI.tintRec(M.yaw(.4, p, 1)), 1); if (t % 2 < .12) R.puff(p[0], p[1] + 2.1, p[2], .10, 2.6, .3, .2, 1, 1, 0, 1, 2); } }
       if (this.slide && this.slide.t < 34) { const q = this.slide, a = smooth(34, 18, q.t); for (let i = 0; i < 260; i++) { const h1 = hash(i * 1.37), h2 = hash(i * 7.91 + 3), h3 = hash(i * 3.17 + 9), u = i < 90 ? h1 * .16 : .1 + .9 * h1, w = (h2 * 2 - 1) * (22 + q.f * .22) * (1 - .35 * u), lobe = .80 + .20 * Math.sin(w * .045 + 1.3) + .10 * Math.sin(w * .13), f = q.f * lobe * (1 - u * .93), x = q.x + q.ux * f - q.uz * w, z = q.z + q.uz * f + q.ux * w, s0 = (i < 90 ? 7 + 15 * h3 : 16 + 34 * h3) * (.35 + .65 * Math.min(1, q.f / 220)); R.puff(x, st.w.height(x, z) + s0 * (i < 90 ? .45 : .7) + h3 * (i < 90 ? 6 : 24 * u + 6), z, s0, 1.15, 1.18, 1.24, (i < 90 ? .30 : .13 * (1 - .7 * u)) * a, 0, i * 1.7 + q.t * (.12 + .2 * h2) * (h2 > .5 ? 1 : -1), 2.4, .6); } }
       if (this.elmo > .05 && st.G) { const f = .6 + .4 * Math.sin(t * 31) * Math.sin(t * 17); for (const [n, m] of st.G) if (n === 'me_ski' || n === 'me_pole') { const q = n === 'me_ski' ? M.at(m, [0, .10, -.93]) : M.at(m, [0, .10, 0]); for (let i = 0; i < 3; i++) R.puff(cam[0] + q[0], cam[1] + q[1] + i * .02 * f, cam[2] + q[2], (.035 + i * .03) * f, .5, .55, 2.6, .5 * this.elmo, i ? 1 : 2, t * 3 + i, 1, 1); } }
@@ -125,6 +135,7 @@
   // 四条腿：对角步，快起来变成跑
   const beastDraw = SKI.drawBeast = (R, k, p, yaw, sp, ph, sc, t, pitch) => {
     const M = SKI.M, B = SKI.BEASTS[k], run = sat(sp / 7), bob = Math.abs(Math.sin(ph)) * .05 * run, m = M.yaw(yaw, [p[0], p[1] + bob - .02, p[2]], sc || 1); if (pitch) { const q = M.mul(m, M.rx(pitch)); for (let i = 0; i < 16; i++) m[i] = q[i]; } SKI.tintRec(m); m[5] *= 1 + .008 * Math.sin((t || 0) * 1.8 + p[0]); R.add(k, m, 1); if (!B) return; const base = m.slice(); base[3] = base[7] = base[11] = 0;
+    if (B.tail) R.add(k + 'T', SKI.tintRec(M.mul(M.mul(base, M.tr(...B.tail)), M.mul(M.yaw(sp < .7 ? .17 * Math.sin((t || 0) * 7.5) : .09 * Math.sin(ph), [0, 0, 0], 1), M.rx(.07 * run * Math.sin(ph * 2 + .8))))), 1);   // 站着就摇，跑起来跟着步子颠
     B.hip.forEach((h, i) => { for (const s of [-1, 1]) { const hind = i === 0, a = ph + (s > 0 ? 0 : Math.PI) * (1 - run * .55) + (hind ? Math.PI * (1 - run * .3) : 0), sw = Math.sin(a) * lerp(.0, .62, sat(sp / 3)), U = M.mul(M.mul(base, M.tr(h[0] * s, h[1], h[2])), M.rx(sw + (hind ? .10 : -.04))), W = M.mul(M.mul(U, M.tr(0, -B.leg[0], 0)), M.rx((hind ? -.16 : .05) + (hind ? -1 : 1) * Math.max(0, Math.cos(a)) * .8 * sat(sp / 3) * (hind ? 1 : -1) * -1)); R.add(k + 'U', SKI.tintRec(U.slice()), 1); R.add(k + 'W', SKI.tintRec(W), 1); } });
   };
   SKI.Life = Life; void V; void noise;

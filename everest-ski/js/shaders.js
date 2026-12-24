@@ -446,6 +446,22 @@ void gear(int t,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
   else if(t==14){ // 毛线：一针一针的 V 字
     vec2 f=vec2(fract(u.x),fract(u.y)-.5); float k=sat(1.5-max(fu.x,fu.y)*1.6), y=fract(f.x+abs(f.y)*1.1), r=1.-pow(abs(abs(f.y)*2.-.5)*2.,2.), s=r*(1.-pow(abs(y-.5)*1.7,2.)); m.h=s*.0011*k; m.alb*=mix(.86,.42+.72*sat(s),k); m.cav=mix(.8,.5+.5*sat(s),k); m.rough=.95; m.f0=vec3(.02); m.sheen=.85; m.snow=.6; }
   else if(t==17) food(int(m.metal+.5),u,p,n,fu,fp,nv,m);
+  else if(t==18){ // 写实的人：没有贴图坐标，u.x 是料子，顶点第四个颜色是烤好的遮蔽
+    int k=int(u.x+.5); float a=nz3(p,n,.23,fp).b, b=nz3(p,n,.055,fp).b, c=nz3(p,n,.0145,fp).b, d=nz3(p,n,.0047,fp).a, fine=sat(1.35-fp*620.); m.metal=0.; m.cav=min(1.,.06+vC.a*1.12); m.f0=vec3(.04); m.rough=.7; m.snow=.4;
+    if(k==0){ m.h=(a-.5)*.0052+(b-.5)*.0030+(c-.5)*.0007; m.alb*=(.95+.10*a)*(.98+.04*d); m.rough=.43+.07*b; m.sheen=.30; m.f0=vec3(.046); }                        // 羽绒外套的尼龙面
+    else if(k==1){ float tw=abs(fract((p.x+p.y*1.1+p.z*.8)*420.)-.5)*2.*fine; m.h=(b-.5)*.0022+(c-.5)*.0007+tw*.00012; m.alb*=(.80+.36*a)*(1.-.20*tw); m.rough=.74; m.sheen=.22; }  // 斜纹布
+    else if(k==2){ vec2 g=vec2(atan(p.x,p.z)*26.,p.y*230.); float st=abs(fract(g.x+abs(fract(g.y)-.5))-.5)*2., kn=mix(.5,st,fine); m.h=kn*.0011*fine+(b-.5)*.0016+(d-.5)*.0006; m.alb*=(.72+.42*kn)*(.88+.24*b); m.rough=.95; m.f0=vec3(.02); m.sheen=.75; m.cav*=.80+.20*kn; }  // 毛线
+    else if(k==3){ float v=smoothstep(.055,.0,abs(c-.5))*fine; m.h=-v*.00020+(b-.5)*.0014; m.alb*=mix(1.15,.68,b)*(1.-.28*v); m.rough=mix(.36,.62,a); m.f0=vec3(.05); m.sheen=.10; }                 // 皮子
+    else if(k==4){ m.h=(c-.5)*.0005; m.alb*=.85+.35*b; m.rough=.62+.16*b; }                                                                               // 橡胶底
+    else if(k==5){ m.metal=1.; m.h=(c-.5)*.00010; m.rough=clamp(.28+.26*(b-.5)+.10*d,.12,.7); m.alb*=.80+.34*b; }                                               // 金属
+    else if(k==6||k==7){ float g=nz(vec2((p.x+p.z)*(k==6?95.:210.),p.y*(k==6?3.2:9.)),.02).b, nd=k==7?smoothstep(.05,.0,abs(fract(p.y*5.3+a*.4)-.5)):0.; m.h=(g-.5)*.0005+nd*.0008; m.alb*=mix(vec3(.62,.56,.50),vec3(1.32,1.26,1.18),smoothstep(.3,.7,g))*(1.-.35*nd); m.rough=k==6?.58:.42; m.coat=k==7?.18:0.; }   // 木头、竹篾
+    else if(k==14){ float g=nz(vec2((p.x+p.z)*3.2,p.y*95.),.02).b; m.h=(g-.5)*.0005; m.alb*=mix(vec3(.62,.56,.50),vec3(1.32,1.26,1.18),smoothstep(.3,.7,g)); m.rough=.60; }   // 木箱：木纹顺着板子横着走
+    else if(k==8){ m.h=(c-.5)*.00012; m.rough=.36+.18*b; m.coat=.35; }                                                                                     // 塑料扣件
+    else if(k==9){ m.h=-smoothstep(.60,.72,c)*.0005*fine; m.alb*=.90+.16*b; m.rough=.90; }                                                                // 泡沫垫
+    else if(k==11){ float r=abs(fract((p.y+p.x*.6+p.z*.6)*150.)-.5)*2.; m.h=r*.0006*fine; m.alb*=(.72+.40*mix(.5,r,fine)); m.rough=.82; m.sheen=.25; }            // 绳子、织带
+    else if(k==12){ vec3 q=mix(vec3(.95,.38,.08),vec3(.10,.42,.95),smoothstep(.95,.35,nv)); m.alb=q*.03; m.f0=q*.55+.05; m.rough=.05; m.coat=1.; }                  // 镜片
+    else if(k==13){ float f=nz(vec2((p.x+p.z)*46.,p.y*11.),.03).a; m.h=(f-.5)*.0030; m.alb*=.60+.80*f; m.rough=.95; m.sheen=.55; }                              // 毛领
+  }
   else if(t==15){ // 皮肤光滑；五官是贴在脸上的简单图形：椭圆眼、眉、嘴、胡子，会眨眼、看人、说话、笑
     float ey=vT.x, mo=vT.y, sm=vT.z, w=max(max(fu.x,fu.y)*.65,.00010), gz=1.; if(m.metal>.5){ float bt=fract(uTime*.23+dot(vT,vec3(3.1,7.7,5.3))); sm=m.rough; mo=m.metal-1.; ey=1.-smoothstep(.955,.965,bt)*smoothstep(1.,.985,bt); }
     if(ey>1.5){ ey-=2.; gz=0.; } m.metal=0.; m.rough=.46; m.f0=vec3(.030); m.sheen=.20; m.snow=0.;
@@ -479,8 +495,8 @@ void main(){
   vec3 W=vRel+uCam; float dist=length(vRel); vec3 V=-vRel/max(dist,1e-3), N=normalize(vN); if(!gl_FrontFacing&&(vM.z>0.||vM.w>6.5)) N=-N;
   vec3 dP1=dFdx(vRel),dP2=dFdy(vRel),dL1=dFdx(vL),dL2=dFdy(vL); vec2 dU1=dFdx(vU),dU2=dFdy(vU);
   float type=floor(vM.w+.5), rough=vM.x, metal=vM.y; vec3 alb=vC.rgb; float em=vC.a, ice=0., snowy=0.; Mat m; m.h=0.; m.coat=0.; m.sheen=0.; m.cav=1.; m.snow=0.; m.tow=vec2(0.); m.f0=vec3(.04);
-  if(type>6.5){ if(type==11.){ vec2 k=vC.a>.95?vec2(.5,.5):vec2(.333333,.166667); alb*=textureGrad(uAtlas,vec2(vU.x,k.x+clamp(vU.y,.03,.97)*k.y),dU1*vec2(1.,k.y)*.8,dU2*vec2(1.,k.y)*.8).rgb; } if(type==7.||type==14.) alb*=vT;
-    vec3 on=cross(dL1,dL2); on/=max(length(on),1e-12); m.alb=alb; m.rough=rough; m.metal=metal; gear(int(type),vU,vL,on,abs(dU1)+abs(dU2),length(dL1)+length(dL2),max(dot(N,V),.03),m); alb=m.alb; rough=m.rough; metal=m.metal; if(type==11.||type==15.) em=0.; }
+  if(type>6.5){ if(type==11.){ vec2 k=vC.a>.95?vec2(.5,.5):vec2(.333333,.166667); alb*=textureGrad(uAtlas,vec2(vU.x,k.x+clamp(vU.y,.03,.97)*k.y),dU1*vec2(1.,k.y)*.8,dU2*vec2(1.,k.y)*.8).rgb; } if(type==7.||type==14.) alb*=vT; if(type==18.) alb*=mix(vec3(1.),vT,vU.y);
+    vec3 on=cross(dL1,dL2); on/=max(length(on),1e-12); m.alb=alb; m.rough=rough; m.metal=metal; gear(int(type),vU,vL,on,abs(dU1)+abs(dU2),length(dL1)+length(dL2),max(dot(N,V),.03),m); alb=m.alb; rough=m.rough; metal=m.metal; if(type==11.||type==15.||type==18.) em=0.; }
   float h1=dFdx(m.h),h2=dFdy(m.h); vec3 N0=N; if(type>6.5){ vec3 r1=cross(dP2,N),r2=cross(N,dP1); float det=dot(dP1,r1); N=normalize(abs(det)*N-sign(det)*(h1*r1+h2*r2)); }
   if(type==1.||type==5.) alb*=texture(uAtlas,vU).rgb;
   if(type==2.||type==5.) alb*=vT;
@@ -498,7 +514,7 @@ void main(){
   if(type==6.){ // 毛皮：顺着毛的明暗，斑点按顶点色来
     vec4 f=texture(uNoise,vec2(vL.x*3.1+vL.z*1.7,vL.y*.9+vL.z*.8)*2.2); alb*=.72+.62*f.a; N=normalize(N+vec3(f.r,f.g*.4,f.g)*.35); rough=.9; }
   if(uBody<.5) sh*=moonShadow(vRel,N); if(uRoom.a>0.) sh*=1.-mix(.9,1.,smoothstep(2.6,1.9,dist))*smoothstep(9.,5.,dist);
-  float mn=dot(N,uMoonDir), wrap=type==4.?mix(.22,.12,snowy):(snowy>.5?.12:(type==6.?.30:(type==15.?.42:(type==7.?.22:(type==14.?.28:(type==17.?.34:.05)))))), nv=max(dot(N,V),.03);
+  float mn=dot(N,uMoonDir), wrap=type==4.?mix(.22,.12,snowy):(snowy>.5?.12:(type==6.?.30:(type==15.?.42:(type==7.?.22:(type==14.?.28:(type==17.?.34:(type==18.?.24:.05))))))), nv=max(dot(N,V),.03);
   if(type>6.5&&uBody>.5&&uSnowG>.0&&type!=11.){ vec4 q=nz3(vL,abs(N0),.055,length(dL1)+length(dL2)); float s=smoothstep(.70,.80,q.b*.6+q.a*.4+uSnowG*.20*m.snow*smoothstep(-.1,.8,N0.y)-.02); alb=mix(alb,vec3(.80,.84,.90),s); rough=mix(rough,.85,s); metal*=1.-s; m.coat*=1.-s; m.f0=mix(m.f0,vec3(.03),s); }
   vec3 F0=mix(type>6.5?m.f0:vec3(.04),alb,metal), dif=alb*(1.-metal)*m.cav;
   vec3 col=dif*uMoonCol*sat((mn+wrap)/(1.+wrap))*sh*(1.-uRoom.a)+dif*mix(ambient(N)*mix(1.,B.b,.6),uRoom.rgb*(.62+.38*N.y)*1.5,uRoom.a)+dif*alpenglow(W,N);

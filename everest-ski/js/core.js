@@ -63,6 +63,7 @@
     const st = new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'));
     return new Uint8Array(await new Response(st).arrayBuffer());
   }
+  SKI.inflate = inflate;
   async function unpack(t) {
     const raw = await inflate(t.data), n = t.n, N = n * n, q = new Int32Array(N), h = new Float32Array(N);
     for (let j = 0, k = 0; j < n; j++) for (let i = 0; i < n; i++, k++) {
@@ -264,7 +265,7 @@
   const L = { i: 0, s: 0, d: 0 }, BQ = [0, 0, 0, 0], WH = [0, 0, 0, 0], WO = [0, 0, 0, 0];
   // 五种路面里除了蓝冰以外的四种，各段的“底子”：[新雪, 风壳, 碎冰, 碎石]，越大越常见
   const SURF = SKI.SURF = { ridge: [.10, .62, 0, .10], tri: [.62, .30, 0, 0], col: [.10, .72, 0, .26], colsouth: [.10, .72, 0, .2], spur: [.30, .44, 0, .34], lhotse: [.34, .46, .10, 0], cwm: [.60, .34, 0, 0], powder: [.95, 0, 0, 0], icefall: [.24, .20, .62, 0], alley: [.24, .20, .5, 0], canyon: [.24, .2, .5, 0], blueice: [.1, .3, .3, 0], glacier: [.26, .32, .46, .34], camp: [.20, .30, .20, .52],
-    couloir: [.58, .34, 0, 0], gully: [.58, .30, 0, .1], swface: [.42, .42, 0, .22], swgully: [.5, .36, 0, .2], hornbein: [.36, .52, 0, .1], nsummit: [.10, .64, 0, .18], norton: [.44, .46, 0, .12], nface: [.46, .42, 0, .18], nstep: [.36, .36, .34, 0], nridge: [.14, .62, 0, .28], nuptse: [.62, .3, 0, 0], shoulder: [.44, .42, 0, .1], kang: [.98, .02, 0, 0], blade: [.24, .60, 0, .05], melt: [0, .1, .1, 0], pumo: [.44, .46, 0, .06], rongbuk: [.46, .34, .16, .10], seracs: [.34, .44, .34, .16], cornice: [.12, .60, 0, .10] }, SF0 = [.40, .36, 0, 0];
+    couloir: [.58, .34, 0, 0], gully: [.58, .30, 0, .1], swface: [.42, .42, 0, .22], swgully: [.5, .36, 0, .2], hornbein: [.36, .52, 0, .1], nsummit: [.10, .64, 0, .18], norton: [.44, .46, 0, .12], nface: [.46, .42, 0, .18], nstep: [.36, .36, .34, 0], nridge: [.14, .62, 0, .28], nuptse: [.62, .3, 0, 0], shoulder: [.44, .42, 0, .1], kang: [.98, .02, 0, 0], blade: [.24, .60, 0, .05], melt: [0, .1, .1, 0], pumo: [.44, .46, 0, .06], rongbuk: [.46, .34, .16, .10], seracs: [.34, .44, .34, .16], cornice: [.12, .60, 0, .10], kala: [.44, .40, 0, .22] }, SF0 = [.40, .36, 0, 0];
   class World {
     static async create(T) {
       const w = new World();
@@ -315,7 +316,7 @@
         const r = Math.hypot(x + 480, z - 2150);
         if (r < 1500) ice = smooth(1500, 1000, r) * smooth(.12, .42, n1 * .55 + n2 * .6 + .16);
       }
-      let sf = SF0, away = smooth(260, 620, Math.hypot(x, z)), rough = 1, on = 0, s = -1, d = 0, route = null, W = 0, T = 0, M = 0, dh = 0, blk = 1, zone = 0, crack = 0, near = 1e9, lineIce = 0, knife = 0, nw = 0, cap = 1e9;
+      let sf = SF0, away = smooth(260, 620, Math.hypot(x, z)), rough = 1, on = 0, s = -1, d = 0, route = null, W = 0, T = 0, M = 0, dh = 0, blk = 1, zone = 0, crack = 0, face = 0, near = 1e9, lineIce = 0, knife = 0, nw = 0, cap = 1e9;
       for (const R of this.routes) {
         if (!R.locate(x, z, L)) continue;
         const qs = L.s, qd = L.d, ad = Math.abs(qd), hw = R.at(R.hw, qs), sec = R.section(qs); away = Math.min(away, smooth(hw * 1.2 + 14, REACH - 4, ad));
@@ -338,20 +339,24 @@
         if (sp < 5) {
           const list = R.buckets[Math.floor(qs / 10)];
           if (list) for (const f of list) {
-            if (f.kind === 'kicker') {
-              const v = Math.abs(qd - f.d);
-              if (v < f.w + 1.5) { const u = (qs - f.s) / f.len; dh += end * f.h * (u <= 0 ? (u > -1 ? Math.pow(u + 1, 1.7) : 0) : Math.max(0, 1 - (qs - f.s) / 1.6)) * smooth(f.w + 1.5, f.w - 1, v); }
-            } else if (f.kind === 'roll') { const u = (qs - f.s) / f.len; if (u > -1 && u < 1) dh += q * f.h * .5 * (1 + Math.cos(u * Math.PI)); }
-            else if (f.kind === 'bumps') { const k = q * smooth(f.s, f.s + 20, qs) * smooth(f.end, f.end - 20, qs); dh += k * f.h * (.5 + .5 * Math.sin(qs * .56 + Math.sin(qd * .31) * .8) * Math.cos(qd * .82 + qs * .05)); }
-            else if (f.kind === 'drop') { // 上游垫高，到坎边直落；一侧留斜坡可以绕
-              const e = qs - f.s, k = smooth(f.hl, f.hl - 5, ad) * (1 - .85 * smooth(hw * .55, hw * .85, qd * f.side)); if (e > -62 && e < 1.4) dh += end * f.h * k * smooth(-62, -8, e) * (e < 0 ? 1 : 1 - e / 1.4);
+            if (f.kind === 'kicker') { // 风吹出来的雪坎：迎风面又长又缓，背风面一刀断下去；唇口弯着，两头慢慢消进坡里
+              const q0 = qd - f.d, v = Math.abs(q0), W2 = f.w * 1.9 + 3;
+              if (v < W2) {
+                const k = smooth(.8, f.w, v), lip = f.s + q0 * f.sk + v * v * .030 + k * (noise(q0 * .17 + f.sd, f.sd) * 1.8 + (sp < 2 ? noise(q0 * .62 + f.sd, 5.3) * .45 : 0)), u = (qs - lip) / f.len, side = smooth(W2, f.w * .45, v + noise(qs * .13 + f.sd, q0 * .11) * 1.6 * k);
+                dh += end * f.h * side * (u <= 0 ? (u > -1 ? Math.pow(u + 1, 1.7) : 0) : Math.max(0, 1 - (qs - lip) / (1.6 + k * 1.3)));
+              }
+            } else if (f.kind === 'roll') { const u = (qs - f.s - noise(qd * .05 + f.sd, f.sd) * f.len * .30) / f.len; if (u > -1 && u < 1) dh += q * f.h * Math.min(1.1, .88 + .30 * noise(qd * .07, f.sd + 4)) * .5 * (1 + Math.cos(u * Math.PI)); }
+            else if (f.kind === 'bumps') { const k = q * smooth(f.s, f.s + 20, qs) * smooth(f.end, f.end - 20, qs); dh += k * f.h * clamp(.46 + .85 * noise(qs * .125 + noise(qd * .17, f.sd) * .8, qd * .23 + f.sd) + .30 * noise(qs * .29 + 7, qd * .46), 0, 1.15); }
+            else if (f.kind === 'drop') { // 上游垫高，到坎边直落；边沿参差，断面露着石头；一侧留斜坡可以绕
+              const e = qs - f.s - smooth(0, 7, ad) * (noise(qd * .085 + f.sd, f.sd) * 3.0 + noise(qd * .29 + f.sd, 8.1) * 1.1 + (sp < 2 ? noise(qd * .9 + f.sd, 2.2) * .3 : 0)), k = smooth(f.hl, f.hl - 5, ad) * (1 - .85 * smooth(hw * .55, hw * .85, qd * f.side)); if (e > -62 && e < 1.4) dh += end * f.h * k * smooth(-62, -8, e) * (e < 0 ? 1 : 1 - e / 1.4);
+              if (f.h > 1.8 && e > -.5 && e < 2.6) face = Math.max(face, smooth(-.5, .3, e) * smooth(2.6, 1.5, e) * smooth(.3, .8, k) * end);
             } else if (f.kind === 'crevasse') {
               const v = (qd - f.d) / f.hl;
               if (v > -1 && v < 1) {
-                let half = f.w * .5 * Math.sqrt(1 - v * v); if (f.bridge !== undefined) half *= smooth(1.7, 3.0, Math.abs(qd - f.bridge));
-                const u = qs - f.s - f.k * (qd - f.d) + noise(qd * .21 + f.seed, f.seed) * 1.1;
+                const u = qs - f.s - f.k * (qd - f.d) + noise(qd * .21 + f.seed, f.seed) * 1.1 + (sp < 2 ? noise(qd * .52 + f.seed, 6.6) * .42 : 0);
+                let half = f.w * .5 * Math.sqrt(1 - v * v) * clamp(.95 + .32 * noise(qd * .12 + f.seed * 3.1, f.seed), .7, 1.06); if (f.bridge !== undefined) { const w = .22 + .45 * noise(u * .45 + f.seed, qd > f.bridge ? 3 : 9); half *= smooth(1.7 + w, 3.0 + w, Math.abs(qd - f.bridge)); }
                 if (f.lip && u < 0 && u > -10) dh += f.lip * Math.pow((u + 10) / 10, 1.8) * smooth(0, .3, 1 - Math.abs(v)) * end;
-                if (half > .25) { const m = smooth(half + .3, half - .35, Math.abs(u)) * smooth(.5, .9, w); if (m > crack) { crack = m; this.depth = f.depth; } }
+                if (half > .25) { const m = smooth(half + .75, half - .45, Math.abs(u)) * smooth(.5, .9, w); if (m > crack) { crack = m; this.depth = f.depth; } }
               }
             }
           }
@@ -369,6 +374,7 @@
       if (away > 0) { const N = this.near, u = (x - N.x0) / N.step, v = (z - N.z0) / N.step; if (u > 40 && v > 40 && u < N.n - 41 && v < N.n - 41) { const i = u | 0, j = v | 0, p = u - i, q = v - j, D = this.det, k = j * N.n + i; h += away * smooth(40, 70, Math.min(u, v, N.n - u, N.n - v)) * ((D[k] * (1 - p) + D[k + 1] * p) * (1 - q) + (D[k + N.n] * (1 - p) + D[k + N.n + 1] * p) * q); } }
       if (M > 0) h = lerp(h, T / W, M);
       rock *= 1 - on; rough *= 1 - on * .93; ice = Math.max(ice * (1 - on * (dh > 3 ? 0 : 1)), lineIce);
+      if (face > 0) rock = Math.max(rock, face * smooth(-.25, .30, noise(x * .31 + 4, z * .31) + .22));
       // 刀脊：高程数据三十米一格，把山脊抹成了圆顶。雪道两侧削下去，峰顶只留几步宽
       if (cap < h) h = cap + (h - cap) * .06;
       { const rr = Math.hypot(x, z), top = 1 - smooth(60, 170, rr); if (knife > 0 || top > 0) { const n = Math.max(0, top > 0 ? Math.min(near, rr - 4.5) : near); if (n > 0) h -= Math.min(28, Math.pow(n, 1.10) * 1.25) * Math.max(knife, top); } }

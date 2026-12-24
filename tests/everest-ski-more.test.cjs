@@ -100,7 +100,7 @@ test('按 R：回来那一刻才有指路箭头，滑几秒就没了', async () 
   let t = 0; for (; t < 20; t += SKI.STEP * 4) { for (let i = 0; i < 4; i++) s.step(SKI.STEP, { go: true, turn: 0, dx: 0, dy: 0 }); s.events.length = 0; if (!s.guide(SKI.STEP * 4)) break; } assert.ok(t > 1.5 && t < 9, '箭头亮了 ' + t.toFixed(1) + ' 秒');
 });
 
-test('旧影子：努子的老路不能再用，别处的照样能追', () => { assert.equal(SKI.oldLand(3, 14, null), 'gone'); assert.equal(SKI.oldLand(3, 1, null), ''); assert.equal(SKI.oldLand(1, 1, null), 'snap'); assert.equal(SKI.oldLand(SKI.LAND, 14, null), ''); assert.equal(SKI.oldLand(3, 0, [[-5000, 0, 0]]), 'snap'); });
+test('旧影子：努子的老路不能再用，别处的照样能追', () => { assert.equal(SKI.oldLand(3, 14), 'gone'); assert.equal(SKI.oldLand(4, 14), 'snap'); assert.equal(SKI.oldLand(4, 1), 'snap'); assert.equal(SKI.oldLand(1, 1), 'snap'); assert.equal(SKI.oldLand(undefined, 3), 'snap'); assert.equal(SKI.oldLand(SKI.LAND, 14), ''); });
 
 test('白茫茫：每道竹竿门都在路上，机器人能穿过绝大多数', async () => {
   const G = SKI.ROUTES.P.gates; assert.ok(G.length >= 18); for (let i = 1; i < G.length; i++) assert.ok(G[i][0] > G[i - 1][0]);

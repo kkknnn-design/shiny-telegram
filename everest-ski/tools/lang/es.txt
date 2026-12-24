@@ -39,14 +39,14 @@ Desde 8848,86 metros, por la arista sureste hasta el Balcón. A la izquierda, la
 En 1992 el francés Pierre Tardivel esquió desde la cumbre sur hasta lo alto del valle.
 Zona de la muerte
 Balcón → Collado sur
-Por encima de ocho mil metros queda un tercio del oxígeno. El viento cruzado llega a rachas y los tres saltos están en plena corriente. Al final se vuela desde el cortado hasta el collado sur.
+Por encima de ocho mil metros queda un tercio del oxígeno. El viento cruzado llega a rachas y los tres labios de nieve están en plena corriente. Al final se vuela desde el cortado hasta el collado sur.
 En 1970 Yuichiro Miura bajó por la cara del Lhotse desde el collado sur, con un paracaídas a la espalda, a más de 150 km/h.
 Collado sur → alto del valle
 Una pala de 1100 metros de desnivel y tres líneas para elegir. El hielo azul del centro es la más rápida; el nevero del Espolón, la que más lejos lanza. Si oyes un crujido arriba, mira y busca el hielo que cae.
 El 7 de octubre de 2000 el esloveno Davo Karničar bajó de la cumbre al campo base sin quitarse los esquís. Tardó cuatro horas y cuarenta minutos.
 El valle del silencio
 Alto del valle → campo I
-Cuatro kilómetros de valle glaciar: olas de nieve, grandes saltos, grietas atravesadas. Vuela donde quieras. De vez en cuando se derrumba una pared entera del Nuptse.
+Cuatro kilómetros de valle glaciar: olas de nieve, grandes labios de nieve, grietas atravesadas. Vuela donde quieras. De vez en cuando se derrumba una pared entera del Nuptse.
 En 1952 los suizos lo llamaron «valle del silencio». En 1973 se estrelló aquí un helicóptero de la expedición italiana.
 Campo I → campo base
 Los seracs pueden caer en cualquier momento y las grietas no tienen fondo. Cruza puentes de nieve, escaleras y arcos de hielo, o húndete en el cañón azul.
@@ -1062,7 +1062,7 @@ Filo superior
 Hombro nevado
 Filo inferior
 Final de la arista oeste
-Al acabar la arista, a la derecha: una ladera enorme que nadie ha tocado, con saltos más grandes
+Al acabar la arista, a la derecha: una ladera enorme que nadie ha tocado, con labios de nieve más grandes
 #1030
 Luces del recorrido
 Ninguna
@@ -1070,6 +1070,140 @@ Pocas
 Normal
 Muchas
 Muchísimas
+#1040
+Pasar rozando rocas o torres de hielo {n} veces
+Clavar {n} trucos distintos
+No perder nunca al perro
+Llegar con al menos un {n} % de batería
+La línea de hoy
+La línea de hoy no se puede cambiar. Si quieres editarla, guárdala antes en «Tus líneas».
+Primero dibuja una línea y luego coloca cosas encima.
+Haz clic justo en la línea para colocarlo.
+Sesenta como máximo.
+La línea se cruza consigo misma y no se puede bajar.
+Solo una avalancha por línea, y necesita sitio por debajo.
+Aquí no cabe: demasiado cerca de otra cosa o del final de la línea.
+Ya tienes cuarenta líneas. Borra una primero.
+Esta vez no ha salido ninguna línea buena. Tira otra vez.
+Línea al azar {n}
+Lo has perdido. Esquía hacia los ladridos: se ha parado a esperarte.
+Alcanzado.
+Batería nueva puesta.
+Al frontal casi no le queda carga. Más adelante hay una batería que brilla en verde.
+Se apagó la luz. Solo quedan las estrellas.
+Se apagó la luz. Solo queda la luna.
+La línea de hoy, día {n} seguido
+Esta línea usa cosas que tu versión del juego aún no tiene. Actualízala primero.
+{n} días seguidos
+Explorando la línea…
+Aún sin bajar
+Buscando en la montaña una línea que se pueda bajar…
+Una línea al azar
+La línea se cruza consigo misma: no se puede bajar ni colocar nada en ella.
+Demasiado corta para bajarla. Alárgala un poco más.
+Haz clic en la línea y se coloca ahí.
+La línea de hoy ya está puesta. Es la misma para todos.
+Elige algo y haz clic en la línea. Arrastra para mover, clic derecho para quitar.
+{n} están mal colocados y no aparecerán en la bajada.
+Quitar todo
+Bajada de prueba: {t}, caídas: {n}.
+Bajada de prueba: {t}, sin caídas.
+La bajada de prueba no llegó al final: se paró a {n} m de la salida.
+Bajada de prueba en marcha…
+Ladera
+Tal como es la montaña
+Un poco alisada
+Nieve
+Qué se compara
+Bajas la montaña tal como es. No se coloca nada ni hay medallas, solo queda tu mejor tiempo.
+Guardar en tus líneas
+Cada día una línea nueva, la misma para todos.
+Dibujar
+Reglas
+El perro te llama más adelante, {n} m
+{a} pts　Oro {b}
+Sigue al perro
+Lho La → Campo base
+La niebla está a ras de suelo y el hielo está lleno de grietas bajo una nieve fina. El perro del campamento ha subido a buscarte con una lucecita al cuello. Donde vaya, vas tú.
+En noviembre de 2018, una perra callejera llamada Mera siguió a unos alpinistas hasta la cima del Baruntse, a más de siete mil metros.
+Ladera negra del Kala Patthar
+Kala Patthar → Gorak Shep
+Aquí no cuenta el tiempo, solo los puntos. El viento ha levantado labios de nieve de dos a cuatro metros, y entre ellos asoma la roca negra. Encadena trucos y el multiplicador sube. Abajo hay gente tocando el tambor mientras te espera.
+En abril de 2009, dos equipos jugaron al críquet en el lago seco de Gorak Shep, a 5164 metros.
+Cara sur del Lhotse
+Escalón de los 7000 m → Glaciar del Lhotse
+El viento del oeste choca con una pared de tres mil metros y solo puede subir. Salta desde los cortes: el viento te sostiene por debajo y caes más despacio de lo normal.
+En 1989, Jerzy Kukuczka murió al caer en esta pared. El 16 de octubre del año siguiente, los soviéticos Bershov y Karatáyev llegaron por aquí a la cumbre.
+Sin batería
+Hombro oeste → Glaciar central de Rongbuk
+La luna se ha ido detrás de la montaña. El frontal dura poco más de medio minuto. Alguien dejó baterías en la nieve: si ves una luz verde, cógela. En las rectas puedes apagarlo para ahorrar.
+En mayo de 1979, una expedición yugoslava subió desde el Lho La al hombro oeste y siguió toda la arista oeste hasta la cumbre.
+Eslalon del Changtse
+Changtse → Glaciar del Changtse
+Una roca a la izquierda, una torre de hielo a la derecha: la montaña ha trazado su propio eslalon gigante. El viento ha dejado la nieve dura y lisa, y pasar rozando da puntos. Mira la roca siguiente, no la que tienes delante.
+El Changtse mide 7543 metros. En tibetano significa «pico norte», y la hondonada entre él y el Everest es el collado norte.
+Gorak Shep
+Hombro oeste
+Glaciar del Changtse
+Cara sur del Lhotse · escalón de los 7000 m
+Glaciar del Lhotse
+Lho La
+Quien hace montañas
+Bajar una línea con ocho accidentes del terreno puestos por ti
+Tu propia pista
+Ganar cinco medallas de oro en tus líneas
+Cada noche
+Bajar la línea de hoy tres días seguidos
+La ladera larga del lago
+La ladera oscura del hombro oeste
+Bajo el acantilado de hielo
+La ladera ancha exterior
+Tres escalones de nieve
+Sin el perro
+Labio pequeño
+Un labio de nieve hecho por el viento, de 1,8 m. Bueno para practicar trucos.
+Labio grande
+Rampa larga a barlovento y un corte limpio de más de tres metros a sotavento. Da para dos mortales.
+Escalón de roca
+Más de cuatro metros a plomo, con la roca a la vista en el corte. Por un lado hay una ladera para rodearlo.
+Olas de nieve
+Tres lomas seguidas. Si las absorbes, no despegas.
+Sastrugi
+140 metros de nieve dura roída por el viento, con altos y bajos. Da botes.
+Hielo azul
+120 metros de hielo duro. Si el canto no agarra, te vas de lado.
+Grieta
+Corta todo el paso. Hay que volar por encima.
+Puente de nieve
+Sobre la grieta solo queda una franja de nieve sin hundirse.
+Arco de hielo
+Un hueco abierto entre torres de hielo rotas. Pasa por debajo.
+Campo de rocas
+Rocas grandes asoman en la nieve, una a la izquierda, otra a la derecha. Rodéalas.
+Torres de hielo altas y bajas cierran el paso. Busca tu propio hueco.
+Torre que se cae
+Si te acercas, se derrumba hacia el centro de la pista.
+Caída de hielo
+Arriba se rompe el acantilado de hielo y caen bloques. Fíjate bien y pasa.
+Avalancha
+Desde aquí te persigue toda la ladera. Solo una por línea.
+Natural
+Nieve dura
+Hielo azul
+Tiempo
+Trucos
+Poca batería
+Cuanto más rápido, mejor.
+No cuenta el tiempo, cuentan los puntos. Salta, haz trucos y encadénalos.
+El frontal dura poco más de medio minuto y hay baterías por el camino. Cuando se acaba, solo queda la luna.
+A esta altura no hay torres de hielo. Prueba con un campo de rocas.
+En la arista no hay glaciar, así que no se abren grietas.
+No hay laderas altas a los lados de donde pueda caer hielo.
+Esta ladera no aguanta tanta nieve. Llévala a un sitio más empinado.
+Demasiado suave para un escalón de roca.
+Fácil
+Intensa
+Locura
 #spec
 patín # mm
 # kg por esquí

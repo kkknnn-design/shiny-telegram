@@ -39,14 +39,14 @@ Von 8848,86 Metern über den Südostgrat hinab zum Balkon. Links hängt die Wech
 1992 fuhr der Franzose Pierre Tardivel vom Südgipfel bis zum oberen Ende des Tals.
 Todeszone
 Balkon → Südsattel
-Über achttausend Metern bleibt ein Drittel des Sauerstoffs. Der Seitenwind kommt in Stößen, und alle drei Schanzen liegen mitten darin. Am Ende fliegst du von der Felskante auf den Südsattel.
+Über achttausend Metern bleibt ein Drittel des Sauerstoffs. Der Seitenwind kommt in Stößen, und alle drei Schneekanten liegen mitten darin. Am Ende fliegst du von der Felskante auf den Südsattel.
 1970 raste Yuichiro Miura mit einem Fallschirm auf dem Rücken vom Südsattel die Lhotse-Flanke hinab, schneller als 150 km/h.
 Südsattel → oberes Talende
 Ein Hang mit 1100 Metern Höhenunterschied, drei Linien zur Wahl. Das Blaueis in der Mitte ist am schnellsten, vom Spornschneefeld fliegst du am weitesten. Kracht es über dir, schau hoch und such das fallende Eis.
 Am 7. Oktober 2000 fuhr der Slowene Davo Karničar vom Gipfel bis ins Basislager, ohne die Ski abzuschnallen. Vier Stunden und vierzig Minuten.
 Das stille Tal
 Oberes Talende → Lager I
-Vier Kilometer Gletschertal: Schneewellen, große Schanzen, Spalten quer zur Fahrt. Flieg, wo du willst. Ab und zu stürzt eine ganze Wand vom Nuptse herunter.
+Vier Kilometer Gletschertal: Schneewellen, große Schneekanten, Spalten quer zur Fahrt. Flieg, wo du willst. Ab und zu stürzt eine ganze Wand vom Nuptse herunter.
 1952 nannten die Schweizer es das „Tal des Schweigens“. 1973 stürzte hier ein Hubschrauber der italienischen Expedition ab.
 Lager I → Basislager
 Die Séracs können jederzeit fallen, die Spalten haben keinen Grund. Über Schneebrücken, Leitern und unter Eisbögen hindurch, oder hinab in die Blaueisschlucht.
@@ -1062,7 +1062,7 @@ Obere Schneide
 Schneeschulter
 Untere Schneide
 Ende des Westgrats
-Am Ende des Grats nach rechts: ein riesiger, unberührter Hang mit größeren Sprüngen
+Am Ende des Grats nach rechts: ein riesiger, unberührter Hang mit größeren Schneekanten
 #1030
 Lichter am Weg
 Keine
@@ -1070,6 +1070,140 @@ Wenige
 Normal
 Viele
 Sehr viele
+#1040
+{n}-mal knapp an Felsen oder Eistürmen vorbeifahren
+{n} verschiedene Tricks landen
+Den Hund nie verlieren
+Mit mindestens {n} % Akku ankommen
+Linie des Tages
+Die Linie des Tages lässt sich nicht ändern. Speichere sie zuerst unter „Deine Linien“.
+Zeichne erst eine Linie, dann setz etwas darauf.
+Klick genau auf die Linie, dann sitzt es.
+Höchstens sechzig.
+Die Linie kreuzt sich selbst und ist nicht fahrbar.
+Nur eine Lawine pro Linie, und darunter muss genug Platz sein.
+Hier ist kein Platz: zu nah an etwas anderem oder am Ende der Linie.
+Du hast schon vierzig Linien. Lösch zuerst eine.
+Diesmal war keine gute Linie dabei. Noch mal würfeln.
+Zufallslinie {n}
+Du hast ihn verloren. Fahr dem Bellen nach, er ist stehen geblieben und wartet.
+Eingeholt.
+Frischer Akku drin.
+Die Stirnlampe ist fast leer. Weiter vorn leuchtet ein Akku grün.
+Die Lampe ist aus. Nur noch Sternenlicht.
+Die Lampe ist aus. Nur noch Mondlicht.
+Linie des Tages, {n}. Tag in Folge
+Diese Linie nutzt etwas, das deine Spielversion noch nicht hat. Bitte erst aktualisieren.
+{n} Tage in Folge
+Linie wird erkundet…
+Noch nicht gefahren
+Am Berg wird eine fahrbare Linie gesucht…
+Zufällige Linie
+Die Linie kreuzt sich selbst. Sie ist nicht fahrbar, und nichts lässt sich darauf setzen.
+Zu kurz zum Fahren. Zeichne sie weiter nach unten.
+Klick auf die Linie, dort wird es gesetzt.
+Die Linie des Tages steht schon fest. Sie ist für alle gleich.
+Etwas auswählen, dann auf die Linie klicken. Ziehen verschiebt, Rechtsklick entfernt.
+{n} sitzen an der falschen Stelle und fehlen bei der Abfahrt.
+Alles entfernen
+Testfahrt: {t}, Stürze: {n}.
+Testfahrt: {t}, kein Sturz.
+Die Testfahrt kam nicht unten an und endete {n} m nach dem Start.
+Testfahrt läuft…
+Hang
+Wie der Berg ihn schuf
+Etwas geglättet
+Schnee
+Worum geht’s
+Du fährst den Berg, wie er ist. Nichts zu setzen, keine Medaillen, nur deine beste Zeit zählt.
+In deine Linien speichern
+Jeden Tag eine neue Linie, für alle dieselbe.
+Zeichnen
+Regeln
+Der Hund ruft vorn, {n} m
+{a} Pkt.　Gold {b}
+Dem Hund nach
+Lho La → Basislager
+Der Nebel liegt am Boden, und das Eis ist voller Spalten unter dünnem Schnee. Der Lagerhund ist heraufgekommen, um dich zu holen, ein Lämpchen um den Hals. Wohin er geht, gehst du auch.
+Im November 2018 folgte eine streunende Hündin namens Mera einer Bergsteigergruppe bis auf den Gipfel des Baruntse, über siebentausend Meter hoch.
+Schwarzer Hang am Kala Patthar
+Kala Patthar → Gorak Shep
+Die Uhr zählt nicht, nur Punkte. Der Wind hat Schneekanten von zwei bis vier Metern geformt, dazwischen ragt schwarzer Fels heraus. Wer Tricks verbindet, treibt den Multiplikator hoch. Unten trommeln die Leute für dich.
+Im April 2009 spielten zwei Mannschaften auf dem trockenen Seeboden von Gorak Shep Cricket, 5164 Meter über dem Meer.
+Lhotse-Südwand
+7000-m-Stufe → Lhotse-Gletscher
+Der Westwind prallt auf eine dreitausend Meter hohe Wand und kann nur nach oben. Spring von den Kanten, und der Wind trägt dich von unten: Du fällst langsamer als sonst.
+1989 stürzte Jerzy Kukuczka in dieser Wand in den Tod. Am 16. Oktober des nächsten Jahres erreichten die sowjetischen Bergsteiger Berschow und Karatajew von hier den Gipfel.
+Akku leer
+Westschulter → Zentraler Rongbuk-Gletscher
+Der Mond ist hinter dem Berg verschwunden. Die Stirnlampe hält kaum mehr als eine halbe Minute. Jemand hat Akkus im Schnee verloren: Siehst du grünes Licht, nimm ihn mit. Auf Geraden kannst du die Lampe ausschalten und sparen.
+Im Mai 1979 stieg eine jugoslawische Expedition vom Lho La auf die Westschulter und folgte dem ganzen Westgrat bis zum Gipfel.
+Changtse-Riesenslalom
+Changtse → Changtse-Gletscher
+Links ein Fels, rechts ein Eisturm: Der Berg hat seinen eigenen Riesenslalom gesteckt. Der Wind hat den Schnee hart und glatt gefegt, und knappes Vorbeifahren gibt Extrapunkte. Schau auf den nächsten Felsen, nicht auf den vor dir.
+Der Changtse ist 7543 Meter hoch. Auf Tibetisch heißt er „Nordgipfel“, und die Senke zwischen ihm und dem Everest ist der Nordsattel.
+Gorak Shep
+Westschulter
+Changtse-Gletscher
+Lhotse-Südwand · 7000-m-Stufe
+Lhotse-Gletscher
+Lho La
+Bergemacher
+Eine Linie mit acht selbst gesetzten Geländeformen fahren
+Eigene Strecke
+Fünf Goldmedaillen auf eigenen Linien holen
+Jede Nacht
+Die Linie des Tages drei Tage in Folge fahren
+Der lange Hang am See
+Der dunkle Hang der Westschulter
+Unter der Eiswand
+Der weite Außenhang
+Drei Schneestufen
+Ohne den Hund
+Kleine Schneekante
+Eine Schneelippe, vom Wind geformt, 1,8 m hoch. Gut zum Üben.
+Große Schneekante
+Auf der Windseite eine lange Rampe, auf der anderen ein glatter Abbruch von über drei Metern. Reicht für zwei Saltos.
+Felsstufe
+Über vier Meter senkrecht, im Bruch liegt der Fels frei. Auf einer Seite kann man außen herum.
+Schneewellen
+Drei Buckel hintereinander. Wer sie schluckt, hebt nicht ab.
+Windgangeln
+140 Meter harter Schnee, vom Wind zernagt, mal hoch, mal tief. Es rüttelt.
+Blaueis
+120 Meter hartes Eis. Greift die Kante nicht, rutschst du quer.
+Gletscherspalte
+Sie zieht quer über den ganzen Hang. Da musst du drüberfliegen.
+Schneebrücke
+Nur ein Streifen Schnee spannt sich noch über die Spalte.
+Eisbogen
+Ein Loch zwischen zerbrochenen Eistürmen. Fahr unten durch.
+Felsblöcke
+Große Felsen ragen aus dem Schnee, mal links, mal rechts. Fahr um sie herum.
+Hohe und niedrige Eistürme stehen im Weg. Such dir selbst eine Lücke.
+Kippender Eisturm
+Kommst du nah heran, fällt er zur Mitte hin um.
+Eisschlag
+Die Eiswand oben bricht, und Blöcke kommen herunter. Schau genau hin, dann los.
+Lawine
+Ab hier jagt dich der ganze Hang. Nur eine pro Linie.
+Natürlich
+Harter Schnee
+Blaueis
+Zeit
+Tricks
+Akku sparen
+Je schneller, desto besser.
+Die Uhr zählt nicht, nur Punkte. Spring, mach Tricks und verbinde sie.
+Die Stirnlampe hält kaum mehr als eine halbe Minute, unterwegs liegen Akkus. Ist sie leer, bleibt nur der Mond.
+So weit oben gibt es keine Eistürme. Versuch es mit Felsblöcken.
+Auf dem Grat liegt kein Gletscher, da reißt keine Spalte auf.
+Auf keiner Seite ist ein hoher Hang, von dem Eis fallen könnte.
+Dieser Hang hält nicht so viel Schnee. Setz sie dorthin, wo es steiler ist.
+Zu flach für eine Felsstufe.
+Leicht
+Spannend
+Irrsinnig
 #spec
 Taille # mm
 # kg pro Ski

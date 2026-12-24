@@ -22,11 +22,16 @@
     14: { snow: 1500, flake: .6, drift: 1.3, halo: .7, mist: [6500, 300, .0004, .5], haze: .4 },
     15: { snow: 140, flake: .6, drift: .12, mist: [5800, 140, .0009, .8], haze: .34 },
     16: { snow: 11000, flake: 1.35, drift: 1.5, cover: 1, mist: [5700, 700, .0004, 1.1], haze: .9 },
+    17: { snow: 900, flake: 1.1, drift: .12, mist: [5180, 90, .0009, .8], haze: .4, soft: 1 },
+    18: { snow: 320, flake: .7, drift: .4, mist: [6000, 200, .0004, .4], haze: .5 },
+    19: { snow: 240, flake: .6, drift: .3, mist: [6250, 160, .0005, .7], haze: .24 },
+    20: { snow: 1700, flake: .7, drift: 1.1, mist: [5500, 260, .0006, .7], haze: .34 },
+    21: { snow: 700, flake: .8, drift: .1, cover: .9, mist: [5600, 700, .0004, 1], haze: .9 },
   };
   SKI.makeEnv = function (lv) {
     const x = lv.wx || WX[lv.id] || WX[1], w = lv.wind || .3;
     return {
-      moonDir: SKI.azel(...lv.moon), moonCol: [.262, .288, .342], lst: lv.lst, cloud: toY(lv.cloud), wind: w, wd: [.96, .28], dawn: lv.sky, day: 0, cover: x.cover || 0, halo: x.halo || 0, haze: x.haze || .25,
+      moonDir: SKI.azel(...lv.moon), moonCol: [.262, .288, .342].map(v => v * smooth(-3, 4, lv.moon[1])), amb: lv.dark ? [.34, .36, .42] : 0, lst: lv.lst, cloud: toY(lv.cloud), wind: w, wd: [.96, .28], dawn: lv.sky, day: 0, cover: x.cover || 0, halo: x.halo || 0, haze: x.haze || .25,
       snow: x.snow, flake: x.flake, snowW: x.soft ? [.7, -.95, .25] : [w * 9.5, -.9, w * 2.8], fog: [1 / (lv.storm ? 5200 : 30000), 3500], mist: [toY(x.mist[0]), x.mist[1] * SKI.VX, x.mist[2], x.mist[3]], milk: 1, ecl: [0, 0, 1, 0],
     };
   };
@@ -58,7 +63,7 @@
       this.E = SKI.makeEnv(level); this.baseMoon = this.E.moonCol.slice(); this.R.setSky(this.E); this.skyAt = this.E.dawn; this.R.resetTerrain(); this.R.resetTracks();
       this.items = this.course.objects.map(q => this.item(q)).filter(Boolean); this.lamps = this.course.objects.filter(q => q.type === 'lantern'); this.falling = this.course.objects.filter(q => q.fall); this.gates = this.course.objects.filter(q => q.gate !== undefined); this.wob = new Map(); this.prints = this.makePrints();
       this.reset();
-      { const s = this.sim, f = s.yaw, H = a => this.w.height(s.x + Math.sin(f + a) * 450, s.z - Math.cos(f + a) * 450), e = level.id === 1 || H(1.4) < H(-1.4) ? 1 : -1; this.gaze = { t: 0, a: e * (level.id === 1 ? 1.75 : .95), p: -.05 }; }
+      { const s = this.sim, f = s.yaw, H = a => this.w.height(s.x + Math.sin(f + a) * 450, s.z - Math.cos(f + a) * 450), e = level.id === 1 || H(1.4) < H(-1.4) ? 1 : -1; this.gaze = level.R || level.guide ? null : { t: 0, a: e * (level.id === 1 ? 1.75 : .95), p: -.05 }; }
       if (SKI.Life) this.life = new SKI.Life(this);
       return this;
     }
@@ -79,11 +84,11 @@
     }
     // ---------- 静态地物 ----------
     item(q) {
-      const t = q.type; if (!q.sunk && (t === 'climber' || t === 'sitter' || t === 'stander')) { q.sunk = 1; if (t === 'sitter') q.y += clamp(this.w.height(q.x + Math.sin(q.yaw) * .42, q.z - Math.cos(q.yaw) * .42) - q.y, -.24, .24); q.y -= t === 'climber' ? .045 : .075; }   // 脚踩进雪里，不浮着
+      const t = q.type; if (!q.sunk && (t === 'climber' || t === 'sitter' || t === 'stander')) { q.sunk = 1; if (t === 'sitter') q.y += clamp(this.w.height(q.x + Math.sin(q.yaw) * .42, q.z - Math.cos(q.yaw) * .42) - q.y, -.24, .24); q.who = SKI.People.who(q); q.y -= t === 'sitter' ? .022 : .038; }   // 脚踩进雪里，不浮着
       const y = M.yaw(q.yaw, [q.x, q.y, q.z], q.sc3 || q.scale), S = this.w, ph = (q.id * .37) % 1; let n = t, sh = 1, far = 1500;
       if (t === 'rock' || t === 'serac' || t === 'arch' || t === 'icewall') { n = q.spire ? 'spire' + (q.solo ? 7 + q.id % 3 : q.id % 7) : t + q.id % { rock: 4, serac: 5, arch: 2, icewall: 3 }[t]; y[3] = q.scale; y[7] = ph; y[11] = 1; y[15] = 1; if (q.fall) return null; if (t === 'rock') { y[13] -= q.scale * .18; } far = q.scale > 1.5 ? 2600 : 900; }
       else if (t === 'tent') { const c = [[.85, .42, .05], [.80, .20, .06], [.72, .58, .12], [.16, .36, .52]][q.tint]; this.flatten(q, y, 1.6); tint(y, c[0], c[1], c[2], q.lit ? 1 : .0); }
-      else if (t === 'climber' || t === 'sitter' || t === 'stander' || t === 'fire' || t === 'lantern' || t === 'relic' || t === 'junk' || t === 'o2') return { q, dyn: 1, n, rec: tint(y), far: t === 'lantern' ? 260 : 420 };
+      else if (t === 'climber' || t === 'sitter' || t === 'stander' || t === 'fire' || t === 'lantern' || t === 'relic' || t === 'junk' || t === 'o2' || t === 'batt') return { q, dyn: 1, n, rec: tint(y), far: t === 'lantern' ? 260 : 420 };
       else if (t === 'flagline') { const b = M.yaw(q.yaw, [q.x, q.y + (q.tie ? 1.0 : q.lift), q.z], [q.span, 1, 1]); return { q, n, rec: tint(b), sh, far: 700 }; }
       else if (t === 'ladder') { const c = Math.cos(q.yaw), s = Math.sin(q.yaw), f = [s * Math.cos(q.pitch), Math.sin(q.pitch), -c * Math.cos(q.pitch)], r = [c, 0, s], u = cross(r, f); const b = M.basis(r, u, mul(f, -1), [q.x, q.y, q.z], [1, 1, q.len / 5]); return { q, n, rec: tint(b), sh, far: 400 }; }
       else if (t === 'wand') { this.lean(q, y, .06); y[3] = 1; y[7] = .55; y[11] = .2; y[15] = 1; far = 420; }
@@ -100,7 +105,7 @@
       const trail = (a, b, off, wob, dir) => { let side = 1; for (let s = a; s < b; s += .68 + r() * .1) { const d = off(s) + Math.sin(s * .07) * wob + Math.sin(s * .023 + 2) * wob * 1.6, p = R.point(s, d + side * .13); put(p.x, p.z, p.yaw + (dir < 0 ? Math.PI : 0) + (r() - .5) * .2, 1, 1, .75 + r() * .25); side = -side; } };
       if (c.level.route === 'S') { for (const [a, b] of [[c.s0 - 60, Math.min(c.s1, c.s0 + 500)], [7000, 7600], [8450, 9700], [9900, 10680], [4560, 4900], [1840, 2010]]) if (b > c.s0 - 100 && a < c.s1 + 200) trail(Math.max(a, 2), b, s => (s > 8000 ? (s > 9850 ? 1 : -1) * (R.at(R.hw, s) * 1.12 + 3.6) : R.at(R.hw, s) * .55), .8, -1); }
       for (const q of c.objects) if (q.type === 'tent' && q.lit || q.type === 'stander') for (let i = 0; i < 14; i++) { const a = r() * TAU, d = 1.6 + r() * 3.4; put(q.x + Math.cos(a) * d, q.z + Math.sin(a) * d, r() * TAU, 1, 1, .6 + r() * .3); }
-      for (const q of c.objects) { const st = q.type === 'stander', cl = q.type === 'climber'; if (st || cl || q.type === 'sitter') for (const s of [-1, 1]) { const X = s * (st ? .105 : cl ? .11 : .14) * q.scale, Z = (st ? -.04 : cl ? -.05 : -.42) * q.scale - (cl ? s * .11 : 0), co = Math.cos(q.yaw), si = Math.sin(q.yaw); put(q.x + X * co - Z * si, q.z + X * si + Z * co, q.yaw, 1, 1.32, 1); } }   // 站着的人踩出来的雪窝
+      for (const q of c.objects) { const st = q.type === 'stander', cl = q.type === 'climber'; if (st || cl || q.type === 'sitter') for (const s of [-1, 1]) { const F = SKI.People.FEET[SKI.People.who(q)][s < 0 ? 0 : 1], X = F[0] * q.scale, Z = F[1] * q.scale, co = Math.cos(q.yaw), si = Math.sin(q.yaw); put(q.x + X * co - Z * si, q.z + X * si + Z * co, q.yaw, 1, 1.32, 1); } }   // 站着的人踩出来的雪窝
       return B;
     }
     decals(x0, z0, size, far) { if (far) return; const n = size / 8; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const l = this.prints[`${Math.floor(x0 / 8 + i)},${Math.floor(z0 / 8 + j)}`]; if (l) for (const [x, z, dx, dz, k, s, d] of l) this.R.stamp(x, z, dx, dz, (k === 2 ? .062 : .078) * s, (k === 2 ? .068 : .165) * s, d, .35, k, .6, 0); } }
@@ -116,6 +121,7 @@
       this.effects(dt); if (this.life) this.life.update(dt);
       // 天色随里程慢慢变
       const L = this.level; if (L.sky1 !== undefined) { this.E.dawn = lerp(L.sky, L.sky1, sat((s.main - L.s0) / (L.s1 - L.s0))); if (Math.abs(this.E.dawn - this.skyAt) > .012) { this.skyAt = this.E.dawn; this.R.setSky(this.E); } }
+      if (L.dark) { const off = s.batt === 0 || s.lampOff ? 1 : 0; this.eyes = damp(this.eyes || 0, off, off ? .45 : 2.5, dt); const k = lerp(.34, 1.25, this.eyes); this.E.amb = [k, k * 1.05, k * 1.22]; }   // 灯一灭，眼睛几秒钟里慢慢适应星光
       if (L.eclipse) { const k = L.free ? 1 : sat((s.main - L.s0) / 1500), e = smooth(0, 1, k); this.E.ecl = [lerp(2.4, .12, e), lerp(-.9, -.10, e), 2.65, smooth(.05, .35, k)]; const d = smooth(.25, .85, k); this.E.moonCol = [lerp(this.baseMoon[0], .078, d), lerp(this.baseMoon[1], .030, d), lerp(this.baseMoon[2], .020, d)]; this.E.milk = 1 + d * .9; this.ecl = d; }
       this.camera(dt); this.skier(dt); return this.out;
     }
@@ -138,7 +144,7 @@
     grain(p, v, life, size, a) { this.grains.add({ x: p[0], y: p[1], z: p[2], vx: v[0], vy: v[1], vz: v[2], life, size, a: a || 1 }); }
     puff(p, v, life, s0, s1, a, c, soft) { this.puffs.add({ x: p[0], y: p[1], z: p[2], vx: v[0], vy: v[1], vz: v[2], life, s0, s1, a, r: Math.random() * 6.3, c: c || null, soft: soft || 0, w: (Math.random() - .5) * .9 }); }
 
-    // ---------- 机关：断裂的雪檐、滚下来的冰、雪崩的气浪 ----------
+    // ---------- 会动的山：断裂的雪檐、滚下来的冰、雪崩的气浪 ----------
     actFx(dt) {
       const s = this.sim, R0 = this.R;
       for (const a of s.acts) {
@@ -234,7 +240,7 @@
     // ---------- 画 ----------
     draw(dt, o) {
       const s = this.sim, R = this.R, C = this.cam, E = this.E, t = this.time; o = o || {}; const cam = o.cam || C, yaw = o.cam ? o.yaw : this.cy, pitch = o.cam ? o.pitch : this.cp, roll = o.cam ? o.roll || 0 : this.cr, tan = Math.tan(o.half || this.half); const v = s.v;
-      this.lamp = damp(this.lamp, this.lampOn && !o.noLamp ? 1 : 0, 12, dt); const cp = Math.cos(pitch - .03), fwd = [Math.sin(yaw) * cp, Math.sin(pitch - .03), -Math.cos(yaw) * cp]; this.lampDir = this.lampDir ? norm(mix(this.lampDir, fwd, 1 - Math.exp(-dt * 22))) : fwd;
+      this.sim.lampOff = !this.lampOn; this.lamp = damp(this.lamp, this.lampOn && !o.noLamp && this.sim.batt !== 0 ? (this.sim.batt !== null && this.sim.batt < .14 && Math.sin(this.time * 31) + Math.sin(this.time * 47.3) > .5 ? .25 : 1) : 0, this.sim.batt !== null ? 30 : 12, dt); const cp = Math.cos(pitch - .03), fwd = [Math.sin(yaw) * cp, Math.sin(pitch - .03), -Math.cos(yaw) * cp]; this.lampDir = this.lampDir ? norm(mix(this.lampDir, fwd, 1 - Math.exp(-dt * 22))) : fwd;
       const post = Object.assign({ uSpeed: smooth(15, 40, v) * this.opt.blur * (o.cam ? 0 : 1), uHyp: s.hypoxia, uFrost: smooth(.62, .04, s.warm) * lerp(.65, 1, s.g.frost === undefined ? 1 : s.g.frost), uFade: this.fade, uGog: this.opt.goggle && !o.cam ? 1 : 0, uHit: this.hit, uSplat: o.cam ? 0 : this.splat, uSplatS: this.splatS, uExp: o.exp || 1 }, o.post || {});
       const lits = (o.more || []).concat(this.lights(cam)); this.vw = { cam, yaw, pitch, roll, tan, env: E, time: t, lamp: { p: o.cam ? sub(add(C, [0, .1, 0]), cam) : [0, .10, 0], d: o.cam ? this.lampDir : this.lampDir, k: s.g.lampPower * this.lamp, r: s.g.lampRange }, vel: o.cam ? [0, 0, 0] : [s.vx, s.vy, s.vz], lits, post: { u: post, trail: o.trail || 0, blur: this.opt.blur && !o.sharp ? undefined : 0 }, decals: (a, b, c, d) => this.decals(a, b, c, d), snowOn: this.snowOn, ghost: this.ghostRec(cam), still: v < 3, fast: v > 34 };
       R.view(this.vw); R.begin(); this.drawItems(cam, t); if (this.life) this.life.draw(cam, t, dt); if (!o.cam) for (const q of this.G) R.addGear(...q);
@@ -288,14 +294,15 @@
     // 人：坐着的、站着的、赶路的
     person(i, q, t, d) {
       const R = this.R, m = i.rec, ty = q.type; if (ty === 'lantern') return;
-      if (ty === 'o2') { const y = q.y + .05; R.add('o2', m, 1); if (d > 10) R.puff(q.x, y + .4, q.z, .18, .3, .9, 1.7, .55 + .25 * Math.sin(t * 3 + q.id), 1, 0, 1, 1.3); return; } if (ty === 'relic' || ty === 'junk' || ty === 'fire') { if (d < 260) R.add(ty, m, 1); if (ty === 'relic' && d > 8 && d < 300) R.puff(q.x, q.y + .7, q.z, .12, 1.4, 1.1, .6, .35 + .3 * Math.sin(t * 2), 1, 0, 1, 1.2); return; }
-      const SUIT = [[.62, .10, .05], [.05, .17, .42], [.78, .36, .03], [.10, .30, .16]][q.tint % 4];
-      if (ty === 'climber') { const a = Math.sin(t * 3.1 + q.id) * .03; m[13] = q.y + Math.abs(a) - .03; m[3] = SUIT[0]; m[7] = SUIT[1]; m[11] = SUIT[2]; R.add('climber', m, 1); R.puff(q.x, q.y + 1.75, q.z, .10, 1.7, 1.5, 1.2, .8, 1, 0, 1, 1.3); return; }
-      const sit = ty === 'sitter', H = SKI.VILLAGE[sit ? 'sit' : 'stand'], c = q.scale, a = q.yaw, br = Math.sin(t * 1.5 + q.id) * .006; m[3] = SUIT[0]; m[7] = SUIT[1]; m[11] = SUIT[2]; m[5] = c * (1 + br); R.add(sit ? 'sitter' + q.id % 3 : q.wave ? 'stander1' : 'stander0', m, 1); if (d > 160) return;
+      if (ty === 'batt') { m[13] = q.y + .16 + Math.sin(t * 2.2 + q.id) * .05; const a = t * 1.1 + q.id; m[0] = Math.cos(a); m[2] = Math.sin(a); m[8] = -Math.sin(a); m[10] = Math.cos(a); R.add('batt', m, 1); if (d > 6) R.puff(q.x, q.y + .5, q.z, .16, .25, 1.5, .55, .6 + .25 * Math.sin(t * 3 + q.id), 1, 0, 1, 1.4); return; } if (ty === 'o2') { const y = q.y + .05; R.add('o2', m, 1); if (d > 10) R.puff(q.x, y + .4, q.z, .18, .3, .9, 1.7, .55 + .25 * Math.sin(t * 3 + q.id), 1, 0, 1, 1.3); return; } if (ty === 'relic' || ty === 'junk' || ty === 'fire') { if (d < 260) R.add(ty, m, 1); if (ty === 'relic' && d > 8 && d < 300) R.puff(q.x, q.y + .7, q.z, .12, 1.4, 1.1, .6, .35 + .3 * Math.sin(t * 2), 1, 0, 1, 1.2); return; }
+      const SUIT = [[.50, .080, .040], [.045, .145, .36], [.56, .25, .025], [.085, .25, .135]][q.tint % 4];
+      const n = q.who, c = q.scale, a = q.yaw, H = SKI.People.meta[n], sit = ty === 'sitter', ca = Math.cos(a), sa = Math.sin(a), at = v => [q.x + (ca * v[0] - sa * v[2]) * c, q.y + v[1] * c, q.z + (sa * v[0] + ca * v[2]) * c]; m[3] = SUIT[0]; m[7] = SUIT[1]; m[11] = SUIT[2];
+      if (ty === 'climber') { const b = Math.sin(t * 3.1 + q.id) * .03; m[13] = q.y + Math.abs(b) - .03; R.add('p_climber', m, 1); const p = at([0, 1.66, -.27]); R.puff(p[0], p[1], p[2], .10, 1.7, 1.5, 1.2, .8, 1, 0, 1, 1.3); return; }
+      m[5] = c * (1 + Math.sin(t * 1.5 + q.id) * .005); R.add('p_' + n, m, 1); if (d > 160 || !H) return;
       // 头会转过来看你
-      const hx = q.x - Math.sin(a) * H[2] * c * -1 * -1, hz = q.z + Math.cos(a) * H[2] * c, hp = [q.x + -Math.sin(a) * H[2] * c, q.y + H[1] * c, hz]; void hx; const C = this.cam, to = Math.atan2(C[0] - hp[0], -(C[2] - hp[2])), near = sat(1.4 - d / 30), tw = clamp(wrap(to - a), -1.15, 1.15) * near + (1 - near) * noise(t * .25 + q.id, 1) * .5; i.tw = i.tw === undefined ? 0 : damp(i.tw, tw, 4, this.dt || .016); const pt = clamp(Math.atan2(C[1] - hp[1], Math.max(2, d)), -.4, .5) * near + (sit ? -.12 * (1 - near) : 0);
-      this.head(q.id, a + i.tw, pt, hp, c, near, t);
-      if (q.wave && !sit) { const w = Math.sin(t * 7 + q.id) * .35, up = 2.75 + w * .4, ca = Math.cos(a), sa = Math.sin(a), L = [.150 * c, 1.036 * c, -.03 * c], p = [q.x + ca * L[0] - sa * L[2] * -1 * -1, q.y + L[1], q.z + sa * L[0] + ca * L[2]], th = 2.55 + w; const X = [ca, 0, sa], Y0 = [0, 1, 0], y = add(mul(X, Math.sin(Math.PI - th) + .05), mul(Y0, Math.cos(Math.PI - th) + 0)), Yn = norm([X[0] * Math.sin(.35 + w * .7), Math.cos(.35 + w * .7), X[2] * Math.sin(.35 + w * .7)]), Zn = [-sa, 0, ca], Xn = cross(Yn, Zn); void up; void y; const mm = M.basis(Xn, Yn, Zn, p, [c, c, c]); mm[3] = SUIT[0]; mm[7] = SUIT[1]; mm[11] = SUIT[2]; R.add('wave', mm, 1); }
+      const hp = at(H.head), C = this.cam, to = Math.atan2(C[0] - hp[0], -(C[2] - hp[2])), near = sat(1.4 - d / 30), idle = (H.headYaw || 0) + noise(t * .25 + q.id, 1) * .4, tw = clamp(wrap(to - a), -1.10, 1.10) * near + (1 - near) * idle; i.tw = i.tw === undefined ? idle : damp(i.tw, tw, 4, this.dt || .016); const pt = clamp(Math.atan2(C[1] - hp[1], Math.max(2, d)), -.4, .5) * near + (H.headPitch || 0) * (1 - near);
+      this.head(q.id, a + i.tw, pt, hp, c * SKI.People.HEAD / SKI.VILLAGE.k, near, t);
+      if (H.armMount) { const w = Math.sin(t * 7 + q.id) * .35, X = [ca, 0, sa], k = .20 + w * .62, Yn = [X[0] * Math.sin(k), Math.cos(k), X[2] * Math.sin(k)], Zn = [-sa, 0, ca], mm = M.basis(cross(Yn, Zn), Yn, Zn, at(H.armMount), [c, c, c]); mm[3] = SUIT[0]; mm[7] = SUIT[1]; mm[11] = SUIT[2]; R.add('p_wave_arm', mm, 1); }
     }
     head(id, yaw, pitch, p, c, near, t, face, hat, expr) {
       const f = face === undefined ? [0, 1, 5, 4, 2, 6, 3][id % 7] : face, h = hat === undefined ? [0, 3, 2, 4, 1, 0, 1][f] : hat, k = SKI.VILLAGE.k * c, m = M.mul(M.yaw(yaw, p, k), M.rx(pitch)), bl = (t * .23 + id * .37) % 1; m[3] = bl > .965 ? 0 : 1; m[7] = 0; m[11] = .35 + .6 * near; m[15] = 1; if (expr) { m[3] *= expr[0]; m[7] = expr[1]; m[11] = expr[2]; } this.R.add('head' + f, m, 1); const n = m.slice(); tint(n); this.R.add('hat' + h, n, 1); if (id % 3 === 0) this.R.add('hatlamp', n, 0);

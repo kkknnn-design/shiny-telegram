@@ -39,14 +39,14 @@ From 8848.86 metres, down the Southeast Ridge to the Balcony. The cornice on you
 In 1992 the Frenchman Pierre Tardivel skied from the South Summit to the top of the Cwm.
 Death Zone
 Balcony → South Col
-Above eight thousand metres there is a third of the oxygen you get at sea level. The crosswind comes in gusts, all three kickers sit right in it, and a cliff drops you onto the South Col.
+Above eight thousand metres there is a third of the oxygen you get at sea level. The crosswind comes in gusts, all three wind lips sit right in it, and a cliff drops you onto the South Col.
 In 1970 Yuichiro Miura skied off the South Col and down the Lhotse Face with a parachute on his back, faster than 150 km/h.
 South Col → top of the Cwm
 One slope, eleven hundred metres of drop, three ways down: the blue ice in the middle is fastest, the spur throws you furthest. If you hear a crack overhead, look up for falling ice.
 On 7 October 2000 the Slovenian Davo Karničar skied from the summit to Base Camp without taking his skis off. It took four hours and forty minutes.
 Silent Cwm
 Top of the Cwm → Camp I
-Four kilometres of glacier valley: snow waves, big kickers and crevasses lying across your path. Fly them however you like. Now and then a whole piece of the Nuptse wall comes down.
+Four kilometres of glacier valley: snow waves, big wind lips and crevasses lying across your path. Fly them however you like. Now and then a whole piece of the Nuptse wall comes down.
 The Swiss named it the Valley of Silence in 1952. In 1973 a helicopter of the Italian expedition crashed here.
 Camp I → Base Camp
 Seracs can fall at any moment, and nobody has seen the bottom of the crevasses. Take the snow bridges, the ladders, the ice arches, or sink into the blue canyon.
@@ -1062,7 +1062,7 @@ Upper knife edge
 Snow shoulder
 Lower knife edge
 Foot of the west ridge
-At the end of the ridge go right: one huge untouched snow slope, with bigger jumps
+At the end of the ridge go right: one huge untouched snow slope, with bigger wind lips
 #1030
 Trail lights
 None
@@ -1070,6 +1070,140 @@ Few
 Standard
 Many
 Lots
+#1040
+Skim past rocks or ice towers {n} times
+Land {n} different tricks
+Never lose the dog
+Finish with at least {n}% battery
+Today’s line
+Today’s line can’t be changed. To edit it, save it to “Your lines” first.
+Draw a line first, then place things on it.
+Click on the line itself to place it.
+Sixty at most.
+The line crosses itself, so it can’t be skied.
+Only one avalanche per line, and it needs room below it.
+No room here: too close to something else or to an end of the line.
+You already have forty lines. Delete one first.
+No line worth skiing this time. Roll again.
+Random line {n}
+You lost it. Ski towards the barking; it has stopped to wait for you.
+Caught up.
+Fresh battery in.
+The headlamp is nearly flat. Look for a battery glowing green ahead.
+The lamp is out. Only starlight now.
+The lamp is out. Only moonlight now.
+Today’s line, day {n} in a row
+This line uses things your version of the game doesn’t have yet. Update first.
+{n} days in a row
+Scouting the line…
+Not skied yet
+Looking for a line that goes…
+Random line
+The line crosses itself. It can’t be skied, and nothing can be placed on it.
+Too short to ski. Draw it further down.
+Click a spot on the line to place it there.
+Today’s line is already set. It is the same for everyone.
+Pick one, then click on the line. Drag to move it, right-click to remove it.
+{n} are in the wrong place and won’t appear on the run.
+Remove all
+Test skier: {t}, falls: {n}.
+Test skier: {t}, no falls.
+The test skier didn’t make it down and stopped {n} m from the start.
+The test skier is on the way…
+Slope
+As the mountain made it
+Smoothed a little
+Snow
+Contest
+You ski the mountain just as it is. Nothing can be placed and there are no medals, only your best time.
+Save to your lines
+A new line every day, the same for everyone.
+Draw
+Rules
+The dog is barking ahead, {n} m
+{a} pts　Gold {b}
+Follow the Dog
+Lho La → Base Camp
+Fog lies right on the ground, and the ice is full of crevasses under thin snow. The camp dog has come up to fetch you, with a little lamp around its neck. Where it goes, you go.
+In November 2018 a stray dog named Mera followed a climbing team to the summit of Baruntse, more than seven thousand metres up.
+Kala Patthar Black Slope
+Kala Patthar → Gorak Shep
+Forget the clock, only points count. The wind has blown the snow into lips two to four metres high, with black rock showing between them. Link your tricks and the multiplier climbs. People at the foot of the hill are drumming for you.
+In April 2009 two teams played cricket on the dry lake bed at Gorak Shep, 5164 metres above the sea.
+Lhotse South Face
+The 7000 m step → Lhotse Glacier
+The west wind hits a rock wall three thousand metres high and can only go up. Jump off the breaks and the wind holds you from below, so you come down slower than usual.
+In 1989 Jerzy Kukuczka fell to his death on this face. On 16 October the next year, the Soviet climbers Bershov and Karataev reached the summit from here.
+Out of Battery
+West Shoulder → Central Rongbuk Glacier
+The moon has gone down behind the mountain. The headlamp lasts little more than half a minute. Someone dropped batteries on the snow: see a green light, grab it. On the straights you can switch the lamp off to save power.
+In May 1979 a Yugoslav team climbed from the Lho La onto the West Shoulder and followed the whole West Ridge to the summit.
+Changtse Slalom
+Changtse → Changtse Glacier
+Rock on the left, ice tower on the right: the mountain has set its own giant slalom. The wind has scoured the snow hard and flat, and skimming past earns extra points. Look at the next rock, not the one in front of you.
+Changtse is 7543 metres high. The name means “north peak” in Tibetan, and the low gap between it and Everest is the North Col.
+Gorak Shep
+West Shoulder
+Changtse Glacier
+Lhotse South Face · 7000 m step
+Lhotse Glacier
+Lho La
+Mountain Maker
+Ski a line with eight pieces of terrain you placed yourself
+Home Course
+Win five gold medals on your own lines
+Every Night
+Ski Today’s line three days in a row
+The long lakeside slope
+The dark side of the West Shoulder
+Under the ice cliff
+The wide outer slope
+Three snow steps
+Without the dog
+Small wind lip
+A lip of snow shaped by the wind, 1.8 m high. Good for practising tricks.
+Big wind lip
+A long ramp on the windward side and a clean drop of over three metres on the lee. Time for two flips.
+Rock step
+A sheer drop of over four metres with bare rock in the face. There is a slope on one side if you want to go around.
+Snow waves
+Three rollers in a row. Absorb them and you stay on the ground.
+Wind ridges
+140 metres of hard snow gnawed by the wind, all bumps and hollows. Rough.
+Blue ice
+120 metres of hard ice. If your edges don’t bite, you slide sideways.
+Crevasse
+It cuts right across. You have to fly over it.
+Snow bridge
+One strip of snow still spans the crevasse.
+Ice arch
+A hole that has melted out among broken ice towers. Go through underneath.
+Boulder field
+Big rocks stick out of the snow, one left, one right. Weave between them.
+Ice towers of every height stand in the way. Find your own gap.
+Toppling ice tower
+Get close and it falls towards the middle of the run.
+Falling ice
+The ice cliff above breaks and blocks come down. Watch them, then go.
+Avalanche
+From here on the whole slope chases you. Only one per line.
+Natural
+Hard snow
+Blue ice
+Time
+Tricks
+Low battery
+The faster, the better.
+Forget the clock, points count. Jump, do tricks, and link them for more.
+The headlamp lasts little more than half a minute; there are batteries on the way. When it dies, only moonlight is left.
+There are no ice towers this high up. Try a boulder field.
+There is no glacier on the ridge, so no crevasses here.
+There is no high slope on either side for the ice to fall from.
+This slope can’t hold that much snow. Move it somewhere steeper.
+Too gentle for a rock step.
+Easy
+Exciting
+Insane
 #spec
 # mm waist
 # kg each
