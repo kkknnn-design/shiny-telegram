@@ -1,0 +1,117 @@
+"""战斗服试拍：python src/shot_body.py 输出.png 方位:仰角,... full|torso|arm|boots 宽 采样。"""
+import os,sys,math
+import numpy as np
+import bpy
+from PIL import Image
+import blib as B
+import shot_head, hairload
+
+OUT=os.environ['OUT']
+FR={'full':((-.029,-.772,0),.858,2.29),'torso':((-.018,-.333,0),.714,1.34),
+    'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
+    'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
+
+def surface(k):
+    # 线性反照率、粗糙度、金属度、绒面、微表面粒径
+    al,r,m,f,sc={
+        'shell':(.017,.68,0,.17,1650),'panel':(.011,.54,0,.10,1330),
+        'lining':(.005,.8,0,.05,940),'trim':(.008,.52,0,.08,1250),
+        'thread':(.063,.56,0,.12,2300),'pants':(.014,.73,0,.15,1400),
+        'web':(.016,.54,0,.09,950),'leather':(.008,.355,0,0,780),
+        'zip':(.079,.38,.72,0,1250),'steel':(.142,.31,.86,0,1300),
+        'buckle':(.033,.4,.54,0,1400),'rubber':(.008,.68,0,0,1020),
+        'hide':(.012,.39,0,0,830),'cord':(.018,.57,0,.08,1850),
+        'nail':(.455,.32,0,.015,650)}[k]
+    t=B.NT(k)
+    v=t.obj()
+    a=t.noise(v,55 if f else 34,4,.61); h=t.noise(v,sc,2,.58)
+    wear=t.rng(a,.27,.73)
+    col=np.array([1,.65,.53] if k=='nail' else [.93,.965,1.045])*al
+    b=t.principled(Base_Color=t.mix(wear,tuple(col*.82),tuple(col*1.18)),
+        Roughness=t.rng(a,.22,.75,r+.115,r-.085),Metallic=m,Sheen_Weight=f,
+        Sheen_Tint=(.48,.52,.6),Specular_IOR_Level=.38 if f else .5)
+    n=t.bump(t.noise(v,180,3),.00028,.3)
+    t.link(t.bump(h,.00056,.67,n),b.inputs['Normal'])
+    return t.done(b.outputs[0])
+
+def load(crop):
+    if crop in ('full','torso','chest'):
+        shot_head.load_head()
+        hairload.load()
+    mats={}
+    for file in ['coat','pants','boots','hardware']:
+        if crop=='boots' and file in ['coat','hardware']:continue
+        if crop not in ('full','boots') and file=='boots':continue
+        path=f'{OUT}/{file}.npz'
+        if not os.path.exists(path):continue
+        d=np.load(path)
+        for key in d:
+            if not key.endswith('_v'):continue
+            k=key[:-2]
+            if k not in mats:mats[k]=surface(k)
+            B.mesh(file+' '+k,d[key],d[k+'_q'],mats[k])
+    if crop!='boots':
+        d=np.load(f'{OUT}/armhair.npz')
+        B.hair('臂毛',d['P'],d['R'],B.mat_hair('细毛',.54,.12,.43,.54))
+        for file in ['forearm','hand']:
+            path=f'{OUT}/{file}.npz'
+            if not os.path.exists(path):continue
+            d=np.load(path)
+            skin=bpy.data.materials.get('皮肤') or B.mat_skin(np.load(f'{OUT}/detail.npz'))
+            B.mesh(file,d['v'],d['q'],skin,{k:d[k] for k in d if k not in ['v','q']})
+
+def rig():
+    B.world((.042,.049,.06))
+    T=(0,0,-.68)
+    B.area((-1.24,-1.42,.69),T,.58,47,(1,.95,.89),1.45)
+    B.area((1.15,.85,-.21),T,.36,39,(.72,.84,1),2.1)
+    B.area((-.91,.85,-.38),T,.39,26,(.83,.92,1),2)
+    B.area((1.15,-1.37,-.37),T,1.25,11,(.84,.92,1),1.8)
+    B.area((-.86,-.95,-1.2),(0,0,-1.45),.49,8,(1,.96,.93),.89)
+    shot_head.eyelight()
+    # 窗口渐变背景延伸到地面，近处保留真实接触阴影
+    for floor in (False,True):
+        t=B.NT('地面' if floor else '雾')
+        tc=t.n('ShaderNodeTexCoord')
+        z=t.n('ShaderNodeVectorMath',operation='DISTANCE')
+        t.link(tc.outputs['Window'],z.inputs[0])
+        z.inputs[1].default_value=(.54,.52,0)
+        e=t.n('ShaderNodeEmission')
+        t.link(t.mix(t.rng(z.outputs['Value'],.07,.74),(.151,.172,.194),(.028,.032,.04)),e.inputs['Color'])
+        if not floor:
+            m=t.done(e.outputs[0]); m.cycles.emission_sampling='NONE'
+            o=B.mesh('背景',np.array([[x*7800,y*7800,z*7800] for x in (-1,1) for y in (-1,1) for z in (-1,1)]),
+                     [[0,1,3,2],[6,7,5,4],[0,4,5,1],[2,3,7,6],[1,5,7,3],[0,2,6,4]],m,smooth=False)
+            o.visible_diffuse=o.visible_glossy=o.visible_transmission=o.visible_shadow=o.visible_volume_scatter=False
+            continue
+        r=t.n('ShaderNodeVectorMath',operation='LENGTH')
+        t.link(t.obj((1,1,0)),r.inputs[0])
+        mix=t.n('ShaderNodeMixShader')
+        t.link(t.math('MULTIPLY',t.rng(r.outputs['Value'],.36,1.47),t.n('ShaderNodeLightPath').outputs['Is Camera Ray']),mix.inputs[0])
+        t.link(t.principled(Base_Color=(.058,.065,.079),Roughness=.79).outputs[0],mix.inputs[1])
+        t.link(e.outputs[0],mix.inputs[2])
+        m=t.done(mix.outputs[0]); m.cycles.emission_sampling='NONE'
+    B.mesh('台面',np.array([[-4200,-1668,-4200],[-4200,-1668,4200],[4200,-1668,4200],[4200,-1668,-4200]]),[[0,1,2,3]],m)
+
+def shoot(out,views,crop,w,spp):
+    B.reset()
+    load(crop)
+    rig()
+    (x,y,z),width,asp=FR[crop]
+    target=np.array([x,-z,y])
+    scene=B.setup(w,round(w*asp),spp,bounces=5)
+    scene.render.use_persistent_data=True
+    images=[]
+    for view in views.split(','):
+        az,el=np.radians(([float(x) for x in view.split(':')]+[0])[:2])
+        d=4.9 if crop=='full' else 2.35
+        dr=np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)])
+        B.camera(tuple(target+d*dr),tuple(target),36*d/(width*max(1,asp)))
+        path=f'{OUT}/_body_{os.getpid()}.png'
+        B.render(path)
+        with Image.open(path) as im:images.append(np.array(im.convert('RGB')))
+        os.remove(path)
+    Image.fromarray(np.concatenate(images,1)).save(out)
+
+if __name__=='__main__':
+    shoot(*sys.argv[1:4],int(sys.argv[4]),int(sys.argv[5]))
