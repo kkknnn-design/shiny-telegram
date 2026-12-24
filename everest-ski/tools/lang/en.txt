@@ -1,0 +1,1142 @@
+#1
+Southeast Ridge
+Lhotse Face
+Khumbu Icefall
+Kangshung Cornice
+West Gully
+Centre Ice
+Spur Snowfield
+Foot of Nuptse
+West Shoulder Ramp
+Blue Ice Canyon
+Avalanche Alley
+Lhotse Couloir
+Reiss Branch
+Central Gully
+Yellow Band Ledge
+North Ridge
+The Old Road, 1924
+Norton Couloir
+North Face, Right Wing
+Hornbein Couloir
+Japanese Couloir
+Summit of Everest
+South Summit
+The Balcony
+South Col · Camp IV
+Camp III
+Camp II
+Camp I
+South Base Camp
+Summit of Lhotse
+Second Step
+North Col
+#33
+South Side
+Top of the World
+Summit → Balcony
+From 8848.86 metres, down the Southeast Ridge to the Balcony. The cornice on your left hangs over the Kangshung Face. Put too much weight on it and it breaks.
+In 1992 the Frenchman Pierre Tardivel skied from the South Summit to the top of the Cwm.
+Death Zone
+Balcony → South Col
+Above eight thousand metres there is a third of the oxygen you get at sea level. The crosswind comes in gusts, all three kickers sit right in it, and a cliff drops you onto the South Col.
+In 1970 Yuichiro Miura skied off the South Col and down the Lhotse Face with a parachute on his back, faster than 150 km/h.
+South Col → top of the Cwm
+One slope, eleven hundred metres of drop, three ways down: the blue ice in the middle is fastest, the spur throws you furthest. If you hear a crack overhead, look up for falling ice.
+On 7 October 2000 the Slovenian Davo Karničar skied from the summit to Base Camp without taking his skis off. It took four hours and forty minutes.
+Silent Cwm
+Top of the Cwm → Camp I
+Four kilometres of glacier valley: snow waves, big kickers and crevasses lying across your path. Fly them however you like. Now and then a whole piece of the Nuptse wall comes down.
+The Swiss named it the Valley of Silence in 1952. In 1973 a helicopter of the Italian expedition crashed here.
+Camp I → Base Camp
+Seracs can fall at any moment, and nobody has seen the bottom of the crevasses. Take the snow bridges, the ladders, the ice arches, or sink into the blue canyon.
+The ice moves down about a metre a day. Every year the “Icefall Doctors” have to set the ladders and ropes again.
+#52
+Side Roads
+Summit of Lhotse → Camp II
+The fourth highest mountain on Earth. A gully less than twenty metres wide splits it from the top. The walls are your turns.
+On 30 September 2018 Hilaree Nelson and Jim Morrison made the first ski descent of the Lhotse Couloir.
+Eclipse on the Southwest Face
+South Summit → Camp II
+The Moon is walking into the Earth’s shadow. The light goes little by little until only a copper ember is left. One rock step after another, with a headlamp and the Milky Way to find the way.
+On 24 September 1975 Doug Scott and Dougal Haston climbed the Southwest Face to the top, then sat out the night near the South Summit with no tent and no sleeping bags.
+North Side
+Storm on the North Ridge
+Summit → East Rongbuk Glacier
+The jet stream has come down onto the ridge. When you can’t see, listen: where the sound drifts is where you will drift.
+In 1924 Mallory and Irvine were last seen alive on this ridge.
+North Face Avalanche
+Summit → Rongbuk Glacier
+Your skis have cut the slab, and the whole slope is coming down behind you. Don’t stop. Don’t look back for long.
+On 20 August 1980 Reinhold Messner came up this couloir alone, without oxygen. In 2001 Marco Siffredi went down it on a snowboard.
+The Hornbein
+Thirteen metres wide at the narrowest, fifty degrees steep. This gully waited many years for someone to ski it.
+In 1963 Hornbein and Unsoeld came up here and went down the south side. In September 2002 Siffredi rode into the couloir and was never seen again. In October 2025 Jim Morrison skied it to the end.
+Finale
+All the Way Down
+Summit → Base Camp
+Three and a half thousand metres of drop, almost eleven kilometres, eight side roads. From midnight stars until the edge of the sky turns pale. Somebody down there has lit a fire.
+From the summit to Base Camp takes climbers two or three days.
+Free Skiing
+The Whole Mountain
+#79
+Reach the end
+No falls
+Finish with at least {n}% oxygen
+Reach {n} km/h
+Land {n} aerial tricks
+Stay out of the crevasses
+Keep at least {n} m ahead of the avalanche
+Fall no more than {n} times
+Find what someone left on the way
+Ski {n} of the lines on this stretch
+Score {n} in one chain
+Carve {n} long turns
+Drop off {n} rock steps
+#92
+Survey tripod tube
+In May 1975 a Chinese expedition carried a red metal tripod over three metres tall to the summit, so that surveyors below could aim at it. That time the answer was 8848.13 metres.
+A corner of parachute cloth
+In 1970 Miura opened his parachute to slow down below the South Col. He still fell on the ice, and stopped not far above the bergschrund.
+Broken ski brake
+In 2000 Karničar never took his skis off. He said later that the hardest part was the Khumbu Icefall, not the summit.
+Riveted helicopter skin
+In 1973 the Italian expedition used helicopters to supply the Cwm. One crashed on the glacier. The wreck has been travelling down with the ice ever since, year after year.
+Twisted ladder rung
+Every spring a few Sherpa “Icefall Doctors” go into the icefall first, to set ladders and fix ropes. In the season they repair the route almost every day.
+Frozen glove
+Hilaree Nelson skied the Lhotse Couloir with Morrison in 2018. In 2022 she died during a ski descent on Manaslu.
+Traces of a snow hole
+It was already dark when Scott and Haston left the summit in 1975. They dug a snow hole near the South Summit and sat there until morning without oxygen. Neither lost a finger.
+An old ice axe
+In 1933 a British party found an ice axe at about 8460 m on the Northeast Ridge, most likely Irvine’s. The Kodak camera the two men carried has still not been found.
+Peg from a one-man tent
+In 1980 Messner took one small tent and three days. He said that on the way down he kept feeling there was someone beside him.
+Oxygen bottle, 1963
+Once Hornbein and Unsoeld were in the gully there was no way back down it. It was past six in the evening when they reached the top, so they went on, down the south side.
+A wooden spoon
+A few letters are carved in the handle, too worn to read. Take it along. You will need it at the bottom.
+#114
+Skis
+Faster glide, higher top speed
+Poplar-core all-mountain ski
+An old pair from the rental shop. The bases have seen better care.
+Ash and fibreglass touring ski
+Sintered base. Cold wax holds down to minus twenty.
+Paulownia and carbon ski
+Carbon stringers keep the tips from chattering.
+Double-titanal race ski
+A 0.4 mm sheet of titanal above and below. The steadiest at speed.
+Eight-thousander expedition ski
+Graphite sintered base with minus-thirty wax. Hardly slows down on cold dry snow.
+#126
+Edges
+Better grip on ice, less skidding in turns
+Factory edge 90°
+Good enough for snow. Slides on blue ice.
+Hand-filed edge 88°
+The burrs are gone, and it bites into hard snow.
+Race edge 87°
+You can lean on it on hard snow.
+Cold-treated steel edge 86°
+Draws an arc even on the blue ice of the Lhotse Face.
+Serrated ice edge 86°
+Cut for the hard ice at eight thousand metres.
+#138
+Boots and Bindings
+Quicker response, steadier landings
+Touring boots + frame bindings
+Easy to walk in, half a beat late in the turn.
+Light four-buckle boots + pin bindings
+Pin bindings, 370 g each.
+Carbon-cuff boots + pin bindings
+Press your shin and the tips follow at once.
+Freeride touring boots + hybrid bindings
+The heel has elastic travel and takes big drops.
+Polar double boots + race bindings
+Insulated liner, carbon cuff. Almost no delay from edge to edge.
+#150
+Poles
+Stronger push, higher jumps
+6061 aluminium poles
+Tough. Also heavy.
+7075 aluminium poles
+A long grip, so you can choke up on traverses.
+Three-section carbon and alloy poles
+Lever locks you can work with mittens on.
+Full carbon poles
+They swing almost by themselves.
+Expedition carbon poles
+Wide baskets that hold your whole weight in deep snow.
+#162
+Headlamp
+Reaches further, shines brighter
+Entry headlamp
+Three AAA cells. They fade quickly in the cold.
+Climbing headlamp
+Lithium cell. You see the steps and cracks ahead in time.
+High-output headlamp
+One flood, one spot.
+Race headlamp
+The battery rides inside your jacket and stays warm.
+Expedition searchlight
+Enough warning even at well over a hundred km/h.
+#174
+Down Suit
+Keeps you warm, balance comes back faster
+Two-piece down suit
+Wind gets in at the waist. Hands and feet go stiff.
+Two-piece expedition down
+With a snow skirt at the hem.
+Box-wall baffles, no cold seams.
+Eight-thousander suit
+Shaped at knees and elbows, so it never pulls in a turn.
+Extreme suit
+Stitchless baffles, and less drag too.
+#185
+Oxygen
+Bigger bottle, less wasted
+3 L aluminium bottle
+Enough for a short stretch. Don’t waste it.
+4 L steel bottle
+An old climbing bottle. Heavy, but it lasts.
+4 L carbon bottle
+Carbon-wrapped, half the weight.
+Carbon bottle + reservoir mask
+The reservoir keeps the oxygen that flows while you breathe out.
+Two bottles + demand valve
+One breath, one dose. Not a drop lost.
+#197
+Helmet and Goggles
+Takes harder hits, back on your feet sooner
+Snowboard helmet + clear lens
+It saves your head. The lens fogs up.
+Dual-certified touring helmet
+For falls, and for falling rock.
+Rotational-impact helmet
+Takes some of the twist out of a glancing blow.
+Carbon helmet + spherical lens
+Night lens, 88% light transmission.
+Expedition helmet + heated goggles
+No frost on the view, even when the air is thin.
+#209
+Grab
+Double Tip Grab
+Spread Eagle
+Iron Cross
+Backflip
+Double Backflip
+Triple Backflip
+Frontflip
+Double Frontflip
+Triple Frontflip
+Held the Crosswind
+Carve
+Flat Out
+Fast
+Spin {n}
+Clean
+{n} s of Air
+Riding the Cornice
+Outran the Cornice
+Outran the Blast
+Dodged the Ice
+Crevasse Jump
+{n} m Drop
+Through the Arch
+Ladder Crossed
+Brushed a Serac
+Brushed a Rock
+Close Call
+#237
+Off the Top
+Finish any stretch for the first time
+A Night on the South Side
+Finish all five stretches of the south side
+Over to the North
+Finish all three stretches of the north side
+First Hot Bite
+Reach Base Camp, sit down, and finish the meal
+Neat and Tidy
+Win your first gold medal
+Sleepless
+Gold on all eleven stretches
+Go faster than 120 km/h
+Next to the Speed of Sound
+Go faster than 140 km/h
+Faster than the Wind
+Go faster than 155 km/h
+Two Seconds of Quiet
+Stay in the air for more than 2 seconds
+Nothing Underfoot
+Stay in the air for more than 3 seconds
+Stars Below
+Land a flip
+A Look Around
+Land a 720
+In One Breath
+Score 10,000 in a single chain
+What Brakes?
+Finish any stretch without braking
+Saving Breath
+Reach the end of the Death Zone with more than 70% oxygen
+Still Warm
+Finish the storm with more than 60% body warmth
+#270
+It Can’t Catch Me
+Ski the North Face and stay 70 m ahead of the avalanche throughout
+The Icefall Doctor’s Apprentice
+Get through the Khumbu Icefall without a fall or a crevasse
+Threading the Needle
+Go through 2 ice arches in one run
+No Single Way
+Ski 9 different side lines
+The Whole Mountain by Heart
+Ski every side line of the first ten stretches
+Someone Was Here
+Find 3 things left behind
+What They Left
+Find everything left behind
+Carry It Down
+Bring back 20 empty oxygen bottles and cans
+Look Up
+Note down 6 sights
+Night Watch
+Fill the whole field book
+All Changed
+Upgrade every piece of gear to the third level
+Expedition Grade
+Upgrade any piece of gear to the top
+Snow Is Soft
+Fall 50 times in all
+One Everest Down
+Descend 8848 m in all
+Skied Right Through
+Descend 50,000 m in all
+#300
+This is not a save file
+Bronze
+Silver
+Gold
+First time down
+Better medal
+Style points
+Rubbish carried down: {n}
+This device’s browser does not support WebGL2
+The graphics card does not support floating-point rendering
+Compiling shaders
+Growing snow texture
+Reading Everest’s elevations
+#313
+Banner cloud
+Lee side of the summit
+The jet stream sweeps the summit and moisture freezes on the lee side into a flag that flies east for kilometres. The flatter it flies, the stronger the wind.
+Lights in the valley
+Under the sea of cloud to the south
+That small warm patch under the cloud is the villages of the Khumbu, more than twenty kilometres from the summit. Someone is not asleep yet, or is already up.
+Balcony weather station
+The Balcony, about 8430 m
+In 2019 a scientific expedition set up an automatic weather station here, the highest in the world at the time. The wind it measures can often knock a person down.
+Moon halo and diamond dust
+Night sky of the Death Zone
+Moonlight through six-sided ice crystals bends by at least 22 degrees or so, which is why the ring is always the same size. The glitter in the air is vapour that froze straight into ice.
+Yellow-billed chough
+Above the tents on the South Col
+Climbers have seen them at about 8200 m. They follow people and wait for something to eat to fall.
+#328
+Shooting star
+Look up
+Most are no bigger than a grain of sand and burn up around a hundred kilometres high. Standing here, you are eight kilometres closer to them than anyone at sea level.
+Bar-headed geese across the Moon
+Above the Lhotse Face and the Cwm
+Only when bar-headed geese were given trackers did people learn that they cross the Himalaya mostly at night and in the early morning, when the air is colder and denser and flapping costs less. The highest flight on record is about 7290 m.
+Distant avalanche
+North wall of Nuptse
+You see it first and hear it several seconds later. Slopes of thirty to forty-five degrees slide most easily. The cloud of powder in front runs faster than the snow.
+Ice sounding at night
+In a study published in 2018, seismometers buried on a glacier in Nepal showed that when the cold comes after dark, the surface cracks all over and keeps sounding through the night.
+Falling serac
+The icefall moves down about a metre a day, and a serac falls when it falls. That is why people cross at night, when the ice is frozen hardest.
+Large-eared pika
+Rock piles at the edge of Base Camp
+Recorded at about 6130 m, it is one of the highest-living mammals. It does not hibernate. It gets through the winter on hay it dried in the summer.
+#344
+Yak
+Much of the gas, the tents and the potatoes came up on their backs. The bells are there so that whoever is coming the other way on a narrow path has time to step aside.
+Camp dog
+In 2018 a stray dog called Mera followed an expedition to the top of Baruntse, 7129 m. Nobody had ever seen a dog climb that high.
+Total lunar eclipse
+Above the Southwest Face
+The Earth’s shadow covers the Moon, and only red light grazing the atmosphere gets through. That red is the colour of every sunrise and sunset happening on Earth right now.
+Thunderstorm underfoot
+Deep in the sea of cloud
+Wet air from the plains piles up into thunderclouds at the foot of the mountains. From eight thousand metres the lightning is below your feet, and the clouds light up from inside.
+St Elmo’s fire
+North Ridge in the storm
+When a thunderstorm comes close, the electric field grows so strong that anything pointed starts to discharge, glowing blue-violet and hissing. If you see it, get down, quickly.
+#357
+Outrunning an avalanche
+North Face
+A dry avalanche reaches more than a hundred kilometres an hour within seconds. If you are alive, it is mostly because you never stopped.
+Eyes of a snow leopard
+Boulders beside the glacier
+A layer at the back of its eyes reflects light, so a headlamp makes them shine. It probably saw you long ago. It just wasn’t going to let you see it.
+Blue sheep
+Side moraine of the Rongbuk Glacier
+When frightened it stands still first, coloured exactly like the rock. Only when that fails does it run for the cliffs. Snow leopards live mostly on them.
+Shipton’s footprints
+Snowfield below the Hornbein
+In November 1951 Shipton and Ward photographed a line of large footprints on the Menlung Glacier, and the yeti became famous. Most people think they were animal tracks that the sun had melted wider. There is no sun tonight.
+#369
+International Space Station
+Night sky of the north side
+The point of light that does not twinkle is four hundred kilometres up and goes round the Earth sixteen times a day. There are people living in it.
+Morning star
+Eastern horizon
+It is Venus. Just before dawn it is brighter than any star. When you see it, you know the night is nearly over.
+Ice towers of the Rongbuk
+End of the glacier on the north side
+The air is dry and cold, the sun low and fierce. The ice does not melt, it turns straight into vapour, and little by little it is carved into spires tens of metres high.
+#378
+Falls
+{n} s in the air
+{n} m
+Drag to look around, scroll to zoom
+“Eat. Eat first. Talk later.”
+“Enough salt?”
+“That light up there last night. Was it you?”
+“I was counting. It kept coming down. Never stopped.”
+“Your hands are still red. You’re all right.”
+“There’s more in the pot.”
+“That one never sits this close to anybody.”
+“Up there… what’s it like?”
+“Slowly. It’s hot.”
+“Nearly light. Today’s people aren’t up yet.”
+Someone takes your skis from you.
+“Sit. Sit down first.”
+A bowl is put in front of you.
+Click to take a bite
+Blow on it
+Hot!
+The dog rests its chin on your knee.
+The dog takes it, and nudges you with a warm nose.
+Lift the bowl and drink
+Hold to close your eyes for a while
+It’s hot.
+Keep eating
+“There’s more. Just off the pan.”
+#406
+No medal
+Lhotse
+Southwest Face
+Everest
+Nuptse
+Pumori
+Changtse
+Kala Patthar
+Going up
+Routes
+Back to camp
+Gear
+Back
+Oxygen
+Continue
+Set out
+Choose a route
+Field book
+Records and achievements
+Settings
+There’s always a place for you by the fire.
+Headphones recommended. You can hear where the wind is coming from.
+#428
+ (not yet skied)
+Gold / silver / bronze
+Best time
+Top speed
+Pay
+Side lines: 
+Change gear
+Finish {n} first
+Start from here
+Click on the map
+You can set down anywhere on the mountain.
+Altitude {a} m　Slope {s}　Facing {f}
+No finish line, no clock. Stop when you like. Go as far as you like.
+Time
+Weather
+On the way: T plants a flag, R takes you back to it, M opens this map. Hold W to climb back up a slope.
+Set down
+{n} rupees
+Next: 
+{n} short
+Buy　{n}
+This is the best there is.
+#450
+Sights
+Found things
+Controls
+Records
+Achievements
+Not seen yet
+Not found yet
+Beside the route in “{n}”
+Best
+Medal
+Longest air
+Best chain
+Best score
+Runs
+Total descent
+Distance skied
+{n} km
+Time on the mountain
+{n} min
+{n}
+Rubbish carried down
+{n}
+#472
+Language
+Volume
+Music
+Mouse sensitivity
+Field of view
+Camera shake
+Quality
+Auto
+High
+Medium
+Low
+Goggle frame
+Show
+Hide
+Mouse up/down
+Normal
+Inverted
+Radio
+On
+Off
+Graphics card: {n}. If your computer has a dedicated card but an integrated one is shown here, set your browser to “High performance” in Windows under Display settings → Graphics.
+unknown
+Export save
+Import save
+Erase save
+Terrain
+The shape and the heights come from this satellite survey, stretched 1.3 times vertically. The altitude shown while skiing is converted from satellite data and may differ from surveyed values by some tens of metres.
+#501
+Mouse
+The skis go where you look
+Turn; in the air, spin
+Hold to move forward: you pole at low speed and tuck by yourself on the straights. Let go and you slow down until you stop. In the air, frontflip
+Hockey stop; in the air, backflip
+Edge hard: tighter turns, more oxygen; in the air, iron cross
+Space
+Hold to load, release to jump
+In the air, one-hand grab
+In the air, grab both tips
+In the air, spread eagle
+Right button / C
+Hold to look around without turning the skis
+Back to the last safe spot; in free skiing, back to the flag
+Free skiing: plant a flag / open the map
+Take a photo
+Pause
+#518
+Hold W to set out
+Hold W to go. Let go and you slow to a stop
+Mouse or A D to turn　S hard brake　Space jump　Shift edge
+You go where you look. Hold the right button to turn only your head.
+No route here
+Off route　R to go back
+Avalanche {n} m behind you
+Lost
+Back to the landing spot
+Restart
+Somewhere else
+#529
+Too cold to go on
+Buried
+You didn’t make it down
+Lying in the snow costs the most warmth. Fall less, or get a thicker down suit.
+It is faster than you. Go straight, don’t brake, stay in the tuck.
+Total
+Again
+{n} off {m}
+{n} s faster than your best
+New records: 
+Now open: 
+To the fire
+Next: {n}
+Don’t stop, keep going down
+#543
+Clear
+Moon halo
+Light snow
+Rising sea of cloud
+Storm
+Eclipse
+Summit
+Middle of the Lhotse Face
+Top of the Southwest Face
+Hornbein entrance
+Above the First Step
+Top of the icefall
+Foot of the icefall
+The flag is here now.
+Further down
+That stretch is counted. The rest is yours.
+#559
+north
+northeast
+east
+southeast
+south
+southwest
+west
+northwest
+Near {n}
+A place with no name
+No finish line, and nobody waiting.
+You are here
+Keep skiing
+everest-by-night-save
+Save imported.
+Could not import: 
+Erase the whole save? Records, gear and sights will all be gone, and there is no way to get them back.
+#576
+From 8848.86 metres to 5364 metres
+Fastest time: {n}
+These days you came down {n} metres in all. Falls: {k}
+Sights seen: {a}. Things found: {b}. Rubbish carried down: {c}
+Mountains from Copernicus DEM
+Go to sleep. There’s more in the pot.
+#582
+…Base Camp, this is Base Camp… can anyone hear me…
+…I can see a light… very high up…
+…wind drops after three… I say again, drops…
+…not one of ours… ours are all down here…
+…still moving… coming down…
+…soup’s on the stove… save them a bowl…
+…hello?… hello?…
+…don’t wake them… I’ll wait…
+Into a crevasse
+There was a cliff
+Hit the rock wall
+The edges let go
+Lost your balance
+Landed too hard
+Didn’t finish the spin
+Didn’t finish the flip
+Hit a serac
+The cornice broke
+Hit by falling ice
+Hit a rock
+Hit someone
+Hit a tent
+#604
+If you hear it crack, get past quickly.
+The whole slope is loose. Don’t stop.
+The cornice is cracking. Move in, or be faster than it.
+Ice is coming down. Pick your moment.
+A whole wall just came down over there. The blast is seconds away. Hold W, don’t stop.
+Found something
+You caught your breath. On from below the step.
+Leaving the route is fine. You can ski anywhere. R takes you back.
+Out of oxygen. The bottles glowing blue on the ice are full.
+Your hands are going stiff. Fall less, get down soon.
+You go where you look. Hold W to move, let go to slow down and stop, S brakes hard.
+Hold W to go on.
+Hold W to set out.
+In the air: S backflip, W frontflip, A D spin, E Q X Shift for style. Let go before you land.
+In the air, try S, W, A D, E, Q, X and Shift.
+#621
+everest-by-night
+Got it.
+The terrain data did not load.
+Unfolding the terrain
+Packing the gear
+Lighting the fire
+Here
+Could not start.
+This browser does not support WebGL2. Try a current Chrome or Edge with hardware acceleration turned on.
+#630
+South Col
+Base Camp
+Whole map
+Scroll to zoom, drag to move
+#636
+My line {n}
+{n} m drop
+Follow the small lights on the bamboo wands. The blue ones mark the end.
+Delete “{n}”? Its best time will be gone too.
+The white line is the one you drew
+Draw a line
+Your lines
+Draw another
+Name
+{a} km long　{b} m drop　{c}° on average
+Click a starting point on the mountain, then click your way down. The line bends itself into curves.
+Undo
+Reverse
+Clear
+Delete this one
+Click to add a point, or click on the line to insert one. Drag to move it, right-click to remove it.
+The steepest part is {n}°. That is closer to a cliff, and you will have to fly it.
+{n} m of it goes uphill. You will need your poles.
+Start from the top
+Uphill
+Gentle
+Just right
+Steep
+Like a cliff
+First time on this line
+{n} s off your best
+Average distance off the line
+Change this line
+A line of your own
+{n} m off the line　R to return
+#637
+The ghost ahead
+You, the first time
+You, last time
+You, at your fastest
+Nobody
+Finish once, and your past self will be waiting up ahead.
+Caught, {n} s faster
+Not caught, {n} s slower
+Waiting ahead: {who}
+Side by side
+Ghost {n} m ahead
+Ghost {n} m behind
+You’ve passed your old self.
+It’s in front again.
+White line: {who}
+#1000
+Delete “{n}”?
+Delete
+Keep
+Not drawn yet
+“{n}” deleted
+Put it back
+#1001
+It leans against you and stays there.
+Pass through {n} wand gates
+Stay in the air for {n} seconds or more
+Friend
+Your name
+Code
+Nothing to send yet
+Finish a level first, then you’ll have something to send.
+Your runs
+Copy code
+Save as file
+Your friend opens “From a friend” in their own game and pastes it there. Your ghost will then be waiting ahead of them. The code holds only the name, the time and the track.
+Ghosts received
+Nothing received yet.
+From a friend
+Paste the code your friend sent here, or drop the file.
+Add
+Read from file
+A friend’s line
+You already have this one.
+Added: {n}, {l}, {t}.
+You haven’t unlocked this level yet. It will be waiting there when you do.
+Chase it now
+#1002
+Both computers must be on the same Wi‑Fi or the same phone hotspot. The code carries this computer’s network address, so send it only to someone you trust.
+Stop
+Live race
+Two people set off at the same moment and can see where the other one is. No account and no server: the two computers talk directly.
+I’ll host
+My friend is hosting, join
+Send this code to your friend.
+Paste the code your friend sends back.
+Connect
+Join a friend’s race
+Paste the code your friend sent.
+Write the reply
+Send this code back. You’ll be connected as soon as your friend pastes it in.
+Waiting for your friend…
+Connecting…
+Pick a level
+{n} picks the level
+Ready
+Not ready yet
+The same for both
+Each their own
+Wait a moment
+Disconnect
+Delay {n} ms
+Only levels you have both unlocked can be picked. Times here don’t count as records.
+This isn’t a run code. It should start with EBN1.
+Copied
+Connection lost.
+Couldn’t connect. Check that both computers are on the same network, then start again.
+Connection lost. You can finish this run on your own.
+The two games are different versions. Update both, then connect again.
+{n} is already down.
+{n} has stopped.
+Your friend wasn’t ready. Try again.
+Waiting for {n}…
+#1003
+Go
+You’ve passed {n}.
+{n} is in front again.
+{w} {n} m ahead
+{w} {n} m behind
+You made it
+You’re down first
+{n} is still skiing.
+A dead heat
+Nobody made it
+You win
+Faster by {n} s
+{n} didn’t make it down
+{n} wins
+Slower by {n} s
+Score
+Back to the room
+This code can’t be read. Part of it may be missing.
+Its start doesn’t match your mountain. The two games are different versions.
+You already have forty lines. Delete one before adding this.
+This browser can’t connect directly. Use a recent Edge or Chrome.
+This isn’t a connection code. It should start with EBL1.
+this run
+Click the screen to steer with the mouse
+The airbag is up and keeps you on top of the snow. It can fire {n} more times.
+The airbag is up and keeps you on top of the snow. That was the last one.
+The arrow lit on the edge of the lens points to something you haven’t seen yet.
+Through the wands
+This browser is too old to open the code.
+This run is too old to send. Ski it once more.
+Your game doesn’t have this level yet. Update it first.
+Race a friend
+Send to a friend
+#1004
+On your feet
+Skis
+Snowboard
+Shape
+You’re on skis, so this isn’t in use.
+You’re on a snowboard, so this isn’t in use.
+Point out things not yet seen
+On a snowboard
+In the air: E grabs the toe edge, Q the nose, X the heel edge, Shift shifts the board. After half a turn you can land switch.
+Seen on this run
+The race goes on. The clock is still running.
+Give up
+Nuptse Knife Edge
+Nuptse summit → foot of the icefall
+Nearly three kilometres of knife edge, with two rows of lights running from the summit to the foot. The cornices break off on either side in turn, so stay off the rim. If you slide off, the safety line pulls you back.
+In Tibetan, Nuptse means “west peak”. In May 1961 Dennis Davis and the Sherpa Tashi were the first to stand on its summit.
+Whiteout
+Pumori → west side of Base Camp
+Snow so thick you can’t see your own tips. Someone went ahead and set a line of bamboo wands with reflective tape on top; they light up only when your lamp finds them. Ski between each pair.
+Pumori means “unmarried daughter” in the Sherpa language. George Mallory gave it the name in 1921.
+East Side
+Kangshung Powder
+South Col → Kangshung Glacier
+The east side has no track and almost nobody comes here. Dry powder up to the knee, and hanging glaciers breaking off one below the other. Every break will throw you into the sky.
+In May 1988 four people climbed this face to the South Col without bottled oxygen. The Englishman Stephen Venables then went on alone to the summit.
+Avenue of Seracs
+East Rongbuk Glacier → deep among the ice towers
+Sun and meltwater have carved the glacier into hundreds of ice towers, the tallest as high as a ten-storey house. Every cluster stands where satellite heights put it, and your way runs between them.
+In 1921 a British survey party first walked up the East Rongbuk Glacier. Later climbers called the strip of rubble between the towers the “Magic Highway”.
+Frozen River
+Central Rongbuk Glacier
+By day the meltwater cuts a winding river into the glacier; by night it freezes clear. No snow, only ice. Ride the ice wall on the outside of each bend.
+In summer a meltwater river can cut more than ten metres down into the ice. Some dive into the glacier all at once and come out again further down.
+Below Advanced Base Camp
+Among the ice towers
+Hanging glacier
+Kangshung Glacier
+Summit of Nuptse
+West ridge
+Deep channel
+Summit of Pumori
+Khumbu Glacier
+#1005
+Thin carbon race ski
+Lighter than two bottles of water. Aramid in the tip keeps it quiet.
+Twin titanal honeycomb ski
+Aramid honeycomb between two sheets of titanal: light and calm.
+Custom big mountain ski
+One pair, pressed for your weight and the way you ski.
+On a snowboard: faster gliding, higher jumps
+Poplar core twin board
+A rental board. The edges have taken a few knocks, but it works.
+Ash and fibreglass board
+A little more waist. It changes edges more cleanly than the rental.
+Carbon freeride board
+Carbon strips between the feet give the jump some kick.
+Titanal race board
+With a sheet of titanal inside, the nose stays quiet at speed.
+Eight-thousander expedition board
+Sintered graphite base. It glides even on dry, cold snow.
+Thin carbon expedition board
+Two millimetres thinner. Step on it and it springs right back.
+Honeycomb titanal board
+Fast through chopped snow, and the nose holds steady.
+Custom mountain board
+One board, pressed for your stance and your weight.
+Powder-metal edge 86°
+Finer grain in the steel. One tune lasts a long time.
+Nitride-coated edge 85.5°
+A coating on the edge keeps it from rolling over on hard ice.
+Carbide insert edge 85°
+Tungsten carbide underfoot bites even into blue ice.
+Full carbon shell + titanium binding
+Move your ankle and the edge moves with it.
+Heat-moulded carbon boot + race binding
+The shell is baked soft and set to the shape of your foot.
+Custom expedition boot + heated liner
+Heating wire in the insole. Your toes stay awake all night.
+#1006
+Stronger push, quicker edge changes, higher jumps
+High-modulus carbon pole
+No joints. Lean on it all the way and it won’t bend.
+Teardrop race pole
+Swing it and you hardly hear the wind.
+Custom expedition pole
+One set of baskets for new snow, another for hard ice.
+Lights further; you can still see the way at speed and get shaken less
+Twin-battery searchlight
+Two batteries take turns. Swap one without taking the helmet off.
+Adaptive headlamp
+Softens by itself up close, and reaches far when you look up.
+Long-throw laser lamp
+A thin beam that reaches the ridge across the valley.
+Light down suit
+The outer cloth is so thin light comes through, yet no wind does.
+Heated down suit
+Stop and wait for someone, and you still won’t be cold.
+Custom summit suit
+Every baffle is filled for your own body.
+Two light bottles + demand valve
+A kilo less on your back, ten more minutes to breathe.
+Electronic oxygen control
+A clip on your finger reads your blood, and it gives what you lack.
+Closed-circuit oxygen
+In 1953 two men carried one to the South Summit. At last it no longer freezes up.
+Takes knocks better, gets you up faster after a fall, less frost on the lens
+Carbon race helmet
+So light you forget you have it on.
+One-piece visor helmet
+No gap for the snow dust to get in.
+Custom expedition helmet
+The lining is printed to the shape of your head and spreads a blow.
+#1007
+Wax
+A slicker base that doesn’t drag in dry new snow or ice crumbs
+All-round wax
+Rub it on and go. It doesn’t last long.
+Hard cold wax
+Ironed into the base, scraped flat and brushed to a shine.
+Extreme cold wax
+The harder the wax, the less the sharp dry crystals dig in.
+Graphite base + extreme cold wax
+Dry cold snow makes static. Graphite carries it away.
+Stone-ground base + hand wax
+Fine grooves in the base give water and snow dust somewhere to go.
+Boron nitride wax
+Even the driest snow doesn’t drag.
+Race-day hand wax
+A wax technician’s work until two in the morning.
+Permanently treated base
+All winter it feels freshly waxed.
+Gloves
+Hands stay warm, so you turn and push cleanly even in the cold
+Fleece-lined leather gloves
+Not waterproof. Once wet, they freeze.
+Synthetic ski gloves
+One more strap at the wrist.
+Goatskin mountain gloves
+The longer you use them, the better the palm fits.
+Carbon knuckle gloves
+Hit the ice with the back of your hand and it doesn’t matter.
+Eight-thousander gloves
+Long cuffs go over the sleeve. Not a grain of snow gets in.
+Heated gloves
+Heating wire right to the fingertips.
+Three-layer expedition gloves
+Down to the inner layer you can still tie your laces.
+Custom expedition gloves
+They hold a pole, and pick up a match too.
+#1008
+Pack and avalanche airbag
+Sits steady over rough snow; from the third step the airbag can save you when an avalanche catches up
+30 l climbing pack
+Room for a bottle, a rope and a spare down jacket.
+32 l ski pack
+Fall in deep snow and it takes the hit for your back.
+Single airbag pack
+Pull the handle on your left shoulder. Full in three seconds.
+Twin airbag pack
+One opens on each side and guards your head and neck.
+Electric fan airbag pack
+No gas to change. One charge opens it several times.
+Twin fan airbag pack
+Fills faster. It’s up before the snow arrives.
+Airbag + air supply under snow
+Even fully buried you can breathe through the pack.
+Custom rescue pack
+Everything that can save your life, in one pack.
+Win gold on every level
+Ski every side line of every level
+Down sideways
+Finish any level on a snowboard
+Afloat on the snow
+Get caught by an avalanche, escape with the airbag and still reach the finish
+Between the ice sails
+Ice rib, north side
+Great north slope
+Ice cave
+The bamboo way
+Kala Patthar side
+#1009
+All-mountain
+Copes with any snow and stands out in none.
+Race
+Longer and stiffer. High top speed and a firm bite on hard snow; slow to turn, sinks in new snow.
+Powder
+Wide waist, floats on new snow; slides easily on ice.
+Freestyle
+Turned up at both ends. Jumps high, spins fast, lands steady; loses to the others in a straight line.
+Indy, toe edge
+Nose grab
+Method, heel edge
+Shifty
+Top speed on a 30° slope
+Base drag
+Jump height at full charge
+Distance to stop from 60 km/h
+Grip on hard snow
+Grip on ice
+Tightest turn at 60 km/h
+Foot to edge
+Drop you can land without a wobble
+0 to 25 km/h
+Edge change speed
+Reach of the beam
+Speed you can still see at
+Brightness
+Time you last at 8000 m
+Steady again after a wobble
+Oxygen lasts at 8000 m
+Knocks passed on to you
+Getting up after a fall
+Frost on the lens
+Drag in new snow
+Slower turns with frozen hands
+Loss of body heat
+Jolts passed on to you
+Heat lost in a fall
+Avalanche airbag
+#1010
+Top of the Kangshung Face
+Start of the Avenue of Seracs
+Head of the meltwater river
+Slopes of Pumori
+This is the host’s code. Paste the one your friend sent back.
+This is a reply. Paste the code your friend made as host.
+#1020
+Key turning speed
+The safety line hauled you back onto the ridge.
+High wind
+In the clouds
+Blizzard
+Diamond dust
+Changeable
+Same night as the shadow
+Random
+Different every time, and it can turn halfway down.
+Tonight: {w}
+, changing on the way down
+The clouds have parted. The stars are back.
+Thin cloud is coming in. There’s a ring around the moon.
+It’s snowing.
+The wind is up, and the snow is running along the ground.
+You’re inside a cloud.
+Here comes the blizzard.
+The wind has dropped. The air is full of ice crystals.
+Upper knife edge
+Snow shoulder
+Lower knife edge
+Foot of the west ridge
+At the end of the ridge go right: one huge untouched snow slope, with bigger jumps
+#1030
+Trail lights
+None
+Few
+Standard
+Many
+Lots
+#spec
+# mm waist
+# kg each
+Rockwell HRC #
+base bevel #°
+# cm micro-serration underfoot
+flex #
+release #
+to −# °C
+# g each
+long grip
+carbide tips
+wide baskets
+# lumens
+# m beam
+# fill
+# g down
+about # L of oxygen
+# L/min constant flow
+# kg per bottle
+stores oxygen as you exhale
+delivers only as you inhale
+low-friction liner
+double anti-fog lens
+heated anti-fog lens
+# cm underfoot
+binding # g each
+one piece
+wind-shaped profile
+tungsten tip
+two sets of baskets
+heated lower back and wrists
+flow set by blood oxygen
+absorbs carbon dioxide
+breathes exhaled oxygen again
+dual-density foam
+lens flush with shell
+printed lattice lining
+−# to −# °C
+liquid
+ironed in
+ironed in twice
+antistatic
+three base coats
+cross grind # mm
+opened with a copper brush
+four layers ironed in
+two layers polished by hand
+plasma treated
+never needs wax
+cowhide palm
+waterproof membrane
+removable liner
+wool liner
+down and fleece, two layers
+battery lasts # h
+three layers, removable
+cut to a cast of your hand
+shovel and probe pocket
+# l airbag
+gas canister
+works once
+two # l airbags
+supercapacitor
+works three times
+works four times
+breathing tube under snow
+works five times
+airbag, air supply, beacon
+works six times

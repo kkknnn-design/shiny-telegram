@@ -1,0 +1,1142 @@
+#1
+Arête sud-est
+Face du Lhotse
+Cascade de glace du Khumbu
+Corniche du Kangshung
+Ravine ouest
+Glace centrale
+Névé de l’Éperon
+Pied du Nuptse
+Rampe de l’épaule ouest
+Canyon de glace bleue
+Couloir aux avalanches
+Couloir du Lhotse
+Branche de Reiss
+Ravine centrale
+Vire de la Bande jaune
+Arête nord
+La vieille voie de 1924
+Couloir Norton
+Face nord, aile droite
+Couloir Hornbein
+Couloir des Japonais
+Sommet de l’Everest
+Sommet sud
+Le Balcon
+Col sud · camp IV
+Camp III
+Camp II
+Camp I
+Camp de base sud
+Sommet du Lhotse
+Deuxième ressaut
+Col nord
+#33
+Versant sud
+Le toit du monde
+Sommet → Balcon
+De 8848,86 mètres jusqu’au Balcon par l’arête sud-est. À gauche, la corniche surplombe la face du Kangshung. Trop de poids dessus, et elle casse.
+En 1992, le Français Pierre Tardivel a skié du sommet sud jusqu’en haut de la combe.
+Zone de la mort
+Balcon → Col sud
+Au-dessus de huit mille mètres, il ne reste qu’un tiers de l’oxygène. Le vent de travers souffle par vagues, et les trois tremplins sont en plein dedans. À la fin, on saute de la barre rocheuse sur le col sud.
+En 1970, Yuichiro Miura a dévalé la face du Lhotse depuis le col sud, un parachute dans le dos, à plus de 150 km/h.
+Col sud → haut de la combe
+Une grande pente de 1100 mètres de dénivelé, trois lignes au choix. La glace bleue du centre est la plus rapide, le névé de l’Éperon celui qui envoie le plus loin. Si ça craque au-dessus, lève la tête et cherche la glace qui tombe.
+Le 7 octobre 2000, le Slovène Davo Karničar est descendu du sommet au camp de base sans jamais déchausser. Quatre heures quarante.
+La combe du silence
+Haut de la combe → camp I
+Quatre kilomètres de vallée glaciaire : des vagues de neige, de grands tremplins, des crevasses en travers. Envole-toi où tu veux. De temps en temps, un pan entier du Nuptse s’effondre.
+En 1952, les Suisses l’ont appelée la « vallée du silence ». En 1973, un hélicoptère de l’expédition italienne s’y est écrasé.
+Camp I → camp de base
+Les séracs peuvent tomber à tout moment, les crevasses n’ont pas de fond. Passe les ponts de neige, les échelles, les arches de glace, ou enfonce-toi dans le canyon bleu.
+Le glacier avance d’environ un mètre par jour. Chaque année, les « docteurs de la cascade » reposent les échelles et les cordes.
+#52
+Bifurcation
+Sommet du Lhotse → camp II
+Le quatrième sommet du monde. Une rainure de neige de moins de vingt mètres de large part du sommet. Ses parois te servent de virages relevés.
+Le 30 septembre 2018, Hilaree Nelson et Jim Morrison ont skié pour la première fois le couloir du Lhotse.
+Éclipse sur la face sud-ouest
+Sommet sud → camp II
+La lune entre dans l’ombre de la Terre. La lumière s’en va peu à peu, il ne reste qu’une braise couleur cuivre. Les barres rocheuses se succèdent. Pour te guider : la frontale et la Voie lactée.
+Le 24 septembre 1975, Scott et Haston ont atteint le sommet par la face sud-ouest, puis bivouaqué près du sommet sud sans tente ni duvet.
+Versant nord
+Tempête sur l’arête nord
+Sommet → glacier est du Rongbuk
+Le courant-jet touche l’arête. Quand tu n’y vois rien, écoute le vent : là où file le son, ton corps est poussé aussi.
+En 1924, c’est sur cette arête que Mallory et Irvine ont été vus pour la dernière fois.
+Avalanche en face nord
+Sommet → glacier du Rongbuk
+Tes skis ont coupé la plaque et toute la pente se détache derrière toi. Ne t’arrête pas. Ne regarde pas trop longtemps en arrière.
+Le 20 août 1980, Messner est monté par ce couloir, seul et sans oxygène. En 2001, Marco Siffredi l’a descendu en snowboard.
+Hornbein
+Treize mètres au plus étroit, cinquante degrés. Ce couloir a attendu des années que quelqu’un le descende.
+En 1963, Hornbein et Unsoeld sont passés par ici pour gagner le sommet, puis sont redescendus au sud. En septembre 2002, Siffredi s’est engagé dans ce couloir et n’a jamais reparu. En octobre 2025, Jim Morrison l’a skié jusqu’en bas.
+Épilogue
+D’une seule traite
+Sommet → camp de base
+3500 mètres de dénivelé, près de onze kilomètres, huit bifurcations. Des étoiles de minuit jusqu’à la première pâleur du ciel. En bas, quelqu’un a allumé un feu.
+Du sommet au camp de base, les alpinistes mettent deux ou trois jours.
+Ski libre
+Toute la montagne
+#79
+Arriver en bas
+Ne pas tomber une seule fois
+Finir avec au moins {n} % d’oxygène
+Atteindre {n} km/h
+Réussir {n} figures en l’air
+Ne tomber dans aucune crevasse
+Garder toujours {n} m d’avance sur l’avalanche
+Pas plus de {n} chutes
+Trouver le vieil objet caché en route
+Passer par {n} lignes de cette section
+Marquer {n} points en un seul enchaînement
+Tracer {n} grands virages
+Sauter {n} barres rocheuses
+#92
+Tube d’aluminium du repère
+En mai 1975, l’expédition chinoise a porté au sommet un repère de métal rouge de plus de trois mètres pour que les géomètres puissent le viser d’en bas. Résultat ce jour-là : 8848,13 mètres.
+Un coin de parachute
+En 1970, Miura a ouvert un parachute sous le col sud pour se freiner. Il est quand même tombé sur la glace et ne s’est arrêté que près de la rimaye.
+Stop-ski cassé
+En 2000, Karničar n’a pas déchaussé une seule fois. Il a dit plus tard que le plus dur n’avait pas été le sommet, mais la cascade du Khumbu.
+Tôle rivetée d’hélicoptère
+En 1973, l’expédition italienne montait son matériel dans la combe par hélicoptère. L’un d’eux s’est écrasé sur le glacier. L’épave descend avec la glace, un peu chaque année.
+Barreau d’échelle tordu
+Chaque printemps, quelques Sherpas, les « docteurs de la cascade », entrent les premiers pour poser échelles et cordes. En saison, il faut réparer presque tous les jours.
+Gant gelé
+Hilaree Nelson a skié le couloir du Lhotse avec Morrison en 2018. En 2022, elle est morte lors d’une descente au Manaslu.
+Traces d’un trou de neige
+En 1975, quand Scott et Haston ont atteint le sommet, il faisait déjà nuit. Ils ont creusé un trou près du sommet sud et y sont restés assis jusqu’au jour, sans oxygène. Ils n’ont perdu aucun doigt.
+Un vieux piolet
+En 1933, les Britanniques ont ramassé un piolet sur l’arête nord-est, vers 8460 m. Sans doute celui d’Irvine. Leur appareil Kodak n’a toujours pas été retrouvé.
+Sardine d’une tente solo
+En 1980, Messner n’avait qu’une petite tente et a mis trois jours. Il a raconté qu’en descendant, il avait sans cesse l’impression que quelqu’un marchait à côté de lui.
+Bouteille d’oxygène de 1963
+Une fois dans le couloir, Hornbein et Unsoeld ne pouvaient plus revenir sur leurs pas. Ils ont atteint le sommet après six heures du soir et n’ont eu d’autre choix que de descendre par le sud.
+Une cuillère en bois
+Quelques lettres sont gravées sur le manche, trop usées pour être lues. Garde-la, elle servira en bas.
+#114
+Skis
+Glisse mieux, vitesse de pointe plus haute
+All-mountain, noyau peuplier
+De vieux skis de location, semelles moyennement entretenues.
+Rando frêne et fibre de verre
+Semelle frittée. Le fart froid tient jusqu’à moins vingt.
+Paulownia et carbone
+Des renforts de carbone calment la spatule.
+Skis de course à deux couches de Titanal
+0,4 mm de Titanal dessus et dessous. Les plus stables à grande vitesse.
+Skis d’expédition 8000
+Semelle frittée au graphite, fart pour moins trente. Même la neige sèche et glaciale ne les freine presque pas.
+#126
+Carres
+Mordent mieux dans la glace, dérapent moins en virage
+Carres d’usine 90°
+Suffisantes sur la neige. Elles glissent sur la glace bleue.
+Affûtées à la main 88°
+Ébavurées. Elles mordent dans la neige dure.
+Carres de course 87°
+Sur neige dure, tu peux te coucher sans crainte.
+Carres traitées à froid 86°
+Elles gravent même la glace bleue du Lhotse.
+Carres dentées pour glace 86°
+Une lame faite pour la glace dure des huit mille.
+#138
+Chaussures et fixations
+Réagissent plus vite, réceptions plus stables
+Chaussures de rando + fixations à plaque
+Confortables à la marche, mais la force arrive avec un demi-temps de retard.
+4 boucles légères + inserts
+Fixations à inserts, 370 g par pied.
+Collier carbone + inserts
+Appuie du tibia, la spatule suit aussitôt.
+Freeride + fixations hybrides
+Talon élastique, encaisse les gros sauts.
+Doubles polaires + fixations de course
+Chausson isolant et collier carbone. Le passage de carre à carre est presque immédiat.
+#150
+Bâtons
+Poussent plus fort, sautent plus haut
+Bâtons alu 6061
+Solides. Lourds, aussi.
+Bâtons alu 7075
+Longue poignée, pratique en dévers.
+Trois brins carbone et alu
+Le blocage extérieur se manœuvre en moufles.
+Bâtons tout carbone
+Presque rien à balancer.
+Bâtons carbone d’expédition
+De larges rondelles qui portent tout le poids, même en poudreuse.
+#162
+Frontale
+Éclaire plus loin et plus fort
+Frontale d’entrée de gamme
+Trois piles AAA qui faiblissent vite au froid.
+Frontale d’alpinisme
+Batterie lithium. Tu vois à temps les ressauts et les fissures.
+Frontale haute puissance
+Deux faisceaux, large et concentré.
+Frontale de course
+Batterie contre le corps : le froid ne la coupe pas.
+Projecteur d’expédition
+Même au-delà de cent à l’heure, tu as le temps de réagir.
+#174
+Combinaison en duvet
+Garde la chaleur, récupère plus vite l’équilibre
+Duvet deux pièces
+Le vent entre par la taille, les membres se raidissent vite.
+Duvet deux pièces d’expédition
+Avec une jupe pare-neige.
+Caissons cloisonnés, sans couture froide.
+Combinaison 8000
+Genoux et coudes préformés, rien ne tire quand tu te penches.
+Combinaison extrême
+Matelassage sans couture, moins de prise au vent aussi.
+#185
+Oxygène
+Bouteille plus grande, consommation plus faible
+Bouteille alu 3 L
+Suffit pour une section courte. Ne gaspille pas.
+Bouteille acier 4 L
+Le vieux modèle des alpinistes. Lourd, mais il dure.
+Bouteille carbone 4 L
+Bobinée de carbone, moitié moins lourde.
+Carbone + masque à réserve
+L’oxygène de l’expiration est mis de côté aussi.
+Deux bouteilles + valve à la demande
+Une gorgée par inspiration, pas une goutte perdue.
+#197
+Casque et masque
+Encaisse mieux, relève plus vite
+Casque de snowboard + écran clair
+Protège la tête. L’écran, lui, s’embue.
+Casque de rando double norme
+Pour les chutes comme pour les pierres.
+Casque anti-rotation
+Absorbe la torsion lors des chocs de biais.
+Casque carbone + écran sphérique
+Écran de nuit, transmission lumineuse 88 %.
+Casque d’expédition + masque chauffant
+Même là où l’air manque, la vue ne gèle pas.
+#209
+Grab
+Double tip grab
+Grand aigle
+Iron cross
+Backflip
+Double backflip
+Triple backflip
+Frontflip
+Double frontflip
+Triple frontflip
+Vent de travers tenu
+Carving
+Plein pot
+Grande vitesse
+Rotation {n}
+Réception propre
+{n} s en l’air
+Sur la corniche
+Corniche distancée
+Souffle distancé
+Glace esquivée
+Crevasse franchie
+Barre de {n} m
+Arche de glace
+Échelle franchie
+Sérac frôlé
+Rocher frôlé
+De justesse
+#237
+Quitter le sommet
+Terminer n’importe quelle section pour la première fois
+Nuit au sud
+Terminer les cinq sections du versant sud
+Passer au nord
+Terminer les trois sections du versant nord
+La première bouchée chaude
+Atteindre le camp de base, s’asseoir et finir le repas
+Net et sans bavure
+Gagner une première médaille d’or
+Nuit blanche
+L’or sur les onze sections
+Dépasser 120 km/h
+Tout près du son
+Dépasser 140 km/h
+Plus vite que le vent
+Dépasser 155 km/h
+Deux secondes de silence
+Rester plus de 2 secondes en l’air d’un coup
+Plus rien sous les pieds
+Rester plus de 3 secondes en l’air d’un coup
+Les étoiles sous les pieds
+Réussir un salto
+Un tour pour la vue
+Réussir une rotation de 720 degrés
+D’un seul souffle
+10000 points en un seul enchaînement
+Freiner, c’est quoi ?
+Terminer une section sans freiner
+Respirer petit
+Finir la Zone de la mort avec plus de 70 % d’oxygène
+Encore chaud
+Finir la tempête avec plus de six dixièmes de chaleur
+#270
+Elle ne m’aura pas
+Descendre la face nord avec toujours 70 m d’avance sur l’avalanche
+Apprenti docteur de la cascade
+Passer la cascade du Khumbu sans crevasse ni chute
+Le chas de l’aiguille
+Passer sous 2 arches de glace dans la même descente
+Il n’y a pas qu’un chemin
+Skier 9 variantes différentes
+Toute la montagne par cœur
+Skier toutes les variantes des dix premières sections
+Quelqu’un est passé par là
+Trouver 3 vieux objets
+Ce qu’ils ont laissé
+Trouver tous les vieux objets
+Redescendre avec
+Ramasser 20 bouteilles vides et boîtes de conserve
+Lève la tête
+Noter 6 observations
+Veilleur de nuit
+Remplir tout le carnet
+Tout ce qu’il fallait changer
+Monter chaque équipement au troisième niveau
+Niveau expédition
+Monter un équipement au maximum
+La neige est molle
+Tomber 50 fois au total
+Un Everest de dénivelé
+Descendre 8848 m au total
+Passé à travers
+Descendre 50000 m au total
+#300
+Ce n’est pas un fichier de sauvegarde
+Médaille de bronze
+Médaille d’argent
+Médaille d’or
+Première descente complète
+Médaille améliorée
+Points de style
+{n} déchets redescendus
+Le navigateur de cet appareil ne prend pas en charge WebGL2
+La carte graphique ne prend pas en charge le rendu en virgule flottante
+Préparation des shaders
+Création de la neige
+Lecture du relief de l’Everest
+#313
+Nuage en drapeau
+Sous le vent du sommet
+Le courant-jet balaie le sommet, la vapeur gèle sous le vent et forme un drapeau qui file vers l’est sur des kilomètres. Plus il est plat, plus il vente là-haut.
+Lumières dans la vallée
+Sous la mer de nuages, au sud
+Cette petite lueur chaude sous les nuages, ce sont les villages du Khumbu, à plus de vingt kilomètres du sommet. Quelqu’un ne dort pas encore, ou vient de se lever.
+Station météo du Balcon
+Le Balcon, vers 8430 m
+En 2019, une équipe scientifique y a installé une station automatique, alors la plus haute du monde. Le vent qu’elle mesure suffit souvent à renverser une personne.
+Halo lunaire et poudrin de glace
+Le ciel de la Zone de la mort
+En traversant des cristaux hexagonaux, la lumière de la lune est déviée d’au moins 22 degrés environ : l’anneau a donc toujours la même taille. Ce qui scintille, c’est de la vapeur changée directement en glace.
+Chocard à bec jaune
+Au-dessus des tentes du col sud
+Des alpinistes en ont vu vers 8200 m. Il suit les gens et attend que quelque chose à manger tombe.
+#328
+Étoile filante
+En levant la tête
+La plupart ont la taille d’un grain de sable et brûlent vers cent kilomètres d’altitude. D’ici, tu en es huit kilomètres plus près que quelqu’un au bord de la mer.
+Oies à tête barrée devant la lune
+Au-dessus de la face du Lhotse et de la combe
+C’est grâce à des balises qu’on a compris que ces oies passent l’Himalaya surtout la nuit et à l’aube : l’air froid est plus dense, voler coûte moins. Record relevé : environ 7290 m.
+Avalanche au loin
+Face nord du Nuptse
+On la voit d’abord, on l’entend quelques secondes après. Les pentes de trente à quarante-cinq degrés sont les plus sujettes. Le nuage de poudre va plus vite que la neige.
+La glace qui sonne la nuit
+Une étude publiée en 2018, avec des sismomètres posés sur un glacier népalais, a montré qu’au froid de la nuit la surface se fend par plaques entières et sonne jusqu’au matin.
+Sérac qui s’écroule
+La cascade descend d’environ un mètre par jour, et les séracs tombent quand ils veulent. C’est pourquoi on y passe la nuit, quand la glace est la plus dure.
+Pika à grandes oreilles
+Tas de pierres au bord du camp de base
+Vu jusqu’à 6130 m environ, l’un des mammifères qui vivent le plus haut. Il n’hiberne pas : l’herbe séchée en été le nourrit tout l’hiver.
+#344
+Yak
+Le gaz, les tentes, les pommes de terre : c’est surtout lui qui a tout monté. La cloche à son cou prévient ceux qui arrivent en face sur le sentier étroit.
+Le chien du camp
+En 2018, une chienne errante nommée Mera a suivi une expédition jusqu’au sommet du Baruntse, à 7129 m. Personne n’avait jamais vu un chien monter si haut.
+Éclipse totale de lune
+Au-dessus de la face sud-ouest
+L’ombre de la Terre couvre la lune ; seule arrive la lumière rouge qui a frôlé l’atmosphère. Ce rouge, c’est la couleur de tous les levers et couchers de soleil du monde à cet instant.
+L’orage sous les pieds
+Au fond de la mer de nuages
+L’air humide des plaines s’amasse en orages au pied des montagnes. Vus de huit mille mètres, les éclairs sont en dessous et les nuages s’allument de l’intérieur.
+Feu de Saint-Elme
+L’arête nord dans la tempête
+Quand l’orage approche, le champ électrique est tel que les pointes se déchargent toutes seules, avec une lueur bleu-violet et un grésillement. Si tu le vois, descends vite.
+#357
+Plus vite que l’avalanche
+Face nord
+Une avalanche de neige sèche dépasse cent kilomètres à l’heure en quelques secondes. Si tu es encore là, c’est sans doute que tu ne t’es jamais arrêté.
+Les yeux de la panthère des neiges
+Rochers au bord du glacier
+Une couche réfléchissante au fond de l’œil brille dans la frontale. Elle t’avait sûrement vu depuis longtemps. Elle n’avait juste pas envie d’être vue.
+Bharal
+Moraine latérale du Rongbuk
+Surpris, il se fige d’abord : son pelage a la couleur des pierres. Si ça ne suffit pas, il fuit vers les falaises. C’est la proie principale de la panthère des neiges.
+La grande empreinte de Shipton
+Champ de neige sous le Hornbein
+En novembre 1951, Shipton et Ward ont photographié une file de grandes empreintes sur le glacier du Menlung, et le « yéti » est devenu célèbre. On pense que ce sont des traces d’animal élargies par le soleil. Cette nuit, il n’y a pas de soleil.
+#369
+Station spatiale internationale
+Ciel de nuit au nord
+Le point qui ne scintille pas est à quatre cents kilomètres d’altitude et fait seize fois le tour de la Terre par jour. Des gens y habitent.
+L’étoile du matin
+À l’horizon est
+C’est Vénus, au plus brillant avant l’aube, plus brillante que toutes les étoiles. Quand tu la vois, la nuit est presque finie.
+Tours de glace du Rongbuk
+Bout du glacier nord
+L’air est sec et froid, le soleil rasant et mordant : la glace passe directement en vapeur et se sculpte peu à peu en tours de plusieurs dizaines de mètres.
+#378
+Chutes
+{n} s en l’air
+{n} m
+Glisser pour tourner, molette pour zoomer
+« Mange. Mange d’abord. On parlera après. »
+« C’est assez salé ? »
+« La lumière là-haut, cette nuit, c’était toi ? »
+« Je comptais. Tu descendais, tu descendais, sans jamais t’arrêter. »
+« Tes mains sont encore rouges. Alors ça va. »
+« Il y en a encore dans la marmite. »
+« D’habitude, il ne vient pas si près des gens. »
+« C’était… comment, là-haut ? »
+« Doucement. C’est chaud. »
+« Il va faire jour. Ceux d’aujourd’hui dorment encore. »
+Quelqu’un te prend les skis des mains.
+« Assieds-toi. Assieds-toi d’abord. »
+On pose un bol devant toi.
+Clique pour prendre une bouchée
+Souffler dessus
+Aïe, c’est chaud !
+Le chien a posé le menton sur ton genou.
+Il a tout mangé et te pousse de son museau chaud.
+Lever le bol et finir la soupe
+Rester appuyé et fermer les yeux un moment
+Il fait chaud.
+Continuer à manger
+« Il en reste. Ça sort du feu. »
+#406
+Pas de médaille
+Lhotse
+Face sud-ouest
+Everest
+Nuptse
+Pumori
+Changtse
+Kala Patthar
+En montée
+Lignes
+Retour au camp
+Équipement
+Retour
+Oxygène
+Continuer
+Partir
+Choisir une ligne
+Carnet
+Records et succès
+Réglages
+Près du feu, ta place est toujours gardée.
+Casque audio conseillé. On entend d’où vient le vent.
+#428
+ (pas encore skiée)
+Or / argent / bronze
+Meilleur temps
+Vitesse max
+Paie
+Variantes : 
+Changer d’équipement
+Termine d’abord : {n}
+Partir d’ici
+Clique sur la carte
+Tu peux te poser n’importe où sur la montagne.
+Altitude {a} m　pente {s}　orientée {f}
+Pas d’arrivée, pas de chrono. Arrête-toi quand tu veux, va jusqu’où tu veux.
+Heure
+Météo
+En descente : T plante un petit drapeau, R y revient, M ouvre cette carte. Avec W maintenu, tu peux remonter la pente à pied.
+Se poser ici
+{n} roupies
+Niveau suivant : 
+Il manque {n}
+Prendre　{n}
+Tu as déjà le meilleur.
+#450
+Observations
+Vieux objets
+Commandes
+Records
+Succès
+Pas encore vu
+Pas encore trouvé
+Au bord de « {n} »
+Meilleur
+Médaille
+Plus long vol
+Meilleur enchaînement
+Meilleur score
+Descentes
+Dénivelé total
+Distance skiée
+{n} km
+Temps passé là-haut
+{n} min
+{n} fois
+Déchets redescendus
+{n}
+#472
+Langue
+Volume
+Musique
+Sensibilité de la souris
+Champ de vision
+Secousses de l’image
+Qualité d’image
+Auto
+Haute
+Moyenne
+Basse
+Bord du masque
+Afficher
+Masquer
+Souris haut/bas
+Normal
+Inversé
+Radio
+Oui
+Non
+Carte graphique : {n}. Si l’ordinateur a une carte dédiée mais que la puce intégrée s’affiche, règle le navigateur sur « Hautes performances » dans Windows, « Paramètres d’affichage → Graphiques ».
+inconnue
+Exporter la sauvegarde
+Importer la sauvegarde
+Effacer la sauvegarde
+Relief
+La forme et l’altitude des montagnes viennent de ces mesures satellite, étirées 1,3 fois en hauteur. L’altitude affichée est convertie depuis ces données et peut différer de quelques dizaines de mètres de la réalité.
+#501
+Souris
+Les skis tournent vers où tu regardes
+Tourner. En l’air : vrille
+Maintenir pour avancer : poussée de bâtons à basse vitesse, position de schuss en ligne droite. Relâcher pour ralentir et s’arrêter. En l’air : salto avant
+Freinage d’urgence. En l’air : salto arrière
+Prise de carre : virage plus serré, plus d’oxygène. En l’air : skis croisés
+Espace
+Maintenir pour charger, relâcher pour sauter
+En l’air : grab à une main
+En l’air : deux mains sur les spatules
+En l’air : grand aigle
+Clic droit / C
+Maintenir pour regarder autour sans tourner les skis
+Revenir au dernier endroit sûr ; en ski libre, au drapeau
+Ski libre : planter le drapeau / ouvrir la carte
+Prendre une photo
+Pause
+#518
+Maintiens W pour partir
+Maintiens W pour avancer, relâche pour ralentir et t’arrêter
+Souris ou A D : tourner　S : freiner　Espace : sauter　Shift : carres
+Tu vas vers où tu regardes. Clic droit maintenu : seule la tête tourne.
+Hors des chemins
+Hors de la ligne　R pour revenir
+Avalanche {n} m derrière
+Perdu
+Revenir au point de départ
+Recommencer
+Aller ailleurs
+#529
+Trop froid pour continuer
+Enseveli
+Pas arrivé en bas
+C’est couché dans la neige qu’on perd le plus de chaleur. Tombe moins, ou prends un duvet plus épais.
+Elle est plus rapide que toi. Tout droit, sans freiner, bien groupé.
+Total
+Encore une fois
+{m} : il manque {n}
+{n} s de mieux que ton record
+Nouveau record : 
+Nouvelles sections : 
+Vers le feu
+Section suivante : {n}
+Continuer sans s’arrêter
+#543
+Clair
+Halo lunaire
+Neige légère
+Mer de nuages qui monte
+Tempête
+Éclipse
+Sommet
+Milieu de la face du Lhotse
+Haut de la face sud-ouest
+Entrée du Hornbein
+Au-dessus du premier ressaut
+Haut de la cascade
+Bas de la cascade
+Drapeau planté ici.
+Plus bas
+Cette section est terminée. La suite est à toi.
+#559
+nord
+nord-est
+est
+sud-est
+sud
+sud-ouest
+ouest
+nord-ouest
+Près de : {n}
+Un endroit sans nom
+Pas d’arrivée, et personne qui attend.
+Tu es ici
+Reprendre
+everest-nuit-sauvegarde
+Sauvegarde importée.
+Import impossible : 
+Effacer toute la sauvegarde ? Records, équipement et observations disparaîtront pour de bon.
+#576
+De 8848,86 mètres à 5364 mètres
+Ta meilleure descente : {n}
+Ces jours-ci, tu es descendu de {n} mètres et tombé {k} fois
+Vu {a} choses, ramassé {b} vieux objets, redescendu {c} déchets
+Relief : Copernicus DEM
+Va dormir. Il y en a encore dans la marmite.
+#582
+… camp de base, ici camp de base… quelqu’un m’entend ?…
+… je vois une lumière… très haut…
+… le vent tombera après trois heures… je répète, il tombera…
+… ce n’est pas quelqu’un de chez nous… nous sommes tous en bas…
+… ça bouge encore… ça descend…
+… la soupe est sur le feu… garde un bol…
+… allô ?… allô ?…
+… ne les réveille pas… j’attends, moi…
+Tombé dans une crevasse
+La falaise était juste devant
+Percuté la paroi
+Les carres ont lâché
+Équilibre perdu
+Réception trop dure
+Rotation pas finie
+Salto pas fini
+Percuté un sérac
+La corniche a cassé
+Touché par la glace
+Percuté un rocher
+Percuté quelqu’un
+Percuté une tente
+#604
+Quand ça craque, passe vite.
+Toute la pente est partie. Ne t’arrête pas.
+La corniche se fend. Rentre vers l’intérieur, ou va plus vite qu’elle.
+De la glace tombe d’en haut. Regarde bien avant de passer.
+Tout un pan de paroi s’est effondré. Le souffle arrive dans quelques secondes. W enfoncé, et ne t’arrête pas.
+Vieil objet ramassé
+On souffle, et on repart sous le ressaut.
+Hors de la ligne, ce n’est pas grave : tout se skie. R pour revenir.
+Plus d’oxygène. Les bouteilles à lueur bleue sur la glace se changent.
+Tes mains se raidissent. Tombe moins, descends vite.
+Tu vas vers où tu regardes. Maintiens W pour avancer, relâche pour t’arrêter doucement, S pour freiner.
+Maintiens W pour continuer.
+Maintiens W pour partir.
+En l’air ! S salto arrière, W salto avant, A D vrille, E Q X Shift figures. Relâche avant de toucher.
+En l’air, essaie S, W, A D, E, Q, X, Shift.
+#621
+everest-nuit
+Photo prise.
+Impossible de lire le relief.
+Mise en place du relief
+Préparation de l’équipement
+Allumage du feu
+Arrivé
+Impossible d’ouvrir le jeu.
+Ce navigateur ne prend pas en charge WebGL2. Essaie une version récente de Chrome ou d’Edge avec l’accélération matérielle activée.
+#630
+Col sud
+Camp de base
+Toute la carte
+Molette pour zoomer, glisser pour déplacer
+#636
+Ma ligne {n}
+{n} m de dénivelé
+Suis les petites lumières sur les bambous. Les bleues marquent l’arrivée.
+Supprimer « {n} » ? Son meilleur temps disparaîtra aussi.
+En blanc : la ligne que tu as tracée
+Tracer une ligne
+Tes lignes
+En tracer une autre
+Nom
+{a} km de long　{b} m de dénivelé　{c}° en moyenne
+Clique un départ sur la montagne, puis descends point par point. La ligne s’arrondit toute seule.
+Annuler
+Inverser
+Vider
+Supprimer
+Un clic ajoute un point, un clic sur la ligne en insère un. Glisser pour déplacer, clic droit pour supprimer.
+Au plus raide : {n}°. C’est presque une falaise, il faudra voler.
+Il y a {n} m de montée. Il faudra pousser sur les bâtons.
+Partir du départ
+Montée
+Doux
+Juste bien
+Raide
+Presque falaise
+Premier temps sur cette ligne
+À {n} s de ton record
+Écart moyen à la ligne
+Modifier cette ligne
+Ta propre ligne
+À {n} m de la ligne　R pour revenir
+#637
+L’ombre devant
+Toi, la première fois
+Toi, la dernière fois
+Toi, au plus vite
+Personne
+Termine une fois, et le toi d’avant t’attendra plus loin.
+Rattrapé : {n} s de mieux
+Pas rattrapé : {n} s de plus
+T’attend devant : {who}
+Côte à côte
+Ombre {n} m devant
+Ombre {n} m derrière
+Tu as dépassé le toi d’avant.
+L’ombre repasse devant.
+En blanc : {who}
+#1000
+Supprimer « {n} » ?
+Supprimer
+Garder
+Pas encore tracée
+« {n} » supprimée
+La remettre
+#1001
+Il se serre contre toi et ne te quitte plus.
+Passer {n} portes de bambou
+Rester {n} secondes ou plus en l’air
+Ami
+Ton nom
+Code
+Rien à envoyer pour l’instant
+Termine d’abord un niveau, tu auras alors quelque chose à envoyer.
+Tes descentes
+Copier le code
+Enregistrer en fichier
+Ton ami ouvre « Reçu d’un ami » dans son jeu et colle le code. Ton ombre l’attendra plus bas. Le code ne contient que le nom, le temps et la trace.
+Ombres reçues
+Rien reçu pour l’instant.
+Reçu d’un ami
+Colle ici le code envoyé par ton ami, ou dépose le fichier.
+Ajouter
+Lire un fichier
+La ligne d’un ami
+Tu l’as déjà.
+Ajouté : {n}, {l}, {t}.
+Ce niveau est encore fermé. L’ombre t’y attendra quand il s’ouvrira.
+Le poursuivre maintenant
+#1002
+Les deux ordinateurs doivent être sur le même Wi‑Fi ou le même partage de connexion. Le code contient l’adresse réseau de cet ordinateur : ne l’envoie qu’à quelqu’un de confiance.
+Arrêter
+Course en direct
+Deux personnes partent au même instant et voient où en est l’autre. Ni compte ni serveur : les deux ordinateurs se parlent directement.
+J’ouvre la course
+Un ami a ouvert, je le rejoins
+Envoie ce code à ton ami.
+Colle le code que ton ami te renvoie.
+Se connecter
+Rejoindre la course d’un ami
+Colle le code envoyé par ton ami.
+Préparer la réponse
+Renvoie ce code à ton ami. Dès qu’il sera collé, vous serez connectés.
+En attente de ton ami…
+Connexion…
+Choisis un niveau
+C’est {n} qui choisit
+C’est bon
+Pas encore
+Le même pour les deux
+Chacun le sien
+Attends un peu
+Se déconnecter
+Délai {n} ms
+Seuls les niveaux ouverts chez vous deux sont disponibles. Ces temps ne comptent pas dans les records.
+Ce n’est pas un code de descente. Il doit commencer par EBN1.
+Copié
+Connexion perdue.
+Connexion impossible. Vérifie que les deux ordinateurs sont sur le même réseau, puis recommence.
+Connexion perdue. Tu peux finir cette descente sans adversaire.
+Les deux jeux n’ont pas la même version. Mettez-les à jour, puis reconnectez-vous.
+{n} est déjà en bas.
+{n} s’arrête là.
+Ton ami n’était pas prêt. Recommence.
+On attend {n}…
+#1003
+Go
+Tu as doublé {n}.
+{n} repasse devant.
+{w} : {n} m devant
+{w} : {n} m derrière
+Arrivée
+Tu es en bas avant l’autre
+{n} skie encore.
+Ex æquo
+Personne n’est arrivé
+Victoire
+{n} s de mieux
+{n} n’est pas allé jusqu’en bas
+Victoire de {n}
+{n} s de plus
+Score
+Retour au salon
+Code illisible. Il en manque peut-être un morceau.
+Le départ ne correspond pas à ta montagne : les deux jeux n’ont pas la même version.
+Tu as déjà quarante lignes. Supprimes-en une avant d’ajouter celle-ci.
+Ce navigateur ne sait pas se connecter en direct. Prends un Edge ou un Chrome récent.
+Ce n’est pas un code de connexion. Il doit commencer par EBL1.
+cette fois
+Clique sur l’écran pour tourner à la souris
+L’airbag est gonflé et te garde en surface. Encore {n} déclenchements.
+L’airbag est gonflé et te garde en surface. C’était le dernier.
+La flèche allumée au bord de l’écran montre une chose que tu n’as pas encore vue.
+Entre les bambous
+Ce navigateur est trop ancien pour lire ce code.
+Cette descente est trop ancienne. Refais-la, puis envoie-la.
+Ton jeu n’a pas encore ce niveau. Mets-le d’abord à jour.
+Défier un ami
+Envoyer à un ami
+#1004
+Aux pieds
+Skis
+Snowboard
+Forme
+Tu es à skis : ceci ne sert pas.
+Tu es en snowboard : ceci ne sert pas.
+Signaler ce que tu n’as pas encore vu
+En snowboard
+En l’air : E saisit la carre avant, Q le nose, X la carre arrière, Maj désaxe la planche. Après un demi-tour, tu peux atterrir en switch.
+Vu pendant cette descente
+La course continue, le chrono tourne.
+Abandonner
+Le fil du Nuptse
+Sommet du Nuptse → pied de la cascade de glace
+Près de trois kilomètres de lame, avec deux rangées de lumières du sommet jusqu’en bas. Les corniches cassent d’un côté puis de l’autre : ne longe pas le bord. Si tu glisses, la corde te ramène.
+En tibétain, Nuptse veut dire « pic de l’ouest ». En mai 1961, Dennis Davis et le Sherpa Tashi furent les premiers au sommet.
+Jour blanc
+Pumori → côté ouest du camp de base
+Il neige si fort que tu ne vois plus tes spatules. Quelqu’un est passé avant et a planté une file de bambous avec une bande réfléchissante ; ils ne brillent que sous ta lampe. Passe entre chaque paire.
+« Pumori » veut dire « fille non mariée » en sherpa. George Mallory lui a donné ce nom en 1921.
+Versant est
+Poudreuse du Kangshung
+Col sud → glacier du Kangshung
+Pas de trace sur le versant est, et presque jamais personne. De la poudre sèche jusqu’au genou, des glaciers suspendus qui cassent l’un sous l’autre. Chaque rupture te lance dans le ciel.
+En mai 1988, quatre personnes ont gravi cette face jusqu’au col sud sans oxygène en bouteille. L’Anglais Stephen Venables a ensuite continué seul jusqu’au sommet.
+L’avenue des séracs
+Glacier est du Rongbuk → au cœur des tours de glace
+Le soleil et l’eau de fonte ont sculpté des centaines de tours de glace, les plus hautes comme un immeuble de dix étages. Chaque groupe est placé selon les altitudes mesurées par satellite, et ta route passe entre eux.
+En 1921, une expédition britannique de reconnaissance entra pour la première fois sur le glacier est du Rongbuk. Plus tard, les alpinistes ont appelé la bande de cailloux entre les tours « l’autoroute magique ».
+La rivière gelée
+Glacier central du Rongbuk
+Le jour, l’eau de fonte creuse une rivière sinueuse dans le glacier ; la nuit, elle gèle, transparente. Pas de neige, rien que de la glace. Prends les virages sur la paroi extérieure.
+En été, une rivière de fonte peut creuser la glace sur plus de dix mètres. Certaines plongent d’un coup dans le glacier et ressortent plus bas.
+Sous le camp de base avancé
+Parmi les tours de glace
+Glacier suspendu
+Glacier du Kangshung
+Sommet du Nuptse
+Arête ouest
+Chenal profond
+Sommet du Pumori
+Glacier du Khumbu
+#1005
+Ski de course carbone fin
+Plus léger que deux bouteilles d’eau. L’aramide calme la spatule.
+Ski nid d’abeille double titanal
+Un nid d’abeille d’aramide entre deux feuilles de titanal : léger et stable.
+Ski de haute montagne sur mesure
+Une seule paire, pressée pour ton poids et ta façon de skier.
+En snowboard : meilleure glisse, sauts plus hauts
+Planche twin en peuplier
+Une planche de location. Les carres ont pris des coups, mais elle marche.
+Planche frêne et fibre de verre
+Un peu plus creusée. Elle change de carre plus net que celle de location.
+Planche freeride carbone
+Des bandes de carbone entre les pieds donnent du nerf au saut.
+Planche de course titanal
+Une feuille de titanal à l’intérieur : le nose ne tremble pas à pleine vitesse.
+Planche d’expédition 8000
+Semelle frittée au graphite. Elle glisse même sur la neige sèche et froide.
+Planche d’expédition carbone fin
+Deux millimètres de moins. Tu appuies, elle répond aussitôt.
+Planche nid d’abeille titanal
+Vite dans la neige hachée, et le nose reste stable.
+Planche de montagne sur mesure
+Une seule planche, pressée pour ton écart de pieds et ton poids.
+Carre en acier fritté 86°
+Un grain plus fin : un affûtage dure longtemps.
+Carre nitrurée 85,5°
+Le revêtement empêche le fil de se coucher sur la glace dure.
+Carre à insert carbure 85°
+Du carbure de tungstène sous le pied : elle mord même la glace bleue.
+Coque tout carbone + fixation titane
+Ta cheville bouge, la carre suit.
+Chaussure carbone thermoformée + fixation course
+La coque est chauffée, puis prend la forme de ton pied.
+Chaussure d’expédition sur mesure + chausson chauffant
+Un fil chauffant dans la semelle : tes orteils restent vivants toute la nuit.
+#1006
+Poussée plus forte, changements de carre plus vifs, sauts plus hauts
+Bâton carbone haut module
+Aucun raccord. Appuie à fond, il ne plie pas.
+Bâton de course profilé
+Tu le balances, on entend à peine le vent.
+Bâton d’expédition sur mesure
+Une paire de rondelles pour la neige fraîche, une autre pour la glace.
+Éclaire plus loin ; à pleine vitesse, on voit encore la route et on est moins secoué
+Projecteur à deux batteries
+Les deux batteries se relaient. On en change sans ôter le casque.
+Lampe adaptative
+Douce de près toute seule, puissante dès que tu lèves la tête.
+Lampe laser longue portée
+Un mince faisceau qui touche l’arête d’en face.
+Combinaison en duvet légère
+Un tissu si fin que la lumière passe, mais pas le vent.
+Combinaison chauffante
+Même à l’arrêt, à attendre quelqu’un, tu n’as pas froid.
+Combinaison de sommet sur mesure
+Chaque compartiment est garni pour ton corps.
+Deux bouteilles légères + valve à la demande
+Un kilo de moins à porter, dix minutes de plus à respirer.
+Oxygène à régulation électronique
+Un capteur au doigt lit ton sang et envoie ce qui manque.
+Oxygène en circuit fermé
+En 1953, deux hommes l’ont porté jusqu’au sommet sud. Aujourd’hui, enfin, il ne gèle plus.
+Encaisse mieux les chocs, relève plus vite après une chute, moins de givre sur l’écran
+Casque de course carbone
+Si léger qu’on oublie qu’on le porte.
+Casque à écran intégré
+Aucune fente : la poudre n’entre pas.
+Casque d’expédition sur mesure
+La doublure est imprimée à la forme de ta tête et répartit le choc.
+#1007
+Fart
+Semelle plus glissante, qui n’accroche ni dans la neige fraîche et sèche ni dans les miettes de glace
+Fart universel
+On frotte et on part. Ça ne tient pas longtemps.
+Fart dur pour le froid
+Fondu au fer dans la semelle, raclé, puis brossé.
+Fart dur grand froid
+Plus le fart est dur, moins les cristaux secs s’y plantent.
+Base graphite + fart grand froid
+La neige froide et sèche crée de l’électricité statique ; le graphite l’évacue.
+Semelle structurée à la pierre + fart à la main
+De fines rainures laissent partir l’eau et la poudre.
+Fart au nitrure de bore
+Même la neige la plus sèche n’accroche plus.
+Fart de course à la main
+Le travail d’un farteur jusqu’à deux heures du matin.
+Semelle traitée à vie
+Tout l’hiver, comme si elle sortait du fartage.
+Gants
+Les mains ne s’engourdissent pas : on tourne et on pousse net même par grand froid
+Gants de cuir doublés polaire
+Pas étanches. Mouillés, ils gèlent.
+Gants de ski synthétiques
+Une sangle de plus au poignet.
+Gants de montagne en chèvre
+Plus on s’en sert, mieux la paume épouse la main.
+Gants à coque carbone
+Le dos de la main tape la glace ? Rien de grave.
+Gants d’expédition 8000
+La longue manchette couvre la manche. Pas un grain de neige n’entre.
+Gants chauffants
+Le fil chauffant va jusqu’au bout des doigts.
+Gants d’expédition trois couches
+Avec la seule couche intérieure, on peut encore lacer ses chaussures.
+Gants d’expédition sur mesure
+Ils tiennent un bâton et ramassent une allumette.
+#1008
+Sac et airbag d’avalanche
+Bien calé dans la neige cassée ; dès le troisième niveau, l’airbag peut te sauver si l’avalanche te rattrape
+Sac d’alpinisme 30 l
+De quoi mettre une gourde, une corde et une doudoune de rechange.
+Sac de ski 32 l
+Si tu tombes dans la profonde, il protège d’abord ton dos.
+Sac à un airbag
+Tire la poignée à l’épaule gauche : plein en trois secondes.
+Sac à deux airbags
+Un de chaque côté, pour garder la tête et le cou.
+Sac airbag à ventilateur
+Pas de cartouche à changer. Une charge suffit pour plusieurs déclenchements.
+Sac airbag à deux ventilateurs
+Il se gonfle plus vite, avant que la neige n’arrive.
+Airbag + air sous la neige
+Même enseveli, tu peux respirer par le sac.
+Sac de secours sur mesure
+Tout ce qui peut te sauver, dans un seul sac.
+Décrocher l’or à chaque niveau
+Skier toutes les variantes de tous les niveaux
+En bas, de travers
+Terminer un niveau en snowboard
+À la surface
+Se faire rattraper par une avalanche, s’en sortir avec l’airbag et finir quand même
+Entre les voiles de glace
+Éperon de glace nord
+Grande pente nord
+Grotte de glace
+Le chemin de bambous
+Côté Kala Patthar
+#1009
+Polyvalente
+À l’aise sur toutes les neiges, la meilleure sur aucune.
+Course
+Plus longue, plus raide. Vitesse élevée et bonne accroche sur neige dure ; tourne lentement et s’enfonce dans la fraîche.
+Poudreuse
+Patin large, flotte sur la neige fraîche ; dérape facilement sur la glace.
+Freestyle
+Relevée aux deux bouts : saute haut, tourne vite, atterrit bien ; en ligne droite, les autres la battent.
+Indy, carre avant
+Nose grab
+Method, carre arrière
+Shifty
+Vitesse maximale à 30°
+Frottement de la semelle
+Hauteur de saut à pleine charge
+Distance d’arrêt à 60 km/h
+Accroche sur neige dure
+Accroche sur glace
+Virage le plus serré à 60 km/h
+Du pied à la planche
+Hauteur de chute sans vaciller
+De 0 à 25 km/h
+Changement de carre
+Portée du faisceau
+Vitesse où l’on voit encore la route
+Luminosité
+Tenue au froid à 8000 m
+Retrouver l’équilibre
+Durée de l’oxygène à 8000 m
+Chocs transmis au corps
+Se relever après une chute
+Givre sur l’écran
+Freinage dans la neige fraîche
+Virages ralentis par les mains gelées
+Perte de chaleur
+Secousses transmises au corps
+Chaleur perdue par chute
+Airbag d’avalanche
+#1010
+Haut de la face du Kangshung
+Entrée de l’avenue des séracs
+Amont de la rivière de fonte
+Pentes du Pumori
+C’est le code d’ouverture. Colle celui que ton ami t’a renvoyé.
+C’est une réponse. Colle le code d’ouverture de ton ami.
+#1020
+Vitesse de virage au clavier
+La corde t’a ramené sur l’arête.
+Vent fort
+Dans les nuages
+Blizzard
+Poussière de diamant
+Changeant
+La même nuit que l’ombre
+Au hasard
+Jamais la même, et elle peut tourner en route.
+Cette nuit : {w}
+, ça va changer en route
+Les nuages se sont ouverts, les étoiles sont revenues.
+Un voile de nuages arrive, la lune a un anneau.
+Il neige.
+Le vent se lève, la neige court au ras du sol.
+Te voilà dans un nuage.
+Le blizzard arrive.
+Le vent est tombé. L’air est plein de cristaux de glace.
+Lame supérieure
+Épaule neigeuse
+Lame inférieure
+Bout de l’arête ouest
+Au bout de l’arête, à droite : une immense pente intacte, avec de plus gros sauts
+#1030
+Lumières du parcours
+Aucune
+Peu
+Normal
+Beaucoup
+Partout
+#spec
+patin # mm
+# kg par ski
+dureté Rockwell HRC #
+angle de semelle #°
+microdents sous le pied # cm
+flex #
+déclenchement #
+jusqu’à −# °C
+# g pièce
+longue poignée
+pointe tungstène
+large rondelle
+# lumens
+portée # m
+# FP
+# g de duvet
+oxygène env. # L
+débit constant # L/min
+# kg pièce
+réserve à l’expiration
+seulement à l’inspiration
+doublure à faible friction
+double antibuée
+antibuée électrique
+# cm au patin
+fixation # g pièce
+d’une seule pièce
+profil au vent
+pointe tungstène
+deux jeux de rondelles
+reins et poignets chauffés
+débit selon l’oxygène du sang
+absorbe le gaz carbonique
+réutilise l’oxygène expiré
+mousse double densité
+écran affleurant
+doublure imprimée en treillis
+de −# à −# °C
+liquide
+au fer
+deux passages au fer
+antistatique
+trois couches de base
+structure croisée # mm
+ouverte à la brosse cuivre
+quatre couches au fer
+deux couches polies à la main
+traitement plasma
+plus jamais de fart
+paume en vachette
+membrane étanche
+doublure amovible
+doublure laine
+duvet et polaire, deux couches
+batterie # h
+trois couches séparables
+coupés sur un moulage de main
+poche pelle et sonde
+airbag # l
+cartouche de gaz
+un déclenchement
+deux airbags de # l
+supercondensateur
+trois déclenchements
+quatre déclenchements
+tube respiratoire sous la neige
+cinq déclenchements
+airbag, air, balise
+six déclenchements
