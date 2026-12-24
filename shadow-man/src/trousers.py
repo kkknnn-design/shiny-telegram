@@ -27,15 +27,18 @@ def belt():
 
 def leg(sg):
     right=sg<0
-    h=L(632,1380,170)
+    h=L(632,1386,186)
     t=h[:,None]; a=rings(112)
     x,z,rx,rz=interp(t,[
         (632,74,-48,74,88),(730,80,-50,81,98),(812,85,-46,84,99),
         (882,94,-32 if right else -39,83,93),(984,110 if right else 94,-14 if right else -38,77,84),
-        (1108,128 if right else 100,7 if right else -32,63,69),(1165,134 if right else 101,13 if right else -31,58,64),
-        (1218,141 if right else 102,-1 if right else -46,57,62),(1284,148 if right else 101,-15 if right else -55,60,67),
-        (1320,152 if right else 100,-21 if right else -57,58,64),(1352,154 if right else 100,-20 if right else -54,47,53),
-        (1380,157 if right else 100,-19 if right else -52,44,46)]).transpose(2,0,1)
+        (1108,128 if right else 100,20 if right else -32,63,69),(1165,134 if right else 101,27 if right else -31,59,65),
+        (1218,141 if right else 102,12 if right else -46,59,64),(1284,148 if right else 101,-9 if right else -55,62,69),
+        (1322,152 if right else 100,-20 if right else -56,66,75),(1344,153 if right else 100,-21 if right else -55,72,82),
+        (1357,153 if right else 99,-21 if right else -55,71,81),(1367,153 if right else 99,-21 if right else -55,65,75),(1386,153 if right else 99,-21 if right else -55,58,68)]).transpose(2,0,1)
+    # 裤脚：罩过靴口，再往里折回靴筒；罩得深浅不一
+    sag=6*g((a-2.4-sg*.7)/1.0)-4*g((a-(.3 if right else 5.9))/.7)
+    fall=interp(h,[(632,632),(1322,1322),(1344,1345),(1357,1357),(1367,1358),(1386,1343)])+ss(1300,1345,t)*ss(1386,1367,t)*sag
     # 上段把环的内侧收成前后共用的一条裆缝
     u=(a+pi/2)%(2*pi)-pi/2
     b=np.clip((u+pi/4)*2/3,0,pi)
@@ -49,39 +52,41 @@ def leg(sg):
     mid=np.where(u>pi*1.25,-49-depth*ss(1.5*pi,pi*1.25,u),mid)
     pz=mid*(1-j)+(z+rz*cos(a))*j
     # 袋内拳掌撑开面料
-    pocket=g((t-791)/70)*g((u-.61)/.46)
     if not right:
-        px+=16*pocket; pz+=21*pocket
-    v=vec(px,-t,pz)
+        # 袋口斜线以下的布被手撑起，指节处再鼓一排；袋口上方贴着胯
+        lip=(t-668)/119-(u-.37)/.87
+        fist=g((t-806-26*(u-.7))/62)*g((u-.62)/.45)
+        knuckle=sum(g((t-846-9*i)/10)*g((u-.93+.17*i)/.075) for i in range(4))
+        push=(31*fist+4.5*knuckle)*ss(-.03,.05,lip)-5*g((lip+.12)/.1)*g((t-735)/50)
+        px+=.62*push; pz+=.80*push
+    v=vec(px,-fall,pz)
     p=Panel(v,h,sg)
     inseam=ss(.11,-.024,np.minimum(b,pi-b))*ss(876,805,t)
-    pin=np.maximum.reduce([np.broadcast_to(ss(678,654,t),v.shape[:2]),np.broadcast_to(ss(1321,1347,t),v.shape[:2]),inseam])
+    pin=np.maximum.reduce([np.broadcast_to(ss(678,654,t),v.shape[:2]),np.broadcast_to(ss(1346,1362,t),v.shape[:2]),inseam])
+    if not right:pin=np.maximum(pin,g(lip/.05)*g((t-735)/60)*.9)
     if right:
         for l in (894,1000):
             pin=np.maximum(pin,ss(29,15,abs(t-l)))
     crotch=g((t-817-53*sin(a))/69)*ss(1,-.22,sin(a))
-    knee=g((t-1179-17*sin(a))/69)*ss(.68,-.9,cos(a))
-    ankle=g((t-1312)/60)
-    ease=.028+.182*crotch+.206*knee+.184*ankle+.065*g((t-1084)/54)
-    p.solve(ease*(1-pin),(.036+.049*knee+.055*ankle+.043*crotch)*(1-pin),17+10*ankle,pin,.218,
-            shear=.27*sg*g((t-1120)/103)-.38*sg*cos(a)*g((t-1286)/64)+.43*cos(a)*g((t-815)/78))
+    knee=g((t-1172-24*sin(a+.6*sg))/62)*ss(.68,-.9,cos(a))
+    ankle=g((t-1296-20*sin(a-1.1*sg))/52)
+    # 承重的左腿绷得平一些，松着的右腿堆得多
+    loose=1.12 if right else .78
+    ease=loose*(.026+.17*crotch+.19*knee+.20*ankle+.05*g((t-1080)/50))
+    p.solve(ease*(1-pin),(.036+.049*knee+.055*ankle+.043*crotch)*(1-pin),19+11*ankle,pin,.19,
+            shear=.27*sg*g((t-1120)/103)-.38*sg*cos(a)*g((t-1286)/64)+.43*cos(a)*g((t-815)/78),lean=1.0,key=113 if right else 29,amp=9)
     p.show('pants')
     u=L(650,1349,162)
     for i in [1.58,1.67,4.71]:p.seam(u,i,1.04)
     # 斜插袋嵌条
     d=L(0,1,48)[:,None]; w=L(-.061,.061,8)
-    start=.26 if not right else .37
-    for k,mat in [(-.061,'lining'),(.046,'panel')]:
-        p.band(mat,663+119*d-62*w,start+.87*d+w+k,1,th=4 if mat=='panel' else 2,edge=.92)
-    if not right:
-        q=L(-.33,.34,23)
-        l=L(0,1,26)[:,None]
-        v,n=p.at(763+76*l-85*q,.79+.24*l+q)
-        flap=v+mul(n,ss(1,0,l)*g(q/.286)*17)
-        panel=patch('pants',flap,n,th=4.8,sew=False,edge=.42)
-        tube('trim',panel[0],2.45)
-        stitch(panel[1]+n[1]*.22)
-        grid('lining',np.stack([panel[0],v[0]]))
+    if right:
+        for k,mat in [(-.061,'lining'),(.046,'panel')]:
+            p.band(mat,663+119*d-62*w,.37+.87*d+w+k,1,th=4 if mat=='panel' else 2,edge=.92)
+    else:
+        d=L(0,1,70)
+        q,n=p.at(676+119*d,.37+.87*d,1.4)          # 撑开的袋口滚边
+        tube('panel',q,2.6); stitch(q+unit(np.cross(n,np.gradient(q,axis=0)))*6+n*.4)
     # 加固膝片，棱线沿髌骨两侧走
     a=L(-.84,.84,28)
     t=L(1092,1224,40)[:,None]+19*abs(a)

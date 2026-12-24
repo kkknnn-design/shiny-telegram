@@ -1,17 +1,43 @@
-"""腕部共边拆分、指甲弧面及手臂皮肤属性。"""
+"""腕部共边拆分、指甲弧面及手臂皮肤属性；左手只留插袋露出的腕部。"""
+import tailor
+from scipy.spatial import cKDTree
 from tailor import *
 
+LIP,PN=np.array([143.,-716,11]),unit([.78,.05,.62])        # 左袋口中点和朝外的法向
+ELBOW,WRIST=np.array([-222.,-511,-79]),np.array([-256.,-752,28])
 def world(v):
     x,y,z=v.T
-    d=unit(np.array([-52.,-224,128]))
+    d=unit(WRIST-ELBOW)
     a=unit(np.cross([-.85,0,.54],d))
     b=unit(np.cross(d,a))
     # 腕部略向掌侧屈，手掌比前臂更接近铅垂
     bend=ss(-26,53,y)
     f=unit(d+np.array([.24,-.08,-.32]))
     u=unit(np.cross(b,f)); w=unit(np.cross(f,u))
-    c=np.array([-318,-746,46])+mul(d,y)+mul(f-d,bend*y)
-    return c+mul(a,x)+mul(b,z)+mul(u-a,bend*x)+mul(w-b,bend*z)
+    c=WRIST+mul(d,y)+mul(f-d,bend*y)
+    return pose(c+mul(a,x)+mul(b,z)+mul(u-a,bend*x)+mul(w-b,bend*z),'arm')
+
+def world_left(v):
+    # 镜像的手：手背朝外，虎口朝前，从肘后斜着插进前袋
+    x,y,z=v.T
+    w=LIP+PN*12; d=unit(w-np.array([236.,-517,-108]))
+    f=unit([.02,-.98,.13]); k=ss(-34,26,y)
+    def axes(d):
+        b=unit(PN-d*(PN@d)); a=np.cross(d,b)
+        return a*np.sign(a[2]),b
+    (a,b),(A,B)=axes(d),axes(f)
+    p=w+mul(d,y)+mul(f-d,k*y)+mul(a,x)+mul(b,z)+mul(A-a,k*x)+mul(B-b,k*z)
+    e=np.cross(unit([23.,-34,-10]),PN); e*=-np.sign(e[1])
+    below=(p-LIP)@e; p=pose(p)
+    # 袋口线以下的部分收到解算后的裤面里侧
+    t=np.load(f'{OUT}/pants.npz'); c,q=t['pants_v'].astype(float),t['pants_q']
+    n=np.zeros_like(c); fn=np.cross(c[q[:,2]]-c[q[:,0]],c[q[:,3]]-c[q[:,1]])
+    for j in range(4):np.add.at(n,q[:,j],fn)
+    n=unit(n); near=(c[:,0]>40)&(abs(c[:,1]+780)<140); c,n=c[near],n[near]
+    if (n@PN).mean()<0:n=-n
+    dist,i=cKDTree(c).query(p,k=6); w=1/(dist+.5); w/=w.sum(1,keepdims=True)
+    N=unit((n[i]*w[...,None]).sum(1)); sd=((p-(c[i]*w[...,None]).sum(1))*N).sum(1)
+    return p-mul(N,np.maximum(sd+4.5+6*ss(8,30,below),0)*ss(-2,7,below))
 
 def skin(v):
     x,y,z=v.T
@@ -27,6 +53,7 @@ def skin(v):
     return dict(col=c,rough=.492+.057*n,pore=.72+.22*t,lip=0*n,oil=.075+.04*n,
                 sss=1+n*.16,uvd=uv/36,wuv=uv/27,wamt=.04+.11*k)
 def arm():
+    tailor.mode=None
     s=sculpt.load('hand')
     v,n,q=s.mesh((-60,-255,-85),(80,199,61),.76,1)
     ishand=v[q,1].mean(1)>-1
@@ -34,6 +61,10 @@ def arm():
         i,f=np.unique(q[mask].ravel(),return_inverse=True)
         np.savez(f'{OUT}/{name}.npz',v=world(v[i]).astype('f'),q=f.reshape(-1,4)[:,::-1].astype('i'),
                  **{k:a.astype('f') for k,a in skin(v[i]).items()})
+    m=(v[q,1].min(1)>-95)&(v[q,1].max(1)<62)
+    i,f=np.unique(q[m].ravel(),return_inverse=True)
+    np.savez(f'{OUT}/lefthand.npz',v=world_left(v[i]).astype('f'),q=f.reshape(-1,4).astype('i'),
+             **{k:a.astype('f') for k,a in skin(v[i]).items()})
     # 手臂细毛从表面切线长出，靠近腕部变短
     rng=np.random.default_rng(715)
     x,y,z=v.T
@@ -60,5 +91,9 @@ def arm():
         hit,ok=s.ray(p.reshape(-1,3),-n,tmax=21,steps=39)
         h=.55*ss(1,.83,abs(x))*ss(0,.14,t)-.14+.48*ss(.82,1,t)
         q=hit.reshape(p.shape)+mul(n,h)
-        grid('nail',world(q.reshape(-1,3)).reshape(q.shape),flip=True)
-        tube('nail',world(q[-1]),.33)
+        # 甲床、泛白的游离缘、暗红的甲沟
+        W=world(q.reshape(-1,3)).reshape(q.shape)
+        grid('nail',W[:18],flip=True); grid('nailtip',W[17:],flip=True)
+        tube('nailtip',W[-1],.3)
+        tube('cuticle',np.concatenate([W[17::-1,0],W[0,1:],W[1:18,-1]]),.3)
+    tailor.mode='body'

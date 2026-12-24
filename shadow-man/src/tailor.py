@@ -25,8 +25,21 @@ def curve(p,n):
 def normal(v,loop=False):
     u=np.roll(v,-1,1)-np.roll(v,1,1) if loop else np.gradient(v,axis=1)
     return unit(np.cross(np.gradient(v,axis=0),u))
+# 站姿：衣片在直立的人体上裁好，入网格前整体换成颓的站法。y 高处头颈不动，靴口以下不动
+POSE = PchipInterpolator(*(lambda k:(k[:,0],k[:,1:]))(np.array([
+    # 高度    左右倾  横移  前后（胸往后塌、胯往前送，重心压在左腿）
+    (-1330,  0,      0,    0), (-1100, .022,  13,  5), (-900, .048, 23, 13), (-740, .062, 25, 17),
+    (-620,  .040,   18,   12), (-480, -.008,   6, -7), (-330,-.044, -5,-18), (-230,-.046, -5,-11), (-150, 0, 0, 0)])))
+mode = 'body'                                  # body 随身体，arm 整条手臂随肩走，None 不动
+def pose(v,how='body'):
+    x,y,z=v[...,0],v[...,1],v[...,2]
+    k=np.clip(np.maximum(y,-300) if how=='arm' else y,-1330,-150)
+    s,dx,dz=np.moveaxis(POSE(k),-1,0)
+    r=ss(80,185,abs(x))*(g((k+225)/95) if how=='body' else np.where(y>-225,g((k+225)/95),1))   # 肩头前扣、下沉
+    return vec(x+dx+4*r*np.sign(x),y+s*x-1*r,z+dz+13*r)
 def add(mat,v,q):
-    parts.setdefault(mat,[]).append((v.reshape(-1,3),q.reshape(-1,4)))
+    v=v.reshape(-1,3)
+    parts.setdefault(mat,[]).append((pose(v,mode) if mode else v,q.reshape(-1,4)))
 def grid(mat,v,loop=False,flip=False):
     i=np.arange(v.size//3).reshape(v.shape[:2])
     if loop:i=np.c_[i,i[:,0]]
@@ -105,11 +118,20 @@ class Panel:
     def __init__(self,v,t,sign=1):
         self.t=t; self.sign=sign
         self.v=v; self.n=sign*normal(v,True)
-    def solve(self,ease,bias,gap,hold=0,stiff=.48,frames=94,shear=0):
-        v=self.v
-        seed=headlib.fbm((v@np.array([[.012,.015,0],[0,.053,0],[0,.013,.013]])).reshape(-1,3),2,47).reshape(v.shape[:2])*8
-        warp=headlib.noise(v.reshape(-1,3)/62,51).reshape(seed.shape)
-        fields=vec(ease*(1+.54*warp),bias*(1-.27*warp),gap,hold,seed,shear+.21*warp)
+    def solve(self,ease,bias,gap,hold=0,stiff=.48,frames=94,shear=0,lean=.55,key=47,amp=8):
+        # 褶的走向：两组相反的斜褶按噪声交错，斜度沿肢体游走，宽窄不一；横向种子会塌成一圈圈
+        v=self.v; sh=v.shape[:2]
+        N=lambda p,s:headlib.noise(p.reshape(-1,3),s).reshape(sh)
+        c=v.mean(1,keepdims=True); R=norm(v-c).mean(); a=rings(sh[1])
+        y=np.broadcast_to(c[...,1],sh); ax=lambda f,s:N(vec(0*y+s,y/f,0*y),key+s)
+        swing=2.6*ax(150,1); wide=.034*(1+.42*N(v/95,key+2))
+        def slant(ph,s):
+            q=(v[...,1]+lean*R*(1+.7*ax(90,3))*sin(a-ph))*wide
+            return headlib.fbm(vec(v[...,0]*.010,q,v[...,2]*.010).reshape(-1,3),2,key+s).reshape(sh)
+        m=ss(-.16,.16,N(v/88,key+5))
+        seed=amp*(m*slant(swing,6)+(1-m)*slant(swing+pi*(.8+.5*ax(120,8)),7))
+        warp=N(v/80,key+4)
+        fields=vec(np.maximum(ease*(1+1.05*warp),0),bias*(1-.3*warp),gap*(1+.35*N(v/70,key+9)),hold,seed,shear+.3*warp)
         b=np.ascontiguousarray(np.concatenate([v,self.n,fields],2),np.float32)
         p=np.empty(v.shape,np.float32)
         s=sculpt.load('drape')

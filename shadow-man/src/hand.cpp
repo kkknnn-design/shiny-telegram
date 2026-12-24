@@ -2,14 +2,16 @@
 #include "sdf.h"
 
 struct Ray { V a,b,c,d; float r; };
-static const Ray digit[]={
+static const Ray digit0[]={
  {{31,89,2},{36,128,-5},{35,151,-16},{33,167,-29},9.65f},
  {{10,94,4},{11,136,-6},{9,158,-21},{7,171,-38},10.05f},
  {{-11,91,2},{-13,130,-10},{-15,149,-27},{-16,158,-45},9.5f},
  {{-30,83,-1},{-34,116,-12},{-34,131,-26},{-34,138,-42},8.1f},
  {{29,29,-7},{49,57,-26},{54,83,-44},{48,103,-57},11.7f}
 };
-extern "C" void tips(V* t){for(int i=0;i<5;i++){t[2*i]=digit[i].c;t[2*i+1]=digit[i].d;}}
+static Ray digit[5];                        // 实际用的手指：从掌骨头起加长 6%
+static void grow(){for(int i=0;i<5;i++){Ray r=digit0[i];for(V*p:{&r.b,&r.c,&r.d})*p=r.a+(*p-r.a)*1.06f;digit[i]=r;}}
+extern "C" void tips(V* t){grow();for(int i=0;i<5;i++){t[2*i]=digit[i].c;t[2*i+1]=digit[i].d;}}
 static inline float ridge(float x,float y,float a,float b,float c,float d,float r){
   float t=clampf((y-a)/(b-a),0.f,1.f);
   return gauss((x-mix(c,d,t))/r)*sstep(a-3,a+5,y)*sstep(b+3,b-5,y);
@@ -72,17 +74,17 @@ static float hand(V p){
       if(i<4 && z>0){
         float s=clampf(y/e.a.y,0,1);
         float tendon=gauss((x-mix(e.a.x*.47f,e.a.x,s))/3.8f);
-        d-=1.86f*tendon*sstep(-20,22,y)*sstep(99,82,y)*sstep(0,9,z);
+        d-=2.35f*tendon*sstep(-20,22,y)*sstep(99,82,y)*sstep(0,9,z);
       }
     }
     d+=sstep(-6,-17,z)*(.5f*gauss((y-4+.09f*x)/.92f)+.35f*gauss((y+3+.06f*x)/.73f));
   }
   if(std::fabs(d)<6){
     float v=veins(x+3*vnoise(p*.055f)+1.3f*vnoise(p*.11f),y);
-    d-=1.43f*v*sstep(0,12,z);
+    d-=1.75f*v*sstep(0,12,z);
     d-=.23f*fbm(p*.17f,3)+.07f*vnoise(p*.76f);
   }
   return d;
 }
-static void init(){}
+static void init(){grow();}
 SCULPT_API(hand,init)

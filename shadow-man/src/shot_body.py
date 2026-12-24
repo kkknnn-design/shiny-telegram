@@ -9,7 +9,7 @@ import shot_head, hairload
 OUT=os.environ['OUT']
 FR={'full':((-.029,-.772,0),.858,2.29),'torso':((-.018,-.333,0),.714,1.34),
     'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
-    'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
+    'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
 def surface(k):
     # 线性反照率、粗糙度、金属度、绒面、微表面粒径
@@ -21,12 +21,12 @@ def surface(k):
         'zip':(.079,.38,.72,0,1250),'steel':(.142,.31,.86,0,1300),
         'buckle':(.033,.4,.54,0,1400),'rubber':(.008,.68,0,0,1020),
         'hide':(.012,.39,0,0,830),'cord':(.018,.57,0,.08,1850),
-        'nail':(.455,.32,0,.015,650)}[k]
+        'nail':(.54,.27,0,0,650),'nailtip':(.55,.36,0,0,650),'cuticle':(.24,.5,0,0,650)}[k]
     t=B.NT(k)
     v=t.obj()
     a=t.noise(v,55 if f else 34,4,.61); h=t.noise(v,sc,2,.58)
     wear=t.rng(a,.27,.73)
-    col=np.array([1,.65,.53] if k=='nail' else [.93,.965,1.045])*al
+    col=np.array({'nail':[1,.67,.55],'nailtip':[1,.9,.76],'cuticle':[1,.5,.4]}.get(k,[.93,.965,1.045]))*al
     b=t.principled(Base_Color=t.mix(wear,tuple(col*.82),tuple(col*1.18)),
         Roughness=t.rng(a,.22,.75,r+.115,r-.085),Metallic=m,Sheen_Weight=f,
         Sheen_Tint=(.48,.52,.6),Specular_IOR_Level=.38 if f else .5)
@@ -38,10 +38,11 @@ def load(crop):
     if crop in ('full','torso','chest'):
         shot_head.load_head()
         hairload.load()
+    head=set(bpy.context.scene.objects)
     mats={}
     for file in ['coat','pants','boots','hardware']:
         if crop=='boots' and file in ['coat','hardware']:continue
-        if crop not in ('full','boots') and file=='boots':continue
+        if crop not in ('full','boots','legs') and file=='boots':continue
         path=f'{OUT}/{file}.npz'
         if not os.path.exists(path):continue
         d=np.load(path)
@@ -53,21 +54,33 @@ def load(crop):
     if crop!='boots':
         d=np.load(f'{OUT}/armhair.npz')
         B.hair('臂毛',d['P'],d['R'],B.mat_hair('细毛',.54,.12,.43,.54))
-        for file in ['forearm','hand']:
+        for file in ['forearm','hand','lefthand']:
             path=f'{OUT}/{file}.npz'
             if not os.path.exists(path):continue
             d=np.load(path)
             skin=bpy.data.materials.get('皮肤') or B.mat_skin(np.load(f'{OUT}/detail.npz'))
             B.mesh(file,d['v'],d['q'],skin,{k:d[k] for k in d if k not in ['v','q']})
+    return head if crop in ('full','torso','chest') else set()
 
-def rig():
-    B.world((.042,.049,.06))
-    T=(0,0,-.68)
-    B.area((-1.24,-1.42,.69),T,.58,47,(1,.95,.89),1.45)
-    B.area((1.15,.85,-.21),T,.36,39,(.72,.84,1),2.1)
-    B.area((-.91,.85,-.38),T,.39,26,(.83,.92,1),2)
-    B.area((1.15,-1.37,-.37),T,1.25,11,(.84,.92,1),1.8)
-    B.area((-.86,-.95,-1.2),(0,0,-1.45),.49,8,(1,.96,.93),.89)
+def link(lights,objs,name):
+    # 灯光只照指定物体（影子仍由全身投下）
+    c=bpy.data.collections.new(name)
+    for o in objs:c.objects.link(o)
+    for l in lights:l.light_linking.receiver_collection=c
+
+def rig(head,body):
+    # 同肖像的打法：左前高位主光，背后两侧冷轮廓光勾出黑衣，补光压得很低，另半张脸沉下去
+    B.world((.024,.027,.033))
+    l=[B.area((-1.05,-1.25,.80),(0,0,-.42),.42,46,(1,.965,.925),1.7),
+       B.area((1.20,.95,.30),(0,0,-.62),.45,40,(.80,.89,1),2.1),
+       B.area((-1.15,1.02,.10),(0,0,-.70),.45,30,(.85,.93,1),2),
+       B.area((1.2,-1.4,-.35),(0,0,-.7),1.3,5.5,(.86,.93,1),1.8),
+       B.area((-.80,-1.15,-1.15),(0,0,-1.42),.55,8,(1,.96,.93),.89)]
+    if head:
+        link(l,body,'身')
+        T=(0,-.085,-.015)                      # 脸用定稿肖像的那套灯
+        link([B.area((-.90,-1.20,.72),T,.36,30,(1,.965,.925)),B.area((1.15,.75,.30),T,.40,14,(.86,.93,1)),
+              B.area((-.95,.95,.35),T,.40,9,(.9,.95,1)),B.area((1.0,-1.3,.05),T,1.1,4.4,(.90,.95,1))],head,'头')
     shot_head.eyelight()
     # 窗口渐变背景延伸到地面，近处保留真实接触阴影
     for floor in (False,True):
@@ -95,8 +108,8 @@ def rig():
 
 def shoot(out,views,crop,w,spp):
     B.reset()
-    load(crop)
-    rig()
+    head=load(crop)
+    rig(head,[o for o in bpy.context.scene.objects if o not in head and o.type!='LIGHT'])
     (x,y,z),width,asp=FR[crop]
     target=np.array([x,-z,y])
     scene=B.setup(w,round(w*asp),spp,bounces=5)

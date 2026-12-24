@@ -1,4 +1,5 @@
 """上衣、敞领、拉链与肩背带。肩带沿前胸、肩峰和背部连续取样。"""
+import tailor
 from tailor import *
 from scipy.interpolate import LinearNDInterpolator
 
@@ -12,10 +13,10 @@ def shirt():
     f=cos(a); u=sin(a)
     # 上三圈从颈窝向外摊开，之后转入胸廓
     rx,rz,back,cz,cx,drop=interp(t,[
-        (150,88,68,68,-40,0,53),(180,145,76,78,-42,0,56),(220,181,90,87,-46,0,37),
-        (257,178,102,96,-48,0,20),(302,176,113,99,-48,0,0),(345,169,111,96,-46,1,0),
-        (405,155,100,86,-45,3,0),(486,141,93,78,-44,6,0),(535,137,91,76,-45,8,0),
-        (584,140,91,79,-46,9,0),(624,140,87,82,-47,9,0),(648,139,86,84,-48,9,0)]).transpose(2,0,1)
+        (150,84,66,68,-40,0,53),(172,122,72,74,-41,0,56),(192,152,79,80,-43,0,52),(216,171,88,87,-46,0,39),
+        (257,174,101,96,-48,0,20),(302,169,111,99,-48,0,0),(345,161,109,97,-46,1,0),
+        (405,150,99,87,-45,3,0),(486,139,92,78,-44,6,0),(535,135,91,76,-45,8,0),
+        (584,138,91,79,-46,9,0),(624,140,87,82,-47,9,0),(648,139,86,84,-48,9,0)]).transpose(2,0,1)
     y=t-11*g((t-194)/41)*u**4+drop*(np.maximum(f,0)**2-.07*np.minimum(f,0)**2)+5*(-u)*ss(315,170,t)
     x=cx+rx*u*(1+.14*f*f)
     z=cz+np.where(f>0,rz,back)*f*(1+.13*u*u)
@@ -48,12 +49,16 @@ def collar(p):
     a=L(.49,2*pi-.49,145)[None]
     t=L(0,1,18)[:,None]
     base,_=p.at(150,a)
-    top=vec(72*sin(a),-103-39*np.maximum(cos(a),0)**2,-27+72*cos(a))
-    top[...,0]+=np.sign(sin(a))*13*ss(.68,.89,cos(a))
-    top[...,2]+=9*ss(.68,.89,cos(a))
-    v=mul(base,t)+mul(top,1-t)
+    # 软立领：贴着脖子，前端自己塌下来外翻，左边塌得多
+    f=np.maximum(cos(a),0); s=np.sign(sin(a))
+    top=vec(65*sin(a)*(1+.05*f),-117-37*f*f+3*s*f,-31+65*cos(a)*(1+.04*f))
+    fold=ss(.50,.90,cos(a))*np.where(s>0,1.,.62)
+    mid=.5*(base+top)+vec(4*s*f,3,3*f)
+    tip=top+vec(19*s*fold,-13*fold,11*fold)
+    rise=mid*.35+top*.65+vec(0,6*fold,0)
+    v=mul(base,t**3)+mul(mid,3*t*t*(1-t))+mul(rise,3*t*(1-t)**2)+mul(tip,(1-t)**3)
     n=normal(v)
-    v+=mul(n,3*t*(1-t)+1.3*headlib.noise(v.reshape(-1,3)/42).reshape(v.shape[:2]))
+    v+=mul(n,3.4*headlib.noise(v.reshape(-1,3)/34).reshape(v.shape[:2])*(1-.6*t))
     grid('panel',v)
     grid('lining',v-4*n,flip=True)
     for i in (0,-1):grid('trim',np.stack([v[i],v[i]-4*n[i]]))
@@ -128,48 +133,47 @@ def webbing(p,cx):
 
 def sleeve(sg):
     right=sg<0
+    tailor.mode='arm' if right else 'body'
     # 肘关节前弯，截面法线随前臂旋转
-    table=[(0,143,178,-52,5,6),(24,158,192,-51,36,43),(65,174,221,-51,57,66),
-           (107,188,258,-52,60,66),(164,201,314,-58,55,62),
-           (250,227 if right else 219,398,-72 if right else -82,49,55),
-           (320,250 if right else 234,467,-84 if right else -103,43,49),
-           (375,265 if right else 240,518,-82 if right else -110,43,46)]
-    if right:table.extend([(412,273,548,-65,47,48),(451,280,582,-46,45,46),(468,284,597,-38,42,44)])
-    else:table.extend([(420,236,559,-94,47,50),(485,222,615,-61,46,49),(565,192,679,-16,38,41),(625,164,722,19,32,34),(649,153,740,29,31,33)])
-    h=L(0,table[-1][0],118 if right else 159); t=h[:,None]
+    # 袖山按袖窿走：截面从竖着的袖窿圈绕腋下扇形转到横着的上臂圈。外缘 (ox,oy)、内缘 (ix,iy)
+    fan=np.array([(146,183,132,302,-50,50),(174,197,140,314,-51,58),(200,210,143,324,-52,62),(219,237,145,334,-53,62),
+         (231,275,147,344,-54,60),(238,317,149,357,-56,57),(243,362,152,384,-60,55)],float)
+    O,I=fan[:,:2],fan[:,2:4]; mid=(O+I)/2; k=np.r_[0,np.cumsum(norm(np.diff(mid,axis=0)))]
+    table=[(k[i],*mid[i],fan[i,4],norm(O[i]-I[i])/2,fan[i,5]) for i in range(7)]
+    if right:table.extend([(250,211,470,-68,47,53),(292,221,512,-76,49,53),(335,227,552,-61,51,53),(372,232,586,-45,52,52),(390,235,602,-38,51,51)])
+    else:table.extend([(250,223,467,-92,46,51),(300,234,513,-108,45,48),(352,219,559,-82,45,49),(420,197,609,-49,42,46),(487,175,662,-16,40,43),(518,165,686,-1,39,41)])
+    h=L(0,table[-1][0],104 if right else 138); t=h[:,None]
     x,y,z,rx,rz=interp(h,table).T
     c=vec(sg*x,-y,z)
     tangent=unit(gaussian_filter(np.gradient(c,axis=0),(8,0)))
     u=unit(np.cross(Z,tangent)); v=unit(np.cross(tangent,u))
+    d=PchipInterpolator(k,(O-I)/norm(O-I)[:,None])(np.minimum(h,k[-1]))
+    d=unit(vec(d[:,0],-sg*d[:,1],0*h)); w=ss(k[-1]-10,k[-1]+75,h)[:,None]          # d 恒指 +x 一侧
+    u=unit(d*(1-w)+u*w); v=unit(Z*(1-w)+v*w)
     a=rings(76)
     w=c[:,None]+mul(u[:,None],rx[:,None]*sin(a))+mul(v[:,None],rz[:,None]*cos(a))
     p=Panel(w,h)
     end=h[-1]
-    hold=np.maximum(ss(end-40,end-25,t),ss(74,21,t))
-    inside=g((t-367)/86)*ss(-.6,.8,cos(a))
-    under=g((t-183)/63)*ss(.05,1,-sg*sin(a))
+    hold=np.maximum(ss(end-40,end-25,t),ss(112,48,t))
+    inside=g((t-292-24*sg*sin(a))/66)*ss(-.6,.8,cos(a))
+    under=g((t-128)/46)*ss(.05,1,-sg*sin(a))
     bunch=g((t-end+60)/50)
     ease= .061+.23*under+.275*inside+(.211 if right else .15)*bunch
-    p.solve(ease*(1-hold),(.041+.046*inside+.04*bunch)*(1-hold),15+6*bunch,hold,.22,shear=sg*(.33*sin(a-.7)+.21)*g((t-334)/158))
+    p.solve(ease*(1-hold),(.041+.046*inside+.04*bunch)*(1-hold),21+7*bunch,hold,.2,shear=sg*(.33*sin(a-.7)+.21)*g((t-270)/140),lean=.8,key=61 if right else 83)
     p.show('shell')
-    l=L(34,end-24,126)
-    for k in [1,2.27,4.86]:p.seam(l,k*sg+.13*g((l-385)/72),.86)
+    l=L(66,end-24,126)
+    for k in [2.27,4.86]:p.seam(l,k*sg+.13*g((l-300)/72),.86)
     b=L(0,2*pi,100)
-    p.seam(109-19*cos(b),b,1.48)
+    p.seam(105-13*cos(b),b,1.2)
     # 肩片与外侧贴袋
-    r=L(129,233,32)[:,None]; a=sg*L(.89,2.25,22)
+    r=L(122,206,30)[:,None]; a=sg*L(.98,2.1,22)
     v=p.band('panel',r+8*cos(a),a,th=3.5)
-    p.band('trim',L(129,155,11)[:,None]+8*cos(a),a,3.45,th=2)
+    p.band('trim',L(122,144,11)[:,None]+8*cos(a),a,3.45,th=2)
     for i in [0,-1]:stitch(v[i]+sg*X*.22)
     p.band('trim',L(end-27,end,10),b[:,None],-.7,th=4,loop=True)
     for k in [end-26,end-3,end]:
         tube('panel',p.at(k,b,2.7)[0],2.1)
     if not right:
-        a=rings(64)
-        c=curve([[173,-710,9],[152,-738,29],[134,-758,38],[111,-784,26],[93,-815,0]],32)
-        d=unit(np.gradient(c,axis=0)); u=unit(np.cross(Z,d)); f=unit(np.cross(d,u))
-        v=c[:,None]+mul(u[:,None],26*sin(a))+mul(f[:,None],23*cos(a))
-        grid('leather',v,True)
-        for i in [13,16,19]:tube('trim',np.vstack([v[i],v[i,0]]),1.4)
         p.band('web',L(end-20,end-6,6),L(.5,2.8,44)[:,None],3.5,th=3,sew=False)
+    tailor.mode='body'
     return p
