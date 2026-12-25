@@ -216,7 +216,7 @@
       const s = this.sim, a = s.phase === 'run' || s.phase === 'done' ? s.acc : 0, v = s.v, F = s.frame(), foot = this.foot = [s.x + s.vx * a, s.y + s.vy * a, s.z + s.vz * a], first = !this.cam;
       const hv = Math.hypot(s.vx, s.vz), tgt = s.grounded ? Math.atan2(-F.d[1], Math.hypot(F.d[0], F.d[2])) : clamp(Math.atan2(-s.vy, Math.max(hv, 4)) * .55 + .1, -.2, .8); this.sp = first ? tgt : damp(this.sp, tgt, s.grounded ? 3.6 : 1.7, dt);
       this.n = norm(mix(this.n, s.grounded ? [s.nx, s.ny, s.nz] : [0, 1, 0], first ? 1 : 1 - Math.exp(-dt * (s.grounded ? 9 : 2))));
-      const lean = s.lean, hT = lerp(1.32, 1.06, s.tuck) - .13 * Math.abs(lean) - .24 * s.charge - .12 * s.plow - .05 * s.bump, h = clamp(this.eye.to([s.phase === 'crash' ? .5 : hT], dt)[0], .42, 1.55), up = norm(mix([0, 1, 0], this.n, .62));
+      const lean = s.lean, hT = lerp(1.44, 1.12, s.tuck) - .13 * Math.abs(lean) - .24 * s.charge - .12 * s.plow - .05 * s.bump, h = clamp(this.eye.to([s.phase === 'crash' ? .5 : hT], dt)[0], .42, 1.60), up = norm(mix([0, 1, 0], this.n, .62));
       const E = add(foot, add(mul(up, h * (1 - .28 * (1 - Math.cos(lean)))), add(mul(F.r, Math.sin(lean) * h * .50), this.board ? add(mul(F.r, s.sw * (.13 + .09 * s.tuck) * (1 - s.plow)), mul(F.d, .04 + .10 * s.plow)) : mul(F.d, .16 + .10 * s.tuck - .12 * s.plow))));
       // 高速震颤、冰面颤动、地动
       const k = this.opt.shake, tm = this.time, j = s.grounded ? (sat((v - 12) / 30) ** 2 * lerp(.6, 1.7, s.ice) * (1 - .55 * (s.pow || 0) + .7 * (s.crust || 0)) * .011 + (.0055 * (s.rub || 0) + .0085 * (s.grav || 0)) * sat(v / 14) + s.slip * sat(v / 20) * .012 + (s.ladder ? .012 : 0)) : 0, q = (j + this.shake * .03 + this.quake * .010) * k, nz = (i, f) => noise(tm * f + i * 17.3, i * 5.1);

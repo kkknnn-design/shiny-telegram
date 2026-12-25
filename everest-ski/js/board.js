@@ -9,12 +9,12 @@
   SKI.footAt = footAt;
 
   // ---------- 板 ----------
-  function board(m, tier, cut) {
+  function board(m, tier, cut, edge) {
     const L = [1.52, 1.55, 1.58, 1.61, 1.60, 1.61, 1.62, 1.62][tier] + [0, .06, .01, -.05][cut || 0], W = [.252, .254, .256, .250, .258, .258, .256, .260][tier] + [0, -.012, .018, 0][cut || 0], tip = W + [.044, .034, .060, .042][cut || 0], tail = W + [.040, .030, .016, .042][cut || 0], H = L / 2, C0 = H - [.17, .13, .22, .18][cut || 0], C1 = H - [.16, .10, .13, .18][cut || 0], S = [], N = 76;
     for (let i = 0; i <= N; i++) { const e = i / N * 2 - 1, t = .5 - .5 * Math.sign(e) * (1 - Math.pow(1 - Math.abs(e), 1.45)) * -1, z = lerp(H, -H, t), nose = z < 0, a = Math.abs(z), C = nose ? C0 : C1, wm = nose ? tip : tail; let w = a < C ? lerp(W, wm, Math.pow(a / C, 1.9)) : wm * Math.pow(Math.max(.0008, 1 - Math.pow((a - C) / (H - C + .0004), 2.25)), 1 / (cut === 1 && !nose ? 3.4 : 2.05)); const y = Math.pow(sat((a - (C - .03)) / (H - C + .03)), 2) * (cut === 1 ? (nose ? .050 : .022) : nose ? .062 : .056), th = lerp(.0060, .0112, Math.pow(Math.max(0, Math.cos(a / H * 1.38)), 1.2)); S.push({ t, z, w: w / 2, y, th }); }
     m.color(0x0b0c0e).set(.22, 0, 0, 16).loft(S.map(s => [[s.w - .002, s.y, s.z], [0, s.y, s.z], [-s.w + .002, s.y, s.z]]), false, (a, b) => [a * L, b * .26]);
-    m.color(0xd4d8dd).set(.24, 1, 0, 10); for (const k of [-1, 1]) m.loft(S.map(s => { const a = [[k * (s.w - .002), s.y - .0002, s.z], [k * s.w, s.y - .0002, s.z], [k * (s.w + .0002), s.y + .0022, s.z], [k * (s.w - .0006), s.y + .0024, s.z]]; return k > 0 ? a.reverse() : a; }), false, (a, b) => [a * L, .01 + b * .006]);
-    m.color([0x3b2a20, 0x20313a, 0x101216, 0x59626c, 0x0b0c0f, 0x123038, 0x4a5058, 0x0d1024][tier]).set(.42, 0, 0, 16); for (const k of [-1, 1]) m.loft(S.map(s => { const q = Math.min(1, s.w / .02), a = [[k * (s.w - .0006), s.y + .0024, s.z], [k * (s.w - .0014 * q), s.y + s.th * .8, s.z], [k * (s.w - .0036 * q), s.y + s.th, s.z]]; return k > 0 ? a.reverse() : a; }), false);
+    SKI.MK.edgeOf(m, edge); for (const k of [-1, 1]) m.loft(S.map(s => { const a = [[k * (s.w - .002), s.y - .0002, s.z], [k * s.w, s.y - .0002, s.z], [k * (s.w + .0002), s.y + .0022, s.z], [k * (s.w - .0006), s.y + .0024, s.z]]; return k > 0 ? a.reverse() : a; }), false, (a, b) => [a * L, .01 + b * .006]);
+    SKI.MK.edgeOf(m, edge); SKI.MK.teeth(m, S, edge); m.color([0x3b2a20, 0x20313a, 0x101216, 0x59626c, 0x0b0c0f, 0x123038, 0x4a5058, 0x0d1024][tier]).set(.42, 0, 0, 16); for (const k of [-1, 1]) m.loft(S.map(s => { const q = Math.min(1, s.w / .02), a = [[k * (s.w - .0006), s.y + .0024, s.z], [k * (s.w - .0014 * q), s.y + s.th * .8, s.z], [k * (s.w - .0036 * q), s.y + s.th, s.z]]; return k > 0 ? a.reverse() : a; }), false);
     const X = [-1, -.975, -.90, -.5, 0, .5, .90, .975, 1]; m.color([1, 1, 1], 1 + STYLE[tier] / 8).set(.3, 0, 0, 11).loft(S.map(s => X.map(k => [k * (s.w - .0036 * Math.min(1, s.w / .02)), s.y + s.th + (Math.abs(k) > .99 ? 0 : .0008 + (1 - k * k) * .0010), s.z])), false, (a, b) => [S[Math.round(a * N)].t * .992 + .004, X[Math.round(b * 8)] * .5 * .92 + .5]);
     // 两脚中间的防滑垫：一片片小金字塔，单脚蹬雪时后脚踩这里
     m.color(0x1b1d21).set(.8, 0, 0, 13); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) if ((i + j) % 2 === 0 || i === 2) m.box([-.048 + i * .024, .0165, -.030 + j * .024], [.017, .006, .017], .003);
@@ -44,20 +44,19 @@
     m.color(c).set(.60, 0, 0, 8).loft(SKI.MK.smoothRings(K, 32), true, (a, b) => [a * .5, b * .4]); m.color(V.mul(hex(c), .55)).set(.7, 0, 0, 13).loft(SKI.MK.smoothRings(K.slice(0, 4).map(q => [q[0] * 1.012, q[1] + .0022, q[2] * .62, q[3]]), 12), true); 
     const up = spline([[0, .112, .038], [0, .160, .036], [0, .210, .032], [0, .260, .026], [0, .300, .020]], 6); m.color(c).set(.60, 0, 0, 8).tube(up, t => [lerp(.052, .061, t), lerp(.068, .072, t)], 28, { up: [0, 0, -1], uv: (a, b) => [b * .4, a * .22] }); m.color(0x15171a).set(.85, 0, 0, 13).tube([[0, .292, .021], [0, .312, .018]], [.0625, .0735], 26, { up: [0, 0, -1], uv: () => [0, 0] });
     m.color(V.mul(hex(c), .72)).set(.55, 1, 0, 13); for (const k of [-1, 1]) m.tube(spline([[k * .050, .060, .092], [k * .057, .105, .062], [k * .058, .150, .022], [k * .048, .190, -.018]], 6), [.0022, .0190], 8, { up: [0, .5, .85], uv: (a, b) => [b * .04, a * .2] });
-    m.color(0x202226).set(.9, 0, 0, 13).tube(spline([[0, .082, -.120], [0, .108, -.082], [0, .150, -.045], [0, .205, -.038], [0, .270, -.044]], 7), [.0195, .0040], 12, { up: [0, .5, -.85], uv: () => [0, 0] });   // 靴舌
-    m.color(acc).set(.7, 1, 0, 13); for (let k = 0; k < 8; k++) { const t = k / 7, y = lerp(.092, .272, t), z = -.100 + .068 * smooth(0, .45, t) - .012 * smooth(.6, 1, t); for (const q of [-1, 1]) m.tube([[q * .026, y - .003, z + .012], [0, y + .005, z - .004], [-q * .026, y + .011, z + .010]], .0015, 5); }
-    m.color(DARK).set(.4, 0, 0, 16).tube([[.0, .262, -.050], [.0, .266, -.064]], .0165, 22); m.color(acc).set(.3, 1, 0, 10).tube([[.0, .2655, -.062], [.0, .2675, -.070]], (t, a) => .0140 * (1 + .05 * Math.cos(a * 14)), 28); m.color(acc).set(.6, 1, 0, 13).tube([[-.014, .300, .092], [-.014, .335, .094], [.014, .335, .094], [.014, .300, .092]], .0022, 6);
-    void pants;
+    m.color(0x202226).set(.9, 0, 0, 13).tube(spline([[0, .082, -.120], [0, .108, -.082], [0, .150, -.045], [0, .205, -.038], [0, pants ? .236 : .270, pants ? -.036 : -.044]], 7), [.0195, .0040], 12, { up: [0, .5, -.85], uv: () => [0, 0] });   // 靴舌
+    m.color(acc).set(.7, 1, 0, 13); for (let k = 0; k < (pants ? 6 : 8); k++) { const t = k / 7, y = lerp(.092, .272, t), z = -.100 + .068 * smooth(0, .45, t) - .012 * smooth(.6, 1, t); for (const q of [-1, 1]) m.tube([[q * .026, y - .003, z + .012], [0, y + .005, z - .004], [-q * .026, y + .011, z + .010]], .0015, 5); }
+    if (!pants) { m.color(DARK).set(.4, 0, 0, 16).tube([[.0, .262, -.050], [.0, .266, -.064]], .0165, 22); m.color(acc).set(.3, 1, 0, 10).tube([[.0, .2655, -.062], [.0, .2675, -.070]], (t, a) => .0140 * (1 + .05 * Math.cos(a * 14)), 28); m.color(acc).set(.6, 1, 0, 13).tube([[-.014, .300, .092], [-.014, .335, .094], [.014, .335, .094], [.014, .300, .092]], .0022, 6); }   // 裤脚盖住的那截不画，不然旋钮会从裤腿里顶出来
   }
   // ---------- 松开的手套：手腕在原点，手指朝 −Z，手背朝 +Y，拇指在 −X；c 是手指弯多少 ----------
-  function glove(m, s, tier, c) {
+  function glove(m, s, tier, c, th) {   // th：拇指自己给走向（扣着板的时候要留在板子背面）
     const [G, A, B] = GLOVE.map(q => q[tier]), M = p => [p[0] * s, p[1], p[2]], go = fn => m.with(M, () => { const k = m.i.length; fn(); if (s < 0) for (let q = k; q < m.i.length; q += 3) { const t = m.i[q]; m.i[q] = m.i[q + 1]; m.i[q + 1] = t; } });
     go(() => {
       const curl = (o, dir, L, bends) => { const P = [o]; let a = 0, p = o; L.forEach((l, i) => { a += bends[i]; p = V.add(p, [dir[0] * l * Math.cos(a), dir[1] * l * Math.cos(a) - Math.sin(a) * l, dir[2] * l * Math.cos(a)]); P.push(p); }); return P; };
       [[-.0300, .078, .148, .10], [-.0100, .084, .162, .03], [.0105, .080, .152, -.05], [.0300, .072, .126, -.14]].forEach(([x, z, , sp], i) => { const l = [.0420, .0460, .0430, .0360][i], q = c * [1, 1.02, 1.08, 1.16][i], d = V.norm([-Math.sin(sp), 0, -Math.cos(sp)]), K = curl([x, .003, -z + .012], d, [.012, l, l * .72, l * .52], [.10 * q, .48 * q, .82 * q, .46 * q]), P = spline(K, 6), n = P.length - 1, w = [.0148, .0154, .0148, .0134][i];
         m.color(G).set(.74, 0, 0, 8).tube(P, t => w * (1 - .16 * t) * (1 + .045 * Math.cos((t * 3.4 - .5) * TAU)) * (t > .97 ? .48 : t > .93 ? .82 : 1), 16, { uv: (a, b) => [a * 2.9 + .02, b] });
         if (tier >= 1) { const e = P[Math.round(n * .30)]; m.color(tier === 1 ? 0x2b3a3f : tier >= 4 ? 0x2a2c31 : A).set(.5, 0, 0, tier >= 3 ? 9 : 16).with(p => V.add(p, [e[0], e[1] + w * .55, e[2]]), () => m.ball([0, 0, 0], [.0115, .0085, .0145], 14, 9)); } });
-      { const K = curl([-.024, -.006, -.018], V.norm([-.66, -.18, -.72]), [.030, .034, .026], [.10, .22 + .35 * c, .20 + .5 * c]); m.color(G).set(.74, 0, 0, 8).tube(spline(K, 7), t => .0182 * (1 - .20 * t) * (1 + .045 * Math.cos((t * 2 - .4) * TAU)) * (t > .97 ? .48 : t > .93 ? .82 : 1), 16, { uv: (a, b) => [a * 1.9 + 1, b] }); }
+      { const K = th || curl([-.024, -.006, -.018], V.norm([-.66, -.18, -.72]), [.030, .034, .026], [.10, .22 + .35 * c, .20 + .5 * c]); m.color(G).set(.74, 0, 0, 8).tube(spline(K, 7), t => .0182 * (1 - .20 * t) * (1 + .045 * Math.cos((t * 2 - .4) * TAU)) * (t > .97 ? .48 : t > .93 ? .82 : 1), 16, { uv: (a, b) => [a * 1.9 + 1, b] }); }
       m.color(G).set(.74, 0, 0, 8).tube(spline([[.001, -.004, .016], [0, -.003, -.016], [0, -.001, -.052], [.001, .000, -.082], [.001, .000, -.094]], 6), t => [lerp(.0340, .0455, smooth(0, .55, t)) * (t > .95 ? .90 : 1), lerp(.0205, .0168, t) * (t > .95 ? .8 : 1)], 24, { up: [0, 1, 0], uv: (a, b) => [a * .001, 0] });
       m.color(B).set(.4, 0, 0, 7).tube(spline([[.001, .006, .024], [0, .008, -.012], [0, .009, -.048], [0, .008, -.078]], 6), t => [lerp(.0350, .0450, smooth(0, .6, t)) * (1 + .02 * Math.sin(t * 15)), .0175], 24, { up: [0, 1, 0], uv: (a, b) => [b * .24, a * 2] });
       m.color(A).set(.35, 0, 0, tier >= 3 ? 9 : 16).tube(spline([[-.036, .0225, -.077], [-.012, .0275, -.083], [.012, .0270, -.081], [.036, .0205, -.072]], 6), [.0110, .0050], 12, { up: [0, 1, 0], uv: (a, b) => [a * .08, b * .05] });
@@ -66,15 +65,15 @@
     });
   }
   // ---------- 背包 ----------
-  function pack(m, tier) {
+  function pack(m, tier, worn) {   // worn：背在身上时肩带归身体那一件画，雪铲绑到背面
     const c = [0x2a2f37, 0x23424c, 0x8a3420, 0xb9322a, 0x1d2025, 0x15424a, 0xa9b028, 0x1d2860][tier], acc = [0x8c8f92, 0xe8e2d2, 0xffb070, 0xf4f4f0, 0xe9b44c, 0x9fe6df, 0x24272c, 0xd98a5a][tier], pk = (y, k) => { const t = y / .56, w = .150 * (1 - .24 * Math.pow(Math.abs(t * 2 - 1), 5)), d = .150 * (1 - .26 * Math.pow(Math.abs(t * 2 - 1), 4)), a = k * TAU, c1 = Math.cos(a), s1 = Math.sin(a), f = 1 + .025 * noise(c1 * 2 + y * 9, s1 * 2); return [sb(c1, .52) * w * f, y, sb(s1, .52) * d * .62 * f]; }, K = [];
-    for (let i = 0; i <= 36; i++) K.push(Array.from({ length: 48 }, (_, j) => pk(i / 36 * .56, j / 48))); m.color(c).set(.6, 0, 0, 7).loft(K, true, (s, t) => [t * .9, .5 + .12 * Math.sin(s * 9)]).cap(K[0]).cap(K[36], true);
+    for (let i = 0; i <= 36; i++) K.push(Array.from({ length: 48 }, (_, j) => pk(i / 36 * .56, j / 48))); m.color(c).set(.6, 0, 0, 7).loft(K, true, (s, t) => [t * .9, 100 + s * .56]).cap(K[0]).cap(K[36], true);
     for (const y of [.13, .30, .45]) m.color(0x14161a).set(.75, 1, 0, 13).tube(Array.from({ length: 49 }, (_, j) => { const p = pk(y, j / 48); return [p[0] * 1.012, y, p[2] * 1.03]; }), [.0016, .0095], 7, { open: true, up: [0, 1, 0], uv: (s, q) => [q * .02, s] });
     m.color(V.mul(hex(c), .8)).set(.55, 0, 0, 7).tube(spline([[0, .07, .098], [0, .16, .112], [0, .28, .112], [0, .37, .098]], 6), t => [.104 * (1 - .22 * Math.pow(Math.abs(t * 2 - 1), 4)), .030 * (1 - .8 * Math.pow(Math.abs(t * 2 - 1), 6))], 28, { up: [0, 0, 1], uv: (a, b) => [b * .6, .4 + a * .1] }); m.color(acc).set(.5, 1, 0, 13).tube(spline([[-.080, .345, .122], [0, .360, .128], [.080, .345, .122]], 6), [.0020, .0030], 6);
-    for (const k of [-1, 1]) m.color(0x1c1f24).set(.8, 0, 0, 14).tube(spline([[k * .075, .52, -.085], [k * .090, .50, -.150], [k * .098, .36, -.178], [k * .110, .20, -.150], [k * .122, .06, -.080]], 7), [.0085, .0270], 12, { up: [k, 0, .2], uv: (p, q) => [p * 90, q * 34] });
+    if (!worn) for (const k of [-1, 1]) m.color(0x1c1f24).set(.8, 0, 0, 14).tube(spline([[k * .075, .52, -.085], [k * .090, .50, -.150], [k * .098, .36, -.178], [k * .110, .20, -.150], [k * .122, .06, -.080]], 7), [.0085, .0270], 12, { up: [k, 0, .2], uv: (p, q) => [p * 90, q * 34] });
     m.color(acc).set(.6, 1, 0, 13).tube([[-.030, .555, -.02], [-.026, .600, -.02], [.026, .600, -.02], [.030, .555, -.02]], [.0040, .0085], 8); 
-    if (tier === 1 || tier === 0) { m.color(0xd9772f).set(.35, 0, 0, 16).tube([[.165, .10, .0], [.165, .50, .0]], .011, 14); m.color(0xc9ced4).set(.2, 1, 0, 10).tube([[.165, .50, 0], [.165, .60, 0]], .006, 10); }   // 雪铲柄、探杆
-    if (tier >= 2) { for (const k of tier === 3 || tier >= 5 ? [-1, 1] : [0]) m.color(acc).set(.7, 1, 0, 13).tube(spline(k ? [[k * .145, .12, .02], [k * .152, .30, .01], [k * .132, .50, .0]] : [[-.12, .535, .03], [0, .568, .05], [.12, .535, .03]], 6), [.0026, .0110], 8, { up: k ? [0, 0, 1] : [0, 0, 1], uv: (a, b) => [b * .02, a * .4] }); trigger(m, [-.100, .33, -.195]); if (tier >= 4) { m.color(0x0d0e10).set(.7, 0, 0, 0).tube([[.10, .42, .098], [.10, .42, .104]], .028, 26); m.color(0x8c9198).set(.3, 1, 0, 10); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; m.box([.10 + Math.cos(a) * .013, .42 + Math.sin(a) * .013, .1055], [.004, .018, .001], 0); } } }
+    if (worn && tier < 2) { m.color(0xd9772f).set(.35, 0, 0, 16).tube([[-.062, .06, .150], [.052, .46, .146]], .011, 14).tube([[.022, .470, .146], [.082, .450, .146]], .010, 12); m.color(0x15171a).set(.75, 1, 0, 13); for (const [x, y] of [[-.036, .15], [.020, .35]]) m.box([x, y, .150], [.060, .016, .026], .004); } else if (tier === 1 || tier === 0) { m.color(0xd9772f).set(.35, 0, 0, 16).tube([[.165, .10, .0], [.165, .50, .0]], .011, 14); m.color(0xc9ced4).set(.2, 1, 0, 10).tube([[.165, .50, 0], [.165, .60, 0]], .006, 10); }   // 雪铲柄、探杆
+    if (tier >= 2) { for (const k of tier === 3 || tier >= 5 ? [-1, 1] : [0]) m.color(acc).set(.7, 1, 0, 13).tube(spline(k ? [[k * .145, .12, .02], [k * .152, .30, .01], [k * .132, .50, .0]] : [[-.12, .535, .03], [0, .568, .05], [.12, .535, .03]], 6), [.0026, .0110], 8, { up: k ? [0, 0, 1] : [0, 0, 1], uv: (a, b) => [b * .02, a * .4] }); if (!worn) trigger(m, [-.100, .33, -.195]); if (tier >= 4) { m.color(0x0d0e10).set(.7, 0, 0, 0).tube([[.10, .42, .098], [.10, .42, .104]], .028, 26); m.color(0x8c9198).set(.3, 1, 0, 10); for (let k = 0; k < 7; k++) { const a = k / 7 * TAU; m.box([.10 + Math.cos(a) * .013, .42 + Math.sin(a) * .013, .1055], [.004, .018, .001], 0); } } }
   }
   const trigger = (m, o) => m.with(p => V.add(p, o), () => { m.color(0x14161a).set(.6, 0, 0, 13).box([0, -.022, .004], [.030, .058, .014], .004); m.color(0xd8301e).set(.34, 0, 0, 16).box([0, .016, -.008], [.046, .018, .018], .006).box([0, -.012, -.007], [.016, .046, .012], .004); });
   // 充起来的气囊：脑后左右两个大鼓包
@@ -87,15 +86,15 @@
   }
 
   const old = SKI.buildGear;
-  SKI.buildGear = lv => { const L = id => (lv && lv[id]) || 0, b = L('boot'), h = L('glove'); return Object.assign(old(lv), { board: one(m => board(m, L('board'), L('cut'))), sboot: one(m => softBoot(m, b)), gloR: one(m => glove(m, 1, h, .62)), gloL: one(m => glove(m, -1, h, .62)), griR: one(m => glove(m, 1, h, 1.75)), griL: one(m => glove(m, -1, h, 1.75)), pack: one(m => pack(m, L('pack'))), bag: one(m => bag(m, L('pack'))), trig: one(m => trigger(m, [0, 0, 0])), wax: one(m => wax(m, L('wax'))) }); };
+  SKI.buildGear = lv => { const L = id => (lv && lv[id]) || 0, b = L('boot'), h = L('glove'); const wrist = m => SKI.HERO.jointed(m, 'gloR'), ankle = m => SKI.HERO.jointed(m, 'sboot'); return Object.assign(old(lv), { board: one(m => board(m, L('board'), L('cut'), L('edge'))), sboot: ankle(one(m => softBoot(m, b, 1))), gloR: wrist(one(m => glove(m, 1, h, .62))), gloL: wrist(one(m => glove(m, -1, h, .62))), griR: wrist(one(m => glove(m, 1, h, 1.75))), griL: wrist(one(m => glove(m, -1, h, 1.75))), pack: one(m => pack(m, L('pack'))), bag: one(m => bag(m, L('pack'))), trig: one(m => trigger(m, [0, 0, 0])), wax: one(m => wax(m, L('wax'))) }); };
   SKI.BOARD = { board, softBoot, glove, pack, bag, wax, footAt, ST };
 
   // ================= 侧身站着的姿势 =================
-  const { add, sub, mul, dot, cross, norm, mix } = V, M = SKI.M, { damp, wrap } = SKI, tint = SKI.tintRec, SC = .94, ARMU = .315, ARML = .285;
+  const { add, sub, mul, dot, cross, norm, mix } = V, M = SKI.M, { damp, wrap } = SKI, tint = SKI.tintRec, SC = 1, ARMU = .315, ARML = .285;
   const spin = (ax, a) => { const c = Math.cos(a), s = Math.sin(a); return q => { const p = dot(q, ax), k = cross(ax, q); return [q[0] * c + k[0] * s + ax[0] * p * (1 - c), q[1] * c + k[1] * s + ax[1] * p * (1 - c), q[2] * c + k[2] * s + ax[2] * p * (1 - c)]; }; };
   if (SKI.Stage) Object.assign(SKI.Stage.prototype, {
     boarder(dt) {
-      const s = this.sim, C = this.cam, F = s.frame(), G = this.G = [], v = s.v, half = this.half, S = s.sw, Y = this.sty, gd = s.grounded, push = (n, m, near) => G.push(['me_' + n, m, near]); let base = this.foot, d = F.d, n = gd ? [s.nx, s.ny, s.nz] : norm(cross(F.r, F.d)), r = F.r, turnF = q => q; const sp = clamp(s.spin / 5, -1, 1);
+      const s = this.sim, C = this.cam, F = s.frame(), G = this.G = [], v = s.v, half = this.half, S = s.sw, Y = this.sty, gd = s.grounded, push = (n, m, near, bn) => G.push(['me_' + n, m, near, bn]); this.hq = { arm: [], leg: [] }; let base = this.foot, d = F.d, n = gd ? [s.nx, s.ny, s.nz] : norm(cross(F.r, F.d)), r = F.r, turnF = q => q; const sp = clamp(s.spin / 5, -1, 1);
       if (!gd) { const hv = Math.hypot(s.vx, s.vz), a = clamp(Math.atan2(s.vy, Math.max(hv, 3)) * .5, -.6, .35) + s.flip + .06 + .16 * Y.safety + .52 * Y.truck + .22 * Y.eagle; r = [Math.cos(s.yaw), 0, Math.sin(s.yaw)]; turnF = spin(r, s.flip); d = [Math.sin(s.yaw) * Math.cos(a), Math.sin(a), -Math.cos(s.yaw) * Math.cos(a)]; n = cross(r, d); const f0 = [Math.sin(s.yaw), 0, -Math.cos(s.yaw)], g = Math.max(Y.safety, Y.truck, Y.eagle);
         base = add(C, turnF(add(sub(this.foot, sub(C, this.turnOff)), add([0, .10 + .36 * g + .24 * Y.tuck + .16 * Y.cross, 0], add(mul(r, S * (.16 * Y.safety + .22 * Y.eagle)), mul(f0, .10 * Y.tuck + .16 * g + .10 * Y.truck)))))); }
       // 板横过来：急刹时脚跟刃朝坡下；拧板时上下身反着转
@@ -106,21 +105,21 @@
       { const q = rot(n); this.R.skiN = [q[0], q[1], q[2], gd ? 1 : 0]; } push('board', tint(M.basis(rot(X), rot(Yb), rot(Z), rot(rel))), 0);
       // 上身：朝着脚尖那边，往前进方向拧开一些；急刹时整个人转过来正对坡下
       const fb = this.fbody === undefined ? s.yaw + S * 1.0 : this.fbody, to = s.yaw + S * (1.02 - .92 * s.plow * (gd ? 1 : 0) + .10 * s.tuck - .25 * s.charge) - (gd ? s.steer * .10 : 0) + sp * .30 - S * .75 * (gd ? 0 : Y.cross) + this.free[0] * .12; this.fbody = fb + wrap(to - fb) * (1 - Math.exp(-dt * (gd ? 7 : 11)));
-      this.boardTrunk(dt, turnF); const T = this.T, tr = () => tint(M.basis(T.x, T.y, T.z, T.o, [SC, SC, SC])); push('trunk', tr(), 1); push('rig', tr(), 1); this.extras(push);
+      this.boardTrunk(dt, turnF); this.extras(push);
       for (const i of [0, 1]) { // 0 左脚（板头那边），1 右脚
-        const f = footAt(i), o = f([0, 0, 0]), ax = q => V.sub(f(q), o), bm = tint(M.basis(bd(ax([1, 0, 0])), bd([0, 1, 0]), bd(ax([0, 0, 1])), bp([o[0], .004, o[2]]))); push('sboot', bm, 0);
-        const k = i ? 1 : -1, cuff = bp(V.add(f(CUFF), [0, 0, 0])), toe = bd(ax([0, 0, -1])); this.leg(push, rotH(add(T.o, add(mul(T.x, k * .098), mul(T.y, .005)))), cuff, norm(add(add(toe, mul(bd([0, 0, k]), gd ? .42 : .42 + .55 * Math.max(Y.safety, Y.truck, Y.eagle, .6 * Y.tuck))), mul(rot(n), .30)))); }
-      this.boardArms(dt, push);
+        const f = footAt(i), o = f([0, 0, 0]), ax = q => V.sub(f(q), o), bm = tint(M.basis(bd(ax([1, 0, 0])), bd([0, 1, 0]), bd(ax([0, 0, 1])), bp([o[0], .004, o[2]]))); 
+        const k = i ? 1 : -1, toe = bd(ax([0, 0, -1])); this.hq.leg[i] = { m: bm, n: 'sboot', hint: norm(add(add(toe, mul(bd([0, 0, k]), gd ? .42 : .42 + .55 * Math.max(Y.safety, Y.truck, Y.eagle, .6 * Y.tuck))), mul(rot(n), .30))) }; }
+      this.boardArms(dt, push); this.body3(push, rotH);
     },
     // 摔倒翻滚：两只脚还绑在同一块板上
     flailBoard(push, out, inv, t) {
       const a = t * 6, d = norm([1, .5 * Math.cos(a * .8), .35 * Math.sin(a * .7)]), n = norm(sub([.1 * Math.sin(a), .8, .6 + .3 * Math.cos(a)], mul(d, dot([.1 * Math.sin(a), .8, .6 + .3 * Math.cos(a)], d)))), hip = inv(this.onT([0, 0, 0])), at = add(hip, [Math.sin(a * .7) * .10, -.50 + Math.cos(a) * .08, -.34]), Z = d, X = cross(n, Z), bm = M.basis(out(X), out(n), out(Z), out(at)), bp = q => out(add(at, add(add(mul(X, q[0]), mul(n, q[1])), mul(Z, q[2])))), bd = q => out(add(add(mul(X, q[0]), mul(n, q[1])), mul(Z, q[2]))); this.R.skiN = null; push('board', tint(bm), 0);
-      for (const i of [0, 1]) { const f = footAt(i), o = f([0, 0, 0]), ax = q => sub(f(q), o), k = i ? 1 : -1; push('sboot', tint(M.basis(bd(ax([1, 0, 0])), bd([0, 1, 0]), bd(ax([0, 0, 1])), bp([o[0], .004, o[2]]))), 0); this.leg(push, this.onT([k * .10, 0, 0]), bp(f(CUFF)), out([k * .2, .2, -1])); }
+      for (const i of [0, 1]) { const f = footAt(i), o = f([0, 0, 0]), ax = q => sub(f(q), o), k = i ? 1 : -1; this.hq.leg[i] = { m: tint(M.basis(bd(ax([1, 0, 0])), bd([0, 1, 0]), bd(ax([0, 0, 1])), bp([o[0], .004, o[2]]))), n: 'sboot', hint: out([k * .2, .2, -1]) }; }
     },
     boardTrunk(dt, turnF) {
       const s = this.sim, q = this.tk || (this.tk = { th: .5, l: 0, y: 0 }), S = s.sw, air = !s.grounded, Y = this.sty, toe = s.lean * S; q.th = damp(q.th, .40 + .46 * s.tuck + .34 * s.charge - .06 * s.plow + .20 * s.bump + .22 * Math.max(0, -toe) - .10 * Math.max(0, toe) + (air ? .22 * Y.tuck + .40 * Y.safety + .46 * Y.truck + .26 * Y.eagle : 0) + .03 * Math.sin(this.breath * TAU), 8, dt); q.l = damp(q.l, s.lean * .46 + s.wind * .05, 7, dt);
       const up0 = air ? [0, 1, 0] : norm(mix([0, 1, 0], this.n, .55)), ty = s.yaw, rt = norm(cross([Math.sin(ty), 0, -Math.cos(ty)], up0)), up = add(mul(up0, Math.cos(q.l)), mul(rt, Math.sin(q.l))), hz = [Math.sin(this.fbody), 0, -Math.cos(this.fbody)], r1 = norm(cross(hz, up)), f1 = cross(up, r1), c = Math.cos(q.th), k = Math.sin(q.th);
-      const x = turnF(r1), Yt = turnF(add(mul(up, c), mul(f1, k))), z = turnF(sub(mul(up, k), mul(f1, c))), look = this.cy - this.free[0] * .8, vw = [Math.sin(look), 0, -Math.cos(look)], neck = add(add(mul(Yt, -.130), mul(z, .050)), mul(vw, -.045)); this.T = { x, y: Yt, z, o: sub(neck, mul(Yt, .575 * SC)) };
+      const x = turnF(r1), Yt = turnF(add(mul(up, c), mul(f1, k))), z = turnF(sub(mul(up, k), mul(f1, c))), look = this.cy - this.free[0] * .8, vw = [Math.sin(look), 0, -Math.cos(look)], neck = add(add(mul(Yt, -.130), mul(z, .050)), mul(vw, -.045)); this.T = { x, y: Yt, z, o: sub(neck, mul(Yt, .575)) };
     },
     // 气囊把手，和充起来的气囊
     extras(push) { const s = this.sim, T = this.T; if (s.g.bags) { const o = this.onT([-.128, .335, -.158]); push('trig', tint(M.basis(T.x, T.y, T.z, o, s.bags > 0 ? [SC, SC, SC] : [.001, .001, .001])), 1); } if (s.bagT > 0) { const k = SC * smooth(9, 8.7, s.bagT) * lerp(.35, 1, smooth(0, 1.6, s.bagT)); const a = s.look, f = [Math.sin(a), 0, -Math.cos(a)], j = .008 * Math.sin(this.time * 31) * sat(s.v / 20); push('bag', tint(M.basis([Math.cos(a), 0, Math.sin(a)], [0, 1, 0], mul(f, -1), [f[0] * -.02, -.86 * k + j, f[2] * -.02], [k, k, k])), 1); } },
@@ -148,10 +147,10 @@
       }
     },
     boardArm(k, e, h, dir, out, inv, push, grip, front) {
-      const S0 = inv(this.onT([e * .170, .462, -.004])), sg = this.sim.sw, hint = norm(front ? [-sg * .55, -.86, .10] : [sg * .20, -.70, .72]); let wr = h, el = SKI.elbow(S0, wr, ARMU, ARML, hint), Z = [0, 0, 1], X, Y;
+      const S0 = inv(this.onT(SKI.HERO.SIDE[k].S)), sg = this.sim.sw, hint = norm(front ? [-sg * .55, -.86, .10] : [sg * .20, -.70, .72]); let wr = h, el = SKI.elbow(S0, wr, ARMU, ARML, hint), Z = [0, 0, 1], X, Y;
       const up = grip > .02 ? inv(mul(this.T.z, -1)) : norm([e * (front ? .30 : .75), .80, .25]);
-      for (let i = 0; i < 3; i++) { const f = norm(sub(h, el)), a = norm(mix(f, norm(dir), .30 * (1 - grip))); Z = mul(a, -1); Y = norm(sub(up, mul(Z, dot(up, Z)))); X = cross(Y, Z); wr = add(h, mul(Z, .080)); el = SKI.elbow(S0, wr, ARMU, ARML, hint); }
-      push((grip > .45 ? 'gri' : 'glo') + (k ? 'R' : 'L'), tint(M.basis(out(X), out(Y), out(Z), out(wr))), 1); push('arm', SKI.limbM(out(S0), out(add(wr, mul(Z, .030))), ARMU, ARML, out(hint)), 1);
+      for (let i = 0; i < 3; i++) { const f = norm(sub(h, el)), a = norm(mix(f, norm(dir), .30 * (1 - grip))); Z = mul(a, -1); Y = norm(sub(up, mul(Z, dot(up, Z)))); X = cross(Y, Z); wr = add(h, mul(Z, .080)); el = SKI.elbow(S0, add(wr, mul(Z, .030)), ARMU, ARML, hint); } void push;
+      this.hq.arm[k] = { S: out(S0), W: out(add(wr, mul(Z, .030))), hint: out(hint), m: tint(M.basis(out(X), out(Y), out(Z), out(wr))), n: grip > .45 ? 'gri' : 'glo' };
     },
   });
   const bpOf = (st, p) => st.bp(p);

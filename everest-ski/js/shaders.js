@@ -322,7 +322,12 @@ void limb(inout vec3 p,inout vec3 n,float th,float b){
   float z=p.z*(p.z<0.?1.-.42*w:1.+.05*w); p=vec3(p.x*(1.+.07*w),c+z*vec2(-sf,cf)); n=vec3(n.x,n.y*vec2(cf,sf)+n.z*vec2(-sf,cf));
 }
 `;
-  S.objVS = HEAD + COMMON + LIMB + `
+  // 整个人的蒙皮：每点最多四根骨头，对偶四元数混合，弯多大都不塌、不断
+  const SKIN = `
+layout(location=9) in vec4 aB; layout(location=10) in vec4 aW; uniform float uSkin; uniform vec4 uBn[36];
+#define SKN(U,P_,N_) { ivec4 kb=ivec4(aB+.5)*2; vec4 kr=U[kb.x],ka=kr*aW.x,kd=U[kb.x+1]*aW.x; for(int ki=1;ki<4;ki++){ float kw=ki==1?aW.y:ki==2?aW.z:aW.w; if(kw<=0.) break; int kk=ki==1?kb.y:ki==2?kb.z:kb.w; vec4 kq=U[kk]; kw*=dot(kq,kr)<0.?-1.:1.; ka+=kq*kw; kd+=U[kk+1]*kw; } float kl=1./length(ka); ka*=kl; kd*=kl; P_=P_+2.*cross(ka.xyz,cross(ka.xyz,P_)+ka.w*P_)+2.*(ka.w*kd.xyz-kd.w*ka.xyz+cross(ka.xyz,kd.xyz)); N_=N_+2.*cross(ka.xyz,cross(ka.xyz,N_)+ka.w*N_); }
+`;
+  S.objVS = HEAD + COMMON + LIMB + SKIN + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aU; layout(location=3) in vec4 aC; layout(location=4) in vec4 aM;
 layout(location=5) in vec4 i0; layout(location=6) in vec4 i1; layout(location=7) in vec4 i2; layout(location=8) in vec4 i3;
 uniform mat4 uVP; uniform float uRel,uGhost; uniform vec4 uPose;
@@ -341,11 +346,11 @@ void bend(inout vec3 p,inout vec3 n){
 out vec3 vRel,vN,vL,vE; out vec2 vU; out vec4 vC,vM; out vec3 vT; out float vK;
 void main(){
   vec3 p=aP, aN1=aN; float ph=i3.x*.37+i3.z*.53+aU.x*9.; if(uGhost>0.) bend(p,aN1);
-  bool lm=aM.z<0.; if(lm) limb(p,aN1,i3.w,-aM.z);
+  bool lm=aM.z<0.; if(lm) limb(p,aN1,i3.w,-aM.z); if(uSkin>.5) SKN(uBn,p,aN1)
   if(aM.z>0.&&aM.w<14.5){ float t=uFlap; float a=aM.z*(.45+uWind*.9); p+=vec3(sin(t*.7+ph+p.y*6.)*.35,sin(t*1.3+ph)*.18,sin(t+ph*1.7+p.x*8.)+.45*sin(t*2.1+ph))*a; }
   vec3 w=i0.xyz*p.x+i1.xyz*p.y+i2.xyz*p.z;
   if(i3.w>2.&&!lm) { float k=(i3.w-2.); w.xz+=i2.xz*k*p.y*p.y*.22*sin(uTime*26.); }
-  vRel=w+(uRel>.5?i3.xyz:i3.xyz-uCam); vL=p;
+  vRel=w+(uRel>.5?i3.xyz:i3.xyz-uCam); vL=uSkin>.5?aP:p;
   vN=normalize(i0.xyz*aN1.x/dot(i0.xyz,i0.xyz)+i1.xyz*aN1.y/dot(i1.xyz,i1.xyz)+i2.xyz*aN1.z/dot(i2.xyz,i2.xyz));
   vE=vec3(dot(i0.xyz,-vRel),dot(i1.xyz,-vRel),dot(i2.xyz,-vRel))/max(dot(i0.xyz,i0.xyz),1e-6);
   vU=aU; vC=aC; vM=aM; vT=vec3(i0.w,i1.w,i2.w); vK=lm||i3.w>2.?1.:i3.w;
@@ -393,18 +398,18 @@ void food(int k,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
     m.alb*=mix(.28,1.45,smoothstep(.30,.70,b)); m.alb=mix(m.alb,vec3(.88,.62,.24),smoothstep(.70,.74,nz3(p+.7,n,.0060,fp).b)); m.h=(b-.5)*.0022+(c-.5)*.0009; m.rough=.18; m.coat=1.; m.f0=vec3(.04); }
 }
 void gear(int t,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
-  if(t==7){ // 羽绒服：薄尼龙绷在一团团绒上。u.x 米，u.y 第几格；缝线把布勒紧，褶子从针脚往外散
-    float sd=abs(fract(u.y+.5)-.5), v=u.y*.055, id=floor(u.y+.5), sg=fract(u.y+.5)<.5?-1.:1.; vec2 q=vec2(u.x,v); float fq=max(fu.x,fu.y*.055), up=normalize(vN).y;
+  if(t==7){ // 羽绒服：薄尼龙绷在一团团绒上。u.x 米，u.y 第几格（100 以上是不绗缝的平布，单位米）；缝线把布勒紧，褶子从针脚往外散
+    bool pl=u.y>90.; float sd=pl?.5:abs(fract(u.y+.5)-.5), v=pl?u.y-100.:u.y*.055, id=pl?0.:floor(u.y+.5), sg=pl?1.:fract(u.y+.5)<.5?-1.:1.; vec2 q=vec2(u.x,v); float fq=max(fu.x,fu.y*(pl?1.:.055)), up=normalize(vN).y;
     vec4 a=nz(q/.23+id*.37,fq/.23), e=nz(q/.41+.6,fq/.41);
     // 针脚处的褶：根部密、往外并成几道大的
     float k1=nz(vec2(u.x/.115+id*.31+sg*.17,v*1.3),fq/.115).b, k2=nz(vec2(u.x/.046+id*.53+sg*.29,v*1.9),fq/.046).b, r1=1.-abs(k1-.5)*4.4, r2=1.-abs(k2-.5)*4.2, pk=exp(-sd*9.), pk2=exp(-sd*20.)*sat(1.3-fq*170.);
     float cr=1.-abs(nz(vec2(dot(q,vec2(.86,.51))/.30,dot(q,vec2(-.51,.86))/.105)+a.b*.12,fq/.105).b-.5)*7.; cr=max(cr,0.); cr*=cr*smoothstep(.42,.62,e.a);        // 胳膊弯动挤出来的长折痕
     float rs=max(ln(q.x*200.,.08,fq*230.),ln(q.y*200.,.08,fq*230.))*sat(1.3-fq*330.), gr=exp(-sd*sd*2600.), th=step(.40,fract(u.x*230.))*smoothstep(.013,.006,sd)*sat(1.2-fq*280.);
     m.h=(a.b-.5)*.0110*(1.-pk*.7)+(e.b-.5)*.0060+r1*.0064*pk*(.35+sd*3.)+r2*.0026*pk2+cr*.0026-gr*.0030-rs*.00006+th*.0004;
-    m.alb*=(1.-.34*gr)*(.90+.20*e.a)*(1.+.10*cr)*(1.-.16*sat(-r1)*pk); m.alb=mix(m.alb,m.alb*1.7+.03,th*.8); m.cav=mix(.50,1.,smoothstep(.0,.17,sd))*(.86+.14*sat(r1)*pk+.14*(1.-pk));
-    m.rough=.36+.12*a.a+rs*.05; m.sheen=.34; m.f0=vec3(.046); m.snow=0.;
+    m.alb*=(1.-.34*gr)*(.90+.20*e.a)*(1.+.10*cr)*(1.-.16*sat(-r1)*pk); m.alb=mix(m.alb,m.alb*1.28+.008,th*.8); m.cav=mix(.50,1.,smoothstep(.0,.17,sd))*(.86+.14*sat(r1)*pk+.14*(1.-pk));
+    m.rough=.36+.12*a.a+rs*.05; m.sheen=.34; m.f0=vec3(.046); m.snow=0.; if(pl){ float wv=sin(q.x*3900.)*sin(q.y*3900.)*sat(1.2-fq*2400.); m.h=m.h*.38+wv*.00006; m.rough=.66+.10*a.a; m.sheen=.55; m.alb*=1.+.10*wv; m.cav=1.; }
     // 雪：细粉落在朝上的面和缝里，不是整片一层
-    if(uBody>.5){ float n1=nz(q/.085,fq/.085).b, n2=nz(q/.0125,fq/.0125).b, n3=nz(q/.0046,fq/.0046).a, w=uSnowG*smoothstep(-.15,.75,up), s=max(smoothstep(.0,.035,n2*.55+n3*.45-.695+.06*w+.10*(n1-.5)*w)*w*sat(1.4-fq*260.),smoothstep(.0,.05,n1*.45+n2*.55-.71+.20*w*(pk-.12))); m.alb=mix(m.alb,vec3(.80,.84,.90),s); m.h+=s*.0011; m.rough=mix(m.rough,.9,s); m.sheen*=1.-s; m.f0=mix(m.f0,vec3(.03),s); m.cav=mix(m.cav,1.,s*.7); } }
+    if(uBody>.5){ float n1=nz(q/.085,fq/.085).b, n2=nz(q/.0125,fq/.0125).b, n3=nz(q/.0046,fq/.0046).a, w=uSnowG*smoothstep(-.15,.75,up), s=max(smoothstep(.0,.035,n2*.55+n3*.45-.695+.06*w+.10*(n1-.5)*w)*w*sat(1.4-fq*260.),smoothstep(.0,.05,n1*.45+n2*.55-.71+.20*w*(pk-.12))); if(pl) s*=.35; m.alb=mix(m.alb,vec3(.80,.84,.90),s); m.h+=s*.0011; m.rough=mix(m.rough,.9,s); m.sheen*=1.-s; m.f0=mix(m.f0,vec3(.03),s); m.cav=mix(m.cav,1.,s*.7); } }
   else if(t==8){ // 山羊皮：细密的皮纹、关节折痕、缝线，常磨的地方发亮
     float a=nz3(p,n,.034,fp).b, b=nz3(p,n,.0125,fp).b, w=nz3(p,n,.16,fp).b, k=sat(1.35-fp*900.); float vein=smoothstep(.055,.0,abs(b-.5))*k+smoothstep(.04,.0,abs(a-.5))*.7;
     float j=u.x>.0?abs(fract(u.x+.5)-.5):.5, cr=u.x>.35&&u.x<2.8?exp(-j*j*900.)+.55*exp(-pow(j-.085,2.)*2600.):0.;
@@ -712,7 +717,7 @@ void main(){ if(vK.y>3.5){ float d=abs(vS.x), a=(exp(-d*d*5.)*.55+smoothstep(.34
   S.copyFS = HEAD + `in vec2 vP; out vec4 o; uniform sampler2D uT; void main(){o=textureLod(uT,vP*.5+.5,0.);}`;
   // 多帧重建：每帧把画面错开不到一个像素，再按运动把前面的帧对齐叠上来。低分辨率渲染，攒出全分辨率
   // 雪板、手套、袖子在画面里的移动量
-  S.velVS = HEAD + COMMON + LIMB + `layout(location=0) in vec3 aP; layout(location=4) in vec4 aM; uniform mat4 uVPJ,uVP,uPVP,uM,uPM; uniform vec2 uAng; out vec4 vA,vB; void main(){ vec3 a=aP,b=aP,n=vec3(0.); if(aM.z<0.){ limb(a,n,uAng.x,-aM.z); limb(b,n,uAng.y,-aM.z); } vec4 w=vec4((uM*vec4(a,1.)).xyz,1.); vA=uVP*w; vB=uPVP*vec4((uPM*vec4(b,1.)).xyz,1.); gl_Position=ld(uVPJ*w); }`;
+  S.velVS = HEAD + COMMON + LIMB + SKIN + `layout(location=0) in vec3 aP; layout(location=4) in vec4 aM; uniform vec4 uBp[36]; uniform mat4 uVPJ,uVP,uPVP,uM,uPM; uniform vec2 uAng; out vec4 vA,vB; void main(){ vec3 a=aP,b=aP,n=vec3(0.); if(aM.z<0.){ limb(a,n,uAng.x,-aM.z); limb(b,n,uAng.y,-aM.z); } if(uSkin>.5){ SKN(uBn,a,n) SKN(uBp,b,n) } vec4 w=vec4((uM*vec4(a,1.)).xyz,1.); vA=uVP*w; vB=uPVP*vec4((uPM*vec4(b,1.)).xyz,1.); gl_Position=ld(uVPJ*w); }`;
   S.velFS = HEAD + `in vec4 vA,vB; out vec2 o; void main(){ o=clamp((vA.xy/vA.w-vB.xy/max(vB.w,1e-3))*.5,-.2,.2)+1e-6; }`;
   S.taaFS = HEAD + COMMON + `
 in vec2 vP; out vec4 o; uniform sampler2D uT,uZ,uPrev,uV; uniform mat4 uPrevVP; uniform vec3 uCamD,uF,uR,uU; uniform vec2 uIn,uOut,uJ; uniform float uReset;

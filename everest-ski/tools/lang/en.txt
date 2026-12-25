@@ -1204,6 +1204,10 @@ Too gentle for a rock step.
 Easy
 Exciting
 Insane
+Drag to turn, scroll to zoom
+Wearing
+You already own this one. What you are wearing is better.
+Try it on. To get it, you first need the one before: {n}
 #spec
 # mm waist
 # kg each

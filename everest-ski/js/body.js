@@ -28,40 +28,10 @@
     // 袖口往里收，箍住手套，不留一圈黑洞
     m.color(V.mul(hex(0x3a3f46), .55)).set(.9, 0, B, 14); m.loft([[-.3055, .0350], [-.3035, .0305], [-.2985, .0240], [-.291, .0165], [-.286, .004]].map(([y, r]) => Array.from({ length: 31 }, (_, i) => { const a = i / 30 * TAU; return [Math.cos(a) * r, y, Math.sin(a) * r * .86]; })), false, (s, t) => [s * 12, t * 40]);
   }
-  // ---------- 裤腿：原点在膝，+Y 到胯，−Y 到靴口，膝盖朝 +Z ----------
-  const LEG = prof([[-.285, .086], [-.262, .088], [-.20, .080], [-.10, .0765], [0, .0790], [.10, .0880], [.24, .0995], [.36, .1080], [.44, .1120], [.52, .098], [.56, .05]]);
-  function trouser(m, c, dark, rig) {
-    const B = -.105, step = .088, SE = .20, V0 = (y, a, h) => (y + .014 * Math.cos(a + .9)) / step + (h ? .5 : 0) + 7, r0 = (y, a) => LEG(y)[0] * (1 + .034 * noise(Math.cos(a) * 1.1 + y * 5, Math.sin(a) * 1.1 + 8));
-    const at = h => (y, a) => { const e = Math.min(1, Math.min(a - SE - (h ? PI : 0), SE + (h ? TAU : PI) - a) / .13), r = r0(y, a) * puff(V0(y, a, h), a, 20 + h * 9, .070) * (.955 + .045 * Math.sqrt(Math.max(0, e))); return [Math.cos(a) * r, y, Math.sin(a) * r * (1.03)]; };
-    m.color(c).set(.42, 0, B, 7); for (const h of [0, 1]) sheet(m, -.262, .56, 118, SE + h * PI, SE + PI + h * PI, 24, at(h), (y, a) => [a * .09, V0(y, a, h)]);
-    m.color(0x0f1114).set(.7, 1, B, 13); for (const a of [SE, SE + PI]) { const P = Array.from({ length: 60 }, (_, i) => { const y = lerp(-.25, .40, i / 59), r = r0(y, a) * .962; return [Math.cos(a) * r, y, Math.sin(a) * r]; }); m.tube(P, [.0022, .0075], 7, { up: [0, 0, 1], uv: (s, t) => [t * .02, s * .62] }); }   // 侧面整条拉链
-    const pan = (y0, y1, ac, aw, n, k, up, pl) => sheet(m, y0, y1, n, ac - aw, ac + aw, k, (y, a) => { const u = (y - y0) / (y1 - y0) * 2 - 1, v = (a - ac) / aw, e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 6)), .5) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(v), 7)), .5), r = LEG(y)[0] * (1.005 + .020 * noise(a * 1.4 + y * 9, y * 7)) + lerp(-.009, up, e) + (pl ? .0028 * Math.sin((y - y0) / (y1 - y0) * PI * 5) * e : 0); return [Math.cos(a) * r, y, Math.sin(a) * r * 1.03]; }, (y, a) => [a * .09, .5 + (y - (y0 + y1) / 2) * .7]);
-    m.color(dark || DARK).set(.62, 0, B, 7); pan(-.120, .115, PI / 2, 1.02, 34, 20, .0055, 1);
-    m.color(0x24282e).set(.7, 0, B, 7); sheet(m, -.292, -.196, 14, 0, TAU, 40, (y, a) => { const t = (y + .292) / .096, r = LEG(y)[0] * 1.012 + .0035 * Math.sin(t * PI) + .0016 * noise(a * 2.3, t * 3); return [Math.cos(a) * r, y, Math.sin(a) * r * 1.03]; }, (y, a) => [a * .09, .5 + (y + .24) * .7]);
-    if (rig) { m.color(WEB).set(.75, 1, B, 13); const P = Array.from({ length: 41 }, (_, i) => { const a = i / 40 * TAU, y = .335 + .030 * Math.sin(a), r = LEG(y)[0] * 1.035; return [Math.cos(a) * r, y, Math.sin(a) * r * 1.03]; }); m.tube(P, [.0042, .0205], 10, { open: true, up: [0, 1, 0], uv: (s, t) => [t * .05, s * .68] }); m.color(0xb8412e).set(.7, 1, B, 13).tube(P.map(p => [p[0] * 1.025, p[1] + .013, p[2] * 1.025]), [.0022, .0030], 7, { open: true, up: [0, 1, 0], uv: (s, t) => [t * .01, s * .68] }); }
-  }
-  // ---------- 上身：原点在两胯中间，+Y 到脖根，−Z 朝前 ----------
-  const BODY = prof([[-.135, .060, .040, .055], [-.110, .125, .085, .100], [-.06, .172, .118, .132], [0, .184, .128, .138], [.07, .180, .126, .130], [.17, .186, .134, .134], [.28, .200, .146, .138], [.37, .207, .146, .138], [.43, .200, .132, .130], [.475, .166, .112, .116], [.51, .124, .100, .104], [.545, .098, .096, .100], [.575, .096, .097, .101]]);
-  const onBody = (y, a, k, up) => { const [w, f, b] = BODY(y), c = Math.cos(a), s = Math.sin(a), q = .84, x = Math.sign(c) * Math.pow(Math.abs(c), q) * w, z = Math.sign(s) * Math.pow(Math.abs(s), q) * (s < 0 ? f : b); const l = Math.hypot(x, z) || 1, r = (k === undefined ? 1 : k) + (up || 0) / l; return [x * r, y, z * r]; };
-  function trunk(m, c, dark, open) {
-    const step = .072, fr = -PI / 2, V0 = (y, a, h) => (y + .006 * Math.sin(a * 2)) / step + (h ? .5 : 0) + 9, top = open || .575;
-    const seams = [[fr + .055, -.10, 0], [-.10, PI + .10, 1], [PI + .10, fr + TAU - .055, 0]];   // 右前片、后片、左前片
-    m.color(c).set(.42, 0, 0, 7);
-    for (const [a0, a1, h] of seams) sheet(m, -.135, .575, 96, a0, a1, h ? 40 : 22, (y, a) => { const e = Math.min(1, Math.min(a - a0, a1 - a) / .12), nk = smooth(.50, .56, y) * Math.max(0, -Math.sin(a)); return onBody(y - nk * .030, a, puff(V0(y, a, h), a, h * 5 + 40, .060) * (.962 + .038 * Math.sqrt(Math.max(0, e))) * (1 + .018 * noise(a * 1.7, y * 8))); }, (y, a) => [a * .17, V0(y, a, h)]);
-    // 门襟和主拉链
-    const dk = dark || DARK, strip = (a, w, up, y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => { const y = lerp(y0, y1, i / n); return [-1, -.6, 0, .6, 1].map(k => onBody(y, a + k * w, 1, up - (Math.abs(k) > .9 ? .006 : 0) + .0016 * noise(y * 40, k * 2))); });
-    m.color(dk).set(.6, 0, 0, 7).loft(strip(fr, .115, .0050, -.02, .545, 60), false, (s, t) => [t * .04, .5 + .2 * Math.sin(s * 7)]);
-    const line = (a, up, y0, y1, n, da) => Array.from({ length: n }, (_, i) => { const t = i / (n - 1), y = lerp(y0, y1, t); return onBody(y, a + (da || 0) * t, 1, up); });
-    m.color(0x0d0f12).set(.6, 1, 0, 13).tube(line(fr + .012, .0085, -.01, .53, 60), [.0024, .0052], 7, { up: [1, 0, 0], uv: (s, t) => [t * .014, s * .54] }); m.color(0xc9ced4).set(.2, 1, 0, 10).box(onBody(.505, fr + .012, 1, .012), [.007, .016, .004], .0015); m.color(0xb8412e).set(.8, 1, 0, 13).tube([onBody(.498, fr + .012, 1, .013), onBody(.470, fr + .02, 1, .012), onBody(.455, fr + .03, 1, .010)], [.0012, .0040], 6, { up: [1, 0, 0], uv: (s, t) => [t * .01, s * .05] });
-    // 胸袋：斜插拉链，带拉绳
-    for (const s of [-1, 1]) { const A = Array.from({ length: 22 }, (_, i) => { const t = i / 21; return onBody(lerp(.235, .375, t), fr + s * lerp(.62, .42, t), 1, .0048); }); m.color(dk).set(.6, 0, 0, 7).tube(A, [.0016, .0125], 8, { up: [s, 0, 0], uv: (p, q) => [q * .05, .5] }); m.color(0x0d0f12).set(.6, 1, 0, 13).tube(A.map(p => V.mul(p, 1.012)).map((p, i) => [p[0], A[i][1], p[2]]), [.0018, .0042], 7, { up: [s, 0, 0], uv: (p, q) => [q * .012, p * .15] }); m.color(0xd9a23c).set(.8, 1, 0, 13).tube([onBody(.372, fr + s * .425, 1, .008), onBody(.350, fr + s * .435, 1, .012), onBody(.338, fr + s * .44, 1, .010)], [.0010, .0034], 6, { up: [1, 0, 0], uv: (p, q) => [q * .01, p * .04] }); }
-    // 肩部光面拼布
-    m.color(dk).set(.62, 0, 0, 7); for (const s of [-1, 1]) m.loft(Array.from({ length: 19 }, (_, i) => { const y = lerp(.385, .515, i / 18); return Array.from({ length: 25 }, (_, j) => { const u = j / 24, a = s > 0 ? lerp(-1.12, 1.12, u) : lerp(PI + 1.12, PI - 1.12, u), e = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u * 2 - 1), 8)), .5) * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(i / 9 - 1), 8)), .5); return onBody(y, a, 1.0, lerp(-.006, .0045, e) + .002 * noise(a * 3, y * 20)); }); }), false, (p, q) => [q * .3, .5 + .12 * (p - .5)]);
-    // 立领，里面是抓绒
-    m.color(0x15181c).set(.95, 0, 0, 14).loft(Array.from({ length: 9 }, (_, i) => { const t = i / 8, y = lerp(.500, .562, t); return Array.from({ length: 40 }, (_, j) => { const a = j / 40 * TAU, nk = Math.max(0, -Math.sin(a)) * .028; return onBody(y - nk, a, .93 - .10 * (1 - t), 0); }); }), true, (p, q) => [p * 18, q * 100]); void top;
-  }
+  // ---------- 上身、腿、袖子现在是一整件，见 hero.js；这里只在它表面上找点 ----------
+  const HR = SKI.HERO, onBody = (y, a, k, up) => HR.onT(y, a, up || 0), stick = (p, up) => { for (let i = 0; i < 10; i++) { const e = .003, f = HR.body, d = f(p[0], p[1], p[2]), n = V.norm([f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)]); p = V.add(p, V.mul(n, (up - d) * .8)); } return p; };
   // 安全带、主锁、背包和肩带、氧气管：滑雪时才背
-  function rig(m, c, acc) {
+  function rig(m, c, acc, worn) {   // worn：营地里站着的人，背包、气瓶和管子另外画
     const fr = -PI / 2, ring = (y, dy, up, h, t, col, n) => { m.color(col).set(.75, 1, 0, 13).tube(Array.from({ length: (n || 56) + 1 }, (_, i) => { const a = i / (n || 56) * TAU; return onBody(y + dy * Math.sin(a), a, 1, up); }), [t, h], 9, { open: true, up: [0, 1, 0], uv: (s, q) => [q * h * 2.4, s * 1.05] }); };
     ring(.050, -.012, .0085, .0245, .0060, 0x23272d); ring(.050, -.012, .0150, .0125, .0020, WEB); ring(.066, -.012, .0148, .0020, .0014, acc);
     const L = Array.from({ length: 33 }, (_, i) => { const u = i / 32 * TAU, o = onBody(.045, fr, 1, .030); return [o[0] + Math.sin(u) * .005, .040 + Math.cos(u) * .038, o[2] - .001 + .007 * Math.sin(u * 2)]; }); m.color(0xc23a28).set(.7, 1, 0, 13).tube(L, [.0030, .0085], 8, { open: true, up: [1, 0, 0], uv: (s, q) => [q * .02, s * .2] });
@@ -69,27 +39,34 @@
     { const o = onBody(.0, fr, 1, .040); loop(oval([o[0], o[1] - .010, o[2]], .021, .036, .3), .0044, 0xc2c7cd); m.color(acc).set(.3, 1, 0, 10).tube([[o[0] + .0215, -.032, o[2] + .004], [o[0] + .0225, .006, o[2] + .004]], .0068, 12); }
     for (const [a, y, col] of [[-.30, .008, 0xb23a30], [-.14, .006, 0xc2c7cd], [PI + .24, .008, 0xd9a23c]]) { const o = onBody(y + .025, a, 1, .020); loop(oval([o[0], o[1] - .040, o[2]], .015, .032, .8), .0036, col); }
     m.color(0x15171b).set(.4, 0, 0, 16).box(onBody(.050, fr + .34, 1, .019), [.034, .026, .008], .003); m.color(0xc2c7cd).set(.2, 1, 0, 10).box(onBody(.050, fr + .34, 1, .024), [.020, .016, .004], .001);
-    // 肩带：厚垫 + 织带 + 调节扣
+    // 大腿上的安全带腿环，前面一根布条连到腰带
+    for (const k of [0, 1]) { const e = HR.SIDE[k].e, S0 = a => .150 + .030 * Math.sin(a + 2.4), lp = (up, h, t, col) => m.color(col).set(.75, 1, 0, 13).tube(Array.from({ length: 49 }, (_, i) => { const a = i / 48 * TAU; return HR.onL(k, 1, S0(a), a, up); }), [t, h], 9, { open: true, up: HR.SIDE[k].leg.Y, uv: (p, q) => [q * h * 2.4, p * .62] }); lp(.0070, .0225, .0058, 0x23272d); lp(.0128, .0115, .0020, WEB);
+      m.color(WEB).set(.75, 1, 0, 13).tube(Array.from({ length: 11 }, (_, i) => { const t = i / 10; return stick([e * lerp(.030, .062, t), lerp(.030, -.115, t), -.16], .012); }), [.0020, .0095], 8, { up: [1, 0, 0], uv: (p, q) => [q * .02, p * .15] }); }
+    // 肩带：厚垫 + 织带 + 调节扣，贴着胸口和肩头走
     for (const s of [-1, 1]) {
-      const P = spline([[s * .118, .455, .115], [s * .112, .505, .055], [s * .112, .512, -.010], [s * .116, .478, -.082], [s * .124, .415, -.132], [s * .134, .335, -.147], [s * .150, .255, -.138], [s * .176, .180, -.095], [s * .192, .140, -.030], [s * .186, .110, .050]], 7);
-      m.color(0x22262c).set(.75, 0, 0, 14).tube(P, (t, a) => [lerp(.0085, .0045, smooth(.6, 1, t)), lerp(.0290, .0150, smooth(.62, .80, t)) * (1 + .02 * Math.sin(t * 60))], 14, { up: [0, 1, 0], uv: (p, q) => [p * 190, q * 34] });
-      const W = P.slice(6, 52).map(p => { const l = Math.hypot(p[0] * .3, p[2]) || 1; return [p[0] * 1.004, p[1] + .004, p[2] - .0105 * Math.abs(p[2]) / l]; }); m.color(WEB).set(.75, 1, 0, 13).tube(W, [.0016, .0118], 7, { up: [0, 1, 0], uv: (p, q) => [q * .026, p * .4] }); m.color(acc).set(.7, 1, 0, 13).tube(W.map(p => [p[0] + s * .0105, p[1], p[2] - .0010]), [.0012, .0016], 6, { uv: (p, q) => [q * .01, p * .4] });
-      const b = P[44]; m.color(0x101215).set(.4, 0, 0, 16).box([b[0], b[1], b[2] - .012], [.034, .020, .010], .003);
-      const T = P[45]; m.color(WEB).set(.75, 1, 0, 13).tube([[T[0], T[1], T[2] - .012], [T[0] - s * .004, T[1] - .050, T[2] - .024], [T[0] - s * .001, T[1] - .105, T[2] - .018]], [.0012, .0085], 6, { up: [1, 0, 0], uv: (p, q) => [q * .02, p * .1] });
+      const P = spline([[s * .128, .440, .115], [s * .118, .500, .060], [s * .116, .512, -.005], [s * .118, .480, -.075], [s * .122, .415, -.125], [s * .128, .335, -.140], [s * .142, .255, -.132], [s * .165, .185, -.095], [s * .186, .150, -.030], [s * .176, .115, .055], [s * .150, .085, .125]].map(p => stick(p, .0085)), 7).map(p => stick(p, .0085)), wd = t => lerp(.0290, .0150, smooth(.62, .80, t));
+      m.color(0x22262c).set(.75, 0, 0, 14); { const Q = P.map(p => { const e = .003, f = HR.body; return V.norm([f(p[0] + e, p[1], p[2]) - f(p[0] - e, p[1], p[2]), f(p[0], p[1] + e, p[2]) - f(p[0], p[1] - e, p[2]), f(p[0], p[1], p[2] + e) - f(p[0], p[1], p[2] - e)]); }), n = P.length - 1, off = (i, u, h) => { const t = V.norm(V.sub(P[Math.min(n, i + 1)], P[Math.max(0, i - 1)])), x = V.norm(V.cross(t, Q[i])); return stick(V.add(P[i], V.mul(x, u)), h); }, row = (w, h0, h1, g) => P.map((_, i) => { const t = i / n, o = []; for (let c = 0; c <= 12; c++) { const u = c / 12 * 2 - 1, k = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(u), 4)), .5); o.push(off(i, u * w(t) * s, lerp(h0, h1, k) * (g ? g(t) : 1))); } return o; });
+        m.loft(row(wd, .0005, .0155, t => lerp(1, .62, smooth(.6, .85, t))), false, (p, q) => [p * 190, q * 34]); m.color(WEB).set(.75, 1, 0, 13).loft(row(() => .0115, .0135, .0178, t => lerp(1, .66, smooth(.6, .85, t))), false, (p, q) => [q * .026, p * .4]); m.color(acc).set(.7, 1, 0, 13).tube(P.map((_, i) => off(i, .0125 * s, lerp(.0178, .0118, smooth(.6, .85, i / n)))), [.0012, .0018], 6, { uv: (p, q) => [q * .01, p * .4] }); }
+      const b = stick(P[44], .020); m.color(0x101215).set(.4, 0, 0, 16).box(b, [.034, .020, .010], .003);
+      m.color(WEB).set(.75, 1, 0, 13).tube([0, 1, 2].map(q => stick([b[0] - s * .002 * q, b[1] - .010 - q * .011, b[2] - .01], .016 - .003 * q)), [.0012, .0085], 6, { up: [1, 0, 0], uv: (p, q) => [q * .02, p * .1] });
     }
-    { const y = .372, A = spline([[-.122, y, -.150], [-.060, y - .004, -.162], [0, y - .006, -.164], [.060, y - .004, -.162], [.122, y, -.150]], 5); m.color(WEB).set(.75, 1, 0, 13).tube(A, [.0015, .0080], 7, { up: [0, 1, 0], uv: (p, q) => [q * .018, p * .25] }); m.color(0x101215).set(.4, 0, 0, 16).box([0, y - .006, -.168], [.040, .022, .011], .003); m.color(acc).set(.35, 0, 0, 16).box([0, y - .006, -.1745], [.012, .012, .003], .001); }
+    { const y = .372, A = spline([[-.122, y, -.150], [-.060, y - .004, -.162], [0, y - .006, -.164], [.060, y - .004, -.162], [.122, y, -.150]].map(p => stick(p, .016)), 5), bk = A[10]; m.color(WEB).set(.75, 1, 0, 13).tube(A, [.0015, .0080], 7, { up: [0, 1, 0], uv: (p, q) => [q * .018, p * .25] }); m.color(0x101215).set(.4, 0, 0, 16).box([0, bk[1], bk[2] - .004], [.040, .022, .011], .003); m.color(acc).set(.35, 0, 0, 16).box([0, bk[1], bk[2] - .0105], [.012, .012, .003], .001); }
     // 对讲机插在左肩带上
-    m.color(0x16181c).set(.45, 0, 0, 16).box([-.128, .428, -.146], [.044, .078, .022], .005); m.color(0x0b0c0e).set(.8, 0, 0, 13).box([-.128, .440, -.1585], [.030, .034, .002], .001); m.color(0x15171b).tube([[-.144, .464, -.146], [-.146, .530, -.136]], [.0040, .0032], 9); m.color([.9, .05, .02], .8).set(.3, 0, 0, 0).ball([-.115, .462, -.158], .0024, 8, 5);
+    { const o = stick([-.124, .420, -.14], .030); m.with(p => [p[0] + o[0] + .128, p[1] + o[1] - .428, p[2] + o[2] + .146], () => { m.color(0x16181c).set(.45, 0, 0, 16).box([-.128, .428, -.146], [.044, .078, .022], .005); m.color(0x0b0c0e).set(.8, 0, 0, 13).box([-.128, .440, -.1585], [.030, .034, .002], .001); m.color(0x15171b).tube([[-.144, .464, -.146], worn ? [-.146, .530, -.136] : [-.145, .478, -.142]], [.0040, .0032], 9); m.color([.9, .05, .02], .8).set(.3, 0, 0, 0).ball([-.115, .462, -.158], .0024, 8, 5); }); }
+    if (worn) return;
     // 氧气管：从背包右侧绕过腋下，夹在右肩带上，再上到面罩
-    const H = spline([[.120, .300, .175], [.205, .285, .080], [.214, .275, -.030], [.178, .295, -.120], [.142, .345, -.160], [.122, .410, -.166], [.118, .475, -.145], [.122, .540, -.090], [.112, .620, -.030], [.100, .690, .020]], 30); m.color(0x343a42).set(.45, 0, 0, 16).tube(H, t => .0098 + .0014 * Math.sin(t * 430), 12); m.color(acc).set(.35, 0, 0, 16).box([.129, .385, -.166], [.024, .012, .026], .003);
+    const HP = [[.130, .300, .175], [.200, .270, .080], [.196, .250, -.030], [.172, .280, -.105], [.142, .345, -.150], [.124, .410, -.150], [.120, .470, -.120]].map((p, i) => i ? stick(p, i < 4 ? .014 : .030) : p), HO = spline(HP.concat([[.118, .540, -.105], [.108, .620, -.050], [.096, .690, .010]]), 30); m.color(0x343a42).set(.45, 0, 0, 16).tube(HO, t => .0098 + .0014 * Math.sin(t * 430), 12); m.color(acc).set(.35, 0, 0, 16).box(V.add(HP[5], [.004, -.02, -.002]), [.024, .012, .026], .003);
     // 背包：贴着背，顶上露出气瓶口，侧面有压缩带
     const pk = (y, k) => { const t = (y - .02) / .53, w = .150 * (1 - .25 * Math.pow(Math.abs(t * 2 - 1), 5)), d = .150 * (1 - .28 * Math.pow(Math.abs(t * 2 - 1), 4)); const a = k * TAU, c1 = Math.cos(a), s1 = Math.sin(a), q = .52, f = 1 + .025 * noise(c1 * 2 + y * 9, s1 * 2); return [Math.sign(c1) * Math.pow(Math.abs(c1), q) * w * f, y, .205 + Math.sign(s1) * Math.pow(Math.abs(s1), q) * d * .62 * f]; };
-    const K = []; for (let i = 0; i <= 34; i++) { const y = lerp(.02, .55, i / 34); K.push(Array.from({ length: 48 }, (_, j) => pk(y, j / 48))); } m.color(0x2a2f37).set(.6, 0, 0, 7).loft(K, true, (s, t) => [t * .9, .5 + .12 * Math.sin(s * 9)]).cap(K[0]).cap(K[34], true);
+    const K = []; for (let i = 0; i <= 34; i++) { const y = lerp(.02, .55, i / 34); K.push(Array.from({ length: 48 }, (_, j) => pk(y, j / 48))); } m.color(0x2a2f37).set(.6, 0, 0, 7).loft(K, true, (s, t) => [t * .9, 100 + s * .53]).cap(K[0]).cap(K[34], true);
     for (const y of [.14, .30, .44]) m.color(WEB).set(.75, 1, 0, 13).tube(Array.from({ length: 49 }, (_, j) => { const p = pk(y, j / 48); return [p[0] * 1.012, y, .205 + (p[2] - .205) * 1.03]; }), [.0016, .0095], 7, { open: true, up: [0, 1, 0], uv: (s, q) => [q * .02, s * 1] }); m.color(acc).set(.5, 0, 0, 7).box([0, .50, .304], [.10, .03, .004], .002); void c;
   }
 
   const one = (fn, cr) => { const m = new Mesh(); fn(m); return m.done(cr || 62); };
-  SKI.bodyMeshes = (suit, tier, bare) => { const acc = [0xb23a30, 0x2f8f9f, 0xff7a2f, 0xe2462f, 0xe9b44c, 0xf2f4ee, 0x2a2d32, 0xd98a5a][tier || 0], M = { arm: one(m => sleeve(m, suit, 0, bare ? 0x59615c : 0)), leg: one(m => trouser(m, suit, 0, !bare)), trunk: one(m => trunk(m, suit)) }; if (!bare) M.rig = one(m => rig(m, suit, acc)); return M; };
+  const ACCS = [0xb23a30, 0x2f8f9f, 0xff7a2f, 0xe2462f, 0xe9b44c, 0xf2f4ee, 0x2a2d32, 0xd98a5a], RIGW = (x, y, z) => z > .108 && y > -.02 && Math.abs(x) < .165 ? 'pack' : Math.abs(x) > .105 && y > .06 && y < .30 && !(Math.abs(x) > .17 && z < -.09) ? 'strap' : (z > .06 && y > .05 && y < .30) || (Math.abs(x) < .050 && y < .20 && z < 0) || y > .53 ? 'body' : undefined;
+  // 一整个人：衣服、拼布拉链、安全带背包，都按同一套骨头弯
+  SKI.SUIT_ACC = ACCS; SKI.wornRig = (suit, tier) => HR.skinify(one(m => rig(m, suit, ACCS[tier || 0], 1)), RIGW);
+  SKI.bodyMeshes = (suit, tier, bare) => { const acc = ACCS[tier || 0], M = { suit: HR.suit(suit), trim: HR.skinify(one(m => HR.trims(m, { acc, bare }))) }; if (!bare) M.rig = HR.skinify(one(m => rig(m, suit, acc)), RIGW); return M; };
   SKI.sleeve = c => one(m => sleeve(m, c, 0x3a3f46));
   // 关节在中间的一条肢体：从 S 到 W，上段 l1 下段 l2，关节朝 hint 顶出去。够不着时肩膀往前送
   SKI.limbM = (S, W, l1, l2, hint, tilt) => {
@@ -99,12 +76,12 @@
 
   // ================= 姿势：脚踩在板上，手在胸前，中间的膝、胯、背、肩、肘全都算出来连上 =================
   const { add, sub, mul, dot, cross, norm, mix } = { add: V.add, sub: V.sub, mul: V.mul, dot: V.dot, cross: V.cross, norm: V.norm, mix: V.mix }, M = SKI.M, { damp, wrap } = SKI, tint = SKI.tintRec, Spring = SKI.Spring;
-  const LEGU = .425, LEGL = .262, ARMU = .315, ARML = .285, SC = .94, clampV = (a, m) => a.map(v => clamp(v, -m, m));
+  const ARMU = HR.U, ARML = HR.F, SC = 1, clampV = (a, m) => a.map(v => clamp(v, -m, m));
   const spin = (ax, a) => { const c = Math.cos(a), s = Math.sin(a); return q => { const p = dot(q, ax), k = cross(ax, q); return [q[0] * c + k[0] * s + ax[0] * p * (1 - c), q[1] * c + k[1] * s + ax[1] * p * (1 - c), q[2] * c + k[2] * s + ax[2] * p * (1 - c)]; }; };
   Object.assign(SKI.Stage.prototype, {
     skier(dt) {
       const s = this.sim, C = this.cam, F = s.frame(), G = this.G = [], v = s.v, half = this.half; if (s.phase === 'crash') { this.flail(dt); return; } if (this.board) { this.boarder(dt); return; }
-      const push = (n, m, near) => G.push(['me_' + n, m, near]);
+      const push = (n, m, near, bn) => G.push(['me_' + n, m, near, bn]); this.hq = { arm: [], leg: [] };
       // 陡坡上低头才看得到自己的板；向前看时把下半身绕眼睛略微抬起来，板尖总在画面下沿
       const Nn = s.grounded ? [s.nx, s.ny, s.nz] : norm(cross(F.r, F.d)), w = this.stance(); let base = this.foot;
       const fl = s.grounded ? 0 : s.flip, Y = this.sty; let d = F.d, n = Nn, r = F.r, turnF = q => q; if (!s.grounded) {
@@ -112,25 +89,31 @@
         d = [Math.sin(s.yaw) * Math.cos(a), Math.sin(a), -Math.cos(s.yaw) * Math.cos(a)]; n = cross(r, d); this.airD = d; const f0 = [Math.sin(s.yaw), 0, -Math.cos(s.yaw)];
         base = add(C, turnF(add(sub(this.foot, sub(C, this.turnOff)), add([0, .50 * Y.safety + .50 * Y.truck + .30 * Y.cross + .24 * Y.eagle + .26 * Y.tuck, 0], mul(f0, .16 * Y.safety + .20 * Y.truck + .22 * Y.cross + .10 * Y.eagle + .10 * Y.tuck))))); }
       const tip = sub(add(base, mul(d, .98)), C), ang = Math.atan2(-dot(tip, this.u0), dot(tip, this.f0)), want = clamp((ang < -1.6 ? ang + TAU : ang) - half * .72, 0, 1.25) * (1 - smooth(.3, .95, Math.abs(this.free[0]))); this.delta = damp(this.delta, want, 14, dt); const rot = this.rot = spin(this.r0, this.delta), rotH = spin(this.r0, this.delta * .72);
-      this.trunk(dt, turnF); const T = this.T; this.extras(push); push('trunk', tint(M.basis(T.x, T.y, T.z, T.o, [SC, SC, SC])), 1); push('rig', tint(M.basis(T.x, T.y, T.z, T.o, [SC, SC, SC])), 1);
+      this.trunk(dt, turnF); const T = this.T; this.extras(push); void T;
       const edge = clamp(s.lean * 1.05, -.95, .95), air = s.grounded ? 0 : sat(s.airT * 3); this.edgeK = edge;
       for (const k of [-1, 1]) {
         const inner = k * s.lean > 0, st = (inner ? 1 : -1) * Math.abs(s.lean) * .11, ch = s.grounded ? noise(this.time * 21 + k * 9, k) * .006 * sat(v / 16) * (1 + s.ice) : 0, yawO = s.plow * -k * .16 * (1 - sat(s.slip * 2)) + (air ? k * (.05 * Math.sin(this.time * 2.3) + .40 * Y.eagle - .36 * Y.cross) : 0), c1 = Math.cos(yawO), s1 = Math.sin(yawO);
         const d2 = add(mul(d, c1), mul(r, s1)), r2 = sub(mul(r, c1), mul(d, s1)), e = edge + s.plow * k * -.28 * (Math.abs(s.lean) < .2 ? 1 : .3) + (air ? k * (.06 - .34 * Y.eagle + .10 * Y.cross) : 0), ce = Math.cos(e), se = Math.sin(e), X = sub(mul(r2, ce), mul(n, se)), Y1 = add(mul(n, ce), mul(r2, se)), Z = mul(d2, -1);
         let p = add(base, add(mul(r, k * (w * (1 + air * .25) + (air ? .30 * Y.eagle + .03 * Y.cross : 0))), mul(d, st))); if (s.grounded) { const g0 = this.w.height(p[0], p[2]); p[1] = lerp(p[1], g0, .7) - .045 * this.deep * (1 - s.ice) + ch + (s.ladder ? .03 : 0); } else p = add(p, mul(n, .02 * k * Math.sin(this.time * 3) + (k > 0 ? .075 : 0) * Y.cross));
         // m[3] 是给雪板分左右用的，靴子得另拿一份，否则左脚会缺红色
-        const rel = sub(p, C), m = tint(M.basis(rot(X), rot(Y1), rot(Z), rot(rel))); m[3] = k > 0 ? 1 : 0; if (k > 0) { const q = rot(n); this.R.skiN = [q[0], q[1], q[2], 1 - air]; } (this.skp = this.skp || [])[k > 0 ? 1 : 0] = q => rot(add(rel, add(add(mul(X, q[0]), mul(Y1, q[1])), mul(Z, q[2])))); (this.skd = this.skd || [])[k > 0 ? 1 : 0] = q => rot(add(add(mul(X, q[0]), mul(Y1, q[1])), mul(Z, q[2]))); push('ski', m, 0); push('boot', ((mb) => { mb[3] = 1; return mb; })(m.slice()), 0);
-        this.leg(push, rotH(add(T.o, add(mul(T.x, k * .094), mul(T.y, .005)))), this.skp[k > 0 ? 1 : 0]([0, .340, .012]), norm(add(add(rot(d2), mul(rot(r2), k * .16)), mul(rot(n), .25))));
+        const rel = sub(p, C), m = tint(M.basis(rot(X), rot(Y1), rot(Z), rot(rel))); m[3] = k > 0 ? 1 : 0; if (k > 0) { const q = rot(n); this.R.skiN = [q[0], q[1], q[2], 1 - air]; } (this.skp = this.skp || [])[k > 0 ? 1 : 0] = q => rot(add(rel, add(add(mul(X, q[0]), mul(Y1, q[1])), mul(Z, q[2])))); (this.skd = this.skd || [])[k > 0 ? 1 : 0] = q => rot(add(add(mul(X, q[0]), mul(Y1, q[1])), mul(Z, q[2]))); push('ski', m, 0); this.hq.leg[k > 0 ? 1 : 0] = { m: ((mb) => { mb[3] = 1; return mb; })(m.slice()), n: 'boot', hint: norm(add(add(rot(d2), mul(rot(r2), k * .16)), mul(rot(n), .25))) };
       }
-      this.arms(dt, push);
+      this.arms(dt, push); this.body3(push, rotH);
     },
-    leg(push, hip, cuff, hint) { push('leg', SKI.limbM(hip, cuff, LEGU, LEGL, hint), 1); },
+    // 手脚都定好了，把整个人连起来：胯夹在背和两条腿中间，够不着就整个胯挪过去，不是把腿拉断
+    body3(push, turn, near) {
+      const T = this.T, Q = this.hq, id = q => q, w = turn || id, A = Q.leg.map(l => M.at(l.m, HR.JOINT[l.n].p)), To = w(T.o), Tx = w(T.x), Ty = w(T.y), mid = mul(add(A[0], A[1]), .5), u = norm(sub(To, mid)), y = norm(mix(Ty, u, .38)), ax = sub(A[1], A[0]); let x = norm(mix(Tx, norm(ax), dot(ax, Tx) > 0 ? .38 : 0)); x = norm(sub(x, mul(y, dot(x, y)))); const z = cross(x, y); let o = sub(add(To, mul(Ty, .12)), mul(y, .12));
+      const hip = k => add(o, add(mul(x, HR.SIDE[k].H[0]), add(mul(y, HR.SIDE[k].H[1]), mul(z, HR.SIDE[k].H[2])))); for (let i = 0; i < 6; i++) for (const k of [0, 1]) { const d = sub(A[k], hip(k)), l = V.len(d), t = clamp(l, .34, (HR.T + HR.L) * .985); if (Math.abs(t - l) > 1e-4) o = add(o, mul(d, 1 - t / l)); }
+      const J = this.hj = HR.solve({ pel: { x, y, z, o }, che: T, arm: Q.arm, leg: [0, 1].map(k => ({ H: hip(k), A: A[k], hint: Q.leg[k].hint })) }, this.hj), I = tint(M.basis([1, 0, 0], [0, 1, 0], [0, 0, 1], [0, 0, 0])), D = HR.duals(J); near = near || 0;
+      for (const n of ['suit', 'trim', 'rig']) push(n, I.slice(), near, D);
+      [0, 1].forEach(k => { const l = Q.leg[k], j = J.j[k], a = Q.arm[k]; push(l.n, HR.unmat(l.m), near, HR.pair(l.m, HR.JOINT[l.n], A[k], norm(sub(j.leg.E, A[k])), .62)); if (a.m) push(a.n + (k ? 'R' : 'L'), HR.unmat(a.m), near, HR.pair(a.m, HR.JOINT[a.n + (k ? 'R' : 'L')], a.W, norm(sub(j.arm.E, a.W)))); if (a.pole) push('pole', a.pole, near); });
+    },
     // 上身的朝向：跟着看的方向，前倾多少看姿势；腿往弯里倒得多，背倒得少
     trunk(dt, turnF) {
       const s = this.sim, q = this.tk || (this.tk = { th: .4, l: 0, y: 0 }), air = !s.grounded, pu = s.pushT > 0 && !air ? s.pushT * 1.12 % 1 : 0, dip = pu ? (pu < .38 ? 1 - smooth(0, .38, pu) : smooth(.38, 1, pu)) : 0;
       q.th = damp(q.th, .36 + .56 * s.tuck + .30 * s.charge - .10 * s.plow + .16 * s.bump + (air ? .22 * this.sty.tuck + .34 * this.sty.truck + .30 * this.sty.safety - .12 * this.sty.eagle : 0) + (pu ? .10 + .30 * dip : 0) + .03 * Math.sin(this.breath * TAU), 8, dt); q.l = damp(q.l, s.lean * .42 + s.wind * .05, 7, dt); q.y = damp(q.y, clamp(-s.steer * .09, -.2, .2), 5, dt);
       const y = this.cy - this.free[0] * .84 + q.y, up0 = air ? [0, 1, 0] : norm(mix([0, 1, 0], this.n, .55)), hz = [Math.sin(y), 0, -Math.cos(y)], r1 = norm(cross(hz, up0)), f1 = cross(up0, r1), cl = Math.cos(q.l), sl = Math.sin(q.l), up = add(mul(up0, cl), mul(r1, sl)), X = sub(mul(r1, cl), mul(up0, sl)), c = Math.cos(q.th), k = Math.sin(q.th);
-      const x = turnF(X), Yt = turnF(add(mul(up, c), mul(f1, k))), z = turnF(sub(mul(up, k), mul(f1, c))), neck = add(mul(Yt, -.118), mul(z, .088)); this.T = { x, y: Yt, z, o: sub(neck, mul(Yt, .575 * SC)) };
+      const x = turnF(X), Yt = turnF(add(mul(up, c), mul(f1, k))), z = turnF(sub(mul(up, k), mul(f1, c))), neck = add(mul(Yt, -.118), mul(z, .088)); this.T = { x, y: Yt, z, o: sub(neck, mul(Yt, .575)) };
     },
     onT(q) { const T = this.T; return add(T.o, add(add(mul(T.x, q[0] * SC), mul(T.y, q[1] * SC)), mul(T.z, q[2] * SC))); },
     // 胸前坐标：x 右 y 上 z 后，跟着镜头的朝向，但不跟抬头低头
@@ -178,20 +161,19 @@
     },
     // 肩、肘、腕、手、杖：小臂对准护腕，杖在手心里可以斜一点，手腕只弯到人能弯的程度
     arm1(k, e, h, p, out, inv, push, tk) {
-      const pu = this.sim.pushT > 0 && this.sim.grounded ? 1 : 0, S = inv(this.onT([e * .170, .462, -.004])), hint = norm([e * (.90 - tk * .1), -.66 + tk * .1 + pu * .1, .42]), Yp = mul(p, -1); let wr = h, el, Z = [0, 0, 1], Y = Yp, X;
+      const pu = this.sim.pushT > 0 && this.sim.grounded ? 1 : 0, S = inv(this.onT(HR.SIDE[k].S)), hint = norm([e * (.90 - tk * .1), -.66 + tk * .1 + pu * .1, .42]), Yp = mul(p, -1), J = HR.JOINT[k ? 'handR' : 'handL']; let wr = h, el, Z = [0, 0, 1], Y = Yp, X;
       for (let i = 0; i < 3; i++) { // 手的朝向和小臂互相决定，来回几次就稳了
-        el = SKI.elbow(S, wr, ARMU, ARML, hint); const back = norm(sub(el, i ? wr : h)), flat = sub(back, mul(Yp, dot(back, Yp))), fl = V.len(flat) < .05 ? [0, 0, 1] : norm(flat); Z = norm(mix(fl, back, .62)); Y = norm(sub(Yp, mul(Z, dot(Yp, Z)))); X = cross(Y, Z); wr = add(h, add(add(mul(X, e * .058), mul(Y, -.022)), mul(Z, .142)));
+        el = SKI.elbow(S, wr, ARMU, ARML, hint); const back = norm(sub(el, i ? wr : h)), flat = sub(back, mul(Yp, dot(back, Yp))), fl = V.len(flat) < .05 ? [0, 0, 1] : norm(flat); Z = norm(mix(fl, back, .62)); Y = norm(sub(Yp, mul(Z, dot(Yp, Z)))); X = cross(Y, Z); wr = add(h, add(add(mul(X, J.p[0]), mul(Y, J.p[1])), mul(Z, J.p[2])));
       }
-      const mh = tint(M.basis(out(X), out(Y), out(Z), out(h))); push(k ? 'handR' : 'handL', mh, 1);
-      let Zp = sub(Z, mul(Yp, dot(Z, Yp))); Zp = norm(Zp); const Xp = cross(Yp, Zp); push('pole', tint(M.basis(out(Xp), out(Yp), out(Zp), out(h))), 1);
-      push('arm', SKI.limbM(out(S), out(wr), ARMU, ARML, out(hint)), 1);
+      let Zp = sub(Z, mul(Yp, dot(Z, Yp))); Zp = norm(Zp); const Xp = cross(Yp, Zp); void push;
+      this.hq.arm[k] = { S: out(S), W: out(wr), hint: out(hint), m: tint(M.basis(out(X), out(Y), out(Z), out(h))), n: 'hand', pole: tint(M.basis(out(Xp), out(Yp), out(Zp), out(h))) };
     },
     flail(dt) {
-      const s = this.sim, G = this.G = [], push = (n, m, near) => G.push(['me_' + n, m, near]), B = { x: this.r0, y: this.u0, z: mul(this.f0, -1) }, out = q => add(add(mul(B.x, q[0]), mul(B.y, q[1])), mul(B.z, q[2])), inv = q => [dot(q, B.x), dot(q, B.y), dot(q, B.z)], t = s.crashT, c = Math.cos(.5), k0 = Math.sin(.5);
-      const Yt = out([0, c, -k0]), Zt = out([0, k0, c]); this.T = { x: B.x, y: Yt, z: Zt, o: sub(add(mul(Yt, -.118), mul(Zt, .088)), mul(Yt, .575 * SC)) }; const mt = tint(M.basis(B.x, Yt, Zt, this.T.o, [SC, SC, SC])); push('trunk', mt, 1); push('rig', mt.slice(), 1);
+      const s = this.sim, G = this.G = [], push = (n, m, near, bn) => G.push(['me_' + n, m, near, bn]), B = { x: this.r0, y: this.u0, z: mul(this.f0, -1) }, out = q => add(add(mul(B.x, q[0]), mul(B.y, q[1])), mul(B.z, q[2])), inv = q => [dot(q, B.x), dot(q, B.y), dot(q, B.z)], t = s.crashT, c = Math.cos(.5), k0 = Math.sin(.5);
+      const Yt = out([0, c, -k0]), Zt = out([0, k0, c]); this.T = { x: B.x, y: Yt, z: Zt, o: sub(add(mul(Yt, -.118), mul(Zt, .088)), mul(Yt, .575)) }; this.hq = { arm: [], leg: [] };
       for (const k of [0, 1]) { const e = k ? 1 : -1, H = this.hands[k], P = this.poles[k]; H.k = 60; H.c = 8; H.to([e * (.30 + .24 * Math.sin(t * 9 + k * 2)), -.12 + .30 * Math.sin(t * 7.3 + k), -.42 + .16 * Math.cos(t * 8 + k)], dt); P.to([e * Math.sin(t * 8), Math.cos(t * 6 + k), .5 * Math.sin(t * 5)], dt); if (this.board) this.boardArm(k, e, H.x, [e * .3, 0, -.9], out, inv, push, 0, k === 0); else this.arm1(k, e, H.x, norm(P.x), out, inv, push, 0); }
-      if (this.board) { this.flailBoard(push, out, inv, t); return; }
-      for (const k of [-1, 1]) { const a = t * 6 + k, d = norm([Math.sin(a) * .5 + k * .4, Math.cos(a * .8), -.6]), r = norm(cross(d, [0, 0, 1])), n = cross(r, d), hip = this.onT([k * .10, 0, 0]), at = add(inv(hip), [k * .14 + Math.sin(a * .7) * .12, -.52 + Math.cos(a) * .10, -.28]), m = tint(M.basis(out(r), out(n), out(mul(d, -1)), out(at))), b = m.slice(); m[3] = k > 0 ? 1 : 0; this.R.skiN = null; push('ski', m, 0); push('boot', b, 0); this.leg(push, hip, M.at(m, [0, .340, .012]), out([k * .2, .2, -1])); }
+      if (this.board) { this.flailBoard(push, out, inv, t); this.body3(push, null, 1); return; }
+      for (const k of [-1, 1]) { const a = t * 6 + k, d = norm([Math.sin(a) * .5 + k * .4, Math.cos(a * .8), -.6]), r = norm(cross(d, [0, 0, 1])), n = cross(r, d), hip = this.onT([k * .10, 0, 0]), at = add(inv(hip), [k * .14 + Math.sin(a * .7) * .12, -.52 + Math.cos(a) * .10, -.28]), m = tint(M.basis(out(r), out(n), out(mul(d, -1)), out(at))), b = m.slice(); m[3] = k > 0 ? 1 : 0; this.R.skiN = null; push('ski', m, 0); this.hq.leg[k > 0 ? 1 : 0] = { m: b, n: 'boot', hint: out([k * .2, .2, -1]) }; } this.body3(push, null, 1);
     },
   });
 })(typeof window !== 'undefined' ? window : globalThis);

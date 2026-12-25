@@ -1204,6 +1204,10 @@ Trop doux pour une marche rocheuse.
 Facile
 Corsée
 Folle
+Glisser pour tourner, molette pour zoomer
+Porté
+Vous l’avez déjà. Ce que vous portez est meilleur.
+Essayez-le. Pour l’obtenir, il faut d’abord le précédent : {n}
 #spec
 patin # mm
 # kg par ski

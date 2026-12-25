@@ -428,8 +428,8 @@
   };
 
   // 装备页上写给人看的数：全都从上面的物理参数里算出来，[说法, 现在, 换成下一档, 单位]
-  SKI.gains = function (id, lv) {
-    const g = 9.78, ride = id === 'board' ? 1 : id === 'ski' || id === 'pole' ? 0 : lv.ride ? 1 : 0, t = lv[id] || 0, S = k => SKI.gearStats(Object.assign({}, lv, { ride, [id]: k })), A = S(t), B = t < SKI.TOP ? S(t + 1) : null, out = [], put = (n, f, u, d) => { const w = q => f(q).toFixed(d || 0), a = w(A), b = B && w(B); out.push([n, a, b === a ? null : b, u]); };
+  SKI.gains = function (id, lv, to) {   // to：拿哪一档来比，不给就是下一档
+    const g = 9.78, ride = id === 'board' ? 1 : id === 'ski' || id === 'pole' ? 0 : lv.ride ? 1 : 0, t = lv[id] || 0, S = k => SKI.gearStats(Object.assign({}, lv, { ride, [id]: k })), A = S(t), B = to !== undefined ? (to === t ? null : S(to)) : t < SKI.TOP ? S(t + 1) : null, out = [], put = (n, f, u, d) => { const w = q => f(q).toFixed(d || 0), a = w(A), b = B && w(B); out.push([n, a, b === a ? null : b, u]); };
     const vmax = q => Math.sqrt((g * .5 - q.glide * g * .866) / (q.drag * .9 * q.tuck)) * 3.6, leap = q => Math.pow(q.pop * 1.55, 2) / 2 / g, alt = .93, pct = f => q => f(q) * 100;
     const start = q => { let v = 1.25, n = 0; while (v < 7 && n < 20) { v += (q.push * Math.max(0, 1 - v / q.pushTop) + g * .10 - q.glide * g) * .02; n += .02; } return n; };
     if (id === 'ski' || id === 'board') { put('30° 坡上的极速', vmax, 'km/h'); put('板底阻力', pct(q => q.glide / .04), '%'); if (ride) put('蓄满力能跳多高', leap, 'm', 2); }

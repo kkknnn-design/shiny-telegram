@@ -67,7 +67,7 @@ test('跟着狗走：狗一路带到终点，走的都是没有裂缝的地方',
 });
 
 test('写实的人：每个网格都能解开，数没坏，远处够省', async () => {
-  global.window = undefined; require(dir + 'people-data.js'); SKI.Stage = SKI.Stage || class {}; for (const f of ['models', 'hands', 'body', 'board', 'people']) require(dir + f + '.js');
+  global.window = undefined; require(dir + 'people-data.js'); SKI.Stage = SKI.Stage || class {}; for (const f of ['models', 'hands', 'hero', 'body', 'board', 'people']) require(dir + f + '.js');
   const M = await SKI.People.load({}), names = Object.keys(M); for (const n of ['guide', 'waver', 'porter', 'photographer', 'sitter_cup', 'sitter_blanket', 'climber', 'wave_arm']) assert.ok(M['p_' + n], n); for (let i = 0; i < 5; i++) assert.ok(M['hat' + i], 'hat' + i);
   for (const n of names) { let m = M[n], k = 0, last = 1e9; for (; m; m = m.low, k++) { const v = m.v, t = m.i.length / 3; assert.equal(v.length % 16, 0); assert.ok(t < last, n + ' 远的反而更细'); last = t; let bad = 0, hi = 0; for (let i = 0; i < v.length; i += 16) { for (let j = 0; j < 16; j++) if (!isFinite(v[i + j])) bad++; hi = Math.max(hi, Math.abs(v[i]), Math.abs(v[i + 1]), Math.abs(v[i + 2])); } assert.equal(bad, 0, n); assert.ok(hi < 2.6, n + ' 太大 ' + hi); for (const q of m.i) if (q >= v.length / 16) assert.fail(n + ' 索引越界'); } assert.equal(k, 3, n + ' 只有 ' + k + ' 档'); assert.ok(last <= 2400, n + ' 最远一档还有 ' + last + ' 面'); }
 });

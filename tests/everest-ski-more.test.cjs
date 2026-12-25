@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const root = path.join(__dirname, '../everest-ski/'), dir = root + 'js/';
-for (const f of ['core', 'terrain-data', 'towers-data', 'data', 'weather', 'physics', 'progress', 'race', 'life', 'plan', 'icons', 'i18n', 'title', 'share', 'live', 'sound']) require(dir + f + '.js');
+for (const f of ['core', 'terrain-data', 'towers-data', 'data', 'weather', 'physics', 'progress', 'race', 'life', 'plan', 'icons', 'i18n', 'title', 'share', 'live', 'sound', 'music']) require(dir + f + '.js');
 globalThis.SKI.esc = globalThis.SKI.esc || (q => String(q).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]));   // 平时由 ui.js 提供
 const SKI = globalThis.SKI, HAN = /[\u4e00-\u9fff]/;
 const gearAt = (n, ride, cut) => Object.assign({ ride: ride || 0, cut: cut || 0 }, Object.fromEntries(SKI.GEAR.map(g => [g.id, n])));
@@ -160,4 +160,23 @@ test('连线对手：位置包断断续续也滑得顺，不瞬移、不倒退�
   const { w, s } = await ski(4, gearAt(1), 60); let now = 0; const G = s.ghost, L = new SKI.Live(w, { x: G[0][0], z: G[0][2], yaw: G[0][3] }, () => now); let m = 0, last = null, worst = 0;
   for (let i = 0, t = 0; t < 40; t += 1 / 60) { now = t + .12; for (; i * .05 <= t; i++) { if (i % 9 === 4) continue; const u = i * .25, a = G[Math.floor(u)], b = G[Math.floor(u) + 1] || a, k = u % 1, p = [0, 1, 2].map(n => a[n] + (b[n] - a[n]) * k); m += 1; L.push([1, i * .05, p[0], p[1], p[2], a[3], 0, 0, 15, 0, m]); } const q = L.at(); for (const v of [...q.p, q.yaw, q.v, q.crouch, q.a]) assert.ok(Number.isFinite(v)); assert.ok(q.p[1] > w.height(q.p[0], q.p[2]) - .2); if (last) worst = Math.max(worst, Math.hypot(q.p[0] - last[0], q.p[2] - last[2])); last = q.p; }
   assert.ok(worst < 1.6, '一帧跳了 ' + worst.toFixed(2) + ' 米'); assert.ok(L.track().length > 150); const p0 = L.progress(); now += .05; assert.ok(L.progress() >= p0 - .01);
+});
+
+test('每一关都有自己的曲子，谱子排得开，旋律合和弦', () => {
+  const K = SKI.Score, seen = new Set();
+  for (const l of SKI.LEVELS) {
+    const S = SKI.SONGS[l.id]; assert.ok(S, `${l.name} 没有曲子`); assert.ok(!seen.has(S.ch), `${l.name} 的和弦和别的关重了`); seen.add(S.ch); K.compile(S); let all = 0, fit = 0;
+    assert.ok(S.layers.some(q => q.m), `${l.name} 没有旋律`); assert.ok(S.layers.filter(q => q.on).length >= 3 || l.id === 11, `${l.name} 快起来没有东西加进来`);
+    for (const q of S.layers) q.ev.forEach((bar, b) => { for (const k in bar) for (const e of bar[k]) { for (const n of e.n) assert.ok(Number.isFinite(n) && n >= -24 && n <= 46, `${l.name} ${q.i} 第 ${b + 1} 小节有个弹不出的音 ${n}`); if (q.m) { all += e.d; if (S.chords[b].t.includes(K.pc(e.n[0]))) fit += e.d; else assert.ok(!(e.d >= 4 && S.chords[b].t.some(x => (K.pc(e.n[0]) - x + 12) % 12 === 1)), `${l.name} ${q.i} 第 ${b + 1} 小节的长音和和弦挤在一起`); } } });
+    assert.ok(fit / all > .8, `${l.name} 的旋律只有 ${(fit / all * 100) | 0}% 在和弦里`);
+  }
+});
+
+test('配乐跟着滑行走：越快越满，腾空时鼓停下，自由滑越陡曲子越紧', () => {
+  const K = SKI.Score, sum = (id, o) => SKI.SONGS[id].layers.reduce((a, l) => a + K.gain(l, Object.assign({ e: 0, x: 0, pg: 1, pass: 1 }, o)), 0);
+  for (const l of SKI.LEVELS) if (l.id !== 11) assert.ok(sum(l.id, { e: .9 }) > sum(l.id, { e: .05 }) * 1.25, `${l.name} 快慢听不出差别`);
+  for (const l of SKI.SONGS[3].layers) if (l.i === 'big') { assert.ok(K.gain(l, { e: .9, x: 0, pg: 1, pass: 1, air: true }) < .1 * K.gain(l, { e: .9, x: 0, pg: 1, pass: 1 })); }
+  assert.ok(sum(9, { e: .3, x: 1 }) > sum(9, { e: .3 }) * 1.5, '雪崩追近了，曲子没有变紧'); assert.ok(sum(11, { pg: .9, e: .5 }) > sum(11, { pg: 0, e: .5 }) * 3, '终章应该一路加人');
+  let last = -1; for (const deg of [6, 20, 32, 48]) { const t = K.tierOf(deg, 14, 0, 0); assert.ok(t > last); last = t; } assert.strictEqual(K.tierOf(5, 0, 0, 0), 0); assert.strictEqual(K.TIERS.length, 4); for (const p of K.TIERS) { assert.ok(p.length >= 4); for (const id of p) assert.ok(SKI.SONGS[id]); }
+  const pace = p => p.reduce((a, id) => a + SKI.SONGS[id].bpm, 0) / p.length; assert.ok(pace(K.TIERS[3]) > pace(K.TIERS[0]) + 15);
 });

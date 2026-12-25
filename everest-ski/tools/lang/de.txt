@@ -1204,6 +1204,10 @@ Zu flach für eine Felsstufe.
 Leicht
 Spannend
 Irrsinnig
+Ziehen zum Drehen, Mausrad zum Zoomen
+Getragen
+Das hast du schon. Was du trägst, ist besser.
+Probier es an. Zum Kaufen brauchst du erst die Stufe davor: {n}
 #spec
 Taille # mm
 # kg pro Ski

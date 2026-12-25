@@ -202,7 +202,11 @@
   const STYLE = [0, 1, 2, 3, 4, 1, 3, 4];
   const GLOVE = [[0x6a4526, 0x23262b, 0x8a5527, 0x1e2025, 0x191b1f, 0x1a2c30, 0x9a6a34, 0x15182c], [0x6a5a48, 0x1f5d6b, 0xe8641f, 0xc93a28, 0xd9a23c, 0x58c9c4, 0xd9e04a, 0xd98a5a], [0x34383f, 0x1d5563, 0x24272d, 0x9f2f22, 0x202328, 0x1c6a70, 0x2a2d32, 0x26348a]];   // 皮、饰条、手背
   // ---------- 雪板 ----------
-  function ski(m, tier, cut) {
+  // 八档钢刃：普通钢、修过的、抛亮的、冷处理发蓝、带锯齿、粉末钢、氮化（金色）、碳化钨
+  const EDGE = [[0xa9aeb4, .40], [0xcfd4d9, .26], [0xe6eaee, .14], [0x9fc0e4, .14], [0xdfe4e8, .16], [0xc9cfd6, .08], [0xe0b040, .12], [0x59626c, .10]], edgeOf = (m, e) => m.color(EDGE[e || 0][0]).set(EDGE[e || 0][1], 1, 0, 10);
+  // 锯齿和嵌条：只在脚下那一截
+  const teeth = (m, S, e) => { if (e !== 4 && e !== 7) return; const h = e === 4 ? .15 : .20, at = z => { let q = 0; while (q < S.length - 2 && S[q + 1].z > z) q++; const a = S[q], b = S[q + 1], t = sat((a.z - z) / (a.z - b.z)); return [lerp(a.w, b.w, t), lerp(a.y, b.y, t)]; }; for (const k of [-1, 1]) for (let z = -h; z <= h; z += e === 4 ? .006 : .020) { const [w, y] = at(z); if (e === 4) m.box([k * (w + .0003), y + .0011, z], [.0016, .0024, .0032], 0); else m.color(0x23272c).set(.10, 1, 0, 10).box([k * (w + .0002), y + .0014, z], [.0014, .0030, .0165], 0); } };
+  function ski(m, tier, cut, edge) {
     const L = [1.76, 1.77, 1.78, 1.8, 1.8, 1.81, 1.82, 1.84][tier] + [0, .05, .02, -.05][cut || 0], waist = [.088, .09, .095, .092, .095, .094, .095, .096][tier] + [0, -.019, .017, -.002][cut || 0], tip = waist + .036, tail = waist + .022, z0 = L * .46, TS = [...Array.from({ length: 50 }, (_, i) => i / 50 * .91), ...Array.from({ length: 23 }, (_, i) => .91 + .09 * Math.sin(i / 22 * 1.5708))], N = TS.length - 1;
     const S = [];
     for (let i = 0; i <= N; i++) {
@@ -214,8 +218,9 @@
       S.push({ t, z, w: w / 2, y, th });
     }
     m.color(0x0c0d0f).set(.22, 0, 0, 16); m.loft(S.map(s => [[s.w - .002, s.y, s.z], [-s.w + .002, s.y, s.z]]), false, (a, b) => [a * L, b * .1]);        // 板底：石磨纹
-    m.color(0xd4d8dd).set(.24, 1, 0, 10);                                                                // 钢刃：底面 2 毫米宽、侧面 2 毫米高
+    edgeOf(m, edge);   // 钢刃：底面 2 毫米宽、侧面 2 毫米高
     for (const k of [-1, 1]) m.loft(S.map(s => { const a = [[k * (s.w - .002), s.y - .0002, s.z], [k * s.w, s.y - .0002, s.z], [k * (s.w + .0002), s.y + .0022, s.z], [k * (s.w - .0008), s.y + .0024, s.z]]; return k > 0 ? a.reverse() : a; }), false, (a, b) => [a * L, .01 + b * .006]);
+    edgeOf(m, edge); teeth(m, S, edge);
     m.color([0x3b2a20, 0x20313a, 0x101216, 0x59626c, 0x0b0c0f, 0x123038, 0x4a5058, 0x0d1024][tier]).set(.42, 0, 0, 16);                // 侧墙
     for (const k of [-1, 1]) m.loft(S.map(s => { const a = [[k * (s.w - .0008), s.y + .0024, s.z], [k * (s.w - .0026), s.y + s.th * .7, s.z], [k * (s.w - .0046), s.y + s.th, s.z]]; return k > 0 ? a.reverse() : a; }), false);
     m.color([1, 1, 1], STYLE[tier] / 8).set(.3, 0, 0, 11);                                                      // 板面：印花 + 清漆，边缘有一圈倒角
@@ -272,9 +277,9 @@
     for (const s of [-1, 1]) { m.color(0xc9ced4).set(.18, 1, 0, 10).ball([s * .0605, .188, .064], [.0035, .0085, .0085], 14, 8).color(0x15171b).set(.4, 0, 0, 16).box([s * .0636, .188, .064], [.0012, .010, .0022], 0);   // 踝部铆钉
       m.color(acc).set(.30, 0, 0, 16).tube(spline([[s * .0500, .100, .115], [s * .0535, .098, .060], [s * .0560, .092, .0], [s * .0560, .084, -.060], [s * .0525, .078, -.105]], 5), [.0022, .0042], 7, { up: [1, 0, 0] }); }                                                                                             // 侧面压条
     m.color(0x15171b).set(.6, 0, 0, 13).box([0, y - .008, -.165], [.066, .022, .024], .004).box([0, y - .008, .158], [.060, .024, .020], .004); m.color(0xc9ced4).set(.2, 1, 0, 10); for (const s of [-1, 1]) m.ball([s * .034, y - .004, -.158], [.003, .0055, .0055], 10, 7);        // 前后靴舌和低技术接口
-    m.color(liner).set(.9, 0, 0, 13).tube([[0, .325, .018], [0, .352, .008], [0, .360, .005]], [.0665, .0805], 24, { up: [0, 0, -1] });
-    m.color(acc).set(.7, 1, 0, 13).tube([[0, .292, .029], [0, .325, .017]], [.0735, .0885], 26, { up: [0, 0, -1], open: true, uv: (a, b) => [a * .034, b * .48] });                        // 魔术贴束带
-    for (const [q, z, w, tl] of [[.118, -.075, .056, .02], [.155, -.035, .054, .01], [.225, -.024, .066, -.02], [.278, -.042, .070, -.03]]) { // 铝合金扣：扣体、齿条、钢丝圈
+    if (high !== 0) m.color(liner).set(.9, 0, 0, 13).tube([[0, .325, .018], [0, .352, .008], [0, .360, .005]], [.0665, .0805], 24, { up: [0, 0, -1] });
+    if (high !== 0) m.color(acc).set(.7, 1, 0, 13).tube([[0, .292, .029], [0, .325, .017]], [.0735, .0885], 26, { up: [0, 0, -1], open: true, uv: (a, b) => [a * .034, b * .48] });                        // 魔术贴束带
+    for (const [q, z, w, tl] of [[.118, -.075, .056, .02], [.155, -.035, .054, .01], [.225, -.024, .066, -.02], [.278, -.042, .070, -.03]]) { if (high === 0 && q > .2) continue; // 铝合金扣：扣体、齿条、钢丝圈
       m.color(0x8c9198).set(.3, 1, 0, 10); m.with(p => [p[0] + w * .86, p[1] + q, p[2] + z], () => { m.box([0, 0, 0], [.012, .017, .024], .003); m.color(acc).set(.26, 1, 0, 10).box([-.012, .006, -.008], [.030, .0055, .015], .002); });
       m.color(0xc9ced4).set(.16, 1, 0, 10).tube([[w * .72, q + .003, z - .014], [w * .30, q + .010 + tl * .2, z - .032], [-w * .35, q + .010, z - .032], [-w * .82, q + .003, z - .012]], .0019, 7).tube([[w * .72, q - .004, z - .012], [w * .30, q + .002, z - .030], [-w * .35, q + .002, z - .030], [-w * .82, q - .003, z - .010]], .0019, 7);
       m.color(0x24272c).set(.35, 0, 0, 16); for (let k = 0; k < 4; k++) m.box([-w * .84 + k * .0005, q, z - .012 + k * .006], [.008, .013, .0035], .001); }
@@ -328,7 +333,23 @@
     return m.tube(P, (t, a) => { const f = t * folds, b = Math.pow(Math.abs(Math.sin(f * Math.PI)), .42), q = lerp(r0, r1, t) * (.885 + .125 * b + b * .05 * noise(Math.cos(a) * 1.7 + Math.floor(f) * 3.1 + z, Math.sin(a) * 1.7 + f * .6)) * Math.sqrt(1 - Math.pow(Math.max(0, 1 - Math.min(t, 1 - t) / .075), 2) * .9999); return [q, q]; }, 32, { up: [0, 0, -1], uv: (a, b) => [b * .46, a * folds] });
   }
   // ---------- 头盔、雪镜、头灯、氧气面罩 ----------
-  function helmet(m, tier, c) {
+  // 头灯：八档八个样子。坐标是头盔的，装在额头正前方
+  function headlamp(m, tier) {
+    const acc = [0x8c8f92, 0xe8e2d2, 0xff7a2f, 0xe2462f, 0xe9b44c, 0x58c9c4, 0xd9e04a, 0x6fa8ff][tier], Y = .068, Z = -.150, box = (w, h, d, x, y, z) => m.color([0x3a3e45, 0x24272c, 0x1a1c20, 0x1a1c20, 0x15171a, 0x15171a, 0x202329, 0x101216][tier]).set(.32, 0, 0, 16).box([x || 0, Y + (y || 0), Z + (z || 0)], [w, h, d], Math.min(w, h, d) * .30);
+    const eye = (x, y, z, r, c) => { m.color(0xc9ced4).set(.12, 1, 0, 10).tube([[x, Y + y, Z + z - .009], [x, Y + y, Z + z - .015]], [r * 1.24, r * 1.24], 22); m.color(c || [1, .95, .85], 1).set(.1, 0, 0, 0).ball([x, Y + y, Z + z - .0150], [r, r, r * .38], 16, 8); };
+    m.color(0x15171b).set(.8, 1, 0, 13).tube([[0, .030, -.146], [0, .060, -.139], [0, .096, -.120]], [.0016, .0105], 8, { up: [1, 0, 0], uv: (a, b) => [b * .02, a * .07] });
+    if (tier === 0) { box(.040, .034, .024); eye(0, 0, -.001, .0098); }
+    else if (tier === 1) { box(.050, .034, .025); eye(-.011, 0, -.001, .0092); eye(.0125, 0, -.001, .0066); m.color(acc).box([0, Y + .0185, Z], [.026, .004, .016], .001); }
+    else if (tier === 2) { box(.054, .038, .026); eye(-.011, 0, -.002, .0108); eye(.0135, 0, -.002, .0072); m.color(acc).box([0, Y + .020, Z], [.030, .006, .018], .002); }
+    else if (tier === 3) { box(.072, .034, .024); for (const x of [-.022, 0, .022]) eye(x, 0, -.001, .0088); m.color(acc).box([-.0365, Y, Z], [.003, .024, .016], .001).box([.0365, Y, Z], [.003, .024, .016], .001); }
+    else if (tier === 4) { m.color(0x15171a).set(.32, 0, 0, 16).tube([[0, Y, Z + .012], [0, Y, Z - .004], [0, Y, Z - .013]], t => [.0245, .0275, .0285][Math.round(t * 2)], 30); m.color(acc).set(.24, 1, 0, 10).tube([[0, Y, Z - .0125], [0, Y, Z - .0165]], .0290, 30, { open: true }); eye(0, 0, -.004, .0215); }
+    else if (tier === 5) { box(.076, .038, .026); eye(-.019, 0, -.002, .0142); eye(.019, 0, -.002, .0142, [.90, .96, 1]); m.color(acc).box([0, Y + .0205, Z], [.044, .004, .018], .001); }
+    else if (tier === 6) { box(.090, .026, .024); m.color([1, .97, .90], 1).set(.1, 0, 0, 0).box([0, Y, Z - .0125], [.078, .0115, .003], .001); for (let k = -3; k < 4; k++) m.color(0xc9ced4).set(.2, 1, 0, 10).box([k * .0112, Y, Z - .0136], [.0012, .0115, .002], 0); m.color(acc).set(.3, 0, 0, 16).box([0, Y + .0145, Z], [.018, .005, .014], .001); m.color([.1, .9, .5], .8).ball([0, Y + .0150, Z - .0075], .0016, 8, 5); }
+    else { box(.062, .044, .028); m.color(acc).set(.22, 1, 0, 10).tube([[-.010, Y, Z - .012], [-.010, Y, Z - .017]], .0195, 28, { open: true }); eye(-.010, 0, -.002, .0150, [.80, .92, 1]); eye(.0185, .008, -.002, .0060); eye(.0185, -.009, -.002, .0060); }
+    if (tier >= 3) { m.color(0x15171a).set(.5, 0, 0, 16).box([0, .048, .160], [.060, .036, .022], .006); m.color(acc).box([0, .048, .172], [.034, .008, .002], .001); m.color(0x101114).set(.6, 0, 0, 13).tube(spline([[.028, .050, .158], [.092, .052, .098], [.124, .046, .010], [.098, .054, -.086], [.030, .064, -.140]], 7), .0026, 7); }   // 脑后电池和线
+  }
+  // worn：穿在人身上时，面罩后面那截短管不画（人身上有整根的）
+  function helmet(m, tier, c, lamp, worn) {
     const shell = [0x7c8288, 0x1f5d6b, 0x20242a, 0xe9ecef, 0x14161a, 0x17424a, 0xe6e8e4, 0x171c44][tier], a = [0x40444a, 0xe8e2d2, 0xff7a2f, 0xe2462f, 0xe9b44c, 0x58c9c4, 0xd9e04a, 0xd98a5a][tier], carbon = tier === 2 || tier >= 4;
     m.with(p => V.add(p, c), () => {
       const dome = (k0, k1, g, dy) => { const R = []; for (let j = 0; j <= 18; j++) { const v = lerp(k0, k1, j / 18), ring = []; for (let k = 0; k < 44; k++) { const u = k / 44 * 6.283, f = Math.max(0, -Math.sin(u)), vv = v * (1 - .17 * f * f); ring.push([Math.sin(vv) * Math.cos(u) * (.118 + g), Math.cos(vv) * (.135 + g) + .01 + dy, Math.sin(vv) * Math.sin(u) * (.146 + g)]); } R.push(ring); } return R.map(r => r.slice().reverse()); };
@@ -340,10 +361,10 @@
       const face = (gx, gy, dz, n, k) => { const R = []; for (let j = 0; j <= n; j++) { const r = []; for (let i = 0; i <= 30; i++) { const u = lerp(-1.18, 1.18, i / 30), v = lerp(-1, 1, j / n), e = 1 - .20 * Math.pow(Math.abs(v), 3) - .13 * Math.exp(-u * u * 34) * smooth(.1, 1, v); r.push([Math.sin(u) * .100 * e * gx, -.012 - v * .043 * gy * (1 - .25 * Math.pow(Math.abs(u / 1.18), 3)), -.062 - Math.cos(u) * .080 * (1 - .05 * v * v) + dz]); } R.push(r); } return R; };
       const rim = F => [...F[0], ...F.slice(1, -1).map(r => r[30]), ...F[F.length - 1].slice().reverse(), ...F.slice(1, -1).map(r => r[0]).reverse(), F[0][0]];
       m.color(0x0c0d0f).set(.95, 0, 0, 13).loft(face(1.09, 1.19, .016, 8), false, () => [0, 0]).tube(rim(face(1.07, 1.15, .011, 10)), [.0065, .0085], 10, { open: true, uv: () => [0, 0] }); m.color(0x15161a).set(.36, 0, 0, 16).tube(rim(face(1.045, 1.09, .004, 12)), [.0056, .0062], 12, { open: true }); m.color(a).set(.3, 0, 0, 16).tube(rim(face(1.018, 1.035, -.0005, 14)), [.0022, .0024], 8, { open: true }); m.color([.06, .10, .16]).set(.05, 0, 0, 12).loft(face(1.01, 1.02, 0, 16), false);   // 海绵、边框、镀膜镜片
-      m.color(0x1a1c20).set(.3, 0, 0, 16).box([0, .068, -.150], [.054, .038, .026], .008); m.color(a).box([0, .088, -.150], [.030, .006, .018], .002); m.color(0xc9ced4).set(.12, 1, 0, 10).tube([[-.011, .068, -.160], [-.011, .068, -.1655]], [.0130, .0130], 20).tube([[.0135, .068, -.160], [.0135, .068, -.1650]], [.0092, .0092], 18); m.color([1, .95, .85], 1).set(.1, 0, 0, 0).ball([-.011, .068, -.1655], [.0105, .0105, .004], 14, 8).ball([.0135, .068, -.1650], [.0070, .0070, .0035], 12, 7);
+      headlamp(m, lamp || 0);
       m.color(0x202329).set(.6, 0, 0, 13).loft([[-.112, .030, .016], [-.118, .044, .026], [-.128, .057, .033], [-.142, .062, .034], [-.153, .052, .029], [-.158, .030, .018]].map(([z, w, h]) => Array.from({ length: 24 }, (_, k) => { const u = -k / 24 * 6.283; return [Math.cos(u) * w * .85, -.095 + Math.sin(u) * h - .006 * Math.abs(Math.cos(u)), z + .03]; })), true, () => [0, 0]); m.color(0x33373e).set(.35, 0, 0, 16).tube([[0, -.1, -.120], [0, -.1, -.136], [0, -.1, -.140]], t => [.0235, .0225, .016][Math.round(t * 2)], 20); m.color(a).tube([[0, -.1, -.1385], [0, -.1, -.1425]], .008, 14);
       m.color(0x15171a).set(.8, 1, 0, 13); for (const s of [-1, 1]) m.tube(spline([[s * .048, -.088, -.106], [s * .092, -.066, -.052], [s * .116, -.030, .02]], 5), [.0014, .0075], 8, { uv: (p, q) => [q * .03, p * .14] });
-      m.color(0x2b2f36).set(.55, 0, 0, 16).tube(spline([[.02, -.115, -.12], [.06, -.17, -.06], [.09, -.2, .06], [.08, -.18, .16]], 26), t => .0125 + .0018 * Math.sin(t * 245), 12);
+      if (!worn) m.color(0x2b2f36).set(.55, 0, 0, 16).tube(spline([[.02, -.115, -.12], [.06, -.17, -.06], [.09, -.2, .06], [.08, -.18, .16]], 26), t => .0125 + .0018 * Math.sin(t * 245), 12);
     });
   }
   // ---------- 氧气瓶 ----------
@@ -797,17 +818,14 @@
     return M;
   };
   // 第一人称看到的装备，随装备等级重建
-  SKI.MK = { Mesh, solid, spline, hex, STRIDE, foot, smoothRings, FACES };
+  SKI.MK = { Mesh, solid, spline, hex, STRIDE, foot, smoothRings, FACES, EDGE, edgeOf, teeth, ski, boot, pole, hand, helmet, bottle };
   SKI.SUITS = [0x3d4a5c, 0xb8432e, 0xe8641f, 0xf0a020, 0xff6a1a, 0x1d8f8c, 0xd8cf34, 0x2a3c9c];
   Object.assign(SKI.MK, { STYLE, GLOVE, pole, hand, ski, boot, person, V });
   SKI.buildGear = function (lv) {
     const L = id => (lv && lv[id]) || 0, suit = SKI.SUITS[L('suit')], one = fn => { const m = new Mesh(); fn(m); return m.done(48); };
     return {
-      ski: one(m => ski(m, L('ski'), L('cut'))), boot: one(m => boot(m, L('boot'), suit)), pole: one(m => pole(m, L('pole'))), handR: one(m => hand(m, 1, L('glove'))), handL: one(m => hand(m, -1, L('glove'))),
-      arm: one(m => limb(m, suit, 6, .90, 1)), thigh: one(m => limb(m, suit, 5, .82, 1.06)),
+      ski: one(m => ski(m, L('ski'), L('cut'), L('edge'))), boot: SKI.HERO.jointed(one(m => boot(m, L('boot'), suit, 0)), 'boot'), pole: one(m => pole(m, L('pole'))), handR: SKI.HERO.jointed(one(m => hand(m, 1, L('glove'))), 'handR'), handL: SKI.HERO.jointed(one(m => hand(m, -1, L('glove'))), 'handL'),
       helmet: one(m => helmet(m, L('helmet'), [0, 0, 0])), bottle: one(m => { if (L('o2') >= 4) { m.with(p => [p[0] - .075, p[1], p[2]], () => bottle(m, L('o2'), 1)); m.with(p => [p[0] + .075, p[1], p[2]], () => bottle(m, L('o2'))); } else bottle(m, L('o2'), 1); }),
-      suit: one(m => person(m, { suit, boot: L('boot'), helmet: L('helmet'), o2: L('o2'), wide: .13, hands: s => [s * .32, .92, -.2] })),
-      lamp: one(m => { m.with(p => p.map(v => v * 1), () => helmet(m, L('helmet'), [0, 0, 0])); }),
     };
   };
 })(typeof window !== 'undefined' ? window : globalThis);

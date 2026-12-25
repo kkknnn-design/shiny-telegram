@@ -1204,6 +1204,10 @@ Demasiado suave para un escalón de roca.
 Fácil
 Intensa
 Locura
+Arrastra para girar, rueda para acercar
+Puesto
+Ya lo tienes. Lo que llevas puesto es mejor.
+Pruébatelo. Para conseguirlo necesitas antes el anterior: {n}
 #spec
 patín # mm
 # kg por esquí
