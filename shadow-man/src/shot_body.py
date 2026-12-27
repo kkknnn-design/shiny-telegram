@@ -34,14 +34,23 @@ def surface(k):
     t.link(t.bump(h,.00056,.67,n),b.inputs['Normal'])
     return t.done(b.outputs[0])
 
+def cape_cloth():
+    # 厚黑呢：比战斗服更黑、更哑，边缘有一层绒光；旧布的深浅和磨白
+    t=B.NT('披风呢'); o=t.obj()
+    big=t.noise(o,7,4,.62); fine=t.noise(o,900,3,.65); mid=t.noise(o,140,3,.6)
+    b=t.principled(Base_Color=t.mix(t.rng(big,.3,.72),(.0045,.0046,.0052),(.0105,.0107,.0118)),
+        Roughness=t.rng(big,.2,.8,.93,.80),Specular_IOR_Level=.24,Sheen_Weight=.20,Sheen_Roughness=.42,Sheen_Tint=(.50,.54,.62))
+    t.link(t.bump(fine,.0007,.55,t.bump(mid,.0011,.45)),b.inputs['Normal'])
+    return t.done(b.outputs[0])
+
 def load(crop):
     if crop in ('full','torso','chest'):
         shot_head.load_head()
         hairload.load()
     head=set(bpy.context.scene.objects)
     mats={}
-    for file in ['coat','pants','boots','hardware']:
-        if crop=='boots' and file in ['coat','hardware']:continue
+    for file in ['coat','pants','boots','hardware']+([] if os.environ.get('NOCAPE') else ['clasps']):
+        if crop=='boots' and file in ['coat','hardware','clasps']:continue
         if crop not in ('full','boots','legs') and file=='boots':continue
         path=f'{OUT}/{file}.npz'
         if not os.path.exists(path):continue
@@ -60,6 +69,13 @@ def load(crop):
             d=np.load(path)
             skin=bpy.data.materials.get('皮肤') or B.mat_skin(np.load(f'{OUT}/detail.npz'))
             B.mesh(file,d['v'],d['q'],skin,{k:d[k] for k in d if k not in ['v','q']})
+    if os.path.exists(f'{OUT}/cape.npz') and not os.environ.get('NOCAPE'):
+        d=np.load(f'{OUT}/cape.npz')
+        m=cape_cloth()
+        for k in 'ab':
+            o=B.mesh('披风'+k,d[k+'v'],d[k+'q'],m)
+            x=o.modifiers.new('细分','SUBSURF'); x.levels=x.render_levels=1
+            B.hair('毛边'+k,d[k+'f'],d['r'],m)
     return head if crop in ('full','torso','chest') else set()
 
 def link(lights,objs,name):
