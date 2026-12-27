@@ -50,8 +50,17 @@ def skin(v):
     spots=ss(.31,.58,headlib.fbm(v/1.75,2,4))
     c*=1-.48*spots[:,None]
     uv=vec(x+.54*z,y+.31*z)
-    return dict(col=c,rough=.492+.057*n,pore=.72+.22*t,lip=0*n,oil=.075+.04*n,
-                sss=1+n*.16,uvd=uv/36,wuv=uv/27,wamt=.04+.11*k)
+    k0=1-inked(v) if tailor.mode!='left' else 1+0*x; c*=k0[:,None]
+    return dict(col=c,rough=.492+.057*n-.12*(1-k0),pore=(.72+.22*t)*k0,lip=0*n,oil=(.075+.04*n)*k0,
+                sss=(1+n*.16)*k0,uvd=uv/36,wuv=uv/27,wamt=.04+.11*k)
+def inked(v):
+    # 黑暗爬上小臂：腕部以下全黑，往肘的方向分成细丝，沿着筋脉走
+    x,y,z=v.T; n=lambda p,k:headlib.noise(p,k)
+    front=ss(-96,-48,y+24*n(v/24,71)+11*n(v/8,72))
+    q=np.c_[x/7.5,y/64,z/7.5]+.8*np.c_[n(v/30,73),0*x,n(v/30,74)]
+    ridge=1-2*abs(n(q,75)); T=np.interp(y,[-235,-170,-80],[.95,.74,.30])
+    return np.maximum(front,ss(T,T+.10,ridge))
+
 def arm():
     tailor.mode=None
     s=sculpt.load('hand')
@@ -63,8 +72,10 @@ def arm():
                  **{k:a.astype('f') for k,a in skin(v[i]).items()})
     m=(v[q,1].min(1)>-95)&(v[q,1].max(1)<62)
     i,f=np.unique(q[m].ravel(),return_inverse=True)
+    tailor.mode='left'
     np.savez(f'{OUT}/lefthand.npz',v=world_left(v[i]).astype('f'),q=f.reshape(-1,4).astype('i'),
              **{k:a.astype('f') for k,a in skin(v[i]).items()})
+    tailor.mode=None
     # 手臂细毛从表面切线长出，靠近腕部变短
     rng=np.random.default_rng(715)
     x,y,z=v.T
