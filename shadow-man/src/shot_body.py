@@ -7,7 +7,7 @@ import blib as B
 import shot_head, hairload
 
 OUT=os.environ['OUT']
-FR={'full':((.045,-.775,0),1.14,1.74),'torso':((-.018,-.333,0),.714,1.34),
+FR={'bust':((0,-.045,.085),.33,1.25),'full':((.045,-.775,0),1.14,1.74),'torso':((-.018,-.333,0),.714,1.34),
     'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
     'shoulder':((-.004,-.262,0),.56,.62),'low':((-.24,-1.36,.05),.80,1.),'gun':((-.315,-1.12,.18),.62,1.7),'dark':((-.275,-.86,.05),.56,1.4),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
@@ -21,12 +21,21 @@ def surface(k):
     return t.done(b.outputs[0])
 
 def cape_cloth():
-    # 厚黑呢：比战斗服更黑、更哑，边缘有一层绒光；旧布的深浅和磨白
-    t=B.NT('披风呢'); o=t.obj()
-    big=t.noise(o,7,4,.62); fine=t.noise(o,900,3,.65); mid=t.noise(o,140,3,.6)
-    b=t.principled(Base_Color=t.mix(t.rng(big,.3,.72),(.0045,.0046,.0052),(.0105,.0107,.0118)),
-        Roughness=t.rng(big,.2,.8,.93,.80),Specular_IOR_Level=.24,Sheen_Weight=.20,Sheen_Roughness=.42,Sheen_Tint=(.50,.54,.62))
-    t.link(t.bump(fine,.0007,.55,t.bump(mid,.0011,.45)),b.inputs['Normal'])
+    # 旧厚呢：粗斜纹、绒毛起球、褶棱磨得发亮发白、下摆沾灰、零星线头；比战斗服更黑更哑
+    t=B.NT('披风呢'); o=t.obj(); M=t.math; uv=t.attr('uvm',vec=True)
+    sc=t.n('ShaderNodeVectorMath',operation='SCALE'); t.link(uv,sc.inputs[0]); sc.inputs['Scale'].default_value=.62
+    h,_=materials.weave(t,sc.outputs[0],'twill')
+    big=t.noise(o,6,5,.66); mid=t.noise(o,70,4,.62); fuzz=t.noise(o,1300,3,.7); pill=t.rng(t.voro(o,210,'F1'),.26,.10); pill=M('MULTIPLY',pill,t.rng(t.noise(o,23,3),.50,.66))
+    we=materials.worn(t,o,.85,.508,.56,20); du=materials.dust(t,o,.8)
+    lint=t.rng(t.noise(t.obj((1,1,.18)),620,1,.5,1.4),.745,.80)
+    c=t.mix(t.rng(big,.3,.72),(.0042,.0043,.0049),(.0125,.0126,.0136))
+    c=t.mix(M('MULTIPLY',M('SUBTRACT',1.,h),.65),c,(.0015,.0015,.0018))
+    c=t.mix(we,c,(.034,.034,.036)); c=t.mix(M('MULTIPLY',pill,.45),c,(.022,.022,.024)); c=t.mix(M('MULTIPLY',lint,.5),c,(.075,.073,.070)); c=t.mix(du,c,(.046,.041,.035))
+    b=t.principled(Base_Color=c,Roughness=t.rng(mid,.25,.75,.95,.74),Specular_IOR_Level=.30,Sheen_Weight=.13,Sheen_Roughness=.38,Sheen_Tint=(.50,.54,.62))
+    cr=t.noise(o,26,2,.5,.9); cr=M('POWER',M('SUBTRACT',1.,M('MULTIPLY',M('ABSOLUTE',M('SUBTRACT',cr,.5)),4.6),clamp=True),2.2)
+    n=t.bump(M('MULTIPLY',cr,t.rng(t.noise(o,8,2),.42,.64)),.0040,.7)
+    n=t.bump(mid,.0016,.65,n); n=t.bump(pill,.0006,.7,n); n=t.bump(h,.00075,1.,n)
+    t.link(t.bump(fuzz,.00035,.7,n),b.inputs['Normal'])
     return t.done(b.outputs[0])
 
 def void():
@@ -85,7 +94,7 @@ def load_dark():
     haze()
 
 def load(crop):
-    if crop in ('full','torso','chest'):
+    if crop in ('full','torso','chest','bust'):
         shot_head.load_head()
         hairload.load()
     head=set(bpy.context.scene.objects)
@@ -115,10 +124,11 @@ def load(crop):
         d=np.load(f'{OUT}/cape.npz')
         m=cape_cloth()
         for k in 'ab':
-            o=B.mesh('披风'+k,d[k+'v'],d[k+'q'],m)
+            o=B.mesh('披风'+k,d[k+'v'],d[k+'q'],m,{'uvm':d[k+'u']})
             x=o.modifiers.new('细分','SUBSURF'); x.levels=x.render_levels=1
-            B.hair('毛边'+k,d[k+'f'],d['r'],m)
-    return head if crop in ('full','torso','chest') else set()
+            f=d[k+'f']; f=f[:,:1]+(f-f[:,:1])*np.random.default_rng(3).uniform(.12,.42,(len(f),1,1))            # 毛边只留短短一圈线头
+            B.hair('毛边'+k,f,d['r'],m)
+    return head if crop in ('full','torso','chest','bust') else set()
 
 def link(lights,objs,name):
     # 灯光只照指定物体（影子仍由全身投下）
@@ -126,20 +136,20 @@ def link(lights,objs,name):
     for o in objs:c.objects.link(o)
     for l in lights:l.light_linking.receiver_collection=c
 
-def rig(head,body):
+def rig(head,body,dim=1.):
     # 同肖像的打法：左前高位主光，背后两侧冷轮廓光勾出黑衣，补光压得很低，另半张脸沉下去
     B.world((.024,.027,.033))
     l=[B.area((-1.05,-1.25,.80),(0,0,-.42),.42,46,(1,.965,.925),1.7),
        B.area((1.20,.95,.30),(0,0,-.62),.45,40,(.80,.89,1),2.1),
        B.area((-1.15,1.02,.10),(0,0,-.70),.45,30,(.85,.93,1),2),
        B.area((1.2,-1.4,-.35),(0,0,-.7),1.3,5.5,(.86,.93,1),1.8),
-       B.area((-.80,-1.15,-1.15),(0,0,-1.42),.55,8,(1,.96,.93),.89)]
+       B.area((-.80,-1.15,-1.15),(0,0,-1.42),.55,13,(1,.96,.93),.89)]
     if head:
         link(l,body,'身')
         T=(0,-.085,-.015)                      # 脸用定稿肖像的那套灯
-        link([B.area((-1.22,-.86,.72),T,.70,27,(1,.972,.94)),B.area((1.15,.75,.30),T,.40,14,(.86,.93,1)),
-              B.area((-.95,.95,.35),T,.40,9,(.9,.95,1)),B.area((.9,-1.4,0),T,1.3,2.6,(.88,.94,1))],head,'头')
-    if head:shot_head.eyelight()
+        link([B.area((-1.22,-.86,.72),T,.70,27,(1,.972,.94)),B.area((1.18,.78,.02),T,.40,14,(.86,.93,1)),
+              B.area((-.98,.98,.04),T,.40,9,(.9,.95,1)),B.area((.9,-1.4,0),T,1.3,2.6,(.88,.94,1))],head,'头')
+    if head:shot_head.eyelight();shot_head.hairlight()
     # 窗口渐变背景延伸到地面，近处保留真实接触阴影
     for floor in (False,True):
         t=B.NT('地面' if floor else '雾')
@@ -148,7 +158,7 @@ def rig(head,body):
         t.link(tc.outputs['Window'],z.inputs[0])
         z.inputs[1].default_value=(.54,.52,0)
         e=t.n('ShaderNodeEmission')
-        t.link(t.mix(t.rng(z.outputs['Value'],.07,.74),(.151,.172,.194),(.028,.032,.04)),e.inputs['Color'])
+        t.link(t.mix(t.rng(z.outputs['Value'],.07,.74),tuple(i*dim for i in (.151,.172,.194)),tuple(i*(.4+.6*dim) for i in (.028,.032,.04))),e.inputs['Color'])
         if not floor:
             m=t.done(e.outputs[0]); m.cycles.emission_sampling='NONE'
             o=B.mesh('背景',np.array([[x*7800,y*7800,z*7800] for x in (-1,1) for y in (-1,1) for z in (-1,1)]),
@@ -168,11 +178,14 @@ def rig(head,body):
 def shoot(out,views,crop,w,spp):
     B.reset()
     head=load(crop)
-    rig(head,[o for o in bpy.context.scene.objects if o not in head and o.type!='LIGHT'])
+    rig(head,[o for o in bpy.context.scene.objects if o not in head and o.type!='LIGHT'],.5 if crop=='bust' else 1.)
     (x,y,z),width,asp=FR[crop]
     target=np.array([x,-z,y])
     scene=B.setup(w,round(w*asp),spp,bounces=5)
     scene.render.use_persistent_data=True
+    if not os.environ.get('SMOOTH'):B.keep_detail()
+    if os.environ.get('CROP'):                                   # 按成片像素密度只渲一块，查质感
+        r=scene.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['CROP'].split(','))
     images=[]
     for view in views.split(','):
         az,el=np.radians(([float(x) for x in view.split(':')]+[0])[:2])

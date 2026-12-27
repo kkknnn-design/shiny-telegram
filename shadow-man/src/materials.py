@@ -5,12 +5,12 @@ def weave(t, uv, kind):
     """织纹高度 0..1 和它的凹凸深度（米）"""
     s = t.n('ShaderNodeSeparateXYZ'); t.link(uv, s.inputs[0]); u, v = s.outputs[0], s.outputs[1]
     M = t.math
-    wob = M('MULTIPLY', t.noise(uv, .9, 2), .55)                                   # 纱线粗细不匀
+    wob = M('ADD', M('MULTIPLY', t.noise(uv, .9, 2), .60), M('MULTIPLY', t.noise(uv, .11, 2), 1.1))                                   # 纱线粗细不匀
     tau = 6.2832
     def ridge(x, p): return M('ADD', M('MULTIPLY', M('SINE', M('MULTIPLY', M('ADD', x, wob), tau / p)), .5), .5)
     if kind == 'twill':                                                            # 粗斜纹：斜棱 + 棱上的纱节
-        d = ridge(M('ADD', u, M('MULTIPLY', v, 1.35)), 1.75); k = ridge(M('SUBTRACT', u, v), .95)
-        return M('ADD', M('MULTIPLY', d, .78), M('MULTIPLY', k, .22)), .00042
+        d = ridge(M('ADD', u, M('MULTIPLY', v, 1.7)), 1.45); k = ridge(M('SUBTRACT', u, v), .72)
+        return M('ADD', M('MULTIPLY', d, .62), M('MULTIPLY', k, .38)), .00034
     if kind == 'rip':                                                              # 防撕裂格布：细平纹里每 7 mm 一道粗纱
         fine = M('MULTIPLY', ridge(u, 1.05), ridge(v, 1.05))
         def rib(x): return M('POWER', ridge(x, 7.0), 14)
@@ -48,26 +48,39 @@ def cloth(k):
     c = t.mix(t.math('MULTIPLY', t.math('SUBTRACT', 1., h), .55), c, (al * .25, al * .25, al * .28))       # 纱缝里更黑
     c = t.mix(we, c, (.036, .0365, .039)); c = t.mix(dust(t, o, .5), c, (.040, .036, .031))
     b = t.principled(Base_Color=c, Roughness=t.math('ADD', t.rng(big, .25, .75, r + .07, r - .07), t.math('MULTIPLY', we, -.10)),
-                     Sheen_Weight=f, Sheen_Roughness=.35, Sheen_Tint=(.50, .54, .62), Specular_IOR_Level=.42)
-    n = t.bump(t.noise(o, 120, 4, .62), .0007, .55)                                                         # 布面细皱
+                     Sheen_Weight=f, Sheen_Roughness=.35, Sheen_Tint=(.50, .54, .62), Specular_IOR_Level=.46)
+    # 穿出来的褶：两层尖棱（大褶 5 cm、碎褶 2 cm），只在一片一片的地方出现；再加布面细皱
+    M = t.math
+    def fold(sc, dist, w):
+        a = t.n('ShaderNodeTexNoise'); t.link(t.obj((1, 1, .62)), a.inputs['Vector']); a.inputs['Scale'].default_value = sc; a.inputs['Detail'].default_value = 1.5; a.inputs['Roughness'].default_value = .5; a.inputs['Distortion'].default_value = dist
+        return M('POWER', M('SUBTRACT', 1., M('MULTIPLY', M('ABSOLUTE', M('SUBTRACT', a.outputs[0], .5)), w), clamp=True), 2.2)
+    where = t.rng(t.noise(o, 7, 2, .5), .36, .62)
+    n = t.bump(M('MULTIPLY', fold(15, 1.1, 5.), where), .0060, .75)
+    n = t.bump(M('MULTIPLY', fold(38, .8, 4.5), t.rng(t.noise(o, 11, 2, .5), .42, .62)), .0021, .7, n)
+    n = t.bump(t.noise(o, 120, 4, .62), .0011, .6, n)
     t.link(t.bump(nap, .00012, .5, t.bump(h, depth, 1.0, n)), b.inputs['Normal'])
     return t.done(b.outputs[0])
 
 def leather(k):
+    """皮：圆鼓鼓的细粒面、折出来的长皱、划痕、发亮的老磨面和发灰的干面混在一起"""
     al, r, sc, wr = LEATHER[k]
-    t = B.NT(k); o = t.obj(); warp = t.n('ShaderNodeVectorMath', operation='ADD'); t.link(o, warp.inputs[0])
-    nz = t.n('ShaderNodeTexNoise'); t.link(o, nz.inputs['Vector']); nz.inputs['Scale'].default_value = 90; nz.inputs['Detail'].default_value = 3
-    sv = t.n('ShaderNodeVectorMath', operation='SCALE'); t.link(nz.outputs[1], sv.inputs[0]); sv.inputs['Scale'].default_value = .006; t.link(sv.outputs[0], warp.inputs[1]); p = warp.outputs[0]
-    grain = t.voro(p, sc, 'DISTANCE_TO_EDGE'); crack = t.voro(p, sc / 5.5, 'DISTANCE_TO_EDGE')
-    big = t.noise(o, 14, 4, .6); we = worn(t, o, .95, .515, .58, 40)
-    line = t.math('MULTIPLY', t.rng(crack, .10, .0), t.rng(t.noise(o, 22, 3), .46, .64))                     # 折久了的裂纹，只在一些地方
-    c = t.mix(t.rng(big, .3, .7), (al * .7, al * .7, al * .74), (al * 1.3, al * 1.27, al * 1.3))
-    c = t.mix(we, c, (.043, .038, .034)); c = t.mix(dust(t, o, .75), c, (.055, .049, .042))
-    rough = t.math('ADD', t.rng(big, .25, .75, r + .12, r - .08), t.math('ADD', t.math('MULTIPLY', we, .10), t.math('MULTIPLY', dust(t, o, .75), .35)), clamp=True)
-    b = t.principled(Base_Color=c, Roughness=rough, Specular_IOR_Level=.55, Coat_Weight=.12, Coat_Roughness=.22)
-    n = t.bump(t.noise(o, 75, 4, .6), .0011 * wr, .5)
-    n = t.bump(line, .0007 * wr, .9, n) if False else t.bump(t.math('SUBTRACT', 1., line), .0006 * wr, .8, n)
-    t.link(t.bump(t.rng(grain, 0, .35), .00022, .75, n), b.inputs['Normal'])
+    t = B.NT(k); o = t.obj(); M = t.math
+    nz = t.n('ShaderNodeTexNoise'); t.link(o, nz.inputs['Vector']); nz.inputs['Scale'].default_value = 260; nz.inputs['Detail'].default_value = 2
+    sv = t.n('ShaderNodeVectorMath', operation='SCALE'); t.link(nz.outputs[1], sv.inputs[0]); sv.inputs['Scale'].default_value = .0011
+    wp = t.n('ShaderNodeVectorMath', operation='ADD'); t.link(o, wp.inputs[0]); t.link(sv.outputs[0], wp.inputs[1]); p = wp.outputs[0]
+    cell = t.voro(p, sc * 2.7, 'SMOOTH_F1', 1., .35); cell2 = t.voro(p, sc * .8, 'SMOOTH_F1', 1., .5)
+    big = t.noise(o, 13, 5, .65); mid = t.noise(o, 48, 4, .6); we = worn(t, o, .95, .512, .57, 40)
+    cr = t.noise(t.obj((.5, .5, 3.2)), 24, 3, .6, .25); crease = M('SUBTRACT', 1., M('MULTIPLY', t.rng(M('ABSOLUTE', M('SUBTRACT', cr, .5)), .028, .0), t.rng(t.noise(o, 19, 2), .50, .66)))                # 折皱：细长的谷
+    scr = t.rng(t.noise(t.obj((1, 1, .035)), 1100, 2, .55), .64, .74); scr = M('MULTIPLY', scr, t.rng(mid, .5, .62))
+    c = t.mix(t.rng(big, .3, .7), (al * .6, al * .6, al * .64), (al * 1.45, al * 1.38, al * 1.36))
+    c = t.mix(M('MULTIPLY', M('SUBTRACT', 1., crease), .5), c, (al * .35,) * 3)
+    c = t.mix(we, c, (.050, .043, .037)); c = t.mix(M('MULTIPLY', scr, .5), c, (.045, .041, .038)); c = t.mix(dust(t, o, .75), c, (.055, .049, .042))
+    rough = M('ADD', t.rng(M('ADD', M('MULTIPLY', big, .55), M('MULTIPLY', mid, .45)), .36, .62, r + .20, r - .03), M('ADD', M('MULTIPLY', we, .06), M('MULTIPLY', dust(t, o, .75), .3)), clamp=True)
+    b = t.principled(Base_Color=c, Roughness=rough, Specular_IOR_Level=.48)
+    n = t.bump(mid, .0016 * wr, .6)
+    n = t.bump(crease, .0005 * wr, .8, n)
+    n = t.bump(cell2, .00030, .5, n)
+    t.link(t.bump(M('SUBTRACT', 1., cell), .00022, .62, t.bump(M('SUBTRACT', 1., scr), .00010, .6, n)), b.inputs['Normal'])
     return t.done(b.outputs[0])
 
 def metal(k):

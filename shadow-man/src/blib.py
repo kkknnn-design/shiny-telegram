@@ -196,7 +196,7 @@ def image(name, a, color=False):
     return im
 
 
-def mat_skin(detail, bump=0.95):
+def mat_skin(detail, bump=1.9):
     """detail: detail.npz（毛孔/皱纹高度，mm）。两层高光：宽的皮肤反光 + 窄的油光，都被毛孔打碎"""
     t = NT("皮肤")
     col, rough, pore, lip, oil = t.attr("col", True), t.attr("rough"), t.attr("pore"), t.attr("lip"), t.attr("oil")
@@ -205,8 +205,8 @@ def mat_skin(detail, bump=0.95):
     ph, dk = t.tex(ip, uv), t.tex(idk, uv, "Linear")
     h = t.math("ADD", t.math("MULTIPLY", ph, pore), t.math("MULTIPLY", t.tex(iw, wuv), t.attr("wamt")))
     nrm = t.bump(h, 0.001 * bump)                                      # 强度上限是 1，要更深就加距离
-    c2 = t.mix(t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.27), clamp=True), col, (0.20, 0.085, 0.06))
-    r2 = t.math("ADD", rough, t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.16)), clamp=True)
+    c2 = t.mix(t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.46), clamp=True), col, (0.20, 0.085, 0.06))
+    r2 = t.math("ADD", rough, t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.24)), clamp=True)
     cw = t.math("MULTIPLY", oil, t.math("SUBTRACT", 1.0, t.math("MULTIPLY", dk, 0.8, clamp=True)), clamp=True)
     sk = t.principled(Base_Color=c2, Roughness=r2, IOR=1.42, Subsurface_Weight=0.76, Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0011), Subsurface_Radius=(1.0, 0.40, 0.22),
                       Specular_IOR_Level=0.5, Coat_Weight=cw, Coat_Roughness=0.27, Coat_IOR=1.42, Sheen_Weight=0.05, Sheen_Roughness=0.35, Sheen_Tint=(1.0, 0.88, 0.80))
@@ -241,6 +241,20 @@ def mat_wet(name="角膜", ior=1.376, rough=0.0):
     t.link(g.outputs[0], mx.inputs[1])
     t.link(tr.outputs[0], mx.inputs[2])
     return t.done(mx.outputs[0])
+
+
+def mat_scalp_hair(name="黑发"):
+    """头上的黑发：每根的反光角度、粗细糙度、深浅都不同，才看得出一根一根；不加油亮的涂层"""
+    t = NT(name)
+    r = t.n("ShaderNodeHairInfo").outputs["Random"]
+    r2 = t.math("FRACT", t.math("MULTIPLY", r, 97.31))
+    r3 = t.math("FRACT", t.math("MULTIPLY", r, 911.7))
+    h = t.n("ShaderNodeBsdfHairPrincipled", model="CHIANG", parametrization="ABSORPTION")
+    t.link(t.mix(r2, (3.4, 3.7, 4.3), (7.0, 7.3, 8.0)), h.inputs["Absorption Coefficient"])
+    t.link(t.rng(r3, 0, 1, 0.14, 0.32, False), h.inputs["Roughness"])
+    h.inputs["Radial Roughness"].default_value = 0.42
+    t.link(t.rng(r, 0, 1, -0.055, 0.125, False), h.inputs["Offset"])
+    return t.done(h.outputs[0])
 
 
 def mat_black_hair(name="黑发", sigma=(4.4, 4.7, 5.2), rough=0.36, radial=0.56, rnd=0.3):
@@ -330,13 +344,15 @@ def setup(w, h, spp, exposure=0.0, look_name="AgX - Medium High Contrast", bounc
     c.device = "CPU"
     c.samples = spp
     c.use_adaptive_sampling = True
-    c.adaptive_threshold = 0.012
+    c.adaptive_threshold = 0.008
     c.use_denoising = denoise
+    c.denoiser, c.denoising_input_passes, c.denoising_prefilter, c.denoising_quality = "OPENIMAGEDENOISE", "RGB_ALBEDO_NORMAL", "ACCURATE", "HIGH"
     c.max_bounces = bounces
     c.transparent_max_bounces = 24
     c.caustics_reflective = False
     c.caustics_refractive = False
-    c.sample_clamp_indirect = 6.0
+    c.sample_clamp_indirect = 4.0
+    c.sample_clamp_direct = 3.0                                                 # 压掉发丝上的白噪点
     c.use_light_tree = False
     sc.cycles_curves.shape = "RIBBONS"
     sc.render.resolution_x, sc.render.resolution_y = w, h
@@ -348,6 +364,37 @@ def setup(w, h, spp, exposure=0.0, look_name="AgX - Medium High Contrast", bounc
         pass
     sc.view_settings.exposure = exposure
     return sc
+
+
+def keep_detail(hair=0.46, rest=0.22):
+    """降噪会把发丝、毛孔抹糊：把降噪前的画面按比例混回去，头发多混、其余少混"""
+    sc = bpy.context.scene
+    vl = sc.view_layers[0]
+    vl.cycles.denoising_store_passes = True
+    vl.use_pass_object_index = True
+    for o in sc.objects:
+        o.pass_index = 1 if o.name.startswith(("头发", "碎发", "眉", "睫毛", "毛边")) else 0
+    g = bpy.data.node_groups.new("留细节", "CompositorNodeTree")
+    g.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = g.nodes.new("CompositorNodeRLayers")
+    idm = g.nodes.new("CompositorNodeIDMask")
+    idm.inputs["Index"].default_value = 1
+    idm.inputs["Anti-Alias"].default_value = True
+    mr = g.nodes.new("ShaderNodeMapRange")
+    mr.inputs[3].default_value, mr.inputs[4].default_value = rest, hair
+    mx = g.nodes.new("ShaderNodeMix")
+    mx.data_type = "RGBA"
+    o = g.nodes.new("NodeGroupOutput")
+    out = {s.identifier: s for s in rl.outputs} | {s.name: s for s in rl.outputs}
+    g.links.new(out["Object Index"], idm.inputs[0])
+    g.links.new(idm.outputs[0], mr.inputs[0])
+    g.links.new(mr.outputs[0], mx.inputs[0])
+    g.links.new(out["Image"], mx.inputs[6])
+    g.links.new(out["Noisy Image"], mx.inputs[7])
+    g.links.new(mx.outputs[2], o.inputs[0])
+    sc.compositing_node_group = g
+    sc.render.use_compositing = True
+    sc.render.compositor_device = "CPU"                                        # 默认的 GPU 合成在没有显卡的机器上会直接崩
 
 
 def render(path):

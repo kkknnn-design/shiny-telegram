@@ -97,7 +97,7 @@ def finish(p,rest,cut):
     e=np.sort(np.concatenate([q[:,[0,1]],q[:,[1,2]],q[:,[2,3]],q[:,[3,0]]]),1); E=np.concatenate([q[:,[0,1]],q[:,[1,2]],q[:,[2,3]],q[:,[3,0]]])
     _,idx,cnt=np.unique(e,axis=0,return_index=True,return_counts=True); b=E[idx[cnt==1]]     # 边界边
     V=np.concatenate([P+N*th,P-N*th]); Q=np.concatenate([q,q[:,::-1]+M,np.stack([b[:,1],b[:,0],b[:,0]+M,b[:,1]+M],-1)])
-    uv=rest.reshape(-1,2)/1000
+    uv=np.tile(rest.reshape(-1,2),(2,1))                    # 布面坐标（毫米），织纹跟着布走
     # 毛边
     rng=np.random.default_rng(3); b=b[(b//C).min(1)>R*.12]
     m=np.repeat(np.arange(len(b)),7); a=rng.random(len(m))[:,None]; o=P[b[m,0]]*(1-a)+P[b[m,1]]*a
@@ -106,7 +106,7 @@ def finish(p,rest,cut):
     dr=unit(dn*.8+al*rng.normal(0,.55,(len(m),1))+N[b[m,0]]*rng.normal(0,.5,(len(m),1)))
     t=L(0,1,7)[None,:,None]; sw=unit(rng.normal(size=(len(m),3)))
     H_=o[:,None]+l[:,None,None]*(dr[:,None]*t+(-Y*.55+sw*.42)[:,None]*t**2)
-    return V,Q,H_
+    return V,Q,H_,uv
 
 def clasps(way):
     # 肩头两枚圆扣和一截皮襻：披风吊在背带上
@@ -123,7 +123,7 @@ if __name__=='__main__':
     C=int(sys.argv[1]) if len(sys.argv)>1 else 236
     a=simulate(C); b=simulate(C*2//3,True,a[0]); out={}
     for k,x in (('a',a),('b',b)):
-        V,Q,F=finish(*x); out.update({k+'v':V.astype('f'),k+'q':Q.astype('i'),k+'f':F.astype('f')})
+        V,Q,F,U=finish(*x); out.update({k+'u':U.astype('f'),k+'v':V.astype('f'),k+'q':Q.astype('i'),k+'f':F.astype('f')})
     np.savez(f'{OUT}/cape.npz',r=np.linspace(.17,.07,7).astype('f'),**out)
     # 扣子贴着肩面压在披风两端
     sd,lo=body(b[0]); w=[]

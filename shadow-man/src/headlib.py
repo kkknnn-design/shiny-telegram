@@ -188,10 +188,10 @@ def scalp_mask(v, A):
 
 
 def skin(v, n, A, seed=3):
-    """年轻、干净的皮肤：底色白皙匀净，血色在颊、鼻尖、耳；细毛孔和极轻的斑驳留着，免得像塑料。返回线性 RGB、粗糙度等。"""
+    """年轻、干净的皮肤：底色是偏暖的自然肤色（和手臂一致），血色在颊、鼻尖、耳；细毛孔和极轻的斑驳留着，免得像塑料。返回线性 RGB、粗糙度等。"""
     x, y, z = A["x"], A["y"], v[:, 2]
     ax = np.abs(x)
-    c = np.repeat(np.array([[0.655, 0.468, 0.385]], np.float32), len(v), 0)
+    c = np.repeat(np.array([[0.532, 0.336, 0.246]], np.float32), len(v), 0)
 
     def tint(mask, rgb, k=1.0):
         nonlocal c
@@ -234,7 +234,7 @@ def skin(v, n, A, seed=3):
         tint((z > 30) * ga(np.hypot(x - sx, y - sy) / r), (0.66, 0.52, 0.46), rng.uniform(0.08, 0.28))
     # 唇：血色足，内侧更深
     lip = A["lip"]
-    lipc = np.array([0.430, 0.238, 0.218], np.float32) * (1 + 0.07 * n2 + 0.06 * n3)[:, None]
+    lipc = np.array([0.372, 0.186, 0.160], np.float32) * (1 + 0.07 * n2 + 0.06 * n3)[:, None]
     lipc = lipc * (1 - 0.40 * ga(A["lipy"] / 2.2))[:, None]
     lipc = np.where((A["lipy"] > 0)[:, None], lipc * np.array([0.88, 0.84, 0.86]), lipc)
     c = c * (1 - lip[:, None] * 0.82) + lipc * lip[:, None] * 0.82

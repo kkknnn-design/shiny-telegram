@@ -4,7 +4,7 @@ import sys
 import time
 import numpy as np
 import locks
-from headlib import Head, EYE, UM, UL, ss, ga, noise, beard_density, brow_mask, brow_line
+from headlib import Head, EYE, UM, UL, ss, ga, noise, beard_density, brow_mask, brow_line, scalp_mask
 
 OUT = os.environ.get("OUT", "/tmp/shadow-man")
 
@@ -147,6 +147,24 @@ def shadow(hd, v, q, seed=21, n=19000):
     return P, R.astype(np.float32), np.full(n, 0.5, np.float32)
 
 
+def vellus(hd, v, q, seed=41, n=90000):
+    """脸上的细绒毛：一两毫米、几乎透明，迎光面看不见，侧光和轮廓上像一层雾，皮肤才像活的"""
+    rng = np.random.default_rng(seed)
+    A = hd.attr(v)
+    x, y = np.abs(A["x"]), A["y"]
+    eye = np.minimum(np.abs(A["up"]), np.abs(A["lo"]))
+    m = ss(6, 30, v[:, 2]) * ss(-150, -120, y) * (1 - A["lip"]) * (1 - np.clip(A["nostril"], 0, 1)) * (1 - scalp_mask(v, A)) * ss(1.5, 5, eye)
+    m = m * (0.45 + 0.55 * ss(18, 45, x)) * (1 - 0.7 * ga(x / 12) * ga((y + 25) / 22))
+    root, _ = sample(v, q, np.clip(m, 0, 1), n, rng)
+    a = hd.attr(root)
+    sg = np.sign(a["x"])
+    ang = np.radians(np.interp(a["y"], [-110, -60, -10, 30], [-70, -62, -48, 20]) + rng.normal(0, 16, n))
+    dv = np.column_stack([np.cos(ang) * sg, np.sin(ang), np.full(n, -0.15)])
+    P = short_hair(hd, root, dv, rng.lognormal(np.log(1.25), 0.38, n), 4, np.clip(rng.normal(0.42, 0.12, n), 0.15, 0.8), rng.normal(0, 0.2, n), rng, 0.05)
+    R = rng.uniform(0.0055, 0.0095, (n, 1)) * np.array([[1, 1, 0.8, 0.3]])
+    return P, R.astype(np.float32)
+
+
 def main(n=90000, what="all"):
     t = time.time()
     hd = Head()
@@ -161,6 +179,7 @@ def main(n=90000, what="all"):
         old["bP"], old["bR"], old["br"] = brows(hd, v, q)
         old["lP"], old["lR"], old["lr"] = lashes(hd)
         old["sP"], old["sR"], old["sr"] = shadow(hd, v, q)
+        old["vP"], old["vR"] = vellus(hd, v, q)
         print("face hair", old["bP"].shape, old["lP"].shape, old["sP"].shape, round(time.time() - t, 1))
     np.savez(f"{OUT}/hair.npz", **old)
 

@@ -33,6 +33,9 @@ def shirt():
     ease=.022+.195*pit+.175*puff+.13*pull+.018*g((y-463)/60)
     p.solve(ease*(1-hold),(.028+.048*puff+.05*pit)*(1-hold),15+3*puff,hold,.212,shear=.48*u*g((y-376)/82)+.42*f*g((y-558)/75))
     p.show('shell')
+    # 敞领：前片沿襟口剪开，里面不穿打底，直接是皮肤
+    v,q,u=tailor.parts['shell'][-1]; C=p.v.shape[1]; h_=p.t[q//C]; a_=(q%C)*2*pi/C; a_=abs((a_+pi)%(2*pi)-pi)
+    k=~((a_<.024+.466*ss(229,150,h_)+.045).all(1)&(h_<=231).all(1)); u=np.asarray(u); tailor.parts['shell'][-1]=(v,q[k],u.reshape(len(q),4,2)[k].reshape(-1,2) if u.ndim==2 else u[k])
     # 纵向分割线、侧片、后背覆肩
     for sg in [-1,1]:
         for a0 in [1.02,1.72,2.23]:

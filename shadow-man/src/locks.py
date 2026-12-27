@@ -100,6 +100,8 @@ def guides(hd, root, lay, rng, k=30):
     L = V[:, 0] * (0.78 + 0.26 * lay) * rng.lognormal(0, 0.23, n)
     lift, hm = V[:, 1], V[:, 2] * (0.38 + 0.72 * lay)
     wk = ga(np.linalg.norm(root - WH, axis=1) / 34)
+    cr = ga(np.linalg.norm((root - np.array([2.0, 110.0, -34.0])) / np.array([42.0, 60.0, 40.0]), axis=1))      # 头顶到发旋压平，不然发根竖起来被后面的灯照成灰白一撮
+    lift, hm = lift * (1 - 0.88 * cr), hm * (1 - 0.62 * cr)
     yaw = np.radians(rng.normal(0, 23, n)) * (1 - 0.7 * wk)
     N = nz(hd.pgrad(root, 4.0))
     S = np.cross(N, D)
@@ -243,8 +245,30 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=None):
             Q[bad] += nz(hd.grad(Q[bad], 0.8)) * (0.4 - sd[bad])[:, None]
             X[:, 1:] = Q.reshape(n, k - 1, 3)
     R = 0.044 * rng.lognormal(0, 0.12, (n, 1)) * np.interp(np.linspace(0, 1, k), [0, 0.7, 1], [1, 0.95, 0.30])[None]
+    # 子发丝：在同一小绺相邻两根之间插值，加密到近 17 万根，走向和发型不变
+    R = R * 0.84
+    c = np.random.default_rng(seed + 3000)
+    key = own * K + sub
+    order = np.lexsort((c.random(n), key))
+    a, b = order[:-1], order[1:]
+    ok = (key[a] == key[b]) & ~fly[a] & ~fly[b]
+    a, b = a[ok], b[ok]
+    f = c.uniform(0.2, 0.8, (len(a), 1, 1))
+    C = X[a] * (1 - f) + X[b] * f
+    s = t[0] * 90.0
+    for j in range(3):
+        C[..., j] += c.normal(0, 0.55, (len(a), 1)) * ss(0.05, 0.6, t) + 0.55 * ss(0.1, 0.8, t) * np.sin(s[None] / c.uniform(5, 14, (len(a), 1)) + c.uniform(0, 6.283, (len(a), 1)))
+    C[:, 0] = X[a, 0] * (1 - f[:, 0]) + X[b, 0] * f[:, 0]
+    Q = C[:, 1:].reshape(-1, 3)
+    sd = hd.eval(Q)
+    bad = sd < 0.4
+    Q[bad] += nz(hd.grad(Q[bad], 0.8)) * (0.4 - sd[bad])[:, None]
+    C[:, 1:] = Q.reshape(len(a), k - 1, 3)
+    # 眼裂前仍不留头发
+    keep = ~((np.abs(C[..., 0] - 31.8) < 19) & (C[..., 1] < 12) & (C[..., 1] > -14) & (C[..., 2] > 60)).any(1)
+    X, R = np.concatenate([X, C[keep]]), np.concatenate([R, R[a][keep]])
     build.root = lr
-    return X.astype(np.float32), R.astype(np.float32), rng.random(n).astype(np.float32), m
+    return X.astype(np.float32), R.astype(np.float32), rng.random(len(X)).astype(np.float32), m
 
 
 def baby(hd, v, q, sample, n=3200, k=8, seed=19):

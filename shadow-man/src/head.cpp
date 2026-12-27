@@ -176,7 +176,7 @@ static float neck(V p) {
   d = std::max(d, p.y + 48);
   d = smin(d, scm.tube(p), 13.f);
   d = smin(d, scm2.tube(p), 26.f);
-  d = smin(d, sdEll(p, V{0, -131, 23.5f}, V{7.5f, 13, 12}), 10.f);               // 喉结
+  d = smin(d, sdEll(p, V{0, -131, 19.6f}, V{7.2f, 14.5f, 12.0f}), 17.f);               // 喉结
   d = smin(d, sdEll(p, V{0, -155, 12}, V{13, 14, 13}), 14.f);                       // 环状软骨
   return d;
 }
@@ -273,9 +273,26 @@ static V asym(V p) {
 static float parted(V p) {  // 微微张开的唇缝（负值在缝内）
   float g = 0.24f * std::max(1 - sq(p.x / 11.f), 0.f), y = p.y - mouthY(p.x) + 0.35f; return smax(std::fabs(y) - g, 88.f - p.z, 1.f);
 }
+// ---- 领口里的胸口：胸廓前壁、锁骨、颈窝、胸骨沟；和脸、脖子是同一张皮，只做敞领看得到的前面一块 ----
+static Curve clav;
+static float chest(V p) {
+  static const float T[][4] = {{-150, 74, -40, 48}, {-180, 92, -42, 53}, {-210, 122, -46, 60}, {-245, 142, -48, 74}, {-280, 148, -49, 88}, {-310, 148, -49, 92}};   // y 半宽 中心z 前深
+  int i = 0; while (i < 4 && p.y < T[i + 1][0]) i++;
+  float t = clampf((T[i][0] - p.y) / (T[i][0] - T[i + 1][0]), 0, 1), a = mix(T[i][1], T[i + 1][1], t), c = mix(T[i][2], T[i + 1][2], t), b = mix(T[i][3], T[i + 1][3], t);
+  float X = std::fabs(p.x), u = X / a, v = std::max(p.z - c, 0.f) / b, k = std::pow(std::pow(u, 2.35f) + std::pow(v, 2.35f), 1 / 2.35f);
+  V g{std::pow(u, 1.35f) / a, 0, std::pow(v, 1.35f) / b}; float d = (k - 1) / std::max(len(g) * std::pow(std::max(k, 0.05f), -1.35f), 1.f / 170);
+  V q{X, p.y, p.z};
+  d = smin(d, sdEll(q, V{54, -300, 10}, V{58, 44, 25}), 30.f);                                     // 胸肌上缘
+  d += 2.4f * gauss(p.x / 9.f) * sstep(-222, -250, p.y);                                           // 胸骨沟
+  d += 3.2f * gauss((X - 46) / 22.f) * gauss((p.y + 222) / 11.f);                                  // 锁骨下的浅窝
+  d = smin(d, clav.tube(q), 8.f);
+  d += 7.0f * gauss(p.x / 8.5f) * gauss((p.y + 197) / 9.5f) + 4.5f * gauss((X - 47) / 17.f) * gauss((p.y + 185) / 9.f);      // 颈窝、锁骨上窝
+  d = smax(d, (p.y + 170) * 0.75f, 26.f);
+  return smax(smax(d, X - 72, 8.f), -22 - p.z, 8.f);
+}
 static float head(V p) {
-  p = asym(p); float sgn = p.x < 0 ? -1.f : 1.f; V q{std::fabs(p.x), p.y, p.z};
-  float d = pre(q); if (d > 14 || d < -14) return d;
+  V w = p; p = asym(p); float sgn = p.x < 0 ? -1.f : 1.f; V q{std::fabs(p.x), p.y, p.z};
+  float d = pre(q); if (w.y < -140) d = smin(d, chest(w), 15.f); if (d > 14 || d < -14) return d;
   d = applyStrokes(q, d, sgn);
   if (q.z > 55 && q.y < -30 && q.y > -64) d = smax(d, -sdEll(nq(q), NOS, NOSr, nosR), 1.6f);  // 鼻孔
   if (q.z > 80 && q.x < 17 && std::fabs(q.y + 70) < 6) d = smax(d, -parted(q), 0.9f);
@@ -296,7 +313,8 @@ static void init() {
   helix.build({{{-1, 1, -2.0f}, 1, 2.0f}, {{-7, 6, 1.5f}, 1, 2.3f}, {{-10.5f, 14, 2.4f}, 1, 2.6f}, {{-8, 24, 2.2f}, 1, 2.9f}, {{1, 31, 1.4f}, 1, 3.1f}, {{12, 29.5f, 1.0f}, 1, 3.0f}, {{20, 20, 1.0f}, 1, 2.8f}, {{22, 7, 1.2f}, 1, 2.6f}, {{18.5f, -7, 1.0f}, 1, 2.4f}, {{12, -18, 0.8f}, 1, 2.6f}, {{6, -25, 0.6f}, 1, 2.8f}});
   antih.build({{{3, -14, 1.5f}, 1, 2.8f}, {{10, -8, 1.8f}, 1, 3.0f}, {{12.5f, 2, 2.0f}, 1, 3.2f}, {{10.5f, 12, 1.6f}, 1, 3.0f}, {{8, 21, 0.2f}, 1, 2.6f}});
   antih2.build({{{12, 6, 1.6f}, 1, 3.0f}, {{5, 13.5f, 0.8f}, 1, 2.6f}, {{-5, 14.5f, -0.5f}, 1, 2.0f}});
-  scm.build({{{57, -34, -22}, 1, 8}, {{48.5f, -70, -15}, 1, 8.5f}, {{39.5f, -110, 2}, 1, 8.5f}, {{27, -150, 7}, 1, 7.5f}, {{12, -190, 4}, 1, 6}});
+  scm.build({{{57, -34, -22}, 1, 8}, {{48.5f, -70, -15}, 1, 8.5f}, {{39.5f, -110, 2}, 1, 8.5f}, {{27, -150, 7}, 1, 7.5f}, {{17, -184, 10}, 1, 6}, {{10.5f, -202, 14}, 1, 5}});
+  clav.build({{{10, -205, 15.0f}, 1, 7.2f}, {{24, -204, 17.0f}, 1, 6.0f}, {{40, -201, 11.5f}, 1, 5.3f}, {{53, -198, 3.0f}, 1, 5.0f}, {{74, -194, -14}, 1, 5}});
   scm2.build({{{24, -44, -74}, 1, 14}, {{27, -90, -72}, 1, 16}, {{34, -140, -76}, 1, 18}, {{60, -185, -78}, 1, 20}, {{100, -205, -72}, 1, 22}});
 
   // ---- 笔刷：年轻的脸，只有骨点和饱满的软组织，没有一条皱纹 ----

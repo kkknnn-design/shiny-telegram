@@ -99,15 +99,27 @@ def eyelight(dr=None):
         B.look(o, p)
 
 
+def hairlight():
+    """头发专用的一道柔光：前上方，只照头发，勾出发绺弧面上的光泽"""
+    import bpy
+    o = B.area((-0.42, -0.72, 1.05), (0, -0.02, 0.05), 0.34, 9, (0.93, 0.96, 1))
+    k = bpy.data.collections.new("只照头发")
+    for e in bpy.context.scene.objects:
+        if e.name.startswith(("头发", "碎发")):
+            k.objects.link(e)
+    o.light_linking.receiver_collection = k
+
+
 def rig(kind="soft"):
     T = (0, -0.085, -0.015)
     if kind == "hero":                                                 # 成片用光：左前高位主光、右后冷轮廓光、极弱补光
         B.world((0.022, 0.024, 0.027), 1.0)
         B.area((-1.22, -0.86, 0.72), T, 0.70, 27, (1, 0.972, 0.94))
-        B.area((1.15, 0.75, 0.30), T, 0.40, 14, (0.86, 0.93, 1))
-        B.area((-0.95, 0.95, 0.35), T, 0.40, 9, (0.9, 0.95, 1))
+        B.area((1.18, 0.78, 0.02), T, 0.40, 14, (0.86, 0.93, 1))                        # 轮廓光放平：再高会把头顶照成灰白
+        B.area((-0.98, 0.98, 0.04), T, 0.40, 9, (0.9, 0.95, 1))
         B.area((0.9, -1.4, 0.0), T, 1.3, 2.6, (0.88, 0.94, 1))
         eyelight()
+        hairlight()
         return
     if kind == "soft":
         B.world((0.05, 0.052, 0.056), 1.0)
