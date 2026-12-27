@@ -127,6 +127,19 @@ test('滑行声没有音高：雪声是噪声，带音高的小颗粒听起来�
   for (const k of ['glide', 'chat', 'powder', 'crust', 'rip', 'rub', 'grav']) { const v = tone(SKI.Snd.TEX[k](48000)[0]); assert.ok(v < base * 1.45, `${k} 有音高：${v.toFixed(1)}，白噪声是 ${base.toFixed(1)}`); }
 });
 
+test('配乐和提示音不像滴水：又短又高的纯音就是合成水滴', () => {
+  // 最强那条谱线占多少能量：水滴六成以上
+  const pure = d => { const N = 4096, P = []; let all = 0, top = 0; for (let k = 20; k < 1365; k++) { let re = 0, im = 0; const w = 6.283185307 * k / N, c = Math.cos(w), s = Math.sin(w); let x = 1, y = 0; for (let i = 0; i < N; i++) { const v = d[i] || 0; re += v * x; im += v * y; const a = x * c - y * s; y = x * s + y * c; x = a; } P[k] = re * re + im * im; all += P[k]; if (!(P[top] > P[k])) top = k; } let e = 0; for (let k = 20; k < 1365; k++) if (Math.abs(Math.log2(k / top)) < .06) e += P[k]; return e / all; };
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, sr = 48000, INS = SKI.Score.INS; let p = 0;
+  const drop = pure(Float32Array.from({ length: 9600 }, (_, i) => { const t = i / sr; p += 6.283185307 * (1500 + 7200 * t) / sr; return Math.sin(p) * Math.exp(-t * 38); })); assert.ok(drop > .5, `量法不灵：水滴 ${drop}`);
+  for (const k of ['stick', 'crisp', 'shake']) for (let n = 0; n < 4; n++) { const v = pure(INS[k](sr, n, rnd)[0]); assert.ok(v < .25, `${k} 有音高：${v.toFixed(2)}`); }
+  for (const n of [15, 20, 25, 30, 35]) { const v = pure(INS.wire(sr, n, rnd)[0]); assert.ok(v < .5, `钢丝琴 ${n} 只剩一条纯音：${v.toFixed(2)}`); }
+  const all = g => { if (Array.isArray(g)) return g[0]; let q; do q = g.next(); while (!q.done); return q.value[0]; };
+  for (const n of [0, 12, 24, 32]) { const v = pure(all(INS.piano(sr, n, rnd))); assert.ok(v < .7, `钢琴 ${n} 只剩基音：${v.toFixed(2)}`); }
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../everest-ski/js/audio.js'), 'utf8');
+  for (const k of ['tick', 'pick', 'chime', 'gate', 'look', 'sight', 'o2']) { const m = src.match(new RegExp(`case '${k}':.*`)); assert.ok(m && !/'(sine|triangle)'/.test(m[0]), `${k} 又用了短纯音`); }
+});
+
 test('互传成绩：来回一趟分毫不差，坏代码一律不收', async () => {
   const { s, lv } = await ski(3, gearAt(1), 400); assert.equal(s.phase, 'done'); const g = SKI.packGhost(s.ghost); g.w = 4321; const run = { lv: lv.id, n: '阿\u202e哲<b>', t: s.time, g, land: SKI.LAND }, code = await SKI.packRun(run);
   assert.match(code, /^EBN1\.[\w-]+$/); assert.ok(code.length < 6000, '代码太长 ' + code.length);

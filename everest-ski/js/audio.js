@@ -72,16 +72,16 @@
         case 'thump': this.hit('thud', .95 * k, to, t, .7); this.hit('whump', .55 * k, to, t, .7); this.hit('shard', .14 * k, to, t + .03); break;
         case 'thud': this.noise(B, 'lowpass', 260, .5, 1.5 * k, .03, 2.4, to, t, 50); this.noise(P, 'bandpass', 620, .5, .30 * k, .08, 1.7, to, t, 220); for (let i = 0; i < 8; i++) this.hit('thud', .5 * k * R(), to, t + R() * 1.5, .5 + R() * .4); break;
         case 'thunder': this.noise(B, 'lowpass', 220, .4, 1.6 * k, .12, 4.4, to, t, 45); for (let i = 0; i < 5; i++) this.noise(B, 'lowpass', 420, .4, .8 * k * R(), .03, .9, to, t + .2 + i * .42 + R() * .3, 80); break;
-        case 'chime': [0, 7, 12].forEach((n, i) => this.tone(hz(n + 24) * (1 + R() * .002), 'sine', .045 * k, .004, 1.3, to, t + i * .05)); break;
-        case 'gate': this.tone(hz(19 + [0, 2, 4, 7, 9][(this.gateN = (this.gateN || 0) + 1) % 5]), 'sine', .05, .003, .5, this.sfx, t); this.noise(P, 'bandpass', 1400, .8, .07, .03, .12, this.sfx, t, 500); break;
-        case 'pick': this.tone(720, 'triangle', .05, .003, .10, to, t); this.tone(1080, 'triangle', .045, .003, .16, to, t + .06); break;
-        case 'o2': this.noise(W, 'bandpass', 4200, .8, .16, .02, .7, to, t, 2600); this.tone(520, 'sine', .04, .01, .2, to, t + .1); break;
+        case 'chime': [12, 19, 24].forEach((n, i) => this.pluck(n, .17 * k, t + i * .06, to)); break;
+        case 'gate': this.pluck(12 + [0, 2, 4, 7, 9][(this.gateN = (this.gateN || 0) + 1) % 5], .13, t, this.sfx); this.noise(P, 'bandpass', 1400, .8, .07, .03, .12, this.sfx, t, 500); break;
+        case 'pick': this.hit('scuff', .14, to, t, 1.5); this.hit('clack', .10, to, t + .05); this.pluck(12, .10, t + .07, this.sfx); break;
+        case 'o2': this.noise(W, 'bandpass', 4200, .8, .16, .02, .7, to, t, 2600); this.hit('clack', .06, to, t + .01, 1.3); break;
         case 'metal': this.hit('metal', .30 * k, to, t); this.hit('clack', .10 * k, to, t); break;
         case 'relic': [0, 7, 14, 19].forEach((n, i) => this.pluck(n + 12, .22, t + i * .16, this.sfx)); break;
-        case 'sight': [12, 19, 24, 31].forEach((n, i) => { this.pluck(n, .20 - i * .02, t + i * .13, i ? this.sfx : to); this.tone(hz(n + 12), 'sine', .030, .006, 1.9, this.sfx, t + i * .13); }); break;
-        case 'look': this.tone(hz(31), 'sine', .055, .03, .9, to, t); this.tone(hz(36), 'sine', .045, .03, 1.2, to, t + .16); break;
+        case 'sight': [12, 19, 24, 31].forEach((n, i) => { this.pluck(n, .20 - i * .02, t + i * .13, i ? this.sfx : to); }); break;
+        case 'look': this.pluck(19, .15, t, to); this.pluck(24, .12, t + .16, to); break;
         case 'medal': [0, 4, 7, 12, 16].slice(0, 2 + k).forEach((n, i) => this.pluck(n + 12, .26, t + i * .14, this.sfx)); break;
-        case 'tick': this.tone(1500, 'sine', .022, .001, .04, this.ui, t); break;
+        case 'tick': this.noise(P, 'bandpass', 2300, .6, .075, .001, .016, this.ui, t); break;   // 短促的纯音就是一滴水，提示音一律用弦或噪声
         case 'ok': this.pluck(12, .14, t, this.ui); this.pluck(19, .10, t + .07, this.ui); break;
         case 'no': this.pluck(-5, .12, t, this.ui); break;
         case 'honk': for (let i = 0; i < 2 + (R() * 2 | 0); i++) { const T = t + i * .34 + R() * .1, f = 330 + R() * 70; this.tone(f, 'sawtooth', .10 * k, .02, .13, to, T, f * 1.5); this.tone(f * 2.02, 'square', .02 * k, .02, .12, to, T, f * 2.8); } break;
