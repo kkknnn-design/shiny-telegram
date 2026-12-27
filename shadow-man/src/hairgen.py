@@ -50,6 +50,7 @@ def brows(hd, v, q, seed=8, n=2700):
     A = hd.attr(v)
     m = brow_mask(v, A)
     m = m * (0.80 + 0.20 * noise(v / 2.1, 5))
+    m = m * (0.35 + 0.65 * ss(12, 22, np.abs(v[:, 0]))) * (1 + 0.7 * ga((np.abs(v[:, 0]) - 23) / 4))      # 眉头淡淡起头，竖毛与横毛交接处补密，免得断开
     root, _ = sample(v, q, np.clip(m, 0, 1), n, rng)
     a = hd.attr(root)
     x = np.abs(a["x"])
@@ -57,11 +58,11 @@ def brows(hd, v, q, seed=8, n=2700):
     cy = brow_line(x)
     rel = a["y"] - cy
     # 眉头向上竖，眉身向外，上缘下压、下缘上扬，汇成眉脊
-    ang = np.interp(x, [11, 16, 22, 30, 42, 56], [54, 34, 15, 6, -8, -34]) - rel * 6.0 + rng.normal(0, 14, n)
+    ang = np.interp(x, [11, 16, 22, 28, 34, 44, 56], [42, 32, 21, 13, 6, -9, -34]) - rel * 4.0 + rng.normal(0, 14, n)
     an = np.radians(ang)
     dv = np.column_stack([np.cos(an) * sg, np.sin(an), np.full(n, -0.1)])
     L = np.interp(x, [13, 20, 34, 48, 54], [4.2, 5.8, 6.8, 6.4, 4.6]) * rng.uniform(0.65, 1.12, n)
-    P = short_hair(hd, root, dv, L, 8, np.clip(rng.normal(0.20, 0.06, n), 0.08, 0.36), rng.normal(0, 0.12, n), rng, 0.06)
+    P = short_hair(hd, root, dv, L, 8, np.clip(rng.normal(0.20, 0.06, n) + 0.16 * ga((x - 20) / 6), 0.08, 0.5), rng.normal(0, 0.12, n), rng, 0.06)
     R = rng.uniform(0.031, 0.047, (n, 1)) * np.interp(np.linspace(0, 1, 8), [0, 0.5, 1], [0.9, 1, 0.12])[None]
     return P, R.astype(np.float32), rng.random(n).astype(np.float32)
 

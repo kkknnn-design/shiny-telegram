@@ -69,25 +69,34 @@ def load_cowl():
 
 
 def eyelight(dr=None):
-    """眼神光：跟着镜头走，左侧平齐一小块亮，只照角膜，不碰皮肤；再高就会被眉弓挡掉"""
+    """眼神光：每只眼一小块，按角膜曲面反算位置，亮点总落在瞳孔左上方。
+    灯贴在眼前 9 mm，反射光线不会先撞上刘海和眉弓；只照角膜，镜头看不见灯本身"""
     import bpy
-    dr = mathutils.Vector((0.34, -0.93, 0.12)) if dr is None else dr
-    r = mathutils.Vector((0, 0, 1)).cross(dr).normalized()
+    from eyes import COR_R, COR_C
+    from headlib import EYE
+    V = mathutils.Vector
+    dr = (V((0.34, -0.93, 0.12)) if dr is None else dr).normalized()
+    r = V((0, 0, 1)).cross(dr).normalized()
     u = dr.cross(r)
-    c = mathutils.Vector((0, -0.085, 0))
-    o = bpy.data.objects.get("眼神光")
-    if o is None:
-        o = B.area((0, -2, 1), c, 0.34, 24)
-        o.name = "眼神光"
-        o.visible_diffuse = False
-        o.data.use_shadow = False
-        k = bpy.data.collections.new("只照眼睛")
-        for e in bpy.context.scene.objects:
-            if e.name.startswith(("角膜", "眼L", "眼R")):
-                k.objects.link(e)
-        o.light_linking.receiver_collection = k
-    o.location = c + (dr - r * 0.72 + u * 0.16).normalized() * 1.5
-    B.look(o, c)
+    for s in "LR":
+        eye = bpy.data.objects["角膜" + s]
+        E = V((EYE[0] * (1 if s == "L" else -1), -EYE[2], EYE[1])) * 0.001
+        ax = (eye.matrix_world @ eye.data.vertices[0].co - E).normalized()       # 顶点 0 是角膜顶
+        a = (ax.dot(r) * COR_R - 1.9) / COR_R                              # 亮点相对瞳孔：左 1.9、上 0.75 mm，再高会被上眼皮压住
+        b = (ax.dot(u) * COR_R + 0.75) / COR_R
+        n = r * a + u * b + dr * max(1 - a * a - b * b, 0.05) ** 0.5
+        p = E + ax * COR_C * 0.001 + n * COR_R * 0.001
+        o = bpy.data.objects.get("眼神光" + s)
+        if o is None:
+            o = B.area((0, -2, 1), p, 0.0062, 0.0075)
+            o.name = "眼神光" + s
+            o.visible_diffuse = o.visible_camera = o.visible_transmission = False
+            o.data.use_shadow = False
+            k = bpy.data.collections.new("只照眼睛" + s)
+            k.objects.link(eye)
+            o.light_linking.receiver_collection = k
+        o.location = p + (n * (2 * n.dot(dr)) - dr) * 0.009
+        B.look(o, p)
 
 
 def rig(kind="soft"):

@@ -263,7 +263,7 @@ static V asym(V p) {
   { // 颧骨收窄：从太阳穴到脸颊一路往里收，嘴角以下不动；五官不动，眼角外侧才开始
     float ax = std::fabs(p.x), x0 = mix(22.f, 46.f, sstep(-34, -8, p.y));
     float g = 4.4f * sstep(50, 4, p.y) * (1 - sstep(-26, -66, p.y)) * sstep(x0, x0 + 22.f, ax) * sstep(-70, -15, p.z); p.x += p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
-  p.y -= (2.2f * sstep(-6, -40, p.y) + 3.6f * sstep(-42, -62, p.y) + 8.6f * sstep(-62, -100, p.y)) * sstep(-5, 45, p.z) * (1 - sstep(-118, -168, p.y));                          // 下唇以下整体收短
+  p.y -= (1.4f * sstep(-6, -40, p.y) + 2.0f * sstep(-42, -62, p.y) + 7.4f * sstep(-62, -100, p.y)) * sstep(-5, 45, p.z) * (1 - sstep(-118, -168, p.y));                          // 下唇以下整体收短
   float f = sstep(-10, 60, p.z);
   p.x += f * (0.9f * gauss((p.y + 42) / 26.f) * gauss(p.x / 22.f) - 0.7f * gauss((p.y + 100) / 22.f));
   p.y += f * (0.8f * sstep(8, 24, p.y) * std::tanh(p.x / 14.f) * gauss((p.y - 20) / 22.f) - gauss((p.y + 70) / 11.f) * (p.x > 0 ? 1.15f * sstep(5, 23, p.x) * sstep(44, 27, p.x) : 0.f));
