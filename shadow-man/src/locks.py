@@ -282,7 +282,7 @@ def baby(hd, v, q, sample, n=3200, k=8, seed=19):
     """发际线碎发：短、细、贴着皮肤，让发际线过渡自然"""
     rng = np.random.default_rng(seed)
     A = hd.attr(v)
-    s = scalp_mask(v, A)
+    s = scalp_mask(v, A) * (np.hypot(v[:, 1] + 4, v[:, 2] + 4) > 16)                                   # 耳朵眼周围不长碎发
     root, _ = sample(v, q, np.where((s > 0.04) & (s < 0.75) & (v[:, 2] > -20), 1.0, 0.0), n, rng)
     D, V = style(root)
     N = nz(hd.grad(root, 2.0))

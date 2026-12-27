@@ -176,6 +176,11 @@ def brow_mask(v, A):
     return np.where(v[:, 2] > 55, m, 0)
 
 
+def canal(v, r=1.0):
+    """耳道口（耳窝底部露出的一小块颅面）：1 在里面"""
+    return ss(1.25, 0.95, np.hypot((v[:, 1] + 4) / (8.5 * r), (v[:, 2] + 4) / (7.5 * r))) * (np.abs(v[:, 0]) > 56)
+
+
 def scalp_mask(v, A):
     """头发生长区。"""
     x, y, z = np.abs(A["x"]), A["y"], v[:, 2]
@@ -185,7 +190,7 @@ def scalp_mask(v, A):
     back = ss(-6, -14, z) * ss(-88, -76, y + 0.06 * x * 0)
     side = ss(4, -4, z) * ss(-20, -8, y)
     m = np.maximum(front * (z > -30), np.maximum(back, side))
-    return m * (1 - ss(0.1, 0.6, A["ear"]))
+    return m * (1 - ss(0.1, 0.6, A["ear"])) * (1 - canal(v))
 
 
 def skin(v, n, A, seed=3):
@@ -206,6 +211,7 @@ def skin(v, n, A, seed=3):
     tint(ga(ax / 11) * ga((y + 36) / 11) * ss(96, 107, z), (1.0, 0.90, 0.88), 0.7)                     # 鼻尖
     tint(ga((ax - 14.5) / 4) * ga((y + 42) / 7) * (z > 91), (0.98, 0.84, 0.81), 0.5)                    # 鼻翼
     tint(A["ear"], (1.00, 0.86, 0.83), 0.6)
+    tint(canal(v, 0.55), (0.30, 0.17, 0.15), 0.9)                                                        # 耳道：暗红
     tint(ga(ax / 13) * ga((y + 102) / 9) * face, (1.0, 0.92, 0.91), 0.6)
     up, lo, s = A["up"], A["lo"], A["s"]
     es = ss(-0.25, 0.1, s) * ss(1.35, 0.95, s)
