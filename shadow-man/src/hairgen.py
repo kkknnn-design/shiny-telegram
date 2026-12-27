@@ -4,7 +4,6 @@ import sys
 import time
 import numpy as np
 import locks
-from groom import groom
 from headlib import Head, EYE, UM, UL, ss, ga, noise, beard_density, brow_mask, brow_line, scalp_mask
 
 OUT = os.environ.get("OUT", "/tmp/shadow-man")
@@ -62,7 +61,7 @@ def brows(hd, v, q, seed=8, n=2700):
     ang = np.interp(x, [11, 16, 22, 28, 34, 44, 56], [42, 32, 21, 13, 6, -9, -34]) - rel * 4.0 + rng.normal(0, 14, n)
     an = np.radians(ang)
     dv = np.column_stack([np.cos(an) * sg, np.sin(an), np.full(n, -0.1)])
-    L = np.interp(x, [13, 20, 34, 48, 54], [4.2, 5.8, 6.8, 6.4, 4.6]) * rng.uniform(0.65, 1.12, n)
+    L = np.interp(x, [13, 20, 34, 48, 58], [4.2, 5.6, 6.6, 6.4, 4.8]) * rng.uniform(0.65, 1.12, n)
     P = short_hair(hd, root, dv, L, 8, np.clip(rng.normal(0.20, 0.06, n) + 0.16 * ga((x - 20) / 6), 0.08, 0.5), rng.normal(0, 0.12, n), rng, 0.06)
     R = rng.uniform(0.031, 0.047, (n, 1)) * np.interp(np.linspace(0, 1, 8), [0, 0.5, 1], [0.9, 1, 0.12])[None]
     return P, R.astype(np.float32), rng.random(n).astype(np.float32)
@@ -174,7 +173,6 @@ def main(n=90000, what="all"):
     old = dict(np.load(f"{OUT}/hair.npz")) if os.path.exists(f"{OUT}/hair.npz") else {}
     if what in ("all", "scalp"):
         old["hP"], old["hR"], old["hr"], m = locks.build(hd, v, q, sample, n)
-        old["hP"] = groom(hd, old["hP"])
         old["yP"], old["yR"] = locks.baby(hd, v, q, sample)
         print("scalp", old["hP"].shape, m, "locks", round(time.time() - t, 1))
     if what in ("all", "face"):

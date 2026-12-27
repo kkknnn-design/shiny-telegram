@@ -3,7 +3,7 @@ import ctypes
 import numpy as np
 import sculpt
 
-EYE = np.array([31.8, 0.0, 73.6])
+EYE = np.array([30.3, 0.0, 73.6])
 EK = 1.05
 ER = 12.0 * EK
 ND = 22.0                   # 头装到身体上时下沉的距离（脖子缩短，与 head.cpp 一致）
@@ -164,15 +164,15 @@ def beard_density(v, A):
 
 def brow_line(ax):
     """压眼的剑眉：眉头低、往外斜着扬起，到眉尾才收下来"""
-    return np.interp(ax, [10, 16, 24, 34, 42, 49, 56], [9.6, 10.4, 11.9, 13.9, 15.2, 14.8, 12.0])
+    return np.interp(ax, [9, 15, 23, 33, 42, 50, 59], [10.2, 10.9, 12.3, 14.2, 15.5, 15.0, 11.6])
 
 
 def brow_mask(v, A):
     """眉毛密度。"""
     x, y = np.abs(A["x"]), A["y"]
     cy = brow_line(x)
-    hw = np.interp(x, [10, 14, 20, 30, 40, 48, 56], [0.9, 1.9, 3.1, 3.6, 3.1, 2.1, 0.7])
-    m = ss(1.35, 0.35, np.abs(y - cy) / hw) * ss(9.0, 24.0, x) * ss(58, 51.0, x)
+    hw = np.interp(x, [9, 13, 19, 29, 40, 50, 60], [0.8, 1.7, 2.7, 3.1, 2.7, 1.9, 0.6])
+    m = ss(1.35, 0.35, np.abs(y - cy) / hw) * ss(8.0, 23.0, x) * ss(62, 54.0, x)
     return np.where(v[:, 2] > 55, m, 0)
 
 

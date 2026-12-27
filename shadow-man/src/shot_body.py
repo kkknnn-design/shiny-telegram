@@ -108,7 +108,7 @@ def load_dark():
 
 def load(crop):
     if crop in ('full','torso','chest','bust','collar'):
-        B.LIFT=-ND; B.POSE=(5,7,-4.5); shot_head.load_head(); hairload.load(); B.LIFT=0.; B.POSE=None
+        B.LIFT=-ND; B.POSE=(5,3.5,-4); shot_head.load_head(); hairload.load(); B.LIFT=0.; B.POSE=None
     head=set(bpy.context.scene.objects)
     mats={}
     for file in ['coat','pants','boots','hardware']+([] if os.environ.get('NOCAPE') else ['clasps']):

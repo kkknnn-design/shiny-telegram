@@ -24,7 +24,7 @@ static const std::vector<Row> ROWS = {
 static const std::vector<V> EXTRA = {
   {0, 115, -8}, {0, 113, 13}, {0, 113.2f, -30}, {18, 113, -8},
   // 下颌缘：从下颌角一路收到下巴
-  {52.4f, -73, 6}, {50.4f, -78, 20}, {47.0f, -83.4f, 33.5f}, {42.0f, -89.4f, 47}, {35.4f, -95.8f, 60}, {27.6f, -102.2f, 71}, {19.0f, -107.8f, 78.4f}, {9.8f, -112.0f, 82.4f}, {0, -113.2f, 83.4f},
+  {52.4f, -73, 6}, {50.4f, -78, 20}, {46.4f, -83.0f, 33.5f}, {40.6f, -88.8f, 47}, {33.4f, -95.0f, 60}, {25.4f, -101.4f, 71}, {17.0f, -107.4f, 78.4f}, {9.8f, -112.0f, 82.4f}, {0, -113.2f, 83.4f},
   // 颌下
   {0, -111.4f, 73}, {0, -107.2f, 60}, {0, -102.0f, 46}, {0, -97.2f, 34}, {12, -109.8f, 70}, {24, -102.8f, 59}, {13, -105.6f, 54}, {33, -93.8f, 46}, {22, -99.2f, 44}, {42, -84.0f, 26}, {33, -91.5f, 28}, {18, -97, 28}, {46, -78, 6}, {32, -85.5f, 10}, {14, -92, 12}, {0, -96, 14}};
 
@@ -92,12 +92,12 @@ struct CubeR {  // 径向基底的立方体贴图缓存
 static CubeR base;
 
 // ============ 2. 五官参数 ============
-static const V EYE{31.8f, 0, 73.6f};
+static const V EYE{30.3f, 0, 73.6f};
 static const float EK = 1.05f, ER = 12.0f * EK;  // 眼球整体放大
 // 眼裂：u 从内眦(-)到外眦(+)
 static const float UM = -17.0f, UL = 16.4f, VM = -2.8f, VL = 1.5f;
 static inline float lidShape(float s, float a, float b) { float sm = a / (a + b); return std::pow(std::max(s, 1e-4f), a) * std::pow(std::max(1 - s, 1e-4f), b) / (std::pow(sm, a) * std::pow(1 - sm, b)); }
-static inline float lidU(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) + 4.05f * lidShape(s, 0.38f, 0.54f); }
+static inline float lidU(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) + 3.35f * lidShape(s, 0.36f, 0.50f); }
 static inline float lidL(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) - 4.85f * lidShape(s, 0.86f, 0.62f); }
 
 static Curve columella, helix, antih, antih2, scm, scm2, scm3;
@@ -112,8 +112,8 @@ static float tab(const std::vector<std::pair<float, float>>& T, float x) {  // C
   float m0 = i > 0 ? (T[i + 1].second - T[i - 1].second) / (T[i + 1].first - T[i - 1].first) : 0.f, m1 = i + 2 < n ? (T[i + 2].second - T[i].second) / (T[i + 2].first - T[i].first) : (T[i + 1].second - T[i].second) / h;
   float t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * T[i].second + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * T[i + 1].second + (t3 - t2) * h * m1;
 }
-static const float MW = 21.6f, MK = 24.2f / 21.6f;
-static const std::vector<std::pair<float, float>> T_MY = {{0, -70.9f}, {3, -70.5f}, {7.0f, -69.5f}, {11, -69.4f}, {16, -69.6f}, {20, -69.4f}, {24.2f, -68.6f}, {28, -68.0f}};  // 唇缝：唇珠处压下、两侧微拱，嘴角收平（低头时才不会显得往下掉）
+static const float MW = 23.8f, MK = 24.2f / 23.8f;
+static const std::vector<std::pair<float, float>> T_MY = {{0, -70.9f}, {3, -70.5f}, {7.0f, -69.5f}, {11, -69.3f}, {16, -69.5f}, {20, -69.3f}, {24.2f, -68.5f}, {28, -67.8f}};  // 唇缝：唇珠处压下、两侧微拱，嘴角收平（低头时才不会显得往下掉）
 static const std::vector<std::pair<float, float>> T_HU = {{0, 5.0f}, {2.4f, 5.05f}, {5.4f, 5.4f}, {9, 5.1f}, {13, 4.3f}, {17, 3.1f}, {21, 1.6f}, {24.2f, 0.3f}};
 static const std::vector<std::pair<float, float>> T_HL = {{0, 8.0f}, {4, 8.1f}, {8, 7.8f}, {12, 6.8f}, {16, 5.1f}, {20, 2.8f}, {22.5f, 1.2f}, {24.2f, 0.2f}};
 static float mouthY(float x) { return tab(T_MY, std::fabs(x) * MK); }
@@ -184,21 +184,21 @@ static float neck(V p) {
 
 // ---- 鼻：高直鼻背；中间鼻头是最低最圆的水滴，两侧各一片独立的鼻翼，鼻孔夹在中间只露一弯 ----
 static const std::vector<std::pair<float, float>> N_Z = {{-40, 116.5f}, {-36, 115.7f}, {-31, 113.8f}, {-26, 111.5f}, {-20, 108.6f}, {-14, 105.5f}, {-8, 102.4f}, {-3, 99.7f}, {1, 97.8f}, {5, 96.6f}, {9, 96.6f}, {14, 98.1f}, {20, 98.7f}};  // 鼻背中线 z
-static const std::vector<std::pair<float, float>> N_A = {{-40, 5.0f}, {-34, 4.2f}, {-27, 3.3f}, {-18, 3.0f}, {-8, 3.0f}, {-1, 3.4f}, {5, 4.6f}, {10, 6.6f}, {15, 9.5f}, {20, 13}};                                    // 鼻背平台半宽
-static const std::vector<std::pair<float, float>> N_S = {{-40, 1.7f}, {-33, 2.0f}, {-24, 2.4f}, {-14, 2.4f}, {-5, 2.05f}, {2, 1.5f}, {8, 1.05f}, {14, 0.7f}, {20, 0.5f}};                                             // 鼻侧坡度
+static const std::vector<std::pair<float, float>> N_A = {{-40, 4.0f}, {-34, 2.8f}, {-27, 1.8f}, {-18, 1.3f}, {-8, 1.2f}, {-1, 1.6f}, {5, 2.8f}, {10, 5.2f}, {15, 8.8f}, {20, 13}};                                    // 鼻背平台半宽
+static const std::vector<std::pair<float, float>> N_S = {{-40, 1.6f}, {-33, 1.75f}, {-24, 1.95f}, {-14, 1.95f}, {-5, 1.75f}, {2, 1.35f}, {8, 1.05f}, {14, 0.7f}, {20, 0.5f}};                                             // 鼻侧坡度
 static float bridgeZ(float x, float y) { float t = std::max(x - tab(N_A, y), 0.f), r = 5.0f; return tab(N_Z, y) - 0.93f * tab(N_S, y) * (std::sqrt(t * t + r * r) - r); }
-static inline V nq(V p) { return V{p.x / 0.85f, -12 + (p.y + 12) / 0.93f, 91 + (p.z - 91) / 0.96f}; }   // 小而挺：整只鼻子缩一号
+static inline V nq(V p) { return V{p.x / 0.88f, -12 + (p.y + 12) / 0.93f, 91 + (p.z - 91) / 0.96f}; }   // 小而挺：整只鼻子缩一号
 static float nose(V p) {
   p = nq(p);
   float yy = clampf(p.y, -40, 20), z0 = bridgeZ(p.x, yy), zx = (bridgeZ(p.x + 0.4f, yy) - bridgeZ(std::max(p.x - 0.4f, 0.f), yy)) / 0.8f, zy = (bridgeZ(p.x, yy + 0.4f) - bridgeZ(p.x, yy - 0.4f)) / 0.8f;
   float br = (p.z - z0) / std::sqrt(1 + zx * zx + zy * zy);                                                       // 鼻背与鼻侧
   br = smax(br, -(p.y + 40.f) * 0.9f, 6.f);
   br = smax(smax(br, p.y - 21, 6.f), p.x - 19, 6.f);
-  float tip = sdEll(p, V{0, -39.9f, 109.6f}, V{6.9f, 7.0f, 7.3f});                                                // 鼻头
-  tip = smin(tip, sdEll(p, V{0, -44.4f, 107.4f}, V{4.6f, 3.9f, 5.8f}), 4.0f);                                     // 尖下小叶：全鼻最低
+  float tip = sdEll(p, V{0, -39.0f, 110.2f}, V{5.7f, 6.3f, 7.0f});                                                // 鼻头
+  tip = smin(tip, sdEll(p, V{0, -42.4f, 108.4f}, V{4.0f, 3.6f, 5.4f}), 4.0f);                                     // 尖下小叶：全鼻最低
   float al = sdEll(p, V{10.6f, -40.6f, 101.2f}, V{4.9f, 5.6f, 8.6f}, alaR);                                       // 鼻翼：贴着鼻锥的一片，不外鼓
   al = smin(al, sdEll(p, V{7.8f, -40.9f, 105.2f}, V{3.1f, 3.9f, 4.6f}, alaR), 3.0f);                              // 鼻头与鼻翼之间填平，边缘连成一条顺线
-  float n = smin(smin(br, tip, 7.5f), al, 6.5f);                                                                   // 先融成一整个鼻锥
+  float n = smin(smin(br, tip, 6.5f), al, 4.8f);                                                                   // 先融成一整个鼻锥
   return smin(n, columella.tube(p), 2.4f);
 }
 static float pre(V p) {  // 笔刷之前的形体（x>=0 半侧）
@@ -263,8 +263,8 @@ static float eyeCut(V p, float d) {
 static V asym(V p) {
   { // 颧骨收窄：从太阳穴到脸颊一路往里收，嘴角以下不动；五官不动，眼角外侧才开始
     float ax = std::fabs(p.x), x0 = mix(22.f, 46.f, sstep(-34, -8, p.y));
-    float g = 4.4f * sstep(50, 4, p.y) * (1 - sstep(-26, -66, p.y)) * sstep(x0, x0 + 22.f, ax) * sstep(-70, -15, p.z); p.x += p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
-  p.y -= (1.4f * sstep(-6, -40, p.y) + 2.0f * sstep(-42, -62, p.y) + 7.4f * sstep(-62, -100, p.y)) * sstep(-5, 45, p.z) * (1 - sstep(-118, -168, p.y));                          // 下唇以下整体收短
+    float g = 3.4f * sstep(50, 4, p.y) * (1 - sstep(-26, -66, p.y)) * sstep(x0, x0 + 22.f, ax) * sstep(-70, -15, p.z); p.x += p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
+  p.y -= (1.0f * sstep(-6, -40, p.y) + 0.6f * sstep(-42, -62, p.y) + 4.4f * sstep(-62, -100, p.y)) * sstep(-5, 45, p.z) * (1 - sstep(-118, -168, p.y));                          // 下唇以下整体收短
   float f = sstep(-10, 60, p.z);
   p.x += f * (0.9f * gauss((p.y + 42) / 26.f) * gauss(p.x / 22.f) - 0.7f * gauss((p.y + 100) / 22.f));
   p.y += f * (0.8f * sstep(8, 24, p.y) * std::tanh(p.x / 14.f) * gauss((p.y - 20) / 22.f) - gauss((p.y + 70) / 11.f) * (p.x > 0 ? 1.15f * sstep(5, 23, p.x) * sstep(44, 27, p.x) : 0.f));
