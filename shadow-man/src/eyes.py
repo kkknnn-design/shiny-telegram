@@ -3,7 +3,7 @@ import numpy as np
 import mark
 from headlib import EYE, EK, fbm, noise, ss, ga
 
-IR = 6.42 * EK          # 虹膜半径
+IR = 5.85 * EK          # 虹膜半径
 COR_R, COR_C = 7.8 * EK, 5.4 * EK  # 角膜曲率半径与球心（距眼球心）
 
 
@@ -44,10 +44,11 @@ def build(side, gaze=(0, 0), seed=5):
     f2 = fbm(np.column_stack([cs * 26, rr * 2.4]), 3, seed + 9)
     f3 = 1 - np.abs(noise(np.column_stack([cs * 15, rr * 1.2]), seed + 21))
     fib = np.clip(0.45 + 0.55 * f1 + 0.55 * f2 + 0.35 * (f3 - 0.6), 0, 1.4)
-    col_i = np.array([0.0030, 0.0022, 0.0018]) + np.array([0.0085, 0.0050, 0.0032]) * fib[:, None]
+    col_i = np.array([0.0050, 0.0040, 0.0034]) + np.array([0.0170, 0.0105, 0.0068]) * fib[:, None]
     col_i *= (1 + 0.55 * ga((rr - 0.46) / 0.10) * (0.6 + 0.6 * f1))[:, None]
     col_i *= (1 - 0.90 * ss(0.80, 0.985, rr))[:, None]
-    col_i *= ss(0.300, 0.335, rr + 0.012 * f2)[:, None]                       # 瞳孔
+    col_i *= (1 + 1.6 * ss(0.25, -0.75, v[:, 1] / IR))[:, None]                 # 光从上方进来，在虹膜下半聚成一弯亮
+    col_i *= ss(0.330, 0.365, rr + 0.012 * f2)[:, None]                       # 瞳孔
     # 巩膜
     u, w = v[:, 0] * side, v[:, 1]                                              # u>0 向外眦
     dl = np.sqrt(np.maximum((r / 11.9), 0))
@@ -60,7 +61,7 @@ def build(side, gaze=(0, 0), seed=5):
         vein += am * ga(rn / wd)
     away = ss(6.3, 9.6, r) * (0.45 + 0.55 * ss(3.5, 8.5, np.abs(v[:, 0])))
     vein = np.clip(vein * away * (0.4 + 0.6 * ss(-0.35, 0.25, fbm(p3 / 5, 2, seed + 70))), 0, 1)
-    col_s = np.repeat(np.array([[0.420, 0.385, 0.350]]), len(v), 0)
+    col_s = np.repeat(np.array([[0.350, 0.325, 0.300]]), len(v), 0)
     col_s *= (1 + 0.03 * fbm(p3 / 1.7, 3, seed + 80))[:, None]
     pk = (ss(6.5, 11.5, np.abs(v[:, 0])) * 0.78 + 0.16)[:, None]
     col_s = col_s * (1 - pk) + col_s * np.array([1.0, 0.72, 0.68]) * pk

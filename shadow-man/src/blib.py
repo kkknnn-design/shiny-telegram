@@ -10,8 +10,24 @@ MM = 0.001
 LIFT = 0.0     # 载入头部时整体上下移动（mm）
 
 
+POSE = None                                                                    # 头的姿态（左右转、低头、歪头，度）；只在载入头部时打开
+
+
+def posed(v):
+    """绕颈椎转头：领口处不动，往上渐渐转满"""
+    v = np.asarray(v, np.float32)
+    if POSE is None:
+        return v
+    s = v.shape; v = v.reshape(-1, 3); w = np.clip((v[:, 1] + 176) / 78, 0, 1); w = w * w * (3 - 2 * w)
+    y, p, r = (np.radians(a) * w for a in POSE); q = v - (0, -128, -12); x, h, z = q.T
+    x, h = x * np.cos(r) - h * np.sin(r), x * np.sin(r) + h * np.cos(r)
+    h, z = h * np.cos(p) - z * np.sin(p), h * np.sin(p) + z * np.cos(p)
+    x, z = x * np.cos(y) + z * np.sin(y), -x * np.sin(y) + z * np.cos(y)
+    return (np.stack([x, h, z], 1) + (0, -128, -12)).astype(np.float32).reshape(s)
+
+
 def tb(v):
-    v = np.asarray(v, np.float32) + np.array([0, LIFT, 0], np.float32)
+    v = posed(v) + np.array([0, LIFT, 0], np.float32)
     return np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1) * MM
 
 

@@ -4,6 +4,7 @@ import sys
 import time
 import numpy as np
 import locks
+from groom import groom
 from headlib import Head, EYE, UM, UL, ss, ga, noise, beard_density, brow_mask, brow_line, scalp_mask
 
 OUT = os.environ.get("OUT", "/tmp/shadow-man")
@@ -72,7 +73,7 @@ def lashes(hd, seed=12):
     PP, RR = [], []
     for side in (1, -1):
         for upper in (True, False):
-            n = 230 if upper else 60
+            n = 380 if upper else 70
             u = np.sort(rng.uniform(-12.2 if upper else -10.5, UL - 1.0 if upper else UL - 1.8, n))
             up, lo = hd.lids(u)
             y = up + rng.uniform(0.35, 1.0, n) if upper else lo - rng.uniform(0.35, 0.9, n)
@@ -95,7 +96,7 @@ def lashes(hd, seed=12):
             sL = L[:, None, None]
             P = root[:, None] - d0 * 0.5 + sL * (d0 * (t - t**2 / 2) + d1 * t**2 / 2)
             PP.append(P)
-            RR.append(np.repeat((rng.uniform(0.034, 0.046, n) if upper else rng.uniform(0.022, 0.032, n))[:, None], k, 1) * np.interp(np.linspace(0, 1, k), [0, 0.4, 1], [1, 0.85, 0.08])[None])
+            RR.append(np.repeat((rng.uniform(0.046, 0.062, n) if upper else rng.uniform(0.022, 0.032, n))[:, None], k, 1) * np.interp(np.linspace(0, 1, k), [0, 0.4, 1], [1, 0.85, 0.08])[None])
     P = np.concatenate(PP).astype(np.float32)
     # 几根相邻睫毛聚成一簇
     return P, np.concatenate(RR).astype(np.float32), rng.random(len(P)).astype(np.float32)
@@ -173,6 +174,7 @@ def main(n=90000, what="all"):
     old = dict(np.load(f"{OUT}/hair.npz")) if os.path.exists(f"{OUT}/hair.npz") else {}
     if what in ("all", "scalp"):
         old["hP"], old["hR"], old["hr"], m = locks.build(hd, v, q, sample, n)
+        old["hP"] = groom(hd, old["hP"])
         old["yP"], old["yR"] = locks.baby(hd, v, q, sample)
         print("scalp", old["hP"].shape, m, "locks", round(time.time() - t, 1))
     if what in ("all", "face"):

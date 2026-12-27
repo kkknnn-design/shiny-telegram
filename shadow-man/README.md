@@ -5,7 +5,7 @@
 - `. shadow-man/env.sh` 建环境；`bash shadow-man/portrait.sh` 从零生成头部并出肖像。
 - 坐标：毫米，原点在两眼瞳孔连线中点，+x 是角色左侧，y 向上，z 向前；地面 y = −1668。
 - `src/sdf.h` 雕刻内核（隐式曲面、笔刷、网格提取），`src/head.cpp` 头，`src/tailor.py`、`jacket.py`、`trousers.py`、`boots.py`、`arm.py` 裁片式的战斗服、靴子和手臂，`src/cowl.cpp` 临时围领。
-- `src/headlib.py` 肤色、毛孔、胡须分布；`src/locks.py` 头发；`src/hairgen.py` 眉、睫毛、胡茬；`src/eyes.py`、`src/mark.py` 眼球与左眼虹膜里的金色印记；`src/blib.py` 皮肤与毛发材质；`src/materials.py` 布料、皮革、金属材质（织纹用 `uvm` 布面坐标，单位毫米）；`src/shot_head.py` 灯光与出图。
+- `src/headlib.py` 肤色、毛孔、胡须分布；`src/locks.py` 头发，`src/groom.py` 长好后修剪（收两侧鼓包、拨开刘海、眼前剪空、鬓角和颈后剪短）；`src/hairgen.py` 眉、睫毛、胡茬；`src/eyes.py`、`src/mark.py` 眼球与左眼虹膜里的金色印记；`src/blib.py` 皮肤与毛发材质；`src/materials.py` 布料、皮革、金属材质（织纹用 `uvm` 布面坐标，单位毫米）；`src/shot_head.py` 灯光与出图。
 - 只改肤色时用 `python src/build_head.py skin`，只改胡茬时用 `python src/hairgen.py 0 face`，都不必重建头部。
 - `tools/` 是检查脚本：`meas.py` 侧脸与脸宽数值，`chk_beard.py` 各区胡须密度，`chk_bury.py` 胡须有没有埋进皮肤，`chk_crown.py` 发旋处头发翘不翘，`rm.py` 形状快速预览，`rb.py` 全身粗看。
 
@@ -16,6 +16,7 @@
 - 肤色：偏暖的自然肤色，和手臂一致（用户嫌过太白）。脸比早先长约 3 毫米。
 - 领口敞开，**里面不穿打底**，露出脖子、锁骨和一小片胸口；胸口和脸是同一张皮（`head.cpp` 的 `chest()`），改衣服后要查它没顶穿外套。
 - 质感是硬要求：成片至少 1400 宽、80 采样，`blib.keep_detail()` 把降噪前的细节混回去，不要关。查近景用 `CROP=x0,x1,y0,y1 python src/shot_body.py …`，按成片像素密度只渲一块。
+- **不能显呆**（用户说过“讷”“智障”“没头脑和不高兴”）。原因和对应做法：虹膜偏大又被上下眼皮切成方块 → 虹膜 5.85、下眼皮只碰到虹膜下缘；黑眼珠像洞 → 每只眼都要有清楚的高光和虹膜层次；眉眼离得远 → 眉弓压低；唇缝笔直、嘴角尖或下垂 → 唇缝有起伏、嘴角收平收软；头摆得像证件照 → `blib.POSE` 让头微转、收下颌、偏一点。眼珠朝向 `14,3` 是配合这个姿态、镜头在 `18:-3` 时正好看着镜头的值，改姿态或主镜头要一起改。
 - 头发：用户选定的那一头（刘海斜盖右眼、一绺一绺往下垂），哑光、不油腻，脸前最长到鼻尖，不遮左眼的印记。发绺根位存在 `src/lock_roots.npz`，不要删，也不要改 `hairgen.py` 的发丝数 90000：网格每次重建顶点顺序都不同，现撒根会长出另一头头发。
 - 金色印记只在左眼虹膜内，眼睛外面不要任何印记。
 - 皮肤没有皱纹和法令纹；胡茬只有一层短而不匀的青茬，在上唇、下巴、下颌线，鼻子和脖子上一根不留。

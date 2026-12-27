@@ -108,7 +108,7 @@ def load_dark():
 
 def load(crop):
     if crop in ('full','torso','chest','bust','collar'):
-        B.LIFT=-ND; shot_head.load_head(); hairload.load(); B.LIFT=0.
+        B.LIFT=-ND; B.POSE=(5,7,-4.5); shot_head.load_head(); hairload.load(); B.LIFT=0.; B.POSE=None
     head=set(bpy.context.scene.objects)
     mats={}
     for file in ['coat','pants','boots','hardware']+([] if os.environ.get('NOCAPE') else ['clasps']):
@@ -159,8 +159,8 @@ def rig(head,body,dim=1.):
     if head:
         link(l,body,'身')
         T=(0,-.085,-.015)                      # 脸用定稿肖像的那套灯
-        link([B.area((-1.22,-.86,.72),T,.70,27,(1,.972,.94)),B.area((1.18,.78,.02),T,.40,14,(.86,.93,1)),
-              B.area((-.98,.98,.04),T,.40,9,(.9,.95,1)),B.area((.9,-1.4,0),T,1.3,2.6,(.88,.94,1))],head,'头')
+        link([B.area((-1.10,-1.08,.50),T,.70,27,(1,.972,.94)),B.area((1.18,.78,.02),T,.40,14,(.86,.93,1)),
+              B.area((-.98,.98,.04),T,.40,9,(.9,.95,1)),B.area((.75,-1.5,-.10),T,1.3,6.5,(.88,.94,1))],head,'头')
     if head:shot_head.eyelight();shot_head.hairlight()
     # 窗口渐变背景延伸到地面，近处保留真实接触阴影
     for floor in (False,True):
@@ -195,7 +195,7 @@ def shoot(out,views,crop,w,spp):
     target=np.array([x,-z,y])
     scene=B.setup(w,round(w*asp),spp,bounces=5)
     scene.render.use_persistent_data=True
-    if not os.environ.get('SMOOTH'):B.keep_detail()
+    if not os.environ.get('SMOOTH'):B.keep_detail(.46*min(1,(spp/72)**1.5),.22*min(1,(spp/72)**1.5))     # 采样少时少混，免得满脸颗粒
     if os.environ.get('CROP'):                                   # 按成片像素密度只渲一块，查质感
         r=scene.render; r.use_border=r.use_crop_to_border=True; r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=map(float,os.environ['CROP'].split(','))
     images=[]

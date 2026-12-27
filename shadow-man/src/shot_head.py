@@ -8,13 +8,14 @@ OUT = os.environ.get("OUT", "/tmp/shadow-man")
 
 
 def load_head(gold=1.0):
+    from headlib import EYE
     d = np.load(f"{OUT}/head.npz")
     B.mesh("头", d["v"], d["q"], B.mat_skin(np.load(f"{OUT}/detail.npz")), {k: d[k] for k in ("col", "rough", "pore", "lip", "sss", "oil", "uvd", "wuv", "wamt")})
     e = np.load(f"{OUT}/eyes.npz")
     me, mw, mt = B.mat_eye(1.05 * gold), B.mat_wet(), B.mat_wet("泪", 1.336)
     for s in "LR":
         B.mesh("眼" + s, e[s + "iv"], e[s + "iq"], me, {"col": e[s + "col"], "gold": e[s + "gold"]})
-        B.mesh("角膜" + s, e[s + "ov"], e[s + "oq"], mw)["lift"] = B.LIFT
+        B.mesh("角膜" + s, e[s + "ov"], e[s + "oq"], mw)["eye"] = B.tb(np.array([[EYE[0] * (1 if s == "L" else -1), EYE[1], EYE[2]]]))[0].tolist()
         for k in (0, 1):
             tube("泪线" + s, e[f"{s}t{k}"], e[f"{s}r{k}"], mt)
 
@@ -80,15 +81,15 @@ def eyelight(dr=None):
     u = dr.cross(r)
     for s in "LR":
         eye = bpy.data.objects["角膜" + s]
-        E = V((EYE[0] * (1 if s == "L" else -1), -EYE[2], EYE[1] + float(eye.get("lift", 0)))) * 0.001
+        E = V(eye["eye"])
         ax = (eye.matrix_world @ eye.data.vertices[0].co - E).normalized()       # 顶点 0 是角膜顶
-        a = (ax.dot(r) * COR_R - 1.9) / COR_R                              # 亮点相对瞳孔：左 1.9、上 0.75 mm，再高会被上眼皮压住
-        b = (ax.dot(u) * COR_R + 0.75) / COR_R
+        a = (ax.dot(r) * COR_R - 1.7) / COR_R                              # 亮点相对瞳孔：左 1.7、上 1.35 mm，再高会被上眼皮压住
+        b = (ax.dot(u) * COR_R + 1.35) / COR_R
         n = r * a + u * b + dr * max(1 - a * a - b * b, 0.05) ** 0.5
         p = E + ax * COR_C * 0.001 + n * COR_R * 0.001
         o = bpy.data.objects.get("眼神光" + s)
         if o is None:
-            o = B.area((0, -2, 1), p, 0.0062, 0.0075)
+            o = B.area((0, -2, 1), p, 0.0056, 0.020)
             o.name = "眼神光" + s
             o.visible_diffuse = o.visible_camera = o.visible_transmission = False
             o.data.use_shadow = False
@@ -114,10 +115,10 @@ def rig(kind="soft"):
     T = (0, -0.085, -0.015)
     if kind == "hero":                                                 # 成片用光：左前高位主光、右后冷轮廓光、极弱补光
         B.world((0.022, 0.024, 0.027), 1.0)
-        B.area((-1.22, -0.86, 0.72), T, 0.70, 27, (1, 0.972, 0.94))
+        B.area((-1.10, -1.08, 0.50), T, 0.70, 27, (1, 0.972, 0.94))
         B.area((1.18, 0.78, 0.02), T, 0.40, 14, (0.86, 0.93, 1))                        # 轮廓光放平：再高会把头顶照成灰白
         B.area((-0.98, 0.98, 0.04), T, 0.40, 9, (0.9, 0.95, 1))
-        B.area((0.9, -1.4, 0.0), T, 1.3, 2.6, (0.88, 0.94, 1))
+        B.area((0.75, -1.5, -0.10), T, 1.3, 6.5, (0.88, 0.94, 1))
         eyelight()
         hairlight()
         return
