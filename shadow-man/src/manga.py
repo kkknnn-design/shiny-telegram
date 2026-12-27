@@ -6,6 +6,7 @@ from scipy.ndimage import gaussian_filter, gaussian_filter1d, distance_transform
 from skimage.morphology import skeletonize, remove_small_objects
 from PIL import Image
 
+from headlib import ND, noise
 OUT = os.environ['OUT']; RNG = np.random.default_rng(5)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, 'f8') - a) / (b - a), 0, 1))
 
@@ -146,7 +147,7 @@ class Page:
         if len(S): many(s.C, X.astype('f8'), S, N, w.astype('f8'), np.full(len(S), ink))
 
 def curves(pg, P, R=None):
-    n, k = P.shape[:2]; import blib as B; q, d = pg.proj(B.tb(P.reshape(-1, 3)).astype('f8')); return q.reshape(n, k, 2), d.reshape(n, k)
+    n, k = P.shape[:2]; import blib as B; q, d = pg.proj(B.tb(P.reshape(-1, 3) - np.array([0, ND, 0], 'f')).astype('f8')); return q.reshape(n, k, 2), d.reshape(n, k)
 
 def draw(d, out):
     pg = Page(d); C, k, H, W, cl = pg.C, pg.k, pg.H, pg.W, pg.cl; skin, eye, cloth, leather, cape, metal, gun, dark, thread = [cl == i for i in range(1, 10)]
@@ -193,10 +194,10 @@ def eyes(pg):
     import blib as B; C, k = pg.C, pg.k; e = np.load(OUT + '/eyes.npz'); from headlib import EYE
     lum = pg.tone @ [.3, .59, .11]
     for s, nm in ((1, 'L'), (-1, 'R')):
-        v, gd, col = e[nm + 'iv'], e[nm + 'gold'], e[nm + 'col']; q, d = pg.proj(B.tb(v).astype('f8')); m = pg.cl == 2; ix = np.clip(q.astype(int), 0, [pg.W - 1, pg.H - 1]); see = m[ix[:, 1], ix[:, 0]] & (np.abs(pg.dist[ix[:, 1], ix[:, 0]] - d) < .004)
+        v, gd, col = e[nm + 'iv'], e[nm + 'gold'], e[nm + 'col']; v = v - np.array([0, ND, 0], 'f'); q, d = pg.proj(B.tb(v).astype('f8')); m = pg.cl == 2; ix = np.clip(q.astype(int), 0, [pg.W - 1, pg.H - 1]); see = m[ix[:, 1], ix[:, 0]] & (np.abs(pg.dist[ix[:, 1], ix[:, 0]] - d) < .004)
         if not see.any(): continue
         # 角膜顶点附近 = 虹膜；白底、黑虹膜、放射细线、白高光
-        c0 = v.mean(0); axis = v[np.argmax(np.linalg.norm(v - c0, axis=1) * 0 + e[nm + 'ov'][0] @ (e[nm + 'ov'][0] - c0) * 0 + (v - c0) @ (e[nm + 'ov'][0] - c0))] * 0 + (e[nm + 'ov'][0] - c0); axis /= np.linalg.norm(axis); rad = np.linalg.norm((v - c0) - ((v - c0) @ axis)[:, None] * axis, axis=1); fr = (v - c0) @ axis > 0
+        c0 = v.mean(0); e = {k: (x - np.array([0, ND, 0], 'f') if k[1:] == 'ov' else x) for k, x in e.items()}; axis = v[np.argmax(np.linalg.norm(v - c0, axis=1) * 0 + e[nm + 'ov'][0] @ (e[nm + 'ov'][0] - c0) * 0 + (v - c0) @ (e[nm + 'ov'][0] - c0))] * 0 + (e[nm + 'ov'][0] - c0); axis /= np.linalg.norm(axis); rad = np.linalg.norm((v - c0) - ((v - c0) @ axis)[:, None] * axis, axis=1); fr = (v - c0) @ axis > 0
         lay = np.zeros(C.shape); wt = lay.copy(); L = np.where(fr & (rad < 5.9), 1., .0); L = np.where(fr & (rad < 5.3) & (rad > 2.6), .80, L); g = np.clip((gd + .03) / .06, 0, 1)
         for a, b in ((lay, L), (wt, np.ones(len(v)))): np.add.at(a, (ix[see, 1], ix[see, 0]), b[see])
         w = gaussian_filter(wt, 1.1 * k); T = np.where(w > 1e-4, gaussian_filter(lay, 1.1 * k) / np.maximum(w, 1e-4), 0); box = m & (w > 1e-4); sh = binary_dilation(~m, iterations=int(5 * k)); C[box] = np.maximum(ss(.35, .65, T), np.where(np.roll(sh, int(4 * k), 0), .0, 0))[box]
@@ -226,18 +227,7 @@ def hair(pg):
             g = np.clip((gl[i] - .34) * 2.2, 0, 1) * a; z = np.nonzero(g > .04)[0]
             if len(z) > 3: z0, z1 = z[0], z[-1] + 1; stroke(C, q[i, z0:z1, 0].copy(), q[i, z0:z1, 1].copy(), (np.maximum(g[z0:z1], .02) * 2.3 * k).astype('f8'), 0.)
 
-def shadow(pg):
-    """黑暗：枯笔。墨丝用一束束鬃毛画出，边上飞溅"""
-    C, k = pg.C, pg.k; d = np.load(OUT + '/dark.npz')
-    for key, w0, sp in (('P', 2.6, 1.6), ('tP', 5.0, 4.)):
-        q, z = curves(pg, d[key]); i = np.clip(q.astype(int), 0, [pg.W - 1, pg.H - 1]); v = z < pg.dist[i[..., 1], i[..., 0]] + .03; m = q.shape[1]; tp = np.interp(np.linspace(0, 1, m), [0, .15, .6, 1], [.6, 1, .8, .1])
-        for a, b in zip(q, v):
-            if b.sum() < 4: continue
-            for _ in range(2 if key == 'P' else 5):
-                o = RNG.normal(size=2) * sp * k; w = tp * w0 * k * RNG.uniform(.5, 1.2); j = np.nonzero(b)[0]; j = np.arange(j[0], j[-1] + 1); br = RNG.random() < .4; e = int(len(j) * RNG.uniform(.5, 1)) if br else len(j)
-                if e > 3: stroke(C, (a[j[:e], 0] + o[0]).copy(), (a[j[:e], 1] + o[1]).copy(), w[j[:e]].astype('f8'), 1.)
-    a = q[:, -1]; n = 420; c = a[RNG.integers(0, len(a), n)] + RNG.normal(size=(n, 2)) * 60 * k
-    for x, y in c: r = RNG.lognormal(.3, .8) * 1.6 * k; stroke(C, np.array([x, x + .1]), np.array([y, y + RNG.uniform(0, 6) * k]), np.array([r, r * .6]) * 2, 1.)
+def shadow(pg): pass
 
 def finish(pg):
     c = np.clip(pg.C, 0, 1); a = 1 - c[..., None] * np.array([1, 1, 1.]); a = a * np.array([.985, .98, .965]) + (1 - a) * .035

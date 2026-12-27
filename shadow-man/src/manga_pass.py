@@ -14,12 +14,14 @@ def main(dst, az, el, tgt, width, W, H):
     for i, o in enumerate(objs, 1): o.pass_index = i; names[i] = o.name
     a, e = math.radians(az), math.radians(el); D = 5.2; dr = np.array([math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)]); t = np.array(tgt)
     sc = B.setup(W, H, 24, bounces=3); cam = B.camera(tuple(t + D * dr), tuple(t), 36 * D / (width * max(1, H / W)))
-    c = sc.camera; M = np.array(c.matrix_world.inverted()); P = np.array(c.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=W, y=H)); json.dump(dict(M=M.tolist(), P=P.tolist(), W=W, H=H, cam=list(c.matrix_world.translation), names=names), open(dst + '/cam.json', 'w'), ensure_ascii=False)
+    c = sc.camera; bpy.context.view_layer.update(); M = np.array(c.matrix_world.inverted()); P = np.array(c.calc_matrix_camera(bpy.context.evaluated_depsgraph_get(), x=W, y=H)); json.dump(dict(M=M.tolist(), P=P.tolist(), W=W, H=H, cam=list(c.matrix_world.translation), names=names), open(dst + '/cam.json', 'w'), ensure_ascii=False)
     vl = bpy.context.view_layer; vl.use_pass_normal = vl.use_pass_position = vl.use_pass_object_index = vl.use_pass_ambient_occlusion = True
     sc.render.image_settings.media_type = 'MULTI_LAYER_IMAGE'; sc.render.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; sc.render.image_settings.color_depth = '32'
     def shot(name):
         sc.render.filepath = dst + '/' + name + '.exr'; bpy.ops.render.render(write_still=True); d = read(dst + '/' + name + '.exr'); os.remove(dst + '/' + name + '.exr'); return d
-    hair = [o for o in objs if o.type == 'CURVES' or o.name.startswith(('角膜', '泪线', '暗雾'))]
+    hair = [o for o in objs if o.type == 'CURVES' or o.name.startswith(('角膜', '泪线'))]
+    for o in objs:
+        if o.name.startswith(('暗雾', '雾数据')): o.hide_render = True
     pick = lambda d, *k: np.stack([d[[q for q in d if q.endswith(x)][0]] for x in k], -1).astype('f')
     # 1) 白模单灯：只看受光与投影，决定黑白分界
     for o in hair: o.hide_render = True
@@ -32,8 +34,6 @@ def main(dst, az, el, tgt, width, W, H):
     # 2) 真实材质与成片灯光：明暗参考（皮带、靴子的反光）
     vl.material_override = None
     for o in hair: o.hide_render = False
-    for o in bpy.data.objects:
-        if o.name.startswith('暗雾'): o.hide_render = True
     shot_body.rig(head, [o for o in objs if o not in head], 1.); shot_head.eyelight(mathutils.Vector(dr)); sc.cycles.samples = 40; sc.cycles.max_bounces = 4; sc.cycles.use_denoising = True
     d = shot('c'); np.save(dst + '/tone.npy', pick(d, 'Combined.R', 'Combined.G', 'Combined.B')); print('完成')
 
