@@ -65,6 +65,7 @@ def arm():
     tailor.mode=None
     s=sculpt.load('hand')
     v,n,q=s.mesh((-60,-255,-85),(80,199,61),.76,1)
+    k=1+.085*ss(-25,-130,v[:,1])*ss(-262,-200,v[:,1]); v=v*np.stack([k,0*k+1,k],-1).astype('f')      # 小臂筋肉加厚
     ishand=v[q,1].mean(1)>-1
     for name,mask in [('hand',ishand),('forearm',~ishand)]:
         i,f=np.unique(q[mask].ravel(),return_inverse=True)

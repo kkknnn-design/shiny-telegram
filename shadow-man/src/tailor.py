@@ -37,19 +37,25 @@ def pose(v,how='body'):
     s,dx,dz=np.moveaxis(POSE(k),-1,0)
     r=ss(80,185,abs(x))*(g((k+225)/95) if how=='body' else np.where(y>-225,g((k+225)/95),1))   # 肩头前扣、下沉
     return vec(x+dx+8*r*np.sign(x),y+s*x-1*r,z+dz+13*r)
-def add(mat,v,q):
-    v=v.reshape(-1,3)
-    parts.setdefault(mat,[]).append((pose(v,mode) if mode else v,q.reshape(-1,4)))
+def add(mat,v,q,uv=None):
+    v=v.reshape(-1,3); q=q.reshape(-1,4)
+    parts.setdefault(mat,[]).append((pose(v,mode) if mode else v,q,np.zeros((len(q),4,2),'f') if uv is None else uv.reshape(-1,4,2)))
 def grid(mat,v,loop=False,flip=False):
     i=np.arange(v.size//3).reshape(v.shape[:2])
     if loop:i=np.c_[i,i[:,0]]
     q=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1)
-    add(mat,v,q[...,::-1] if flip else q)
+    # 布面坐标（毫米）：按弧长量，存在面角上，绕圈的接缝处也连续
+    w=np.concatenate([v,v[:,:1]],1) if loop else v
+    U=np.zeros(w.shape[:2]); V=np.zeros(w.shape[:2])
+    U[:,1:]=np.cumsum(norm(np.diff(w,axis=1)).mean(0))[None]; V[1:]=np.cumsum(norm(np.diff(w,axis=0)).mean(1))[:,None]
+    T=vec(U,V); c=np.stack([T[:-1,:-1],T[1:,:-1],T[1:,1:],T[:-1,1:]],2)
+    add(mat,v,q[...,::-1] if flip else q,(c[:,:,::-1] if flip else c).astype('f'))
     return v
 def save(name):
     data={}
     for k,meshes in parts.items():
-        v,q=zip(*meshes)
+        v,q,u=zip(*meshes)
+        data[k+'_u']=np.concatenate(u).astype('f')
         data[k+'_v']=np.concatenate(v).astype('f')
         data[k+'_q']=np.concatenate([a+b for a,b in zip(q,np.cumsum([0]+list(map(len,v))))]).astype('i')
     np.savez(f'{OUT}/{name}.npz',**data)

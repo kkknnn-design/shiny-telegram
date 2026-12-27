@@ -1,5 +1,6 @@
 """头发：按发型设计的锚点场长出一绺绺发束，再在发束截面里填发丝。
 每绺 = 主导线 + 若干次级尖绺 + 发丝。发根均匀铺满头皮，发丝在发束内保持相对位置，尖端收拢成尖。"""
+import os
 import numpy as np
 from scipy.spatial import cKDTree
 from headlib import ss, ga, noise, scalp_mask
@@ -14,10 +15,10 @@ WH = np.array([-9.2, 100.3, -66.9])            # 发旋（角色右后）
 # 发型锚点：位置 | 走向 | 长度 | 蓬起 | 离头皮最大高度。x>0 是角色左侧。分缝在左额，金色左眼露出
 A_ = [
     # 前额：分缝偏左额，右侧刘海往右掠、垂到眉眼边；左侧往左掠开；额心留出来
-    ((-54, 46, 58), (-0.45, -0.80, 0.30), 78, 0.45, 11),
-    ((-42, 62, 72), (-0.60, -0.40, 0.65), 92, 0.75, 15),
-    ((-27, 69, 80), (-0.55, -0.05, 0.85), 100, 1.05, 19),
-    ((-12, 70, 85), (-0.48, 0.10, 0.95), 106, 1.25, 21),
+    ((-54, 46, 58), (-0.35, -0.88, 0.30), 96, 0.50, 12),
+    ((-42, 62, 72), (-0.40, -0.55, 0.70), 112, 0.80, 16),
+    ((-27, 69, 80), (-0.42, -0.15, 0.88), 118, 1.05, 20),
+    ((-12, 70, 85), (-0.30, 0.05, 0.96), 116, 1.20, 22),
     ((3, 70, 87), (-0.30, 0.18, 1.00), 106, 1.35, 22),
     ((14, 70, 85), (0.40, 0.20, 0.95), 102, 1.35, 21),
     ((26, 69, 80), (0.85, 0.10, 0.65), 98, 1.15, 19),
@@ -96,10 +97,10 @@ def guides(hd, root, lay, rng, k=30):
     """主导线：沿设计走向贴着头皮走，离根越远抬得越高（层叠），出发际线后靠重力垂落。"""
     n = len(root)
     D, V = style(root)
-    L = V[:, 0] * (0.78 + 0.26 * lay) * rng.lognormal(0, 0.15, n)
+    L = V[:, 0] * (0.78 + 0.26 * lay) * rng.lognormal(0, 0.23, n)
     lift, hm = V[:, 1], V[:, 2] * (0.38 + 0.72 * lay)
     wk = ga(np.linalg.norm(root - WH, axis=1) / 34)
-    yaw = np.radians(rng.normal(0, 15, n)) * (1 - 0.7 * wk)
+    yaw = np.radians(rng.normal(0, 23, n)) * (1 - 0.7 * wk)
     N = nz(hd.pgrad(root, 4.0))
     S = np.cross(N, D)
     D = nz(D * np.cos(yaw)[:, None] + S * np.sin(yaw)[:, None])
@@ -111,7 +112,7 @@ def guides(hd, root, lay, rng, k=30):
     P[:, 0], F[:, 0] = root, N
     p = root.copy()
     g = np.array([0, -1.0, 0])
-    wa, wl, ph = rng.uniform(0.16, 0.52, n) * (1 - 0.75 * wk), rng.uniform(52, 96, n), rng.uniform(0, 6.283, n)
+    wa, wl, ph = rng.uniform(0.35, 1.15, n) * (1 - 0.75 * wk), rng.uniform(44, 88, n), rng.uniform(0, 6.283, n)
     off = np.zeros(n)
     for i in range(1, k):
         s = (i / (k - 1)) * L
@@ -143,17 +144,25 @@ def guides(hd, root, lay, rng, k=30):
     return P, F, L
 
 
-def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
+ROOTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lock_roots.npz")      # 选定发型：发绺根位和种子
+
+
+def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=None):
+    """根位存成数据：网格顶点顺序每次重建都不同，现撒根的话，同样的参数每次会长出不同的刘海"""
+    fixed = np.load(ROOTS) if seed is None else None
+    seed = int(fixed["seed"]) if fixed is not None else seed
     rng = np.random.default_rng(seed)
     A = hd.attr(v)
     dens = scalp_mask(v, A)
     root, _ = sample(v, q, dens, n, rng)
-    cand = root[rng.permutation(n)[:30000]]
-    li = poisson(cand, spacing * (0.86 + 0.30 * ss(60, 95, cand[:, 1])), rng)
-    lr = cand[li].astype(float)
+    pick = np.random.default_rng(seed + 1000)
+    cand = sample(v, q, dens, 30000, pick)[0]
+    li = poisson(cand, spacing * (0.86 + 0.30 * ss(60, 95, cand[:, 1])), pick)
+    lr = cand[li].astype(float) if fixed is None else fixed["root"].astype(float)
+    grow = np.random.default_rng(seed + 2000)
     m = len(lr)
-    lay = rng.random(m)
-    G, F, L = guides(hd, lr, lay, rng, k)
+    lay = grow.random(m)
+    G, F, L = guides(hd, lr, lay, grow, k)
     T = nz(np.gradient(G, axis=1))
     N = nz(F - T * (F * T).sum(-1, keepdims=True))
     tw = np.radians(rng.normal(0, 30, m))[:, None] * np.linspace(0, 1, k)[None]
@@ -179,10 +188,10 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
     Ls = sl * np.where(short < 0.16, rng.uniform(0.45, 0.95, n), rng.uniform(0.94, 1.0, n))
     t = np.linspace(0, 1, k)[None]
     ph = rng.uniform(0, 6.283, (m * K, 2))
-    am0 = rng.uniform(0.6, 2.6, m * K)
+    am0 = rng.uniform(1.0, 4.2, m * K)
     mn = rng.random(m)
     wj = rng.lognormal(0, 0.12, m)
-    fly = rng.random(n) < 0.022
+    fly = rng.random(n) < 0.035
 
     def strands(Ls):
         tt = t * Ls[:, None]                                        # 在主导线上的参数
@@ -197,8 +206,8 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
         Gp, Bp, Hp = at(G), at(B), at(H)
         W = spacing * (0.80 * wj)[own][:, None]
         th = W * 0.46
-        main = 1.0 - (0.62 + 0.25 * mn[own][:, None]) * ss(0.25, 1.0, tt)     # 主绺收拢
-        fine = 1.0 - 0.95 * ss(0.12, 0.95, t)                                                # 次级尖绺收成尖
+        main = 1.0 - (0.42 + 0.25 * mn[own][:, None]) * ss(0.25, 1.0, tt)     # 主绺收拢
+        fine = 1.0 - 0.80 * ss(0.15, 1.0, t)                                                # 次级尖绺收成尖
         a = (su[:, None] * main + (u - su)[:, None] * fine) * W
         b = (sw[:, None] * main + (w - sw)[:, None] * fine) * th
         X = Gp + Bp * a[..., None] + Hp * b[..., None]
@@ -212,7 +221,7 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
         s = tt * L[own][:, None]
         X = X + Bp * (am * np.sin(s / 11.0 + p2[:, :1]))[..., None] + Hp * (0.6 * am * np.sin(s / 13.0 + p2[:, 1:]))[..., None]
         ns = np.stack([noise(np.column_stack([(s / 17).ravel(), np.repeat(np.arange(n) * 1.37, k), np.full(n * k, 3.1 * j)]), 5 + j).reshape(n, k) for j in range(3)], -1)
-        X = X + ns * np.where(fly, 5.0, 0.34)[:, None, None] * ss(0.08, 0.9, t)[..., None]
+        X = X + ns * np.where(fly, 5.0, 0.72)[:, None, None] * ss(0.08, 0.9, t)[..., None]
         return X
 
     X = strands(Ls)
@@ -220,6 +229,10 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
     hit = (np.abs(X[..., 0] - 31.8) < 19) & (X[..., 1] < 13) & (X[..., 1] > -14) & (X[..., 2] > 60)
     te = np.where(hit.any(1), hit.argmax(1) / (k - 1), 1.0)
     Ls = np.where(te < 1, Ls * te * rng.uniform(0.80, 0.97, n), Ls)
+    # 脸前的头发最长到鼻尖，不垂过嘴和下巴
+    hit = (np.abs(X[..., 0]) < 58) & (X[..., 1] < -34) & (X[..., 2] > 30)
+    te = np.where(hit.any(1), hit.argmax(1) / (k - 1), 1.0)
+    Ls = np.where(te < 1, np.minimum(Ls, Ls * te * rng.uniform(0.86, 1.02, n)), Ls)
     X = strands(Ls)
     X[:, 0] = root - nz(hd.grad(root, 1.0)) * 0.6
     for _ in range(2):
@@ -229,7 +242,8 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=7):
         if bad.any():
             Q[bad] += nz(hd.grad(Q[bad], 0.8)) * (0.4 - sd[bad])[:, None]
             X[:, 1:] = Q.reshape(n, k - 1, 3)
-    R = 0.050 * rng.lognormal(0, 0.12, (n, 1)) * np.interp(np.linspace(0, 1, k), [0, 0.7, 1], [1, 0.95, 0.30])[None]
+    R = 0.044 * rng.lognormal(0, 0.12, (n, 1)) * np.interp(np.linspace(0, 1, k), [0, 0.7, 1], [1, 0.95, 0.30])[None]
+    build.root = lr
     return X.astype(np.float32), R.astype(np.float32), rng.random(n).astype(np.float32), m
 
 

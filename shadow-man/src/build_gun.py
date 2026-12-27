@@ -83,7 +83,7 @@ def ink(p):
 def save_gun():
     out={}
     for k,ms in parts.items():
-        v,q=zip(*ms); off=np.cumsum([0]+[len(x) for x in v]); v=np.concatenate(v); q=np.concatenate([a+b for a,b in zip(q,off)])
+        v,q,_=zip(*ms); off=np.cumsum([0]+[len(x) for x in v]); v=np.concatenate(v); q=np.concatenate([a+b for a,b in zip(q,off)])
         s=(v-O)@G; gone=s+46*noise(v,26,7)+18*noise(v,8,8)<2             # 靠近手的部分碎掉、消失
         q=q[~gone[q].any(1)]; i,f=np.unique(q.ravel(),return_inverse=True)
         out[k+'_v'],out[k+'_q'],out[k+'_k']=v[i].astype('f'),f.reshape(-1,4).astype('i'),ink(v[i]).astype('f')

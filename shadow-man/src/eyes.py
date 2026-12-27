@@ -3,7 +3,7 @@ import numpy as np
 import mark
 from headlib import EYE, EK, fbm, noise, ss, ga
 
-IR = 6.12 * EK          # 虹膜半径
+IR = 6.42 * EK          # 虹膜半径
 COR_R, COR_C = 7.8 * EK, 5.4 * EK  # 角膜曲率半径与球心（距眼球心）
 
 

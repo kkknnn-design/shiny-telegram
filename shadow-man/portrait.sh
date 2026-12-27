@@ -5,6 +5,6 @@ set -e
 cd "$SRC"
 [ -e "$OUT/detail.npz" ] || python detail.py
 [ -e "$OUT/cowl.npz" ] || python build_cowl.py 1.2
-python build_head.py "${2:-0.5}" 15,2
-python hairgen.py "${3:-115000}"
-python shot_head.py "${1:-$S/portrait.png}" 20:4:-4 hero "${4:-900}" "${5:-56}" hero
+python build_head.py "${2:-0.5}" 19,7
+python hairgen.py "${3:-90000}"
+python shot_head.py "${1:-$S/portrait.png}" 20:7:-4 hero "${4:-900}" "${5:-56}" hero

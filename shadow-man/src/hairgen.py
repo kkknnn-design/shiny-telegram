@@ -45,11 +45,11 @@ def short_hair(hd, root, dirv, L, k, lie, curl, rng, bend=0.0):
     return P.astype(np.float32)
 
 
-def brows(hd, v, q, seed=8, n=1650):
+def brows(hd, v, q, seed=8, n=2700):
     rng = np.random.default_rng(seed)
     A = hd.attr(v)
     m = brow_mask(v, A)
-    m = m * (0.62 + 0.38 * noise(v / 2.1, 5))
+    m = m * (0.80 + 0.20 * noise(v / 2.1, 5))
     root, _ = sample(v, q, np.clip(m, 0, 1), n, rng)
     a = hd.attr(root)
     x = np.abs(a["x"])
@@ -57,12 +57,12 @@ def brows(hd, v, q, seed=8, n=1650):
     cy = brow_line(x)
     rel = a["y"] - cy
     # 眉头向上竖，眉身向外，上缘下压、下缘上扬，汇成眉脊
-    ang = np.interp(x, [11, 16, 22, 30, 42, 56], [72, 52, 30, 14, -8, -30]) - rel * 6.0 + rng.normal(0, 14, n)
+    ang = np.interp(x, [11, 16, 22, 30, 42, 56], [54, 34, 15, 6, -8, -34]) - rel * 6.0 + rng.normal(0, 14, n)
     an = np.radians(ang)
     dv = np.column_stack([np.cos(an) * sg, np.sin(an), np.full(n, -0.1)])
-    L = np.interp(x, [13, 20, 34, 48, 54], [6.5, 9.0, 9.5, 8.0, 5.5]) * rng.uniform(0.65, 1.12, n)
-    P = short_hair(hd, root, dv, L, 8, np.clip(rng.normal(0.30, 0.07, n), 0.12, 0.5), rng.normal(0, 0.12, n), rng, 0.06)
-    R = rng.uniform(0.030, 0.046, (n, 1)) * np.interp(np.linspace(0, 1, 8), [0, 0.5, 1], [0.9, 1, 0.12])[None]
+    L = np.interp(x, [13, 20, 34, 48, 54], [4.2, 5.8, 6.8, 6.4, 4.6]) * rng.uniform(0.65, 1.12, n)
+    P = short_hair(hd, root, dv, L, 8, np.clip(rng.normal(0.20, 0.06, n), 0.08, 0.36), rng.normal(0, 0.12, n), rng, 0.06)
+    R = rng.uniform(0.031, 0.047, (n, 1)) * np.interp(np.linspace(0, 1, 8), [0, 0.5, 1], [0.9, 1, 0.12])[None]
     return P, R.astype(np.float32), rng.random(n).astype(np.float32)
 
 
@@ -71,7 +71,7 @@ def lashes(hd, seed=12):
     PP, RR = [], []
     for side in (1, -1):
         for upper in (True, False):
-            n = 330 if upper else 110
+            n = 230 if upper else 60
             u = np.sort(rng.uniform(-12.2 if upper else -10.5, UL - 1.0 if upper else UL - 1.8, n))
             up, lo = hd.lids(u)
             y = up + rng.uniform(0.35, 1.0, n) if upper else lo - rng.uniform(0.35, 0.9, n)
@@ -81,7 +81,7 @@ def lashes(hd, seed=12):
             root, u, n = root[hit], u[hit], int(hit.sum())
             s = (u - UM) / (UL - UM)
             fan = (s - 0.42) * 62 + rng.normal(0, 7, n)
-            L = (np.interp(s, [0.1, 0.3, 0.6, 0.85, 1], [4.8, 7.2, 8.8, 9.6, 6.6]) if upper else np.interp(s, [0.1, 0.4, 0.8, 1], [2.6, 3.8, 5.0, 3.8])) * rng.uniform(0.7, 1.08, n)
+            L = (np.interp(s, [0.1, 0.3, 0.6, 0.85, 1], [4.0, 5.6, 6.6, 6.8, 5.0]) if upper else np.interp(s, [0.1, 0.4, 0.8, 1], [2.6, 3.8, 5.0, 3.8])) * rng.uniform(0.7, 1.08, n)
             k = 10
             t = np.linspace(0, 1, k)[None, :, None]
             # 亚洲男性的睫毛：直、略下压，末端轻翘
@@ -94,7 +94,7 @@ def lashes(hd, seed=12):
             sL = L[:, None, None]
             P = root[:, None] - d0 * 0.5 + sL * (d0 * (t - t**2 / 2) + d1 * t**2 / 2)
             PP.append(P)
-            RR.append(np.repeat((rng.uniform(0.044, 0.060, n) if upper else rng.uniform(0.022, 0.032, n))[:, None], k, 1) * np.interp(np.linspace(0, 1, k), [0, 0.4, 1], [1, 0.85, 0.08])[None])
+            RR.append(np.repeat((rng.uniform(0.034, 0.046, n) if upper else rng.uniform(0.022, 0.032, n))[:, None], k, 1) * np.interp(np.linspace(0, 1, k), [0, 0.4, 1], [1, 0.85, 0.08])[None])
     P = np.concatenate(PP).astype(np.float32)
     # 几根相邻睫毛聚成一簇
     return P, np.concatenate(RR).astype(np.float32), rng.random(len(P)).astype(np.float32)
@@ -131,6 +131,21 @@ def stubble(hd, v, q, seed=21, n=78000):
     return P, R.astype(np.float32), np.where(ov, 0.5, rng.random(n)).astype(np.float32)
 
 
+def shadow(hd, v, q, seed=21, n=19000):
+    """一两天没刮的青茬：很短、很细、稀，疏密不匀；只在上唇、下巴、下颌线"""
+    rng = np.random.default_rng(seed)
+    A = hd.attr(v)
+    ax, y = np.abs(A["x"]), A["y"]
+    zone = np.maximum(np.maximum(ss(20, 8, ax) * ss(-84, -92, y), 0.72 * ss(30, 20, ax) * ss(-66, -61, y)), 0.36 * ss(24, 34, ax) * ss(-58, -80, y))
+    m = beard_density(v, A) * zone * np.clip(0.62 + 0.75 * noise(v / 5.5, 6) + 0.35 * noise(v / 2.0, 7), 0.08, 1)
+    root, _ = sample(v, q, np.clip(m, 0, 1), n, rng)
+    x = hd.attr(root)["x"]
+    dv = np.column_stack([np.sign(x) * 0.15 - x / 240, np.full(n, -1.0), np.full(n, 0.1)]) + rng.normal(0, 0.30, (n, 3))
+    P = short_hair(hd, root, dv, rng.lognormal(np.log(0.92), 0.36, n), 4, np.clip(rng.normal(0.55, 0.14, n), 0.25, 0.9), rng.normal(0, 0.2, n), rng, 0.0)
+    R = rng.uniform(0.023, 0.037, (n, 1)) * np.array([[1, 1, 0.9, 0.55]])
+    return P, R.astype(np.float32), np.full(n, 0.5, np.float32)
+
+
 def main(n=90000, what="all"):
     t = time.time()
     hd = Head()
@@ -144,7 +159,7 @@ def main(n=90000, what="all"):
     if what in ("all", "face"):
         old["bP"], old["bR"], old["br"] = brows(hd, v, q)
         old["lP"], old["lR"], old["lr"] = lashes(hd)
-        old["sP"], old["sR"], old["sr"] = stubble(hd, v, q)
+        old["sP"], old["sR"], old["sr"] = shadow(hd, v, q)
         print("face hair", old["bP"].shape, old["lP"].shape, old["sP"].shape, round(time.time() - t, 1))
     np.savez(f"{OUT}/hair.npz", **old)
 

@@ -1,5 +1,5 @@
 """战斗服试拍：python src/shot_body.py 输出.png 方位:仰角,... full|torso|arm|boots 宽 采样。"""
-import os,sys,math
+import os,sys,math, materials
 import numpy as np
 import bpy
 from PIL import Image
@@ -12,27 +12,12 @@ FR={'full':((.045,-.775,0),1.14,1.74),'torso':((-.018,-.333,0),.714,1.34),
     'shoulder':((-.004,-.262,0),.56,.62),'low':((-.24,-1.36,.05),.80,1.),'gun':((-.315,-1.12,.18),.62,1.7),'dark':((-.275,-.86,.05),.56,1.4),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
 def surface(k):
-    # 线性反照率、粗糙度、金属度、绒面、微表面粒径
-    al,r,m,f,sc={
-        'shell':(.0085,.68,0,.09,1650),'panel':(.0065,.52,0,.06,1330),
-        'lining':(.005,.8,0,.05,940),'trim':(.006,.50,0,.06,1250),
-        'thread':(.063,.56,0,.12,2300),'pants':(.0075,.72,0,.08,1400),
-        'web':(.010,.52,0,.07,950),'leather':(.008,.355,0,0,780),
-        'zip':(.079,.38,.72,0,1250),'steel':(.142,.31,.86,0,1300),
-        'buckle':(.033,.4,.54,0,1400),'rubber':(.008,.68,0,0,1020),
-        'hide':(.012,.39,0,0,830),'cord':(.018,.57,0,.08,1850),
-        'nail':(.54,.27,0,0,650),'nailtip':(.55,.36,0,0,650),'cuticle':(.24,.5,0,0,650)}[k]
-    if k in('nail','nailtip','cuticle') and not os.environ.get('NOGUN'):return obsidian()   # 右手已归黑暗，指甲也是
-    t=B.NT(k)
-    v=t.obj()
-    a=t.noise(v,55 if f else 34,4,.61); h=t.noise(v,sc,2,.58)
-    wear=t.rng(a,.27,.73)
-    col=np.array({'nail':[1,.67,.55],'nailtip':[1,.9,.76],'cuticle':[1,.5,.4]}.get(k,[.93,.965,1.045]))*al
-    b=t.principled(Base_Color=t.mix(wear,tuple(col*.82),tuple(col*1.18)),
-        Roughness=t.rng(a,.22,.75,r+.115,r-.085),Metallic=m,Sheen_Weight=f,
-        Sheen_Tint=(.48,.52,.6),Specular_IOR_Level=.38 if f else .5)
-    n=t.bump(t.noise(v,180,3),.00028,.3)
-    t.link(t.bump(h,.00056,.67,n),b.inputs['Normal'])
+    NAIL={'nail':(.54,.27,(1,.67,.55)),'nailtip':(.55,.36,(1,.9,.76)),'cuticle':(.24,.5,(1,.5,.4))}
+    if k not in NAIL:return materials.make(k)
+    if not os.environ.get('NOGUN'):return obsidian()   # 右手已归黑暗，指甲也是
+    al,r,c=NAIL[k]; t=B.NT(k); o=t.obj()
+    b=t.principled(Base_Color=tuple(al*i for i in c),Roughness=r,Specular_IOR_Level=.5)
+    t.link(t.bump(t.noise(o,650,2,.58),.0004,.5),b.inputs['Normal'])
     return t.done(b.outputs[0])
 
 def cape_cloth():
@@ -115,7 +100,7 @@ def load(crop):
             if not key.endswith('_v'):continue
             k=key[:-2]
             if k not in mats:mats[k]=surface(k)
-            B.mesh(file+' '+k,d[key],d[k+'_q'],mats[k])
+            B.mesh(file+' '+k,d[key],d[k+'_q'],mats[k],uv=d[k+'_u'] if k+'_u' in d else None)
     if crop!='boots':
         d=np.load(f'{OUT}/armhair.npz')
         B.hair('臂毛',d['P'],d['R'],B.mat_hair('细毛',.54,.12,.43,.54))

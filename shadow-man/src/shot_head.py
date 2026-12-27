@@ -68,21 +68,36 @@ def load_cowl():
     B.mesh("围领", d["v"], d["q"], t.done(b.outputs[0]))
 
 
-def eyelight():
-    """眼神光：只在角膜上留一个小亮斑，不照亮皮肤"""
-    o = B.area((-0.75, -2.2, 0.75), (0, -0.085, 0), 0.62, 9)
-    o.visible_diffuse = False
-    o.data.cycles.is_caustics_light = False
+def eyelight(dr=None):
+    """眼神光：跟着镜头走，左侧平齐一小块亮，只照角膜，不碰皮肤；再高就会被眉弓挡掉"""
+    import bpy
+    dr = mathutils.Vector((0.34, -0.93, 0.12)) if dr is None else dr
+    r = mathutils.Vector((0, 0, 1)).cross(dr).normalized()
+    u = dr.cross(r)
+    c = mathutils.Vector((0, -0.085, 0))
+    o = bpy.data.objects.get("眼神光")
+    if o is None:
+        o = B.area((0, -2, 1), c, 0.34, 24)
+        o.name = "眼神光"
+        o.visible_diffuse = False
+        o.data.use_shadow = False
+        k = bpy.data.collections.new("只照眼睛")
+        for e in bpy.context.scene.objects:
+            if e.name.startswith(("角膜", "眼L", "眼R")):
+                k.objects.link(e)
+        o.light_linking.receiver_collection = k
+    o.location = c + (dr - r * 0.72 + u * 0.16).normalized() * 1.5
+    B.look(o, c)
 
 
 def rig(kind="soft"):
     T = (0, -0.085, -0.015)
     if kind == "hero":                                                 # 成片用光：左前高位主光、右后冷轮廓光、极弱补光
         B.world((0.022, 0.024, 0.027), 1.0)
-        B.area((-0.90, -1.20, 0.72), T, 0.36, 30, (1, 0.965, 0.925))
+        B.area((-1.22, -0.86, 0.72), T, 0.70, 27, (1, 0.972, 0.94))
         B.area((1.15, 0.75, 0.30), T, 0.40, 14, (0.86, 0.93, 1))
         B.area((-0.95, 0.95, 0.35), T, 0.40, 9, (0.9, 0.95, 1))
-        B.area((1.0, -1.3, 0.05), T, 1.1, 4.4, (0.90, 0.95, 1))
+        B.area((0.9, -1.4, 0.0), T, 1.3, 2.6, (0.88, 0.94, 1))
         eyelight()
         return
     if kind == "soft":
@@ -122,6 +137,8 @@ def shoot(out, views, crop, res, spp, bounces=6, tag="过程图 · 不是成品"
         az, el = math.radians(float(p[0])), math.radians(float(p[1]) if len(p) > 1 else 0)
         dr = mathutils.Vector((math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el)))
         B.camera(tc + dr * dist, tc, lens, roll=float(p[2]) if len(p) > 2 else 0)
+        if bpy.data.objects.get("眼神光"):
+            eyelight(dr)
         f = f"{OUT}/_v{i}.png"
         B.render(f)
         ims.append(Image.open(f).convert("RGB"))

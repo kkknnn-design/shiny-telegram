@@ -15,24 +15,26 @@ static const std::vector<Row> ROWS = {
   {-12, {{0, 93}, {8, 90}, {14, 85.5}, {20, 83}, {28, 83.5}, {36, 83.5}, {44, 82}, {51, 76.8}, {57, 67.5}, {62.5, 52}, {67.5, 31}, {71, 8}, {72.5, -8}, {73, -24}, {69.5, -43}, {53, -64}, {28, -80}, {0, -85}}},
   {-25, {{0, 95}, {10, 92}, {16, 88.8}, {22, 87.5}, {30, 87.5}, {38, 87.6}, {46, 84.4}, {53, 77}, {59, 65.5}, {64, 49.5}, {68, 31}, {70.5, 10}, {71, -6}, {70.5, -22}, {66, -40}, {50, -60}, {26, -74}, {0, -79}}},
   {-40, {{0, 98}, {11.6f, 95.5f}, {19.4f, 91.5f}, {27.2f, 88.6f}, {35, 85}, {42.6f, 78.4f}, {49.4f, 69}, {54.8f, 56.5f}, {59.4f, 41}, {62.4f, 23.5f}, {63.8f, 6}, {63.6f, -8}, {61.5f, -24}, {55.5f, -40}, {41, -56}, {19.5f, -67}, {0, -71}}},
-  {-55, {{0, 98.8f}, {9.8f, 98.0f}, {17.6f, 95.7f}, {25.4f, 91.2f}, {32.8f, 84.6f}, {39.6f, 75.4f}, {45.4f, 64}, {50.2f, 50.5f}, {54.2f, 35.5f}, {56.8f, 18.5f}, {58.2f, 3.5f}, {57.6f, -11}, {52.5f, -27}, {38.5f, -45}, {17.5f, -57}, {0, -60}}},
-  {-69, {{0, 97.8f}, {9.7f, 97.0f}, {17.4f, 94.8f}, {24.6f, 90.4f}, {31.4f, 83.2f}, {37.8f, 72.6f}, {43.2f, 60}, {47.4f, 46}, {50.4f, 31}, {52.2f, 15}, {52.6f, 1}, {50.5f, -14}, {40, -31}, {19.5f, -44}, {0, -48}}},
-  {-85, {{0, 95.0f}, {8.8f, 94.4f}, {16.8f, 92.4f}, {24.0f, 87.0f}, {30.6f, 77.8f}, {36.6f, 66.2f}, {41.6f, 53.5f}, {45.4f, 41}}},
-  {-101, {{0, 99.8f}, {7.8f, 99.1f}, {14.8f, 95.8f}, {21, 89.8f}, {26.6f, 80.6f}, {30.6f, 71.6f}}},
-  {-110, {{0, 96.4f}, {7.4f, 95.1f}, {13.3f, 91}, {17.8f, 85.8f}}},
+  {-55, {{0, 97.3f}, {9.8f, 96.2f}, {17.6f, 93.5f}, {25.4f, 89.2f}, {32.8f, 83.2f}, {39.6f, 74.9f}, {45.4f, 64}, {50.2f, 50.5f}, {54.2f, 35.5f}, {56.8f, 18.5f}, {58.2f, 3.5f}, {57.6f, -11}, {52.5f, -27}, {38.5f, -45}, {17.5f, -57}, {0, -60}}},
+  {-69, {{0, 98.0f}, {9.7f, 96.3f}, {17.4f, 92.2f}, {24.6f, 87.0f}, {31.4f, 80.8f}, {37.8f, 71.8f}, {43.2f, 60}, {47.4f, 46}, {50.4f, 31}, {52.2f, 15}, {52.6f, 1}, {50.5f, -14}, {40, -31}, {19.5f, -44}, {0, -48}}},
+  {-84, {{0, 93.6f}, {8.8f, 92.8f}, {16.8f, 90.0f}, {24.0f, 84.8f}, {30.6f, 76.6f}, {36.6f, 65.4f}, {41.6f, 53.0f}}},
+  {-99, {{0, 97.8f}, {7.8f, 96.9f}, {14.8f, 93.0f}, {21, 87.0f}, {26.6f, 78.2f}}},
+  {-109, {{0, 93.0f}, {7.4f, 91.6f}, {13.3f, 87.4f}}},
 };
 static const std::vector<V> EXTRA = {
   {0, 115, -8}, {0, 113, 13}, {0, 113.2f, -30}, {18, 113, -8},
   // 下颌缘：从下颌角一路收到下巴
-  {52.4f, -73, 6}, {50.4f, -78.5f, 20}, {46.8f, -84.5f, 33.5f}, {41.8f, -91, 47}, {35.4f, -97.8f, 60}, {27.8f, -104.4f, 71.5f}, {19.2f, -110.4f, 79.8f}, {10, -114.7f, 84.4f}, {0, -116, 85.6f},
+  {52.4f, -73, 6}, {50.4f, -78, 20}, {47.0f, -83.4f, 33.5f}, {42.0f, -89.4f, 47}, {35.4f, -95.8f, 60}, {27.6f, -102.2f, 71}, {19.0f, -107.8f, 78.4f}, {9.8f, -112.0f, 82.4f}, {0, -113.2f, 83.4f},
   // 颌下
-  {0, -114.4f, 74}, {0, -111.5f, 60}, {0, -107, 46}, {0, -102, 34}, {12, -113, 71}, {24, -106.5f, 60}, {13, -109.5f, 54}, {33, -97.5f, 46}, {22, -103, 44}, {42, -86.5f, 26}, {33, -91.5f, 28}, {18, -97, 28}, {46, -78, 6}, {32, -85.5f, 10}, {14, -92, 12}, {0, -96, 14}};
+  {0, -111.4f, 73}, {0, -107.2f, 60}, {0, -102.0f, 46}, {0, -97.2f, 34}, {12, -109.8f, 70}, {24, -102.8f, 59}, {13, -105.6f, 54}, {33, -93.8f, 46}, {22, -99.2f, 44}, {42, -84.0f, 26}, {33, -91.5f, 28}, {18, -97, 28}, {46, -78, 6}, {32, -85.5f, 10}, {14, -92, 12}, {0, -96, 14}};
 
 // 脸型：各高度的横向收放（1 = 剖面表原值）。修长、下颌收、颧弓不外扩
 static float slim(float y) {  // 眉眼以上按表收放；下半脸的剖面表已是最终值
-  if (y < -30) return 1; static const float Y[] = {-30, -25, -12, 5, 20, 200}, K[] = {0.962f, 0.962f, 0.966f, 0.975f, 0.985f, 0.985f};
-  int i = 0; while (i < 4 && y > Y[i + 1]) i++; return mix(K[i], K[i + 1], sstep(0, 1, clampf((y - Y[i]) / (Y[i + 1] - Y[i]), 0, 1)));
+  static const float Y[] = {-200, -116, -101, -85, -69, -55, -40, -25, -12, 5, 20, 200}, K[] = {0.80f, 0.80f, 0.83f, 0.875f, 0.915f, 0.945f, 0.965f, 0.968f, 0.970f, 0.975f, 0.985f, 0.985f};
+  int i = 0; while (i < 10 && y > Y[i + 1]) i++; return mix(K[i], K[i + 1], sstep(0, 1, clampf((y - Y[i]) / (Y[i + 1] - Y[i]), 0, 1)));
 }
+// 哪些控制点只作参考、让曲面圆过去：下颌缘、下巴、脸颊到颌角（1 = 最圆）
+static float softness(V p) { float ax = std::fabs(p.x); return sstep(-18, -44, p.y) * sstep(12, 30, ax) * sstep(-30, 0, p.z) + 0.55f * sstep(-92, -106, p.y) * sstep(4, 14, ax); }
 static const V HC{0, -15, 10};
 struct RBF {
   std::vector<V> c; std::vector<float> w; float a[4];
@@ -42,7 +44,7 @@ struct RBF {
     auto at = [&](int i, int j) -> double& { return A[(size_t)i * (N + 1) + j]; };
     for (int i = 0; i < n; i++) {
       for (int j = 0; j < n; j++) { double s = len(c[i] - c[j]); at(i, j) = s * s * s; }
-      at(i, i) += lam; double P[4] = {1, c[i].x, c[i].y, c[i].z};
+      at(i, i) += lam + 0.055 * softness(pts[i]); double P[4] = {1, c[i].x, c[i].y, c[i].z};
       for (int k = 0; k < 4; k++) { at(i, n + k) = P[k]; at(n + k, i) = P[k]; }
     }
     for (int i = 0; i < N; i++) {
@@ -93,10 +95,10 @@ static CubeR base;
 static const V EYE{31.8f, 0, 73.6f};
 static const float EK = 1.05f, ER = 12.0f * EK;  // 眼球整体放大
 // 眼裂：u 从内眦(-)到外眦(+)
-static const float UM = -16.9f, UL = 15.0f, VM = -2.0f, VL = -0.4f;
+static const float UM = -17.0f, UL = 16.4f, VM = -2.5f, VL = 0.9f;
 static inline float lidShape(float s, float a, float b) { float sm = a / (a + b); return std::pow(std::max(s, 1e-4f), a) * std::pow(std::max(1 - s, 1e-4f), b) / (std::pow(sm, a) * std::pow(1 - sm, b)); }
-static inline float lidU(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) + 4.35f * lidShape(s, 0.60f, 0.60f); }
-static inline float lidL(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) - 4.25f * lidShape(s, 0.80f, 0.66f); }
+static inline float lidU(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) + 4.25f * lidShape(s, 0.46f, 0.50f); }
+static inline float lidL(float u) { float s = clampf((u - UM) / (UL - UM), 0, 1); return mix(VM, VL, s) - 4.50f * lidShape(s, 0.80f, 0.70f); }
 
 static Curve columella, helix, antih, antih2, scm, scm2;
 static M alaR, nosR, earR;
@@ -110,29 +112,30 @@ static float tab(const std::vector<std::pair<float, float>>& T, float x) {  // C
   float m0 = i > 0 ? (T[i + 1].second - T[i - 1].second) / (T[i + 1].first - T[i - 1].first) : 0.f, m1 = i + 2 < n ? (T[i + 2].second - T[i].second) / (T[i + 2].first - T[i].first) : (T[i + 1].second - T[i].second) / h;
   float t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * T[i].second + (t3 - 2 * t2 + t) * h * m0 + (-2 * t3 + 3 * t2) * T[i + 1].second + (t3 - t2) * h * m1;
 }
-static const float MW = 24.2f;
-static const std::vector<std::pair<float, float>> T_MY = {{0, -70.0f}, {3, -69.8f}, {7.5f, -69.1f}, {13, -69.3f}, {19, -70.1f}, {24.2f, -70.9f}, {28, -71.6f}};  // 唇缝：唇珠略垂，嘴角放平微沉
-static const std::vector<std::pair<float, float>> T_HU = {{0, 5.6f}, {2.4f, 6.0f}, {5.5f, 6.9f}, {9, 6.2f}, {13, 4.5f}, {17, 2.8f}, {21, 1.2f}, {24.2f, 0.1f}};
-static const std::vector<std::pair<float, float>> T_HL = {{0, 9.2f}, {4, 9.3f}, {8, 8.7f}, {12, 7.3f}, {16, 5.2f}, {20, 2.7f}, {22.5f, 1.1f}, {24.2f, 0.1f}};
-static float mouthY(float x) { return tab(T_MY, std::fabs(x)); }
-static float lipHU(float x) { return std::max(tab(T_HU, std::fabs(x)), 0.05f); }
-static float lipHL(float x) { return std::max(tab(T_HL, std::fabs(x)), 0.05f); }
+static const float MW = 22.8f, MK = 24.2f / 22.8f;
+static const std::vector<std::pair<float, float>> T_MY = {{0, -70.0f}, {3, -69.8f}, {7.0f, -69.2f}, {13, -69.5f}, {19, -70.2f}, {24.2f, -70.7f}, {28, -71.0f}};  // 唇缝：松着，嘴角自然沉下一点
+static const std::vector<std::pair<float, float>> T_HU = {{0, 4.7f}, {2.4f, 4.95f}, {5.4f, 5.5f}, {9, 4.9f}, {13, 3.7f}, {17, 2.4f}, {21, 1.0f}, {24.2f, 0.1f}};
+static const std::vector<std::pair<float, float>> T_HL = {{0, 8.1f}, {4, 8.2f}, {8, 7.6f}, {12, 6.2f}, {16, 4.2f}, {20, 2.0f}, {22.5f, 0.8f}, {24.2f, 0.1f}};
+static float mouthY(float x) { return tab(T_MY, std::fabs(x) * MK); }
+static float lipHU(float x) { return std::max(tab(T_HU, std::fabs(x) * MK), 0.05f); }
+static float lipHL(float x) { return std::max(tab(T_HL, std::fabs(x) * MK), 0.05f); }
 static inline float roll(float t, float w) { float q = 1 - std::min(t / w, 1.f); return std::sqrt(std::max(1 - q * q, 0.f)); }  // 从唇缝卷出的圆弧
 
+// 上下唇的侧面曲线（离唇缝的毫米数 → 向外几毫米）：上唇从人中挑出、到唇峰最前再卷进唇缝；下唇饱满、略靠后，下面顺进颏唇沟
+static const std::vector<std::pair<float, float>> T_PU = {{0, 0.1f}, {0.35f, 1.15f}, {0.9f, 2.05f}, {1.8f, 2.85f}, {3.0f, 3.25f}, {4.2f, 3.20f}, {5.4f, 2.80f}, {7.0f, 1.95f}, {9.5f, 1.00f}, {13, 0.30f}, {17, 0.0f}};
+static const std::vector<std::pair<float, float>> T_PL = {{0, 0.1f}, {0.4f, 1.05f}, {1.1f, 2.10f}, {2.3f, 2.95f}, {3.8f, 3.25f}, {5.4f, 2.95f}, {7.2f, 2.05f}, {9.2f, 1.05f}, {11.5f, 0.35f}, {14, 0.0f}};
 static float lips(V p) {  // 返回向外的位移
-  if (p.z < 70) return 0; float ax = std::fabs(p.x), X = ax / MW; float y = p.y - mouthY(p.x);
-  float lat = std::pow(clampf(1 - sq(X / 1.03f), 0, 1), 0.85f), d = 0;
-  if (y >= 0) { float h = std::max(lipHU(p.x), 1.0f);
-    float U = roll(y / h, 0.55f) * (1 - 0.52f * sstep(0.40f * h, h + 3.2f, y)) * (1 - sstep(h + 1.0f, h + 13.f, y));
-    d = 2.1f * lat * U + 0.32f * gauss(ax / 3.4f) * gauss((y / h - 0.42f) / 0.34f)                      // 唇珠
-      + 0.26f * lat * gauss((y - h - 0.1f) / 0.75f);                                                     // 唇弓白线
-  } else { float h = std::max(lipHL(p.x), 1.0f), s = -y;
-    float U = roll(s / h, 0.46f) * (1 - sstep(0.42f * h, h + 4.2f * lat + 1.0f, s));
-    d = 2.8f * lat * U + 0.40f * gauss((ax - 6.8f) / 4.8f) * gauss((s / h - 0.46f) / 0.36f);             // 下唇两团软肉
+  if (p.z < 60) return 0; float ax = std::fabs(p.x), X = ax / MW; float y = p.y - mouthY(p.x);
+  float lat = std::pow(clampf(1 - sq(X / 1.05f), 0, 1), 0.80f), d = 0;
+  if (y >= 0) { float h = std::max(lipHU(p.x), 1.0f), k = std::min(mix(1.f, 5.4f / h, 0.75f), 1.9f);                     // 往嘴角走，曲线跟着唇厚缩短
+    d = 0.90f * lat * tab(T_PU, y * k) + 0.40f * gauss(ax / 3.2f) * gauss((y - 1.9f) / 1.5f)                     // 唇珠
+      + 0.22f * lat * gauss((y - h - 0.1f) / 0.8f);                                                      // 唇弓白线
+    d -= 0.42f * gauss(ax / 2.3f) * sstep(h + 0.6f, h + 4.f, y) * sstep(17.f, 9.f, y);                   // 人中沟
+  } else { float h = std::max(lipHL(p.x), 1.0f), s = -y, k = std::min(mix(1.f, 8.1f / h, 0.70f), 2.0f);
+    d = 0.88f * lat * tab(T_PL, s * k) + 0.30f * gauss((ax - 6.4f) / 4.6f) * gauss((s - 3.6f) / 2.4f);           // 下唇两团软肉
   }
-  d -= 0.95f * gauss(y / 0.45f) * sstep(1.06f, 0.86f, X);                                                // 唇缝
-  d -= 0.85f * gauss(std::hypot(ax - MW - 1.2f, (p.y - mouthY(MW)) * 0.8f) / 3.0f);                      // 口角窝
-  d += 0.2f * gauss(std::hypot(ax - MW - 6.0f, p.y - mouthY(MW) + 1.0f) / 4.6f);                        // 口角外的软组织
+  d -= 0.55f * gauss(y / 0.40f) * sstep(1.04f, 0.70f, X);                                                // 唇缝：越往嘴角越浅
+  d -= 0.85f * gauss(std::hypot((ax - MW - 0.6f) * 0.9f, (p.y - mouthY(MW)) * 0.75f) / 2.8f);            // 口角窝
   return d;
 }
 
@@ -179,20 +182,22 @@ static float neck(V p) {
 }
 
 // ---- 鼻：高直鼻背；中间鼻头是最低最圆的水滴，两侧各一片独立的鼻翼，鼻孔夹在中间只露一弯 ----
-static const std::vector<std::pair<float, float>> N_Z = {{-40, 116.6f}, {-36, 115.9f}, {-31, 114.3f}, {-26, 112.2f}, {-20, 109.5f}, {-14, 106.6f}, {-8, 103.7f}, {-3, 101.3f}, {1, 99.6f}, {5, 98.5f}, {9, 98.3f}, {14, 98.9f}, {20, 98.8f}};  // 鼻背中线 z
+static const std::vector<std::pair<float, float>> N_Z = {{-40, 116.5f}, {-36, 115.7f}, {-31, 113.8f}, {-26, 111.5f}, {-20, 108.6f}, {-14, 105.5f}, {-8, 102.4f}, {-3, 99.7f}, {1, 97.8f}, {5, 96.6f}, {9, 96.6f}, {14, 98.1f}, {20, 98.7f}};  // 鼻背中线 z
 static const std::vector<std::pair<float, float>> N_A = {{-40, 5.0f}, {-34, 4.2f}, {-27, 3.3f}, {-18, 3.0f}, {-8, 3.0f}, {-1, 3.4f}, {5, 4.6f}, {10, 6.6f}, {15, 9.5f}, {20, 13}};                                    // 鼻背平台半宽
 static const std::vector<std::pair<float, float>> N_S = {{-40, 1.7f}, {-33, 2.0f}, {-24, 2.4f}, {-14, 2.4f}, {-5, 2.05f}, {2, 1.5f}, {8, 1.05f}, {14, 0.7f}, {20, 0.5f}};                                             // 鼻侧坡度
-static float bridgeZ(float x, float y) { float t = std::max(x - tab(N_A, y), 0.f), r = 3.0f; return tab(N_Z, y) - tab(N_S, y) * (std::sqrt(t * t + r * r) - r); }
+static float bridgeZ(float x, float y) { float t = std::max(x - tab(N_A, y), 0.f), r = 5.0f; return tab(N_Z, y) - 0.93f * tab(N_S, y) * (std::sqrt(t * t + r * r) - r); }
+static inline V nq(V p) { return V{p.x / 0.85f, -12 + (p.y + 12) / 0.93f, 91 + (p.z - 91) / 0.96f}; }   // 小而挺：整只鼻子缩一号
 static float nose(V p) {
+  p = nq(p);
   float yy = clampf(p.y, -40, 20), z0 = bridgeZ(p.x, yy), zx = (bridgeZ(p.x + 0.4f, yy) - bridgeZ(std::max(p.x - 0.4f, 0.f), yy)) / 0.8f, zy = (bridgeZ(p.x, yy + 0.4f) - bridgeZ(p.x, yy - 0.4f)) / 0.8f;
   float br = (p.z - z0) / std::sqrt(1 + zx * zx + zy * zy);                                                       // 鼻背与鼻侧
   br = smax(br, -(p.y + 40.f) * 0.9f, 6.f);
   br = smax(smax(br, p.y - 21, 6.f), p.x - 19, 6.f);
-  float tip = sdEll(p, V{0, -39.4f, 110.6f}, V{7.6f, 7.0f, 7.2f});                                                // 鼻头
-  tip = smin(tip, sdEll(p, V{0, -43.6f, 107.8f}, V{4.8f, 4.3f, 5.4f}), 4.0f);                                     // 尖下小叶：全鼻最低
-  float al = sdEll(p, V{10.5f, -41.4f, 101.4f}, V{4.5f, 5.7f, 8.8f}, alaR);                                       // 鼻翼：贴着鼻锥的一片，不外鼓
+  float tip = sdEll(p, V{0, -39.9f, 109.6f}, V{6.9f, 7.0f, 7.3f});                                                // 鼻头
+  tip = smin(tip, sdEll(p, V{0, -44.4f, 107.4f}, V{4.6f, 3.9f, 5.8f}), 4.0f);                                     // 尖下小叶：全鼻最低
+  float al = sdEll(p, V{10.6f, -40.6f, 101.2f}, V{4.9f, 5.6f, 8.6f}, alaR);                                       // 鼻翼：贴着鼻锥的一片，不外鼓
   al = smin(al, sdEll(p, V{7.8f, -40.9f, 105.2f}, V{3.1f, 3.9f, 4.6f}, alaR), 3.0f);                              // 鼻头与鼻翼之间填平，边缘连成一条顺线
-  float n = smin(smin(br, tip, 6.0f), al, 6.0f);                                                                   // 先融成一整个鼻锥
+  float n = smin(smin(br, tip, 7.5f), al, 6.5f);                                                                   // 先融成一整个鼻锥
   return smin(n, columella.tube(p), 2.4f);
 }
 static float pre(V p) {  // 笔刷之前的形体（x>=0 半侧）
@@ -201,7 +206,7 @@ static float pre(V p) {  // 笔刷之前的形体（x>=0 半侧）
   // 鼻
   if (p.z > 60 && p.y < 40 && p.y > -80) {
     float n = nose(p) * 0.94f, kz = sstep(-29.0f, -35.0f, p.y) * sstep(8.0f, 13, p.x);                                // 鼻翼沟处融合半径变小
-    d = smin(d, n, mix(6.5f, 4.2f, kz));
+    d = smin(d, n, mix(10.0f, 5.0f, kz));
   }
   d -= lips(p);
   // 眼睑包裹眼球
@@ -236,7 +241,7 @@ static float lidFolds(V p, float d) {
   float B = mix(1.0f, 1.75f, sstep(0.20f, 0.90f, s));
   d -= endU * (B * (x > 0 ? sstep(0, 1.0f, x) * gauss(std::max(x - 1.2f, 0.f) / 5.0f) : 0.f) - 0.65f * gauss(x / 0.55f));
   float t = lidL(u) + 0.30f * std::max(u - UL, 0.f) - v; float endL = sstep(-0.10f, 0.22f, s) * sstep(1.25f, 0.80f, s);
-  if (t > -1) d -= endL * (0.85f * gauss((t - 2.9f) / 1.8f) - 0.36f * gauss((t - 5.6f) / 1.1f) + 0.40f * gauss((t - 9.4f) / 3.2f) * sstep(1.15f, 0.6f, s) - 0.55f * gauss((t - 14.0f) / 2.8f) * sstep(1.0f, 0.2f, s));
+  if (t > -1) d -= endL * (0.80f * gauss((t - 2.7f) / 1.7f) - 0.16f * gauss((t - 5.6f) / 1.4f));
   return d;
 }
 
@@ -249,32 +254,32 @@ static float eyeCut(V p, float d) {
   float fill = sdSphere(p, EYE, ER - 0.12f);
   fill = std::max(fill, std::min(9.8f - std::hypot(u, v), w - 1.f));                       // 眼球正面留空，只在两眦保留软组织
   fill = smin(fill, smin(sdEll(p, EYE + V{-13.7f, -1.9f, 2.4f}, V{4.3f, 4.2f, 3.2f}), sdEll(p, EYE + V{-14.7f, -2.1f, 4.0f}, V{2.0f, 1.3f, 2.1f}), 1.4f), 1.0f);   // 泪阜
-  fill = smin(fill, sdEll(p, EYE + V{12.6f, -0.7f, -1.4f}, V{3.2f, 3.0f, 3.2f}), 1.2f);
+  fill = smin(fill, sdEll(p, EYE + V{13.6f, 0.9f, -1.6f}, V{3.2f, 3.0f, 3.2f}), 1.2f);
   d = smax(d, -ap, 0.75f);
   return std::min(d, std::max(fill, -(w + 2)));
 }
 
 static V asym(V p) {
-  { // 脸稍放宽：颧骨到脸颊最多，下颌少量带过；五官不动，眼角外侧才开始
-    float ax = std::fabs(p.x), x0 = mix(24.f, 50.f, sstep(-34, -8, p.y));
-    float g = 2.7f * sstep(42, -14, p.y) * (1 - sstep(-34, -100, p.y)) * sstep(x0, x0 + 20.f, ax) * sstep(-60, -15, p.z); p.x -= p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
-  p.y -= 4.6f * sstep(-70, -104, p.y) * sstep(-5, 45, p.z);                          // 下唇以下整体收短
+  { // 颧骨收窄：从太阳穴到脸颊一路往里收，嘴角以下不动；五官不动，眼角外侧才开始
+    float ax = std::fabs(p.x), x0 = mix(22.f, 46.f, sstep(-34, -8, p.y));
+    float g = 4.4f * sstep(50, 4, p.y) * (1 - sstep(-26, -66, p.y)) * sstep(x0, x0 + 22.f, ax) * sstep(-70, -15, p.z); p.x += p.x < 0 ? -g : g; }  // 轻微不对称，真人的脸从不对称
+  p.y -= (2.2f * sstep(-6, -40, p.y) + 3.6f * sstep(-42, -62, p.y) + 8.6f * sstep(-62, -100, p.y)) * sstep(-5, 45, p.z) * (1 - sstep(-118, -168, p.y));                          // 下唇以下整体收短
   float f = sstep(-10, 60, p.z);
   p.x += f * (0.9f * gauss((p.y + 42) / 26.f) * gauss(p.x / 22.f) - 0.7f * gauss((p.y + 100) / 22.f));
-  p.y += f * (0.8f * sstep(8, 24, p.y) * std::tanh(p.x / 14.f) * gauss((p.y - 20) / 22.f) - 0.35f * gauss((p.y + 70) / 9.f) * std::tanh(p.x / 14.f));
+  p.y += f * (0.8f * sstep(8, 24, p.y) * std::tanh(p.x / 14.f) * gauss((p.y - 20) / 22.f) - gauss((p.y + 70) / 11.f) * (p.x > 0 ? 1.15f * sstep(5, 23, p.x) * sstep(44, 27, p.x) : 0.f));
   return p;
 }
 
 static float parted(V p) {  // 微微张开的唇缝（负值在缝内）
-  float g = 0.42f * std::max(1 - sq(p.x / 12.5f), 0.f), y = p.y - mouthY(p.x) + 0.35f; return smax(std::fabs(y) - g, 88.f - p.z, 1.f);
+  float g = 0.24f * std::max(1 - sq(p.x / 11.f), 0.f), y = p.y - mouthY(p.x) + 0.35f; return smax(std::fabs(y) - g, 88.f - p.z, 1.f);
 }
 static float head(V p) {
   p = asym(p); float sgn = p.x < 0 ? -1.f : 1.f; V q{std::fabs(p.x), p.y, p.z};
   float d = pre(q); if (d > 14 || d < -14) return d;
   d = applyStrokes(q, d, sgn);
-  if (q.z > 55 && q.y < -30 && q.y > -64) d = smax(d, -sdEll(q, NOS, NOSr, nosR), 1.6f);  // 鼻孔
+  if (q.z > 55 && q.y < -30 && q.y > -64) d = smax(d, -sdEll(nq(q), NOS, NOSr, nosR), 1.6f);  // 鼻孔
   if (q.z > 80 && q.x < 17 && std::fabs(q.y + 70) < 6) d = smax(d, -parted(q), 0.9f);
-  if (d < 3 && d > -3) d -= 0.11f * vnoise(p * 0.17f + V{3, 7, 1}) + 0.050f * vnoise(p * 0.45f) + 0.012f * vnoise(p * 1.1f);   // 真皮的细微起伏
+  if (d < 3 && d > -3) d -= 0.060f * vnoise(p * 0.17f + V{3, 7, 1}) + 0.022f * vnoise(p * 0.45f) + 0.008f * vnoise(p * 1.1f);   // 真皮的细微起伏
   d = lidFolds(q, d);
   d = eyeCut(q, d);
   return d;
@@ -284,7 +289,7 @@ static void init() {
   std::vector<V> pts; auto add = [&](V p) { pts.push_back(p); if (p.x > 0.5f) pts.push_back({-p.x, p.y, p.z}); };
   for (auto& r : ROWS) for (auto& q : r.xz) add({q.first * slim(r.y), r.y, q.second}); for (auto& e : EXTRA) add({e.x * slim(e.y), e.y, e.z});
   { RBF f; f.build(pts, 0.004); base.build(f); }
-  columella.build({{{0, -44.6f, 107.0f}, 1, 3.0f}, {{0, -46.8f, 104.0f}, 1, 2.7f}, {{0, -48.4f, 100.6f}, 1, 3.6f}});
+  columella.build({{{0, -45.4f, 107.4f}, 1, 2.9f}, {{0, -46.3f, 104.0f}, 1, 2.7f}, {{0, -47.0f, 100.4f}, 1, 3.6f}});
   alaR = rotm(0, -27, 0); nosR = rotm(0, -25, 0);
   // 耳（局部：x 向后，y 向上，z 向外）
   earC = {71.5f, -1, -7}; { V back = norm(V{0.27f, -0.16f, -0.95f}), up = norm(V{0.10f, 1, -0.20f}); V z = norm(cross(back, up)); if (z.x < 0) z = z * -1.f; V y = norm(up - z * dot(up, z)); V x = norm(back - z * dot(back, z) - y * dot(back, y)); earR = M{{x, y, z}}; }
@@ -294,33 +299,18 @@ static void init() {
   scm.build({{{57, -34, -22}, 1, 8}, {{48.5f, -70, -15}, 1, 8.5f}, {{39.5f, -110, 2}, 1, 8.5f}, {{27, -150, 7}, 1, 7.5f}, {{12, -190, 4}, 1, 6}});
   scm2.build({{{24, -44, -74}, 1, 14}, {{27, -90, -72}, 1, 16}, {{34, -140, -76}, 1, 18}, {{60, -185, -78}, 1, 20}, {{100, -205, -72}, 1, 22}});
 
-  // ---- 笔刷：骨点、软组织、皱纹 ----
-  stroke(0, -0.5f, {{15.6f, -44, .4f, 2.0f}, {15.6f, -39.6f, 1, 2.2f}, {14.0f, -35.8f, .9f, 2.6f}, {11.6f, -34.2f, .5f, 3.0f}, {9.4f, -35.4f, 0, 3.0f}});   // 鼻翼沟：很浅，只在贴脸颊处
-  stroke(0, 1.1f, {{9, 14.0f, .6f, 6}, {20, 17.0f, 1, 6.5f}, {32, 17.8f, 1, 6.5f}, {43, 15, .9f, 6}, {50, 8.5f, .5f, 5}});            // 眉弓
-  stroke(0, -1.5f, {{14.5f, 8.5f, .8f, 4.6f}, {20, 9.5f, 1, 4.6f}, {27, 10.2f, .5f, 4.2f}});                                             // 眶内上方深影
-  stroke(0, 0.6f, {{13, 17, 1, 4}, {14, 22, .6f, 4}});
-  stroke(0, -0.52f, {{0, 34.5f, .8f, 1.2f}, {14, 36.5f, 1, 1.3f}, {28, 37, .9f, 1.3f}, {41, 33.5f, 0, 1.3f}});                // 抬头纹
-  stroke(0, -0.50f, {{0, 45, 1, 1.2f}, {15, 47, 1, 1.3f}, {30, 47.5f, .8f, 1.3f}, {43, 44, 0, 1.3f}});
-  stroke(0, -0.32f, {{0, 56, 1, 1.2f}, {14, 57.5f, .8f, 1.3f}, {28, 57, 0, 1.3f}});
-  stroke(0, -0.42f, {{22, -11.8f, 0, .8f}, {29, -14.6f, 1, .8f}, {37, -14.4f, .8f, .8f}, {43, -12.0f, 0, .8f}});                  // 眼下细纹
-  stroke(0, -0.30f, {{25, -17.4f, 0, .8f}, {32, -19.0f, 1, .8f}, {40, -17.6f, 0, .8f}});
-  stroke(0, -0.40f, {{7.2f, 9, 0, .8f}, {6.6f, 15, 1, .8f}, {6.9f, 22, .7f, .9f}, {7.6f, 28, 0, .9f}}, 1);                          // 眉间一道竖纹，只在一侧
-  stroke(0, -0.34f, {{36, -20.5f, 0, .5f}, {42, -25.0f, 1, .5f}, {49, -28.0f, .9f, .45f}, {54, -29.0f, 0, .4f}}, -1);                // 右颧上一道很浅的旧伤
-  stroke(0, -0.28f, {{21, 27, 0, .45f}, {25, 32, 1, .45f}, {27, 38, 0, .4f}}, -1);
-  stroke(0, 0.7f, {{34, -22, .7f, 12}, {46, -20, 1, 12}, {55, -17, .7f, 11}});                                                                        // 颧骨
-  stroke3(0, 0.6f, {{{52, -19, 74}, .6f, 11}, {{62, -14, 50}, 1, 11}, {{69, -9, 24}, .7f, 10}});                              // 颧弓
-  stroke3(0, 2.0f, {{{44, -36, 77}, .7f, 15}, {{41, -51, 73}, 1, 16}, {{35.5f, -65, 76}, .7f, 14}});                                  // 颊部软组织：填满，不凹
-  stroke(0, -0.85f, {{17.0f, -8.5f, .8f, 2.4f}, {21.0f, -15.0f, 1, 2.8f}, {27, -20.5f, .8f, 3.2f}, {34, -24, 0, 3.5f}});       // 泪沟
-  stroke(0, -0.55f, {{48.5f, 3.5f, 1, .8f}, {53, 5.8f, .8f, .9f}, {58, 9, 0, .9f}});                                         // 鱼尾纹
-  stroke(0, -0.58f, {{49.5f, -1.8f, 1, .8f}, {54, -1.2f, .8f, .9f}, {59.5f, -.6f, 0, .9f}});
-  stroke(0, -0.50f, {{48.5f, -5.6f, 1, .8f}, {53, -7.5f, .8f, .9f}, {57.5f, -11, 0, .9f}});
-  stroke(0, -0.8f, {{0, -50, .9f, 2.3f}, {0, -56, 1, 2.3f}, {0, -61, .7f, 2.4f}});                                            // 人中
-  stroke(0, 0.5f, {{4.0f, -50, .7f, 1.8f}, {4.7f, -56, 1, 1.8f}, {5.2f, -61, 1, 1.8f}});
-  stroke(0, -1.2f, {{0, -87.5f, 1, 3.6f}, {10, -87.3f, .9f, 3.6f}, {20, -83, .2f, 3.6f}});                                       // 颏唇沟
-  stroke(0, 0.35f, {{6, -101, 1, 9}}); stroke(0, -0.3f, {{0, -97, .7f, 2.4f}, {0, -106, 1, 2.8f}});                               // 下巴
-  stroke3(0, 0.4f, {{{54, -53, 28}, .7f, 11}, {{51, -67, 24}, 1, 11}});                                                        // 咬肌
-  stroke3(0, 0.7f, {{{52, -72, 6}, .5f, 7}, {{46.8f, -84, 33}, 1, 7}, {{35.4f, -97.4f, 60}, .8f, 7}, {{19.2f, -110, 79.8f}, .3f, 7}});  // 下颌缘
-  stroke3(0, -1.0f, {{{62, 28, 46}, 1, 18}, {{65, 14, 34}, .8f, 16}});                                                         // 颞窝
+  // ---- 笔刷：年轻的脸，只有骨点和饱满的软组织，没有一条皱纹 ----
+  stroke(0, -0.45f, {{14.4f, -42, .4f, 2.0f}, {14.2f, -38.4f, 1, 2.2f}, {12.8f, -35.0f, .9f, 2.6f}, {10.6f, -33.6f, .5f, 3.0f}, {8.6f, -34.8f, 0, 3.0f}});   // 鼻翼沟
+  stroke(0, 1.15f, {{10, 11.4f, .8f, 6}, {20, 12.6f, 1, 6}, {32, 13.6f, 1, 6}, {43, 13.8f, .8f, 6}, {50, 10, .4f, 5}});            // 眉弓：低平，压着眼
+  stroke(0, -0.9f, {{13.5f, 7.2f, .9f, 4.6f}, {19, 9.6f, 1, 4.4f}, {26, 11.4f, .4f, 4.0f}});                                             // 眶内上方深影
+  stroke(0, 0.4f, {{25, -28, .6f, 11}, {33, -31, 1, 12}, {41, -32, .7f, 11}});                                                       // 苹果肌：饱满，但不鼓
+  stroke3(0, 0.55f, {{{50, -19, 74}, .7f, 9}, {{59, -14, 50}, 1, 9}, {{65, -9, 24}, .7f, 9}});                                        // 颧弓：窄脸上一道顺的高光
+  stroke3(0, 2.6f, {{{53, -37, 58}, .8f, 15}, {{46, -47, 66}, 1, 16}, {{38, -60, 73}, .75f, 14}});  stroke3(0, 1.4f, {{{58, -46, 28}, .8f, 16}, {{52, -58, 36}, 1, 16}});  stroke3(0, 1.5f, {{{31, -66, 80}, .8f, 13}, {{36, -76, 66}, 1, 14}});                                     // 颊部软组织
+  stroke(0, -0.25f, {{18, -10, .8f, 3.0f}, {23, -16, .6f, 3.4f}, {29, -20, 0, 3.6f}});                                                 // 眼颊之间极浅的过渡
+  stroke(0, -0.5f, {{0, -50, .8f, 2.2f}, {0, -56, 1, 2.2f}, {0, -61, .8f, 2.3f}});                                                   // 人中
+  stroke(0, 0.28f, {{3.8f, -50, .6f, 1.7f}, {4.4f, -56, 1, 1.7f}, {4.8f, -61, 1, 1.7f}});
+  stroke(0, -0.9f, {{0, -87.0f, 1, 3.8f}, {9, -86.6f, .8f, 3.8f}, {17, -83, .1f, 3.8f}});                                              // 颏唇沟
+  stroke(0, 0.8f, {{0, -100, 1, 9.5f}});                                                                                                  // 小而圆的下巴尖
 }
 SCULPT_API(head, init)
 
@@ -337,7 +327,7 @@ extern "C" void h_attr(const float* P, long n, float* o) {
     float ap = std::max(std::max(v - lidU(u), lidL(u) - v), std::max(UM - u, u - UL)); float rr = len(p - EYE);
     a[5] = ez ? sstep(0.5f, -0.2f, ap) * sstep(ER + 1.25f, ER + 0.35f, u < -9.8f ? rr - 2.4f : rr) : 0;  // 结膜/泪阜
     a[6] = p.x > 45 ? sstep(3.f, 0.5f, ear(p)) : 0;
-    a[7] = (p.z > 90 && p.y < -36 && p.y > -60) ? sstep(1.2f, -0.6f, sdEll(p, NOS, NOSr, nosR)) : 0;
+    a[7] = (p.z > 90 && p.y < -36 && p.y > -60) ? sstep(1.2f, -0.6f, sdEll(nq(p), NOS, NOSr, nosR)) : 0;
     if (p.z > 80 && p.x < 16 && std::fabs(p.y + 70) < 5) a[7] = std::max(a[7], sstep(0.15f, -0.55f, parted(p)));
     a[8] = x; a[9] = p.y; a[10] = p.z > 60 && p.y < 25 && p.y > -70 ? clampf(nose(p), -5.f, 40.f) : 40;   // 到鼻子表面的距离
   }

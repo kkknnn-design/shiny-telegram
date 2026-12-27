@@ -30,15 +30,13 @@ def leg(sg):
     h=L(632,1386,186)
     t=h[:,None]; a=rings(112)
     x,z,rx,rz=interp(t,[
-        (632,74,-48,74,88),(730,80,-50,81,98),(812,85,-46,84,99),
-        (882,94,-32 if right else -39,83,93),(984,110 if right else 94,-14 if right else -38,77,84),
+        (632,74,-48,74,88),(730,81,-50,84,101),(812,86,-46,88,103),
+        (882,94,-32 if right else -39,86,97),(984,110 if right else 94,-14 if right else -38,77,84),
         (1108,128 if right else 100,20 if right else -32,63,69),(1165,134 if right else 101,27 if right else -31,59,65),
-        (1218,141 if right else 102,12 if right else -46,59,64),(1284,148 if right else 101,-9 if right else -55,62,69),
-        (1322,152 if right else 100,-20 if right else -56,66,75),(1344,153 if right else 100,-21 if right else -55,72,82),
-        (1357,153 if right else 99,-21 if right else -55,71,81),(1367,153 if right else 99,-21 if right else -55,65,75),(1386,153 if right else 99,-21 if right else -55,58,68)]).transpose(2,0,1)
-    # 裤脚：罩过靴口，再往里折回靴筒；罩得深浅不一
-    sag=6*g((a-2.4-sg*.7)/1.0)-4*g((a-(.3 if right else 5.9))/.7)
-    fall=interp(h,[(632,632),(1322,1322),(1344,1345),(1357,1357),(1367,1358),(1386,1343)])+ss(1300,1345,t)*ss(1386,1367,t)*sag
+        (1218,141 if right else 102,12 if right else -46,59,64),(1268,146 if right else 101,-5 if right else -53,63,70),
+        (1296,150 if right else 100,-13 if right else -53,65,73),(1312,151 if right else 100,-17 if right else -52,60,69),
+        (1328,151 if right else 99,-18 if right else -51,54,62),(1350,151 if right else 99,-18 if right else -51,50,58),(1386,152 if right else 99,-19 if right else -51,46,54)]).transpose(2,0,1)
+    fall=t                                         # 裤脚收进靴筒，靴口上方堆出一圈余量
     # 上段把环的内侧收成前后共用的一条裆缝
     u=(a+pi/2)%(2*pi)-pi/2
     b=np.clip((u+pi/4)*2/3,0,pi)
@@ -62,7 +60,7 @@ def leg(sg):
     v=vec(px,-fall,pz)
     p=Panel(v,h,sg)
     inseam=ss(.11,-.024,np.minimum(b,pi-b))*ss(876,805,t)
-    pin=np.maximum.reduce([np.broadcast_to(ss(678,654,t),v.shape[:2]),np.broadcast_to(ss(1346,1362,t),v.shape[:2]),inseam])
+    pin=np.maximum.reduce([np.broadcast_to(ss(678,654,t),v.shape[:2]),np.broadcast_to(ss(1312,1330,t),v.shape[:2]),inseam])
     if not right:pin=np.maximum(pin,g(lip/.05)*g((t-735)/60)*.9)
     if right:
         for l in (894,1000):
@@ -76,7 +74,7 @@ def leg(sg):
     p.solve(ease*(1-pin),(.036+.049*knee+.055*ankle+.043*crotch)*(1-pin),19+11*ankle,pin,.19,
             shear=.27*sg*g((t-1120)/103)-.38*sg*cos(a)*g((t-1286)/64)+.43*cos(a)*g((t-815)/78),lean=1.0,key=113 if right else 29,amp=9)
     p.show('pants')
-    u=L(650,1349,162)
+    u=L(650,1322,162)
     for i in [1.58,1.67,4.71]:p.seam(u,i,1.04)
     # 斜插袋嵌条
     d=L(0,1,48)[:,None]; w=L(-.061,.061,8)

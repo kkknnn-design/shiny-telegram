@@ -17,7 +17,7 @@ def reset():
     return bpy.context.scene
 
 
-def mesh(name, v, q, mats, attrs=None, matidx=None, normals=None, smooth=True):
+def mesh(name, v, q, mats, attrs=None, matidx=None, normals=None, smooth=True, uv=None):
     me = bpy.data.meshes.new(name)
     w = tb(v)
     q = np.asarray(q, np.int32)
@@ -46,6 +46,9 @@ def mesh(name, v, q, mats, attrs=None, matidx=None, normals=None, smooth=True):
         else:
             at = me.attributes.new(a, "FLOAT", "POINT")
             at.data.foreach_set("value", x)
+    if uv is not None:
+        at = me.attributes.new("uvm", "FLOAT2", "CORNER")
+        at.data.foreach_set("vector", np.asarray(uv, np.float32).ravel())
     o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)
     return o
@@ -193,7 +196,7 @@ def image(name, a, color=False):
     return im
 
 
-def mat_skin(detail, bump=1.7):
+def mat_skin(detail, bump=0.95):
     """detail: detail.npz（毛孔/皱纹高度，mm）。两层高光：宽的皮肤反光 + 窄的油光，都被毛孔打碎"""
     t = NT("皮肤")
     col, rough, pore, lip, oil = t.attr("col", True), t.attr("rough"), t.attr("pore"), t.attr("lip"), t.attr("oil")
@@ -240,7 +243,7 @@ def mat_wet(name="角膜", ior=1.376, rough=0.0):
     return t.done(mx.outputs[0])
 
 
-def mat_black_hair(name="黑发", sigma=(4.6, 5.0, 5.7), rough=0.24, radial=0.33, rnd=0.25):
+def mat_black_hair(name="黑发", sigma=(4.4, 4.7, 5.2), rough=0.36, radial=0.56, rnd=0.3):
     """中性纯黑：直接给吸收系数，避免透光泛棕"""
     t = NT(name)
     h = t.n("ShaderNodeBsdfHairPrincipled", model="CHIANG", parametrization="ABSORPTION")
