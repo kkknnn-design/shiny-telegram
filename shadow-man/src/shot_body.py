@@ -1,7 +1,7 @@
 """战斗服试拍：python src/shot_body.py 输出.png 方位:仰角,... full|torso|arm|boots 宽 采样。"""
 import os,sys,math, materials
 import numpy as np
-import bpy
+import bpy, mathutils
 from PIL import Image
 import blib as B
 import shot_head, hairload
@@ -137,9 +137,9 @@ def rig(head,body):
     if head:
         link(l,body,'身')
         T=(0,-.085,-.015)                      # 脸用定稿肖像的那套灯
-        link([B.area((-.90,-1.20,.72),T,.36,30,(1,.965,.925)),B.area((1.15,.75,.30),T,.40,14,(.86,.93,1)),
-              B.area((-.95,.95,.35),T,.40,9,(.9,.95,1)),B.area((1.0,-1.3,.05),T,1.1,4.4,(.90,.95,1))],head,'头')
-    shot_head.eyelight()
+        link([B.area((-1.22,-.86,.72),T,.70,27,(1,.972,.94)),B.area((1.15,.75,.30),T,.40,14,(.86,.93,1)),
+              B.area((-.95,.95,.35),T,.40,9,(.9,.95,1)),B.area((.9,-1.4,0),T,1.3,2.6,(.88,.94,1))],head,'头')
+    if head:shot_head.eyelight()
     # 窗口渐变背景延伸到地面，近处保留真实接触阴影
     for floor in (False,True):
         t=B.NT('地面' if floor else '雾')
@@ -179,6 +179,7 @@ def shoot(out,views,crop,w,spp):
         d=4.9 if crop=='full' else 2.35
         dr=np.array([math.sin(az)*math.cos(el),-math.cos(az)*math.cos(el),math.sin(el)])
         B.camera(tuple(target+d*dr),tuple(target),36*d/(width*max(1,asp)))
+        if head:shot_head.eyelight(mathutils.Vector(dr))
         path=f'{OUT}/_body_{os.getpid()}.png'
         B.render(path)
         with Image.open(path) as im:images.append(np.array(im.convert('RGB')))
