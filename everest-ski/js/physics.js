@@ -4,6 +4,7 @@
   const SKI = g.SKI, { clamp, lerp, sat, smooth, wrap, damp, noise, rng, toAlt } = SKI;
   const G = 9.78, STEP = 1 / 120;
   // 夜里冷空气顺着冰川谷往下灌，背后一直有风推着走（米/秒）
+  const CARVE = 1.8;   // 雪板立刃时能吃住的侧向力，约一个半 G：高山滑雪选手在弯里就是这个量级
   const DRAIN = { cwm: 11, nuptse: 11, shoulder: 10, rongbuk: 8, glacier: 7, alley: 4, icefall: 3, seracs: 15, melt: 24 };
 
   // 空中动作：[名字, 满分]。safety 单手抓板外侧，truck 双手抓两只板尖，eagle 腿和手臂都张开，cross 两只板交叉
@@ -95,7 +96,7 @@
       if (this.phase === 'ready' || this.phase === 'fail') return;
       if (this.phase === 'done') inp = { brake: this.free || this.s > this.c.s1 + 25, go: true, turn: 0 };
       // W 是油门：按住才往前滑，直着滑一会儿自己蜷身；松开就一直收速度，坡再陡也停得下来
-      this.going = !!inp.go && !inp.brake; this.goT = this.going && !inp.turn && Math.abs(this.steer) < .34 ? Math.min(1, this.goT + dt) : Math.max(0, this.goT - dt * 3); inp.tuck = this.going && this.goT > .3;
+      this.going = !!inp.go && !inp.brake; this.goT = this.going && !inp.turn && (this.ask || 0) < .5 ? Math.min(1, this.goT + dt) : Math.max(0, Math.min(this.goT, .5) - dt * 3); inp.tuck = this.going && this.goT > .3;
       if (this.phase === 'run') {
         if (inp.go || this.v > 1.5) this.went = true;
         if (this.went) this.time += dt;   // 还没迈出第一步，不计时
@@ -148,16 +149,18 @@
       // 路面手感：新雪拖板、转得圆；风壳又快又颠；碎冰发抖；碎石猛地拽住人
       const pw = this.pow || 0, cr = this.crust || 0, rb = this.rub || 0, gv = this.grav || 0, bd = this.board, toe = bd ? Math.sign(this.steer) === this.sw : 0;   // 单板：前刃咬得紧，后刃在硬冰上会抖
       let F = this.frame(), v = Math.hypot(this.vx, this.vy, this.vz);
-      const hold = lerp(g.grip, g.iceGrip * lerp(1.06, .9, this.hard), ice) * G * ny * (inp.edge ? 1.3 : 1) * (.72 + .28 * this.balance) * (this.ladder ? .7 : 1) * (bd ? (toe ? 1.05 : 1.01 - .08 * ice) : 1) * (1 + pw * .06 - cr * .07 - rb * .13 - gv * .24);
+      const hold = lerp(g.grip, g.iceGrip * lerp(1.06, .9, this.hard), ice) * G * ny * (inp.edge ? 1.3 : 1) * (.72 + .28 * this.balance) * (this.ladder ? .7 : 1) * (bd ? (toe ? 1.05 : 1.01 - .08 * ice) : 1) * (1 + pw * .06 - cr * .07 - rb * .13 - gv * .24) * lerp(CARVE, CARVE * 1.12, ice);
       // 转向：视线指向哪里，雪板就往哪里走，快慢受抓地限制
       const slipK = 1 - smooth(.45, 1.0, this.slip);
-      const top = Math.min(2.9, hold * 1.2 * g.turn / Math.max(v, 3.4)) * (inp.tuck ? .74 : 1) * (.35 + .65 * slipK) * (1 - pw * .10 * g.sink);
-      // 按键只有按和不按：轻点是微调，按住才越压越深；Shift 压刃能转到底。鼠标不受这个限制
-      const kt = Math.sign(inp.turn || 0), ks = inp.keys || 1; if (kt && kt !== this.keyD) { this.keyD = kt; this.keyT = 0; } if (kt) this.keyT = Math.min(1, this.keyT + dt / .45); else if (this.keyD) { this.look = damp(this.look, this.yaw + clamp(wrap(this.look - this.yaw), -.02, .02), 16, dt); if ((this.keyT -= dt * 7) <= 0) this.keyD = 0; }
-      if (kt) { const u = this.keyT, bite = lerp(.34, .92, u * u * (3 - 2 * u)) * (inp.edge ? 1.3 : 1), full = Math.min(top, inp.edge ? 1.6 : 1.15) * Math.min(1.02, bite * ks) * (kt * this.steer < 0 ? g.flick : 1); this.look = damp(this.look, this.yaw + kt * full / 5.2, 15, dt); }
-      this.look = this.yaw + clamp(wrap(this.look - this.yaw), -1.25, 1.25);
+      const top = Math.min(2.9, hold * 1.2 * g.turn / Math.max(v, 3.4)) * (1 - .26 * this.tuck) * (.35 + .65 * slipK) * (1 - pw * .10 * g.sink);
+      // 按键只有按和不按：轻点是微调，按住四分之一秒就压到底；Shift 压刃转得更急。鼠标和按键可以一起用，谁要转得多听谁的
+      const kt = Math.sign(inp.turn || 0), ks = inp.keys || 1; let off = wrap(this.look - this.yaw); if (kt && kt !== this.keyD) { this.keyD = kt; this.keyT = 0; }
+      if (kt) { this.keyT = Math.min(1, this.keyT + dt / .26); const u = this.keyT, bite = lerp(.30, 1, u * u * (3 - 2 * u)) * (inp.edge ? 1.3 : 1), full = Math.min(top, inp.edge ? 2.0 : 1.45) * Math.min(1.02, bite * ks) * (kt * this.steer < 0 ? Math.max(1.25, g.flick) : 1), to = kt * full / 5.2; off = kt * off > kt * to ? damp(off, to, 3, dt) : damp(off, to, 18, dt); }
+      else if (this.keyD) { if (Math.abs(off) < .45) off = damp(off, clamp(off, -.02, .02), 16, dt); if ((this.keyT -= dt * 7) <= 0) this.keyD = 0; }
+      // 车越快，视线能领先雪板的角度越小：鼠标甩过了头也不会欠下一大段，回手马上就回来
+      const lead = lerp(1.25, .85, smooth(9, 30, v)); this.look = this.yaw + clamp(off, -lead, lead);
       const want = clamp(wrap(this.look - this.yaw) * 5.2, -top, top);
-      this.steer = damp(this.steer, want, g.response * (want * this.steer < 0 && bd ? .60 : Math.abs(want - this.steer) > .3 * Math.abs(want) + .02 ? g.flick : 1) * (1 - this.hypoxia * .45) * (1 - this.numb * .4) * (1 - .10 * this.dim) * (1 - pw * .38 * g.sink + cr * .12 - ice * .15), dt);
+      this.ask = Math.abs(want) / Math.max(top, .05); this.steer = damp(this.steer, want, g.response * 1.25 * (want * this.steer < 0 && bd ? .75 : Math.abs(want - this.steer) > .3 * Math.abs(want) + .02 ? g.flick : 1) * (1 - this.hypoxia * .25) * (1 - this.numb * .22) * (1 - .10 * this.dim) * (1 - pw * .38 * g.sink + cr * .12 - ice * .15), dt);
       this.yaw += this.steer * dt;
       F = this.frame();
       let [dx, dy, dz] = F.d; const [rx, ry, rz] = F.r;
@@ -170,12 +173,12 @@
       const cut = clamp(-vr, -hold * dt, hold * dt);
       vr += cut;
       this.slip = damp(this.slip, v > 3 ? Math.abs(Math.atan2(vr, Math.max(vf, .1))) : 0, 14, dt);
-      const load = G * ny + Math.abs(this.steer * v) * .55, air = lerp(1, .86, smooth(5500, 8500, toAlt(this.y)));
+      const load = G * ny + Math.abs(this.steer * v) * .36, air = lerp(1, .86, smooth(5500, 8500, toAlt(this.y)));
       this.tuck = damp(this.tuck, inp.tuck && !inp.brake ? 1 : 0, 6, dt);
       const tail = this.tail * Math.cos(wrap(this.yaw - Math.atan2(this.R.tx[this.loc.i], -this.R.tz[this.loc.i]))), rel = v - tail;
       let a = g.glide * load * (1 + ice * -.35 - cr * .28 + pw * .35 * g.sink) + pw * (.10 + v * .012) * g.sink * g.wax + (rb * (.35 + v * .024) + gv * (1.1 + v * .085)) * (.6 + .4 * g.wax) + g.drag * air * (rel > 0 ? lerp(1, g.tuck, this.tuck) : 1) * rel * Math.abs(rel);
       if (this.on < .5) a += (1 - this.on * 2) * (.7 + v * .055) + this.rockHere * (1.2 + v * .11);   // 雪道外：雪深一些，压到石头会涩
-      a += Math.sin(Math.min(this.slip, 1.2)) * hold * .34;
+      a += Math.sin(Math.min(this.slip, 1.2)) * hold * .34 + Math.abs(this.steer * v) * .045;   // 压弯会蹭掉一点速度
       this.ease = damp(this.ease, this.going || inp.brake ? 0 : 1, this.going ? 9 : 2.6, dt);
       if (this.ease > .01) a += this.ease * (pull + (3 + .09 * v) * (1 - ice * .6));
       this.plow = damp(this.plow, inp.brake ? 1 : this.going ? 0 : .42 * smooth(.5, 5, v), inp.brake || this.going ? 9 : 3, dt);
@@ -186,10 +189,10 @@
       if (this.going && v < g.pushTop - 1) { vf += g.push * (1 - v / g.pushTop) * (bd ? 1 - .45 * smooth(3, 6, v) : 1) * dt * (1 - this.hypoxia * .4) * (1 - .25 * this.numb); this.pushT += dt; if (v < 1.5) { vf = Math.max(vf, 1.25); vr *= .5; } } else this.pushT = 0;   // 上坡就一步一步蹬上去，不会困在坑里
       this.vx = dx * vf + rx * vr; this.vy = dy * vf + ry * vr; this.vz = dz * vf + rz * vr;
       if (this.slip > .32 && v > 13) this.jolt((this.slip - .32) * 1.15 * dt);
-      if (v > 13) this.jolt((cr * .008 * smooth(20, 34, v) + rb * (.018 + Math.abs(this.steer) * .10) + gv * .085) * dt);
+      if (v > 13) this.jolt((cr * .008 * smooth(20, 34, v) + rb * (.018 + Math.abs(this.steer) * .062) + gv * .085) * dt);
       if (this.on < .3 && v > 12) this.jolt((.035 + .34 * this.rockHere) * dt);
-      this.lean = damp(this.lean, clamp(Math.atan(this.steer * v / G), -.95, .95), 9, dt);
-      this.spray = damp(this.spray, sat((Math.abs(this.steer * v) / 11 + this.slip * 2.2 + (inp.brake ? 1.1 : .42 * this.ease)) * smooth(2, 11, v)), 10, dt);
+      this.lean = damp(this.lean, clamp(Math.atan(this.steer * v / (G * 1.55)), -.95, .95), 9, dt);
+      this.spray = damp(this.spray, sat((Math.abs(this.steer * v) / 16 + this.slip * 2.2 + (inp.brake ? 1.1 : .42 * this.ease)) * smooth(2, 11, v)), 10, dt);
       // 起跳
       if (inp.jump) { this.charge = Math.min(1, this.charge + dt / .55); this.jumpHeld = true; }
       else if (this.jumpHeld) { this.pop(); }
@@ -213,7 +216,7 @@
     }
     skill(dt, v) {
       const lat = Math.abs(this.steer * v);
-      if (lat > 6.2 && this.slip < .5 && v > 11) { this.carveT += dt; this.carveS += lat * dt; } else { if (this.carveT > .85) { this.carves++; this.add($t('压弯'), 60 + this.carveS * 9); } this.carveT = this.carveS = 0; }
+      if (lat > 7.2 && this.slip < .5 && v > 11) { this.carveT += dt; this.carveS += lat * dt / 1.35; } else { if (this.carveT > .85) { this.carves++; this.add($t('压弯'), 60 + this.carveS * 9); } this.carveT = this.carveS = 0; }
       if (v > 28) { this.fastT += dt; if (this.fastT > 1.5) { this.fastT = 0; this.add(v > 36 ? $t('极速') : $t('高速'), (v - 22) * 3, true); } } else this.fastT = Math.max(0, this.fastT - dt);
     }
     pop() {

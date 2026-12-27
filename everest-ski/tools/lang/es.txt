@@ -525,7 +525,7 @@ La forma y la altitud de las montañas vienen de estas mediciones por satélite,
 #501
 Ratón
 Los esquís giran hacia donde miras
-Girar. En el aire: rotación
+Un toque corrige un poco; mantenida, giro cerrado. Funciona junto con el ratón. En el aire: rotación
 Mantén para avanzar: despacio, empujas con los bastones; en recto, el cuerpo se agacha por sí mismo. Suelta para frenar poco a poco hasta parar. En el aire: voltereta adelante
 Frenazo. En el aire: voltereta atrás
 Clavar cantos: gira más cerrado y gasta más oxígeno. En el aire: esquís cruzados

@@ -114,6 +114,7 @@
     update(dt, inp) {
       const s = this.sim; this.time += dt; this.dt = dt; this.out.length = 0;
       if (inp.dx || inp.dy) { const f = inp.free || s.phase === 'done' || s.phase === 'ready'; if (f && s.phase !== 'ready') { this.free[0] = clamp(this.free[0] + inp.dx, -2.6, 2.6); } else if (s.phase === 'run' || s.phase === 'ready') s.look = s.yaw + clamp(wrap(s.look + inp.dx - s.yaw), -1.25, 1.25); this.pitchOff = clamp(this.pitchOff - inp.dy, -1.15, 1.05); }
+      { const k = s.grounded && s.phase === 'run' ? Math.sign(inp.turn || 0) * sat(s.keyT || 0) : 0; this.peek = damp(this.peek || 0, k * .20 * Math.min(1, inp.keys || 1), k ? 7 : 5, dt); }   // 用按键转弯时，眼睛先往弯里看
       if (this.gaze) { const G = this.gaze; if (s.phase === 'ready') { G.t += dt; this.free[0] = G.a * (1 - smooth(1.6, 9, G.t)); this.pitchOff = G.p * (1 - smooth(1.6, 9, G.t)); } else this.gaze = null; }   // 出发前先望一眼远处，再慢慢转回来
       if (!inp.free && s.phase !== 'done' && !this.gaze) { this.free[0] = damp(this.free[0], 0, 7, dt); const q = this.pitchOff; if (s.v > 4) this.pitchOff = damp(q, clamp(q, -.30, .32), 3, dt); }
       s.advance(dt, inp); this.inp = inp;
@@ -221,7 +222,7 @@
       // 高速震颤、冰面颤动、地动
       const k = this.opt.shake, tm = this.time, j = s.grounded ? (sat((v - 12) / 30) ** 2 * lerp(.6, 1.7, s.ice) * (1 - .55 * (s.pow || 0) + .7 * (s.crust || 0)) * .011 + (.0055 * (s.rub || 0) + .0085 * (s.grav || 0)) * sat(v / 14) + s.slip * sat(v / 20) * .012 + (s.ladder ? .012 : 0)) : 0, q = (j + this.shake * .03 + this.quake * .010) * k, nz = (i, f) => noise(tm * f + i * 17.3, i * 5.1);
       E[1] += nz(1, 23) * q + Math.sin(this.breath * TAU) * .006; E[0] += nz(2, 19) * q * .6; E[2] += nz(3, 21) * q * .6;
-      let pitch = -(this.sp * .64 + .055 + .05 * s.tuck) + this.pitchOff + nz(4, 17) * q * .55, yaw = s.look + this.free[0] + nz(5, 13) * q * .4; this.roll = damp(this.roll, lean * .46 + s.wind * .03, 9, dt); let roll = this.roll + nz(6, 15) * q * .5;
+      let pitch = -(this.sp * .64 + .055 + .05 * s.tuck) + this.pitchOff + nz(4, 17) * q * .55, yaw = s.look + this.free[0] + (this.peek || 0) + nz(5, 13) * q * .4; this.roll = damp(this.roll, lean * .33 + s.wind * .03, 9, dt); let roll = this.roll + nz(6, 15) * q * .5;
       // 腾空动作的轻重：0..1，手、腿、镜头都看它；翻的时候人绕着腰转，不是绕着眼睛转
       const Y = this.sty || (this.sty = { safety: 0, truck: 0, eagle: 0, cross: 0, tuck: 0 }), air = !s.grounded && s.phase !== 'crash'; for (const q of ['safety', 'truck', 'eagle', 'cross']) Y[q] = damp(Y[q], air && s.style === q ? 1 : 0, 9, dt); Y.tuck = damp(Y.tuck, air ? sat(Math.abs(s.flipV) / 4) : 0, 7, dt);
       if (air) { pitch += s.flip - (this.board ? .80 * Y.safety + .34 * Y.truck + .52 * Y.cross + .74 * Y.eagle : .46 * Y.safety + .26 * Y.truck + .36 * Y.cross + .26 * Y.eagle); const cf = 1 - Math.cos(s.flip), sf = Math.sin(s.flip), q = .48, D = this.turnOff = [-Math.sin(s.yaw) * sf * q, -cf * q, Math.cos(s.yaw) * sf * q]; E[0] += D[0]; E[1] += D[1]; E[2] += D[2]; } else this.turnOff = [0, 0, 0];

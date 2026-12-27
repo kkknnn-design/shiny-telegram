@@ -525,7 +525,7 @@ Form und Höhe der Berge stammen aus diesen Satellitenmessungen, in der Höhe 1,
 #501
 Maus
 Die Ski drehen dorthin, wohin du schaust
-Lenken. In der Luft: Drehung
+Antippen: kleine Korrektur, halten: scharfe Kurve; geht auch zusammen mit der Maus. In der Luft: Drehung
 Halten zum Fahren: langsam mit Stockschub, geradeaus gehst du von selbst in die Hocke. Loslassen bremst dich bis zum Stand. In der Luft: Salto vorwärts
 Notbremsung. In der Luft: Salto rückwärts
 Aufkanten: engere Kurve, mehr Sauerstoff. In der Luft: Ski kreuzen

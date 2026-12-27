@@ -80,9 +80,12 @@ test('随机天气：同一个数天气一模一样，慢慢变，每一关都�
   const w = await world(); for (const id of [2, 8, 12, 14, 16]) for (const k of [222, 4444]) { const lv = SKI.level(id), run = () => { const s = new SKI.Sim(w, SKI.buildCourse(w, lv), gearAt(4)); s.wx = SKI.weather(lv, k); s.start(); for (let i = 0; i < 420 / SKI.STEP && s.phase !== 'done'; i++) { s.step(SKI.STEP, SKI.bot(s, [], 1)); s.events.length = 0; } return s; }, a = run(); assert.equal(a.phase, 'done', lv.name + ' ' + SKI.weatherNames(a.wx)); if (id === 2) assert.equal(run().time, a.time); }
 });
 
-test('A 和 D：点一下只偏一点，按住才转得多，设置能再调慢', async () => {
+test('A 和 D：点一下只偏一点，按住转得动，高速也一样，设置能再调慢', async () => {
   const w = await world(), c = SKI.buildCourse(w, SKI.level(4)), R = SKI.getRoute(w, 'S'), turn = (sec, keys) => { const s = new SKI.Sim(w, c, gearAt(2)); s.start(); s.place(R, 4700, 0, 14); const y = s.yaw; for (let i = 0; i < 1.4 / SKI.STEP; i++) { s.step(SKI.STEP, { go: true, turn: i * SKI.STEP < sec ? 1 : 0, dx: 0, dy: 0, keys }); s.events.length = 0; } return Math.abs(s.yaw - y) * 57.3; };
-  const tap = turn(.12, 1), hold = turn(1, 1); assert.ok(tap < 8, '点一下偏了 ' + tap.toFixed(0) + ' 度'); assert.ok(hold > 15 && hold < 60, '按一秒转了 ' + hold.toFixed(0) + ' 度'); assert.ok(turn(1, .5) < hold * .8);
+  const tap = turn(.12, 1), hold = turn(1, 1); assert.ok(tap < 8, '点一下偏了 ' + tap.toFixed(0) + ' 度'); assert.ok(hold > 38 && hold < 95, '按一秒转了 ' + hold.toFixed(0) + ' 度'); assert.ok(turn(1, .5) < hold * .8);
+  // 最便宜的装备、时速八十：人真正滑行的方向（不是板头）要跟得上。太钝过一次，按半秒只偏 4 度
+  const go = (sec, f) => { const s = new SKI.Sim(w, c, gearAt(0)); s.start(); s.place(R, 4700, 0, 22); f(s); const h = Math.atan2(s.vx, -s.vz); for (let i = 0; i < sec / SKI.STEP; i++) { s.step(SKI.STEP, Object.assign({ go: true, turn: 0, dx: 0, dy: 0, keys: 1 }, s.key)); s.events.length = 0; } let d = (Math.atan2(s.vx, -s.vz) - h) * 57.3; while (d > 180) d -= 360; while (d < -180) d += 360; return d; };
+  const base = go(1, () => 0), key = go(1, s => { s.key = { turn: 1 }; }) - base, half = go(.5, s => { s.key = { turn: 1 }; }) - go(.5, () => 0), mouse = go(1, s => { s.look += .785; }) - base; assert.ok(half > 8 && key > 26, `高速按 D：半秒 ${half.toFixed(0)} 度，一秒 ${key.toFixed(0)} 度`); assert.ok(mouse > 32, `高速甩鼠标 45 度，一秒只转了 ${mouse.toFixed(0)} 度`);
 });
 
 test('按住 W 起跳不会翻，松开再按才翻', async () => {
@@ -119,12 +122,12 @@ test('声音素材：都有内容，没有坏数，不破音', () => {
   for (const [k, f] of all) assert.ok(f, k);
 });
 
-test('滑行声没有音高：雪声是噪声，带音高的小颗粒听起来就是水泡', () => {
+test('滑行声、风声、篝火都没有音高：带音高的小颗粒听起来就是水泡', () => {
   const N = 512, tone = x => { let E = []; for (let a = 0; a + N < x.length; a += 256) { let e = 0; for (let i = 0; i < N; i++) e += x[a + i] ** 2; E.push([e, a]); } E = E.sort((p, q) => q[0] - p[0]).slice(0, 36); const M = []; for (const [, a] of E) { const P = []; for (let k = 5; k < 96; k++) { let re = 0, im = 0; for (let i = 0; i < N; i++) { const v = x[a + i] * (.5 - .5 * Math.cos(6.28318 * i / N)), t = 6.28318 * k * i / N; re += v * Math.cos(t); im += v * Math.sin(t); } P.push(re * re + im * im); } M.push(P); }
     const mean = M[0].map((_, k) => M.reduce((s, P) => s + P[k], 0) / M.length + 1e-14), c = M.map(P => { const q = P.map((v, k) => v / mean[k]); return Math.max(...q) / (q.reduce((s, v) => s + v, 0) / q.length); }).sort((p, q) => p - q); return c[c.length >> 1]; };
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, base = tone(Float32Array.from({ length: 96000 }, () => rnd() + rnd() + rnd() - 1.5)), drop = new Float32Array(96000); for (let k = 0; k < 320; k++) { const f = 400 * 10 ** rnd(), a = rnd() * 94000 | 0, g = rnd(); for (let i = 0; i < 960; i++) drop[a + i] += g * Math.sin(6.28318 * f * i / 48000) * Math.exp(-i / 200); }
   const water = tone(drop); assert.ok(water > base * 1.8, `量法不灵：白噪声 ${base}，水泡 ${water}`);
-  for (const k of ['glide', 'chat', 'powder', 'crust', 'rip', 'rub', 'grav']) { const v = tone(SKI.Snd.TEX[k](48000)[0]); assert.ok(v < base * 1.45, `${k} 有音高：${v.toFixed(1)}，白噪声是 ${base.toFixed(1)}`); }
+  for (const k of ['glide', 'chat', 'powder', 'crust', 'rip', 'rub', 'grav', 'fire', 'wind', 'whis', 'cloth', 'drift']) { const v = tone(SKI.Snd.TEX[k](48000)[0]); assert.ok(v < base * 1.45, `${k} 有音高：${v.toFixed(1)}，白噪声是 ${base.toFixed(1)}`); }
 });
 
 test('配乐和提示音不像滴水：又短又高的纯音就是合成水滴', () => {
@@ -138,6 +141,10 @@ test('配乐和提示音不像滴水：又短又高的纯音就是合成水滴',
   for (const n of [0, 12, 24, 32]) { const v = pure(all(INS.piano(sr, n, rnd))); assert.ok(v < .7, `钢琴 ${n} 只剩基音：${v.toFixed(2)}`); }
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../everest-ski/js/audio.js'), 'utf8');
   for (const k of ['tick', 'pick', 'chime', 'gate', 'look', 'sight', 'o2']) { const m = src.match(new RegExp(`case '${k}':.*`)); assert.ok(m && !/'(sine|triangle)'/.test(m[0]), `${k} 又用了短纯音`); }
+});
+
+test('标题：九种语言都排得出，字形齐全，都有一条垂到底的线', () => {
+  for (const [l] of SKI.LANGS) { const t = SKI.title(l); assert.ok(!/NaN|undefined|Infinity/.test(t), l); assert.equal((t.match(/class="dr"/g) || []).length, 1, l); assert.ok((t.match(/<path/g) || []).length >= 8, l); assert.ok(t.includes('8848.86') && t.includes('5364'), l); }
 });
 
 test('互传成绩：来回一趟分毫不差，坏代码一律不收', async () => {

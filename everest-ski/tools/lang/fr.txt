@@ -525,7 +525,7 @@ La forme et l’altitude des montagnes viennent de ces mesures satellite, étir�
 #501
 Souris
 Les skis tournent vers où tu regardes
-Tourner. En l’air : vrille
+Appui bref : petite correction ; maintenu : virage serré. S’utilise avec la souris. En l’air : vrille
 Maintenir pour avancer : poussée de bâtons à basse vitesse, position de schuss en ligne droite. Relâcher pour ralentir et s’arrêter. En l’air : salto avant
 Freinage d’urgence. En l’air : salto arrière
 Prise de carre : virage plus serré, plus d’oxygène. En l’air : skis croisés

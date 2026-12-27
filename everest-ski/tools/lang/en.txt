@@ -525,7 +525,7 @@ The shape and the heights come from this satellite survey, stretched 1.3 times v
 #501
 Mouse
 The skis go where you look
-Turn; in the air, spin
+Tap to nudge, hold to turn hard; works together with the mouse. In the air, spin
 Hold to move forward: you pole at low speed and tuck by yourself on the straights. Let go and you slow down until you stop. In the air, frontflip
 Hockey stop; in the air, backflip
 Edge hard: tighter turns, more oxygen; in the air, iron cross
