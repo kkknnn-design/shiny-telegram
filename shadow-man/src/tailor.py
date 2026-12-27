@@ -29,14 +29,14 @@ def normal(v,loop=False):
 POSE = PchipInterpolator(*(lambda k:(k[:,0],k[:,1:]))(np.array([
     # 高度    左右倾  横移  前后（胸往后塌、胯往前送，重心压在左腿）
     (-1330,  0,      0,    0), (-1100, .022,  13,  5), (-900, .048, 23, 13), (-740, .062, 25, 17),
-    (-620,  .040,   18,   12), (-480, -.008,   6, -7), (-330,-.044, -5,-18), (-230,-.046, -5,-11), (-150, 0, 0, 0)])))
+    (-620,  .040,   18,   12), (-480, -.008,   6, -7), (-330,-.024, -2,-18), (-230,-.020, -1,-11), (-150, 0, 0, 0)])))
 mode = 'body'                                  # body 随身体，arm 整条手臂随肩走，None 不动
 def pose(v,how='body'):
     x,y,z=v[...,0],v[...,1],v[...,2]
     k=np.clip(np.maximum(y,-300) if how=='arm' else y,-1330,-150)
     s,dx,dz=np.moveaxis(POSE(k),-1,0)
     r=ss(80,185,abs(x))*(g((k+225)/95) if how=='body' else np.where(y>-225,g((k+225)/95),1))   # 肩头前扣、下沉
-    return vec(x+dx+4*r*np.sign(x),y+s*x-1*r,z+dz+13*r)
+    return vec(x+dx+8*r*np.sign(x),y+s*x-1*r,z+dz+13*r)
 def add(mat,v,q):
     v=v.reshape(-1,3)
     parts.setdefault(mat,[]).append((pose(v,mode) if mode else v,q.reshape(-1,4)))

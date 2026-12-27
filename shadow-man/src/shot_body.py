@@ -9,7 +9,7 @@ import shot_head, hairload
 OUT=os.environ['OUT']
 FR={'full':((-.029,-.772,0),.858,2.29),'torso':((-.018,-.333,0),.714,1.34),
     'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
-    'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
+    'shoulder':((-.004,-.262,0),.56,.62),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
 def surface(k):
     # 线性反照率、粗糙度、金属度、绒面、微表面粒径
@@ -104,7 +104,8 @@ def rig(head,body):
         t.link(t.principled(Base_Color=(.058,.065,.079),Roughness=.79).outputs[0],mix.inputs[1])
         t.link(e.outputs[0],mix.inputs[2])
         m=t.done(mix.outputs[0]); m.cycles.emission_sampling='NONE'
-    B.mesh('台面',np.array([[-4200,-1668,-4200],[-4200,-1668,4200],[4200,-1668,4200],[4200,-1668,-4200]]),[[0,1,2,3]],m)
+    floor=B.mesh('台面',np.array([[-4200,-1668,-4200],[-4200,-1668,4200],[4200,-1668,4200],[4200,-1668,-4200]]),[[0,1,2,3]],m)
+    if head:bpy.data.collections['身'].objects.link(floor)
 
 def shoot(out,views,crop,w,spp):
     B.reset()
