@@ -56,7 +56,7 @@ def collar(p):
     base,_=p.at(150,a)
     # 软立领：贴着脖子，前端自己塌下来外翻，左边塌得多
     f=np.maximum(cos(a),0); s=np.sign(sin(a))
-    top=vec(65*sin(a)*(1+.05*f),-117-37*f*f+3*s*f,-31+65*cos(a)*(1+.04*f))
+    top=vec(66*sin(a)*(1+.05*f),-129-31*f*f+3*s*f,-31+65*cos(a)*(1+.04*f))
     fold=ss(.50,.90,cos(a))*np.where(s>0,1.,.62)
     mid=.5*(base+top)+vec(4*s*f,3,3*f)
     tip=top+vec(19*s*fold,-13*fold,11*fold)

@@ -6,6 +6,7 @@ import sculpt
 EYE = np.array([31.8, 0.0, 73.6])
 EK = 1.05
 ER = 12.0 * EK
+ND = 22.0                   # 头装到身体上时下沉的距离（脖子缩短，与 head.cpp 一致）
 UM, UL = -16.9, 15.0        # 内、外眦（与 head.cpp 一致）
 
 

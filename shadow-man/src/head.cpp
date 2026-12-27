@@ -171,7 +171,7 @@ static float ear(V p) {
 
 static float neck(V p) {
   float t = clampf((-p.y - 60) / 160.f, 0, 1.4f);
-  float cz = mix(-10, -44, t), rx = 46 + 6 * t + 30 * sq(std::max(t - 0.80f, 0.f)) * 4, rz = 53 - 1 * t;
+  float cz = mix(-10, -44, t), rx = 48.5f + 6 * t + 30 * sq(std::max(t - 0.80f, 0.f)) * 4, rz = 53 - 1 * t;
   V q{p.x / rx, 0, (p.z - cz) / rz}; float k = len(q); float d = (k - 1) * std::min(rx, rz);
   d = std::max(d, p.y + 48);
   d = smin(d, scm.tube(p), 13.f);
@@ -298,7 +298,10 @@ static float chest(V p) {
   d = smax(d, (p.y + 170) * 0.75f, 26.f);
   return smax(smax(d, X - 78, 8.f), -22 - p.z, 8.f);
 }
-static float head(V p) {
+// 脖子缩短：下颌以下逐渐往上提，锁骨和胸口整体上移 ND；装到身体上时整颗头再下沉同样的距离，胸口正好回到原位
+static const float ND = 22.f;
+static V nw(V p) { p.y -= ND * sstep(-112, -172, p.y); return p; }
+static float head0(V p) {
   V w = p; p = asym(p); float sgn = p.x < 0 ? -1.f : 1.f; V q{std::fabs(p.x), p.y, p.z};
   float d = pre(q); if (w.y < -140) d = smin(d, chest(w), 15.f); if (d > 14 || d < -14) return d;
   d = applyStrokes(q, d, sgn);
@@ -309,6 +312,7 @@ static float head(V p) {
   d = eyeCut(q, d);
   return d;
 }
+static float head(V p) { float k = 1 + .55f * sstep(-108, -118, p.y) * sstep(-178, -166, p.y); return head0(nw(p)) / k; }
 
 static void init() {
   std::vector<V> pts; auto add = [&](V p) { pts.push_back(p); if (p.x > 0.5f) pts.push_back({-p.x, p.y, p.z}); };
@@ -365,7 +369,7 @@ extern "C" void h_unasym(float* P, long n) {  // 对称坐标 -> 实际坐标（
 }
 
 static float proxy(V p) {
-  V q = asym(p); q.x = std::fabs(q.x); float w = sstep(22, 46, p.z) * sstep(66, 52, q.x); if (w >= 1) return head(p);
+  V q = asym(nw(p)); q.x = std::fabs(q.x); float w = sstep(22, 46, p.z) * sstep(66, 52, q.x); if (w >= 1) return head(p);
   float d = smin(base.sdf(q), neck(q), 12.f); d = smin(d, sdEll(q, earC + V{3.0f, 2.5f, -7.0f}, V{12.5f, 31, 21}), 18.f);
   return w > 0 ? mix(d, head(p), w) : d;
 }

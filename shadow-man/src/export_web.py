@@ -92,13 +92,18 @@ def main(dst, spp=48):
         if u is not None: w = u[1][:, :2] if u[0] == 'CORNER' else u[1][lv][:, :2]
         key = np.column_stack([lv.astype('f8'), np.round(w * 64)]); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True); vi = lv[first]
         s = lambda name, d: (A[name][1][:, 0] if name in A and A[name][0] == 'POINT' else np.full(len(v), d, 'f'))
-        ex = np.column_stack([s('rough', .5), s('oil', 0) if kind != 'gun' else s('k', 0), s('pore', 0) if kind != 'eye' else s('gold', 0)]).astype('f')
+        ex = np.column_stack([s('rough', .5), s('oil', 0) if kind != 'gun' else s('k', 0), s('pore', 0) if kind != 'eye' else np.clip((s('gold', -1.1) + 1.1) / 1.3, 0, 1.9)]).astype('f')
         meta['mesh'].append(dict(name=o.name, mat=k, kind=kind, keep=keep, nv=len(vi), nt=len(f), v=put(v[vi].astype('f')), n=put(n[vi].astype('f')), c=put(c[vi].astype('f')), u=put(w[first].astype('f')), x=put(ex[vi]), i=put(inv.ravel()[lt].astype('I'))))
         print(o.name, kind, len(vi), len(f), 'c', c.mean(0).round(4), round(time.time() - t0, 1), flush=True)
     # 主要灯光对每个顶点的可见度在减面后算；这里存灯和遮挡体
     def lamp(o): m = o.matrix_world; return dict(p=list(m.translation), d=list(m.to_quaternion() @ mathutils.Vector((0, 0, -1))), e=o.data.energy, s=o.data.size, c=list(o.data.color))
     big = [o for o in lights if o not in small]
     meta['body'] = [lamp(o) for o in big if o.light_linking.receiver_collection.name.startswith('身')]; meta['head'] = [lamp(o) for o in big if o.light_linking.receiver_collection.name.startswith('头')]
+    from eyes import COR_R, COR_C
+    from headlib import EYE
+    meta['eyes'] = {}
+    for x in 'LR':
+        o = bpy.data.objects['角膜' + x]; E = np.array([EYE[0] * (1 if x == 'L' else -1), -EYE[2], EYE[1] + o['lift']]) * .001; a = np.array(o.data.vertices[0].co) - E; a /= np.linalg.norm(a); meta['eyes'][x] = dict(c=(E + a * COR_C * .001).tolist(), a=a.tolist(), r=float(COR_R))
     off = np.cumsum([0] + [len(v) for v, _ in tris]); np.savez(dst + '/occ.npz', v=np.concatenate([v for v, _ in tris]), f=np.concatenate([f + o for (_, f), o in zip(tris, off)]))
     raw.close(); json.dump(meta, open(dst + '/raw.json', 'w'), ensure_ascii=False); print('完成', round(time.time() - t0, 1))
 

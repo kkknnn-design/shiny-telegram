@@ -7,8 +7,11 @@ import numpy as np
 MM = 0.001
 
 
+LIFT = 0.0     # 载入头部时整体上下移动（mm）
+
+
 def tb(v):
-    v = np.asarray(v, np.float32)
+    v = np.asarray(v, np.float32) + np.array([0, LIFT, 0], np.float32)
     return np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1) * MM
 
 
@@ -208,8 +211,9 @@ def mat_skin(detail, bump=1.9):
     c2 = t.mix(t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.46), clamp=True), col, (0.20, 0.085, 0.06))
     r2 = t.math("ADD", rough, t.math("MULTIPLY", dk, t.math("MULTIPLY", pore, 0.24)), clamp=True)
     cw = t.math("MULTIPLY", oil, t.math("SUBTRACT", 1.0, t.math("MULTIPLY", dk, 0.8, clamp=True)), clamp=True)
-    sk = t.principled(Base_Color=c2, Roughness=r2, IOR=1.42, Subsurface_Weight=0.76, Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0011), Subsurface_Radius=(1.0, 0.40, 0.22),
-                      Specular_IOR_Level=0.5, Coat_Weight=cw, Coat_Roughness=0.27, Coat_IOR=1.42, Sheen_Weight=0.05, Sheen_Roughness=0.35, Sheen_Tint=(1.0, 0.88, 0.80))
+    dry = t.math("POWER", t.math("SUBTRACT", 1.0, t.attr("ink"), clamp=True), 1.6)      # 被影子吃掉的皮肤一点不反光
+    sk = t.principled(Base_Color=c2, Roughness=r2, IOR=1.42, Subsurface_Weight=t.math("MULTIPLY", dry, 0.76), Subsurface_Scale=t.math("MULTIPLY", t.attr("sss"), 0.0011), Subsurface_Radius=(1.0, 0.40, 0.22),
+                      Specular_IOR_Level=t.math("MULTIPLY", dry, 0.5), Coat_Weight=t.math("MULTIPLY", cw, dry), Coat_Roughness=0.27, Coat_IOR=1.42, Sheen_Weight=t.math("MULTIPLY", dry, 0.05), Sheen_Roughness=0.35, Sheen_Tint=(1.0, 0.88, 0.80))
     t.link(nrm, sk.inputs["Normal"])
     t.link(nrm, sk.inputs["Coat Normal"])
     return t.done(sk.outputs[0])

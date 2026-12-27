@@ -1,5 +1,5 @@
 """从黑暗里掏出一半的狙击枪，和缠住右手的黑暗。枪沿前臂方向从掌心长出：枪口清晰，越近手越被影子吃掉。
-黑暗 = 一团不反光的核 + 成千上万根墨丝 + 地上的影子池和升起的影须。用法：build_gun.py"""
+黑暗 = 掌心里一团不反光的核 + 地上的影子；飘起来的黑雾在 smoke.py。用法：build_gun.py"""
 import tailor, headlib
 from tailor import *
 from skimage.measure import marching_cubes
@@ -96,19 +96,10 @@ RU=PchipInterpolator([-280,-170,-55,0,60,130,330,430],[45,41,31,43,38,31,27,15])
 RW=PchipInterpolator([-280,-170,-55,0,60,130,330,430],[43,37,22,18,23,27,27,15])       # 半厚（左右）
 def frame_at(s):
     t=unit(dspine(s)); a=unit(U-mul(t,t@U)); return spine(s),a,np.cross(t,a)
-def swirl(p,f,k): return np.stack([noise(p,f,k+j) for j in range(3)],-1)
 def hug(s,th,lift):
     """臂与枪表面上的点：沿轴 s、环角 th、离面 lift"""
     c,a,b=frame_at(np.clip(s,-280,430).ravel()); c,a,b=[x.reshape(*s.shape,3) for x in (c,a,b)]; k=np.clip(s,-280,430)
     return c+mul(a,(RU(k)+lift)*cos(th))+mul(b,(RW(k)+lift)*sin(th))
-
-def roots(rng):
-    """手的筋脉化成黑索，贴着机匣和护木长进枪里"""
-    n=76; t=L(0,1,44)[None]; s0=rng.uniform(-95,25,n)[:,None]; s1=rng.uniform(95,265,n)[:,None]
-    s=s0+(s1-s0)*t; th=rng.uniform(0,2*pi,n)[:,None]+rng.normal(.0,.95,n)[:,None]*t
-    p=hug(s,th,-1.2+2.2*ss(.5,1,t)); p=p+swirl(p,52,81)*7+swirl(p,18,85)*2
-    r=rng.lognormal(.95,.38,n).clip(1.2,5.2)[:,None]*(ss(0,.22,t)*.75+.25)*(1-.88*t**1.3)
-    return p.astype('f'),r.astype('f')
 
 def curl(p,f,k):
     """无散度的湍流：势场求旋。丝线跟着它走就像墨在水里化开"""
@@ -116,29 +107,8 @@ def curl(p,f,k):
     x,y,z=np.eye(3)
     return np.stack([g(y,2)-g(z,1),g(z,0)-g(x,2),g(x,1)-g(y,0)],-1)/.7
 
-def wisps(rng):
-    """影子的烟：每一片从臂或枪面上的一道短线起，几十根细丝排成薄片，被湍流卷着往后上方散"""
-    m=46; P0=[]; N0=[]; G0=[]; L0=[]; W0=[]
-    for j in range(150):
-        k=j%5; gun=k==0; n=int(rng.integers(34,80)); f=np.sort(rng.random(n))
-        s0=rng.uniform(60,270) if gun else rng.normal(-22,50); th=rng.normal(pi*.98,.8) if k!=4 else rng.uniform(0,2*pi)
-        ds,dt=rng.normal(0,44 if gun else 30),rng.normal(0,.55); s=s0+ds*f; a=th+dt*f
-        p=hug(s,a,-1.5); c=frame_at(np.clip(s,-280,430))[0]
-        P0.append(p); N0.append(unit(p-c)); size=rng.uniform(.45,1.2)*(.55 if gun else 1)*(1.25 if j%9==0 else 1)
-        L0.append(np.full(n,size)*rng.uniform(.62,1,n)); W0.append(rng.lognormal(-.95,.45,n).clip(.10,1.0)*(1+1.6*(rng.random(n)<.05)))
-    p=np.concatenate(P0); n0=np.concatenate(N0); l=np.concatenate(L0); w=np.concatenate(W0); out=[p]
-    drift=np.array([-16.,58,-74]); step=4.6
-    for i in range(m-1):
-        t=i/(m-1); v=n0*np.exp(-t*7)*.8+unit(-G)*.42*(1-t)+drift/95*(.18+1.05*t)
-        v=v+curl(p,92,91)*(.25+1.35*t)+curl(p,36,111)*(.05+.70*t)+curl(p,15,131)*.20*t
-        p=p+v*step*l[:,None]; out.append(p)
-    P=np.stack(out,1); t=L(0,1,m)[None]
-    return P.astype('f'),(w[:,None]*np.clip(1-t,0,1)**.75*(.35+.65*ss(0,.06,t))*1.25+.025).astype('f')
-
 def darkness():
-    rng=np.random.default_rng(20); a=wisps(rng); b=roots(rng)
-    np.savez(f'{OUT}/dark.npz',P=a[0],R=a[1],rP=b[0],rR=b[1],**core(),**pool(rng))
-    print('墨丝',len(a[0]),'黑索',len(b[0]))
+    np.savez(f'{OUT}/dark.npz',**core(),**pool())
 
 def core():
     h=3.; lo=np.array([-400.,-1000,-110]); n=((np.array([-120.,-620,190])-lo)/h).astype(int)
@@ -151,28 +121,12 @@ def core():
     v,t,_,_=marching_cubes(f.reshape(n),0.)
     return dict(cv=(v*h+lo).astype('f'),cq=t.astype('i'))
 
-def pool(rng):
-    """地上的影子池，和从影子里升到手上的影须"""
-    y=-1666.6; c=np.array([-262.,y,96]); m=900; a=L(0,2*pi,m,endpoint=False); e=np.stack([cos(a),0*a,sin(a)],-1)
-    r=150+70*noise(e*1.,.9,41)+38*noise(e*1.,.28,42)+90*np.maximum(noise(e*1.,.07,43)-.25,0)+60*np.maximum(noise(e*1.,.022,44)-.3,0)
-    reach=1+.62*np.maximum(e@unit([.75,0,-.65]),0)**2+.35*np.maximum(e@unit([-.3,0,1.]),0)**3
-    rr=(r*reach)[None]*L(0,1,24)[:,None]
-    v=c+mul(e[None],rr); i=np.arange(24*m).reshape(24,m); i=np.c_[i,i[:,0]]
-    q=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4)
-    # 影须：从池里升起，被枪和手吸过去，一路卷着往上收细
-    m=64; P0,L0,W0=[],[],[]
-    for k in range(22):
-        o=rng.uniform(.75*pi,1.9*pi); a=c+np.array([cos(o)*rng.uniform(30,185),0,sin(o)*rng.uniform(30,140)-20]); n=int(rng.integers(26,64))
-        d=np.array([cos(o+1.6),0,sin(o+1.6)])*rng.uniform(6,34); f=rng.normal(0,.5,n)[:,None]
-        P0.append(a+d*f+rng.normal(0,1.2,(n,3))*[1,0,1]); L0.append(np.full(n,rng.choice([.25,.42,.62,.95],p=[.34,.3,.22,.14]))*rng.uniform(.7,1,n))
-        W0.append(rng.lognormal(-.75,.5,n).clip(.12,1.5)*(1+2.2*(rng.random(n)<.05)))
-    p=np.concatenate(P0); l=np.concatenate(L0); w=np.concatenate(W0); out=[p]
-    for i in range(m-1):
-        t=i/(m-1); aim=spine(np.clip((p-O)@G,-40,560))+[-22,0,-34]; pull=aim-p; far=norm(pull)[:,None]
-        vel=Y*.95+pull/np.maximum(far,60)*.42+curl(p,150,151)*(.35+.5*t)+curl(p,48,171)*(.08+.62*t)+curl(p,18,191)*.13*t
-        vel[:,1]=np.maximum(vel[:,1],.12); p=p+vel*13.5*l[:,None]; out.append(p)
-    P=np.stack(out,1); t=L(0,1,m)[None]; R=w[:,None]*(1-t)**.7*(.6+.4*ss(0,.1,t))*1.2+.025
-    return dict(pv=v.reshape(-1,3).astype('f'),pq=q.astype('i'),tP=np.array(P,'f'),tR=np.array(R,'f'))
+def pool():
+    """地上的影子：中间实、边缘虚，朝光的反方向拖出几道宽而软的影舌"""
+    h=3.; x,z=np.arange(-640,240,h),np.arange(-330,430,h); X_,Z_=np.meshgrid(x,z,indexing='ij'); dx,dz=X_+262.,Z_-96; r=np.hypot(dx,dz)+1e-6; e=np.stack([dx/r,0*r,dz/r],-1)
+    tw=.35*np.sin(r/170); a=np.arctan2(dz,dx)+tw; u=np.stack([cos(a),0*a,sin(a)],-1)
+    R=165+70*noise(u,.95,41)+130*np.maximum(noise(u,.42,43)-.05,0)+90*np.maximum(u@unit([.75,0,-.65]),0)**2; f=r/R
+    k=ss(1.25,.30,f)**1.5; return dict(pv=np.stack([X_,0*r-1667.2,Z_],-1).astype('f'),pk=k.astype('f'))
 
 if __name__=='__main__':
     rifle(); save_gun(); darkness()

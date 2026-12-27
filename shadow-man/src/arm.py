@@ -50,16 +50,13 @@ def skin(v):
     spots=ss(.31,.58,headlib.fbm(v/1.75,2,4))
     c*=1-.48*spots[:,None]
     uv=vec(x+.54*z,y+.31*z)
-    k0=1-inked(v) if tailor.mode!='left' else 1+0*x; c*=k0[:,None]
-    return dict(col=c,rough=.492+.057*n-.12*(1-k0),pore=(.72+.22*t)*k0,lip=0*n,oil=(.075+.04*n)*k0,
-                sss=(1+n*.16)*k0,uvd=uv/36,wuv=uv/27,wamt=.04+.11*k)
+    k0=1-inked(v) if tailor.mode!='left' else 1+0*x; c=c*k0[:,None]**1.15*(1-.5*(1-k0[:,None]))+.0042*(1-k0[:,None])*np.array([.92,1,1.12])
+    return dict(col=c,ink=1-k0,rough=.492+.057*n+.4*(1-k0),pore=(.72+.22*t)*k0,lip=0*n,oil=(.075+.04*n)*k0,
+                sss=(1+n*.16)*k0**2,uvd=uv/36,wuv=uv/27,wamt=.04+.11*k)
 def inked(v):
-    # 黑暗爬上小臂：腕部以下全黑，往肘的方向分成细丝，沿着筋脉走
-    x,y,z=v.T; n=lambda p,k:headlib.noise(p,k)
-    front=ss(-96,-48,y+24*n(v/24,71)+11*n(v/8,72))
-    q=np.c_[x/7.5,y/64,z/7.5]+.8*np.c_[n(v/30,73),0*x,n(v/30,74)]
-    ridge=1-2*abs(n(q,75)); T=np.interp(y,[-235,-170,-80],[.95,.74,.30])
-    return np.maximum(front,ss(T,T+.10,ridge))
+    # 影子从手往肘漫上来：一道干净的渐变，前沿只有大的起伏；不画筋、不画斑
+    x,y,z=v.T; a=np.arctan2(z,x); lobe=30*headlib.noise(np.c_[np.cos(a)*1.1,y/150,np.sin(a)*1.1],71)
+    return .985*(1-ss(46,150,-y+lobe))**1.1
 
 def arm():
     tailor.mode=None
@@ -80,7 +77,7 @@ def arm():
     # 手臂细毛从表面切线长出，靠近腕部变短
     rng=np.random.default_rng(715)
     x,y,z=v.T
-    keep=(y<-4)&(y>-211)&(rng.random(len(v))<.016*ss(-30,12,z))
+    keep=(y<-4)&(inked(v)<.18)&(y>-211)&(rng.random(len(v))<.016*ss(-30,12,z))
     base=v[keep]; normal=n[keep]
     tangent=unit(Y+rng.normal(size=base.shape)*.31-.23*X)
     tangent=unit(tangent-mul(normal,(tangent*normal).sum(1)))

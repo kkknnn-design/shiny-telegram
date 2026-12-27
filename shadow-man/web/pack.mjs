@@ -22,7 +22,7 @@ if (step === 'simplify') {
   fs.writeFileSync(D + '/simp.bin', Buffer.concat(chunks)); fs.writeFileSync(D + '/simp.json', JSON.stringify(out)); console.log('合计顶点', tv, '三角', tt)
 } else {
   const S = JSON.parse(fs.readFileSync(D + '/simp.json')), sb = fs.readFileSync(D + '/simp.bin'), su = new Uint32Array(sb.buffer.slice(sb.byteOffset, sb.byteOffset + sb.length)), V = JSON.parse(fs.readFileSync(D + '/vis.json')), vb = fs.readFileSync(D + '/vis.bin')
-  const chunks = [], head = { mesh: [], hair: [], body: J.body, head: J.head }; let at = 0
+  const chunks = [], head = { mesh: [], hair: [], body: J.body, head: J.head, eyes: J.eyes }; let at = 0
   const put = b => { b = Buffer.from(b.buffer ?? b, b.byteOffset ?? 0, b.byteLength); const r = [at, b.length]; chunks.push(b); at += b.length; const p = (4 - at % 4) % 4; if (p) { chunks.push(Buffer.alloc(p)); at += p } return r }
   const cl = (x, a, b) => Math.min(b, Math.max(a, Math.round(x)))
   J.mesh.forEach((m, k) => {

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>暗影之人 3D</title>
+<meta name="claude:search" content="可以用手指或鼠标转动、放大的三维人物：黑发青年，左眼虹膜里有金色印记，黑色战斗服、披风和骑马靴，右手与一把从影子里掏出一半的狙击枪融为一体。深灰蓝背景，底部按钮可跳到全身、脸、背面、枪和靴子。类似游戏里的角色查看器。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#15181c;color:#e9ebee;font:16px/1.5 "Noto Serif SC","Songti SC",SimSun,serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+header{position:fixed;left:max(20px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));pointer-events:none}
+h1{margin:0;font-size:clamp(20px,3.2vw,30px);font-weight:600;line-height:1.1}
+header p{margin:6px 0 0;font-size:14px;color:#aab1ba}
+nav{position:fixed;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:4px;padding:0 12px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 clamp(10px,3vw,20px);border:0;border-bottom:2px solid transparent;background:none;color:#b3bac3;cursor:pointer}
+button[aria-pressed=true]{color:#fff;border-color:#e7ab3c}
+button:focus-visible{outline:2px solid #e7ab3c;outline-offset:-2px}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#15181c;transition:opacity .6s;text-align:center;padding:24px}
+#load[hidden]{display:none}
+progress{width:min(260px,70vw);height:3px;appearance:none;border:0;background:#2b3138}
+progress::-webkit-progress-bar{background:#2b3138}progress::-webkit-progress-value{background:#e7ab3c}progress::-moz-progress-bar{background:#e7ab3c}
+@media(prefers-reduced-motion:reduce){#load{transition:none}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600&display=swap">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="三维人物，可拖动旋转"></canvas>
+<header><h1>暗影之人</h1><p id="tip">单指转动，双指放大和平移</p></header>
+<nav id="views" aria-label="视角"></nav>
+<div id="load"><p id="msg">正在载入模型</p><progress id="bar" max="1" value="0"></progress></div>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

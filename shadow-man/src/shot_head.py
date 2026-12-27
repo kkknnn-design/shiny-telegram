@@ -14,7 +14,7 @@ def load_head(gold=1.0):
     me, mw, mt = B.mat_eye(1.05 * gold), B.mat_wet(), B.mat_wet("泪", 1.336)
     for s in "LR":
         B.mesh("眼" + s, e[s + "iv"], e[s + "iq"], me, {"col": e[s + "col"], "gold": e[s + "gold"]})
-        B.mesh("角膜" + s, e[s + "ov"], e[s + "oq"], mw)
+        B.mesh("角膜" + s, e[s + "ov"], e[s + "oq"], mw)["lift"] = B.LIFT
         for k in (0, 1):
             tube("泪线" + s, e[f"{s}t{k}"], e[f"{s}r{k}"], mt)
 
@@ -80,7 +80,7 @@ def eyelight(dr=None):
     u = dr.cross(r)
     for s in "LR":
         eye = bpy.data.objects["角膜" + s]
-        E = V((EYE[0] * (1 if s == "L" else -1), -EYE[2], EYE[1])) * 0.001
+        E = V((EYE[0] * (1 if s == "L" else -1), -EYE[2], EYE[1] + float(eye.get("lift", 0)))) * 0.001
         ax = (eye.matrix_world @ eye.data.vertices[0].co - E).normalized()       # 顶点 0 是角膜顶
         a = (ax.dot(r) * COR_R - 1.9) / COR_R                              # 亮点相对瞳孔：左 1.9、上 0.75 mm，再高会被上眼皮压住
         b = (ax.dot(u) * COR_R + 0.75) / COR_R

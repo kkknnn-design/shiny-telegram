@@ -5,9 +5,10 @@ import bpy, mathutils
 from PIL import Image
 import blib as B
 import shot_head, hairload
+from headlib import ND
 
 OUT=os.environ['OUT']
-FR={'bust':((0,-.045,.085),.33,1.25),'full':((.045,-.775,0),1.14,1.74),'torso':((-.018,-.333,0),.714,1.34),
+FR={'bust':((0,-.045,.085),.33,1.25),'full':((.012,-.790,0),1.24,1.62),'torso':((-.018,-.333,0),.714,1.34),
     'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
     'collar':((0,-.235,.05),.20,.95),'shoulder':((-.004,-.262,0),.56,.62),'low':((-.24,-1.36,.05),.80,1.),'gun':((-.315,-1.12,.18),.62,1.7),'dark':((-.275,-.86,.05),.56,1.4),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
@@ -43,31 +44,44 @@ def void():
     t=B.NT('黑暗'); return t.done(t.principled(Base_Color=(0,0,0),Roughness=1.,Specular_IOR_Level=0.).outputs[0])
 
 def obsidian():
-    t=B.NT('黑曜'); o=t.obj()
-    b=t.principled(Base_Color=(.0012,.0012,.0014),Roughness=t.rng(t.noise(o,60,3),.3,.7,.30,.46),Specular_IOR_Level=.55)
-    return t.done(b.outputs[0])
+    # 影子化的筋和指甲：近乎全黑，只留一点点粗糙的漫反射，绝不发亮
+    t=B.NT('影筋'); return t.done(t.principled(Base_Color=(.0022,.0022,.0025),Roughness=.95,Specular_IOR_Level=.04).outputs[0])
 
-def haze():
-    # 只吸光、不散光的薄雾：黑暗的软边。密度按到手臂—枪轴线的距离算，再用噪声撕开
-    from build_gun import O,G
-    t=B.NT('暗雾'); g=t.n('ShaderNodeNewGeometry').outputs['Position']
-    def V(op,a,b,i='Vector'):
-        x=t.n('ShaderNodeVectorMath',operation=op)
-        for k,q in ((0,a),(1,b)):
-            if isinstance(q,tuple):x.inputs[k].default_value=q
-            else:t.link(q,x.inputs[k])
-        return x.outputs[i]
-    ax=tuple(B.tb(G[None])[0]/np.linalg.norm(B.tb(G[None])[0])); q=V('SUBTRACT',g,tuple(B.tb(O[None])[0]))
-    s=V('DOT_PRODUCT',q,ax,'Value'); x=t.n('ShaderNodeVectorMath',operation='SCALE'); x.inputs[0].default_value=ax; t.link(s,x.inputs['Scale'])
-    d=V('LENGTH',V('SUBTRACT',q,x.outputs[0]),(0,0,0),'Value')
-    n=t.noise(g,11,4,.62,1.2)
-    reach=t.math('ADD',t.math('MULTIPLY',t.rng(n,.32,.70),.105),.012)
-    k=t.math('MULTIPLY',t.rng(t.math('DIVIDE',d,reach),1.,.35),t.math('MULTIPLY',t.rng(s,-.20,-.03),t.rng(s,.30,.06)))
-    a=t.n('ShaderNodeVolumeAbsorption'); a.inputs['Color'].default_value=(0,0,0,1); t.link(t.math('MULTIPLY',k,75.),a.inputs['Density'])
-    t.link(a.outputs[0],t.out.inputs['Volume']); m=t.m
-    m.cycles.volume_step_rate=1.5
-    c=O; e=np.array([[x,y,z] for x in(-1,1) for y in(-1,1) for z in(-1,1)])*[150,330,190]+c+[0,-20,30]
-    B.mesh('暗雾',e,[[0,1,3,2],[6,7,5,4],[0,4,5,1],[2,3,7,6],[1,5,7,3],[0,2,6,4]],m,smooth=False)
+def smoke():
+    """smoke.npz 的密度场变成体积：只吸光、不散光"""
+    d=np.load(f'{OUT}/smoke.npz'); D,lo,h=d['d'],d['lo'],float(d['h'])
+    n=np.array(D.shape); m=bpy.data.meshes.new('雾数据'); m.vertices.add(D.size)
+    a=m.attributes.new('d','FLOAT','POINT'); a.data.foreach_set('value',D.astype('f').ravel()); src=bpy.data.objects.new('雾数据',m); bpy.context.scene.collection.objects.link(src); src.hide_render=True
+    t=B.NT('暗雾'); k=t.n('ShaderNodeAttribute'); k.attribute_name='density'
+    s=t.n('ShaderNodeVolumeAbsorption'); s.inputs['Color'].default_value=(0,0,0,1); t.link(t.math('MULTIPLY',k.outputs['Fac'],float(os.environ.get('FOG',62))),s.inputs['Density']); t.link(s.outputs[0],t.out.inputs['Volume']); t.m.cycles.volume_step_rate=1.
+    g=bpy.data.node_groups.new('暗雾','GeometryNodeTree'); g.interface.new_socket('几何',in_out='OUTPUT',socket_type='NodeSocketGeometry'); N=g.nodes; ln=g.links.new
+    def nd(k,**v):
+        x=N.new(k)
+        for a,b in v.items():setattr(x,a,b)
+        return x
+    info=nd('GeometryNodeObjectInfo'); info.inputs['Object'].default_value=src; at=nd('GeometryNodeInputNamedAttribute',data_type='FLOAT'); at.inputs['Name'].default_value='d'
+    P=nd('GeometryNodeInputPosition'); sep=nd('ShaderNodeSeparateXYZ'); ln(P.outputs[0],sep.inputs[0])
+    def M(op,a,b):
+        x=nd('ShaderNodeMath',operation=op)
+        for i,q in enumerate((a,b)):
+            if isinstance(q,(int,float)):x.inputs[i].default_value=q
+            else:ln(q,x.inputs[i])
+        return x.outputs[0]
+    # Blender 坐标 (x,-z,y)/1000 → 网格下标
+    ax=lambda o,sg,l:M('ROUND',M('DIVIDE',M('SUBTRACT',M('MULTIPLY',o,1000.*sg),float(l)),h),0)
+    i,j,k_=ax(sep.outputs[0],1,lo[0]),ax(sep.outputs[2],1,lo[1]),ax(sep.outputs[1],-1,lo[2])
+    row=M('ADD',M('MULTIPLY',i,float(n[1])),j); it=nd('FunctionNodeFloatToInt'); ln(row,it.inputs[0]); ik=nd('FunctionNodeFloatToInt'); ln(k_,ik.inputs[0])
+    im=nd('FunctionNodeIntegerMath',operation='MULTIPLY_ADD'); ln(it.outputs[0],im.inputs[0]); im.inputs[1].default_value=int(n[2]); ln(ik.outputs[0],im.inputs[2])
+    sm=nd('GeometryNodeSampleIndex',data_type='FLOAT',domain='POINT'); ln(info.outputs['Geometry'],sm.inputs[0]); ln(at.outputs[0],sm.inputs['Value']); ln(im.outputs[0],sm.inputs['Index'])
+    hi=lo+(n-1)*h; vc=nd('GeometryNodeVolumeCube'); vc.inputs['Min'].default_value=(lo[0]*.001,-hi[2]*.001,lo[1]*.001); vc.inputs['Max'].default_value=(hi[0]*.001,-lo[2]*.001,hi[1]*.001)
+    for q,z in zip(('X','Y','Z'),(n[0],n[2],n[1])):vc.inputs['Resolution '+q].default_value=int(z)
+    ln([x for x in sm.outputs if x.enabled][0],vc.inputs['Density']); sm2=nd('GeometryNodeSetMaterial'); sm2.inputs['Material'].default_value=t.m; ln(vc.outputs[0],sm2.inputs[0]); go=nd('NodeGroupOutput'); ln(sm2.outputs[0],go.inputs[0])
+    o=bpy.data.objects.new('暗雾',bpy.data.meshes.new('暗雾')); bpy.context.scene.collection.objects.link(o); o.modifiers.new('雾','NODES').node_group=g
+
+def shade(v0,k):
+    """地上的影子：贴地一片，边缘虚开，不是一滩墨水"""
+    t=B.NT('地影'); tr=t.n('ShaderNodeBsdfTransparent'); mx=t.n('ShaderNodeMixShader'); t.link(t.attr('k'),mx.inputs[0]); t.link(tr.outputs[0],mx.inputs[1]); t.link(t.principled(Base_Color=(0,0,0),Roughness=1.,Specular_IOR_Level=0.).outputs[0],mx.inputs[2]); m=t.done(mx.outputs[0])
+    n,c=k.shape; i=np.arange(n*c).reshape(n,c); q=np.stack([i[:-1,:-1],i[1:,:-1],i[1:,1:],i[:-1,1:]],-1).reshape(-1,4); B.mesh('影子池',v0.reshape(-1,3),q[k.ravel()[q].max(1)>.004],m,{'k':k.ravel()},smooth=False)
 
 def gunmetal(k):
     # 枪：磷化黑钢、尼龙护木、镀膜镜片；墨迹属性 k 越大越归于黑暗
@@ -89,14 +103,12 @@ def load_dark():
             if k in('guard','brake'):
                 x=o.modifiers.new('厚','SOLIDIFY'); x.thickness=.0028; x.offset=-1
     d=np.load(f'{OUT}/dark.npz'); m=void()
-    B.mesh('黑暗核',d['cv'],d['cq'],m); B.mesh('影子池',d['pv'],d['pq'],m)
-    B.hair('墨丝',d['P'],d['R'],m); B.hair('影须',d['tP'],d['tR'],m); B.hair('黑索',d['rP'],d['rR'],obsidian())
-    haze()
+    B.mesh('黑暗核',d['cv'],d['cq'],m); shade(d['pv'],d['pk'])
+    smoke()
 
 def load(crop):
     if crop in ('full','torso','chest','bust','collar'):
-        shot_head.load_head()
-        hairload.load()
+        B.LIFT=-ND; shot_head.load_head(); hairload.load(); B.LIFT=0.
     head=set(bpy.context.scene.objects)
     mats={}
     for file in ['coat','pants','boots','hardware']+([] if os.environ.get('NOCAPE') else ['clasps']):

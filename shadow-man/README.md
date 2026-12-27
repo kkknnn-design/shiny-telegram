@@ -30,8 +30,9 @@
 
 ## 全身怎么生成
 
-顺序：头部（`portrait.sh`）→ `python src/build_suit.py`（衣服、靴子、双手，约 15 秒）→ `python src/build_cape.py`（披风解算，约 25 秒）→ `python src/build_gun.py`（枪和黑暗，约 5 秒）→ `python src/shot_body.py 输出.png -20:2 full 900 44`。取景有 full/torso/shoulder/arm/dark/gun/low/legs/boots/chest/belt；`NOCAPE=1`、`NOGUN=1` 可以单独关掉披风或枪。
+顺序：头部（`portrait.sh`）→ `python src/build_suit.py`（衣服、靴子、双手，约 15 秒）→ `python src/build_cape.py`（披风解算，约 25 秒）→ `python src/build_gun.py`（枪、掌心的黑核、地上的影子，约 5 秒）→ `python src/smoke.py`（手臂上的黑雾，约 10 秒）→ `python src/shot_body.py 输出.png -20:2 full 900 44`。取景有 full/torso/shoulder/arm/dark/gun/low/legs/boots/chest/belt；`NOCAPE=1`、`NOGUN=1` 可以单独关掉披风或枪。
 
 - 披风：扇形裁片钉在两肩和后颈的捏褶上，三级由粗到细解算；大披风盖左肩左臂外侧，右臂敞着，肩头再压一层短肩披。
-- 右手：腕以下全黑，黑色沿筋脉爬上小臂；手的筋化成黑索扎进枪身。墨丝和地上的影须都由同一套湍流推着走，不要改回随机弯曲的线，那样像羽毛或芦苇。
+- 右手：黑色从手往肘是一道干净的渐变（`arm.py` 的 `inked()`），完全哑光；黑雾是 `smoke.py` 算的密度场，只吸光。用户说过原来的做法“太油腻”“有点恶心”，所以**不要**再加反光、黑斑、黑筋、细丝、碎屑，也不要从地上升起一缕缕的东西。
+- 脖子：用户嫌长，缩短了 22 mm。`headlib.ND` / `head.cpp` 的 `ND` 要一致：头部坐标不变，锁骨胸口上移，装到身体上时整颗头下沉同样的距离（`blib.LIFT`）。
 - 印记只在左眼虹膜内，全身只有这一处颜色。
