@@ -3,6 +3,8 @@ import tailor
 from tailor import *
 from scipy.interpolate import LinearNDInterpolator
 
+ZIP=284   # 拉链拉到的位置（沿衣长，毫米）
+
 def harness(x,y,z):
     s=z+46+np.sign(z+46)*np.maximum(y-242,0)
     ax=interp(s,[(-500,83),(-260,85),(-90,102),(0,112),(150,108),(270,103),(505,77)])[...,0]
@@ -13,8 +15,8 @@ def shirt():
     f=cos(a); u=sin(a)
     # 上三圈从颈窝向外摊开，之后转入胸廓
     rx,rz,back,cz,cx,drop=interp(t,[
-        (150,84,66,68,-40,0,53),(172,122,72,74,-41,0,56),(192,152,79,80,-43,0,52),(216,174,92,91,-46,0,39),
-        (257,179,109,102,-48,0,20),(302,175,121,106,-48,0,0),(345,167,118,103,-46,1,0),
+        (150,84,66,68,-40,0,53),(172,122,76,74,-41,0,56),(192,152,92,80,-43,0,52),(216,174,111,91,-46,0,39),
+        (257,179,124,102,-48,0,20),(302,175,121,106,-48,0,0),(345,167,118,103,-46,1,0),
         (405,155,103,91,-45,3,0),(486,139,92,78,-44,6,0),(535,135,91,76,-45,8,0),
         (584,138,91,79,-46,9,0),(624,140,87,82,-47,9,0),(648,139,86,84,-48,9,0)]).transpose(2,0,1)
     y=t-11*g((t-194)/41)*u**4+drop*(np.maximum(f,0)**2-.07*np.minimum(f,0)**2)
@@ -35,13 +37,13 @@ def shirt():
     p.show('shell')
     # 敞领：前片沿襟口剪开，里面不穿打底，直接是皮肤
     v,q,u=tailor.parts['shell'][-1]; C=p.v.shape[1]; h_=p.t[q//C]; a_=(q%C)*2*pi/C; a_=abs((a_+pi)%(2*pi)-pi)
-    k=~((a_<.024+.466*ss(229,150,h_)+.045).all(1)&(h_<=231).all(1)); u=np.asarray(u); tailor.parts['shell'][-1]=(v,q[k],u.reshape(len(q),4,2)[k].reshape(-1,2) if u.ndim==2 else u[k])
+    k=~((a_<.024+.466*ss(ZIP,150,h_)+.6*(.10+.15*ss(ZIP,ZIP-60,h_))).all(1)&(h_<=ZIP+2).all(1)); u=np.asarray(u); tailor.parts['shell'][-1]=(v,q[k],u.reshape(len(q),4,2)[k].reshape(-1,2) if u.ndim==2 else u[k])
     # 纵向分割线、侧片、后背覆肩
     for sg in [-1,1]:
         for a0 in [1.02,1.72,2.23]:
             l=L(222,614,120)
             p.seam(l,sg*(a0+.12*g((l-332)/81)-.075*g((l-519)/70)))
-        b=L(0,1.15,60)
+        b=L(0,1.15,60); b=b[b>.024+.466*ss(ZIP,150,223+40*b)+.10+.15*ss(ZIP,ZIP-60,223+40*b)]      # 前覆肩的缝到襟口为止
         p.seam(223+40*b,sg*b)
         p.seam(280+25*cos(b*2),pi+sg*b)
     collar(p)
@@ -72,20 +74,24 @@ def collar(p):
     for i,sg in [(0,1),(-1,-1)]:
         # 翻开的三角襟口
         q=L(0,1,13)[None,:,None]
-        h=L(150,229,28)
-        edge=p.at(h,sg*(.024+.466*ss(229,150,h)))[0]
-        outer=p.at(h,sg*(.075+.50*ss(229,150,h)))[0]
-        flap=mul(v[-1,i],1-L(0,1,28))+mul(edge[-1],L(0,1,28))
+        h=L(150,ZIP,44)
+        edge=p.at(h,sg*(.024+.466*ss(ZIP,150,h)))[0]
+        flap=mul(v[-1,i],1-L(0,1,44))+mul(edge[-1],L(0,1,44))
         path=edge*.56+flap*.44+Z*2
-        grid('panel',path[:,None]*(1-q)+outer[:,None]*q)
+        # 襟口贴边：等宽一条，顺着衣面走，外侧压一道明线
+        a_=(.024+.466*ss(ZIP,150,h))[:,None]+(.10+.15*ss(ZIP,ZIP-60,h))[:,None]*L(0,1,13)[None]
+        facing,fn=p.at(h[:,None],sg*a_,1.5); facing=facing+(path-edge)[:,None]*(1-q)**2
+        grid('panel',facing)
+        tube('trim',facing[:,-1]-.5*fn[:,-1],.9)
+        stitch(facing[:,-2]+.4*fn[:,-2])
         tube('trim',v[:,i],2.1)
-        line=np.concatenate([v[:,i],path,p.at(L(230,621,125),sg*.022,1.4)[0]])
+        line=np.concatenate([v[:,i],path,p.at(L(ZIP+1,621,112),sg*.022,1.4)[0]])
         tube('lining',line,3.3)
         stitch(line+Z*3.1,1.03,3.25,'zip')
-        b=L(230,615,111)
+        b=L(ZIP+1,615,98)
         p.band('trim',b[:,None],sg*L(.034,.095,6)[None],th=1.55,edge=.46,sew=False)
         stitch(p.at(b,sg*.079,1.8)[0])
-    o=p.at(232,0,6)[0]
+    o=p.at(ZIP+3,0,6)[0]
     box('steel',o,X,Y,(12,15,6))
     frame(o-Y*15+Z*5,X,Y,8,24,1.45)
     tube('leather',curve([o-Y*24+Z*5,o-Y*38+Z*7,o-Y*50+Z*4],10),2.4)

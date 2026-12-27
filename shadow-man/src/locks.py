@@ -232,7 +232,7 @@ def build(hd, v, q, sample, n=90000, k=30, spacing=10.5, seed=None):
     te = np.where(hit.any(1), hit.argmax(1) / (k - 1), 1.0)
     Ls = np.where(te < 1, Ls * te * rng.uniform(0.80, 0.97, n), Ls)
     # 脸前的头发最长到鼻尖，不垂过嘴和下巴
-    hit = (np.abs(X[..., 0]) < 58) & (X[..., 1] < -34) & (X[..., 2] > 30)
+    hit = ((np.abs(X[..., 0]) < 58) & (X[..., 1] < -34) & (X[..., 2] > 30)) | ((X[..., 1] < -36) & (X[..., 2] > 50))
     te = np.where(hit.any(1), hit.argmax(1) / (k - 1), 1.0)
     Ls = np.where(te < 1, np.minimum(Ls, Ls * te * rng.uniform(0.86, 1.02, n)), Ls)
     X = strands(Ls)

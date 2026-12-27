@@ -9,7 +9,7 @@ import shot_head, hairload
 OUT=os.environ['OUT']
 FR={'bust':((0,-.045,.085),.33,1.25),'full':((.045,-.775,0),1.14,1.74),'torso':((-.018,-.333,0),.714,1.34),
     'arm':((-.298,-.744,.039),.316,1.39),'boots':((-.051,-1.48,0),.625,.82),
-    'shoulder':((-.004,-.262,0),.56,.62),'low':((-.24,-1.36,.05),.80,1.),'gun':((-.315,-1.12,.18),.62,1.7),'dark':((-.275,-.86,.05),.56,1.4),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
+    'collar':((0,-.235,.05),.20,.95),'shoulder':((-.004,-.262,0),.56,.62),'low':((-.24,-1.36,.05),.80,1.),'gun':((-.315,-1.12,.18),.62,1.7),'dark':((-.275,-.86,.05),.56,1.4),'tips':((-.236,-.872,.012),.135,.9),'legs':((-.02,-1.12,0),.62,1.05),'chest':((0,-.4,0),.61,1.04),'belt':((0,-.769,0),.659,.97)}
 
 def surface(k):
     NAIL={'nail':(.54,.27,(1,.67,.55)),'nailtip':(.55,.36,(1,.9,.76)),'cuticle':(.24,.5,(1,.5,.4))}
@@ -94,7 +94,7 @@ def load_dark():
     haze()
 
 def load(crop):
-    if crop in ('full','torso','chest','bust'):
+    if crop in ('full','torso','chest','bust','collar'):
         shot_head.load_head()
         hairload.load()
     head=set(bpy.context.scene.objects)
@@ -128,7 +128,7 @@ def load(crop):
             x=o.modifiers.new('细分','SUBSURF'); x.levels=x.render_levels=1
             f=d[k+'f']; f=f[:,:1]+(f-f[:,:1])*np.random.default_rng(3).uniform(.12,.42,(len(f),1,1))            # 毛边只留短短一圈线头
             B.hair('毛边'+k,f,d['r'],m)
-    return head if crop in ('full','torso','chest','bust') else set()
+    return head if crop in ('full','torso','chest','bust','collar') else set()
 
 def link(lights,objs,name):
     # 灯光只照指定物体（影子仍由全身投下）

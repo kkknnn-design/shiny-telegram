@@ -22,7 +22,7 @@ def build_eyes(hd, gaze):
 def main(h=0.8, gaze=(0, 0)):
     t = time.time()
     hd = Head()
-    v, n, q = hd.mesh((-100, -302, -110), (100, 122, 135), h, 3)
+    v, n, q = hd.mesh((-100, -338, -110), (100, 122, 135), h, 3)
     m = v[q]                                                                  # 衣服盖住的后背、两侧不要
     q = q[~((m[..., 1].max(1) < -205) & ((m[..., 2].max(1) < -8) | (np.abs(m[..., 0]).min(1) > 76)))]
     i, f = np.unique(q, return_inverse=True)
