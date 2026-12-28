@@ -1,0 +1,11 @@
+# 我的网站：名字 | 搜索时也认的说法 | 网址或相对 在哪.exe 的路径
+教材书架 | 教材 图书馆 课本 讲义 复习资料 | https://kkknnn-design.github.io/shiny-telegram/library/
+每日两题 · 俄语口述 | 口试 考试 物理 数学 期末 | https://kkknnn-design.github.io/shiny-telegram/library/oral.html
+考前练习 · 力学与热学 | 考试 选择题 物理 错题 | https://kkknnn-design.github.io/shiny-telegram/library/quiz-mech-td.html
+机考练习 · 俄语信息学 | 考试 选择题 计算机 | https://kkknnn-design.github.io/shiny-telegram/library/quiz-rki-info.html
+三练 | 训练 健身 卧推 深蹲 硬拉 计划 | https://kkknnn-design.github.io/shiny-telegram/training/
+每日专辑 | 音乐 听歌 推荐 | https://kkknnn-design.github.io/shiny-telegram/album.html
+CS2 灵敏度实验室 | cs 鼠标 dpi | https://kkknnn-design.github.io/shiny-telegram/cs-sens.html
+函数图像 | 画图 数学 grapher | https://kkknnn-design.github.io/shiny-telegram/grapher.html
+扫雷 | 游戏 minesweeper | https://kkknnn-design.github.io/shiny-telegram/minesweeper.html
+夜下珠峰 | 滑雪 游戏 everest ski | ../everest-ski/index.html

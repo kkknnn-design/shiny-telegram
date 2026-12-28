@@ -1,0 +1,4 @@
+hand.onnx：在 EasyOCR 的 cyrillic_g2（https://github.com/JaidedAI/EasyOCR，Copyright JaidedAI）上，用本仓库 handwriting/ 的字迹接着训练而来（tools/train_hand.py），字表同 ru.chars.txt。
+lines.onnx、zh.onnx、zh.chars.txt：PaddleOCR 的 PP-OCRv5 mobile det 和 PP-OCRv4 mobile rec（https://github.com/PaddlePaddle/PaddleOCR，Copyright PaddlePaddle Authors）。
+都是 Apache License 2.0，https://www.apache.org/licenses/LICENSE-2.0 。
+改动：权重存成半精度；识别模型的输出改为每一步最可能的字和把握（tools/make_hand_models.py）。

@@ -1,0 +1,2 @@
+ru.onnx、ru.chars.txt 来自 EasyOCR 的 cyrillic_g2 识别模型（https://github.com/JaidedAI/EasyOCR，Copyright JaidedAI，Apache License 2.0，https://www.apache.org/licenses/LICENSE-2.0）。
+改动：转成 ONNX，权重存成半精度，输出改为每一步最可能的字和把握（tools/make_ru_model.py）。
