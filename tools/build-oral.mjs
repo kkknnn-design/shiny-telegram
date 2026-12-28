@@ -4,15 +4,17 @@
 //   @ 编号 || 出处 || 讲义页码或教材链接 || 俄语题目 || 中文题目
 //   ! 一句话答案 || 中文        # 分节代码（о 概念 з 公式 т 定理 в 推导 п 理解 г 适用条件 э 例子）
 //   - 要点 || 中文              = LaTeX || 俄语读法 || 读法的中文 [|| Шп-N = 老师讲义里要背的公式]
+//   % 图名 || 讲图的俄语 || 中文   # 图名是 tools/oral-figs.mjs 里的函数
 //   ? 追问 || 中文              > 回答 || 中文        * 词语（标重音）= 中文; …
 // 要点里的俄语只写单词、不写符号，这样可以直接朗读。
 import fs from 'node:fs';
 import path from 'node:path';
 import {ROOT, blockTex, buildDict, checkRu, norm} from './ru-text.mjs';
+import {FIGS} from './oral-figs.mjs';
 
 const DIR = path.join(ROOT, 'tools/library/oral');
 const errors = [];
-const CODES = 'озтвпгэ';
+const CODES = 'озтвпгэ', usedFigs = new Set();
 
 const tex = (t, where) => blockTex(t, m => errors.push(`${where} 公式错误：${m}`));
 const ru = checkRu(errors);
@@ -26,7 +28,7 @@ function parse(file) {
     const need = n => { if (f.length !== n || f.some(x => !x)) errors.push(`${where} 应有 ${n} 个字段：${line.slice(0, 60)}`); };
     if (k === '@') {
       need(5);
-      cur = {id: f[0], src: f[1], ref: f[2], ru: f[3], zh: f[4], gist: null, secs: [], qa: [], terms: []};
+      cur = {id: f[0], src: f[1], ref: f[2], ru: f[3], zh: f[4], gist: null, secs: [], figs: [], qa: [], terms: []};
       topics.push(cur); sec = null;
     } else if (k === '!') { need(2); cur.gist = [ru(f[0], where), f[1]]; }
     else if (k === '#') { if (!CODES.includes(f[0]) || f[0].length !== 1) errors.push(`${where} 未知分节 ${f[0]}`); sec = {k: f[0], items: []}; cur.secs.push(sec); }
@@ -34,6 +36,10 @@ function parse(file) {
     else if (k === '=') {
       if (f.length < 3 || f.length > 4 || /^Шп/.test(f[2]) || (f[3] && !/^Шп-/.test(f[3]))) errors.push(`${where} 公式行应为 LaTeX || 俄语读法 || 中文 [|| Шп-N]`);
       sec.items.push({f: tex(f[0], where), r: ru(f[1], where), z: f[2], ...(f[3] ? {n: f[3]} : {})});
+    } else if (k === '%') {
+      need(3);
+      if (!FIGS[f[0]]) errors.push(`${where} 没有这张图：${f[0]}`);
+      else { cur.figs.push({s: FIGS[f[0]](), r: ru(f[1], where), z: f[2]}); usedFigs.add(f[0]); }
     } else if (k === '?') { need(2); cur.qa.push({q: [ru(f[0], where), f[1]]}); }
     else if (k === '>') { need(2); cur.qa.at(-1).a = [ru(f[0], where), f[1]]; }
     else if (k === '*') cur.terms = f[0].split(';').map(x => x.trim()).filter(Boolean).map(x => {
@@ -65,6 +71,7 @@ fs.readFileSync(path.join(DIR, 'phrases.txt'), 'utf8').split(/\r?\n/).forEach(l 
   if (l.startsWith('# ')) phrases.push({t: l.slice(2), items: []});
   else if (l.trim()) phrases.at(-1).items.push(l.split(' || '));
 });
+for (const k in FIGS) if (!usedFigs.has(k)) errors.push(`图 ${k} 没有课题引用`);
 const all = [...m, ...th, ...ex, ...an, ...al], ids = new Set(all.map(t => t.id));
 if (ids.size !== all.length) errors.push('课题编号重复');
 
@@ -72,7 +79,7 @@ if (ids.size !== all.length) errors.push('课题编号重复');
 const forms = new Set();
 const addForms = s => { for (const w of norm(s).match(/[а-я]+(?:-[а-я]+)*/g) || []) forms.add(w); };
 for (const t of all) {
-  [t.ru, t.gist[0], ...t.secs.flatMap(s => s.items.map(x => x.r)), ...t.qa.flatMap(x => [x.q[0], x.a[0]]), ...t.terms.map(x => x[0])].forEach(addForms);
+  [t.ru, t.gist[0], ...t.secs.flatMap(s => s.items.map(x => x.r)), ...t.figs.map(x => x.r), ...t.qa.flatMap(x => [x.q[0], x.a[0]]), ...t.terms.map(x => x[0])].forEach(addForms);
 }
 phrases.forEach(p => p.items.forEach(i => addForms(i[0])));
 const data = {
@@ -88,4 +95,4 @@ errors.forEach(e => console.error(e));
 if (errors.length) { console.error(`共 ${errors.length} 处问题，未写出`); process.exit(1); }
 fs.writeFileSync(path.join(DIR, 'oral-data.json'), JSON.stringify(data));
 const items = all.flatMap(t => t.secs.flatMap(s => s.items));
-console.log(`物理 ${m.length + th.length} 题，数学口试 ${ex.length} 题，数学俄语 ${an.length + al.length} 题；要点 ${items.filter(x => !x.f).length} 条，公式 ${items.filter(x => x.f).length} 个；每题最少 ${Math.min(...all.map(t => t.secs.reduce((a, s) => a + s.items.length, 0)))} 条`);
+console.log(`物理 ${m.length + th.length} 题，数学口试 ${ex.length} 题，数学俄语 ${an.length + al.length} 题；要点 ${items.filter(x => !x.f).length} 条，公式 ${items.filter(x => x.f).length} 个，插图 ${usedFigs.size} 张；每题最少 ${Math.min(...all.map(t => t.secs.reduce((a, s) => a + s.items.length, 0)))} 条`);

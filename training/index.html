@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0f1012" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f4f4f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,21 +13,28 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/noto-serif-sc-text-a.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+/* built by tools/build-training-font.py. Later rules win: Latin and digits, then the common characters (a); b loads only for a character a lacks */
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-text-b.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+4E00-9FFF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-bold-b.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+4E00-9FFF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-text-a.woff2) format("woff2");font-weight:200 500;font-display:swap;unicode-range:U+A1-FF,U+2010-2026,U+2030-FFEF}
+@font-face{font-family:"SL Serif";src:url(fonts/noto-serif-sc-bold-a.woff2) format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+A1-FF,U+2010-2026,U+2030-FFEF}
+@font-face{font-family:"SL Latin";src:url(fonts/source-serif.woff2) format("woff2");font-weight:200 900;font-display:swap;unicode-range:U+20-7E,U+B7,U+D7,U+2013}
 :root{
-  --bg:#f4f3f0;--card:#fff;--ink:#1b1c1e;--mute:#7a7d83;--faint:#a6a8ad;--line:#e8e6e1;--soft:#f1efeb;
-  --acc:#e2511a;--acc-soft:#fdebe3;--ok:#1f9254;--ok-soft:#e3f4ea;--warn:#a86b12;--warn-soft:#fbf1dc;--bad:#cc3d3d;--bad-soft:#fbe6e6;
-  --num:"DIN Alternate","Bahnschrift","DIN Condensed","Roboto Condensed",system-ui,sans-serif;
+  --bg:#f4f4f4;--card:#fff;--ink:#111;--mute:#5f5f5f;--faint:#828282;--line:#e2e2e2;--soft:#efefef;
+  --acc:#111;--acc-soft:#e8e8e8;--fill:#111;--on:#fff;--ok:#111;--ok-soft:#e8e8e8;--warn:#111;--warn-soft:#e8e8e8;--bad:#111;--bad-soft:#e8e8e8;
+  --serif:"SL Latin","SL Serif",Georgia,"Songti SC","Noto Serif CJK SC",SimSun,serif;--num:var(--serif);
   --r:18px;--shadow:0 1px 2px rgba(20,20,20,.04),0 4px 14px rgba(20,20,20,.04);
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0e0f11;--card:#18191c;--ink:#ecebe8;--mute:#9a9ca2;--faint:#6c6e74;--line:#26272b;--soft:#212226;
-  --acc:#ff6a2b;--acc-soft:#33211a;--ok:#41c47c;--ok-soft:#16291f;--warn:#e2ae4e;--warn-soft:#30281a;--bad:#ff7b7b;--bad-soft:#341d1d;
+  --bg:#0a0a0a;--card:#181818;--ink:#f2f2f2;--mute:#a3a3a3;--faint:#828282;--line:#2c2c2c;--soft:#242424;
+  --acc:#f2f2f2;--acc-soft:#303030;--fill:#f2f2f2;--on:#111;--ok:#f2f2f2;--ok-soft:#303030;--warn:#f2f2f2;--warn-soft:#303030;--bad:#f2f2f2;--bad-soft:#303030;
   --shadow:none;
 }}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:15px/1.55 -apple-system,system-ui,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--serif);padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 body.timing{padding-bottom:calc(160px + env(safe-area-inset-bottom))}
 main{max-width:600px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px 32px}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -86,14 +93,15 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .nw .set,.nw .sh{grid-template-columns:20px 1fr 44px}
 .sh{font-size:11.5px;color:var(--faint);margin-bottom:-2px}
 .sh span{text-align:center}
+.set .no,.in,.rir,.stat .v,table.main{font-variant-numeric:lining-nums tabular-nums}
 .set .no{font-family:var(--num);color:var(--faint);text-align:center;font-size:15px}
 .in{width:100%;min-width:0;height:44px;border:1.5px solid transparent;border-radius:12px;background:var(--soft);outline:none;font-family:var(--num);font-size:20px;font-weight:600;text-align:center;padding:0 4px;font-variant-numeric:tabular-nums}
 .in:focus{border-color:var(--acc);background:var(--card)}
-.in::placeholder{color:var(--faint);font-family:-apple-system,system-ui,sans-serif;font-size:14px;font-weight:400}
+.in::placeholder{color:var(--faint);font-size:14px;font-weight:400}
 .chk{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:transparent;color:var(--faint);display:grid;place-items:center;padding:0}
 .chk svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .set.done .in{background:var(--ok-soft);color:var(--ok)}
-.set.done .chk{background:var(--ok);border-color:var(--ok);color:#fff}
+.set.done .chk{background:var(--ok);border-color:var(--ok);color:var(--card)}
 .ex-f{display:flex;align-items:center;gap:8px;margin-top:14px}
 .ex-f .lab{font-size:12.5px;color:var(--mute);white-space:nowrap}
 .rirs{display:flex;background:var(--soft);border-radius:10px;padding:2px}
@@ -118,7 +126,8 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .fl{font-size:12.5px;color:var(--mute);margin:0 0 8px 2px}
 .feels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:16px}
 .fe{border:0;background:var(--soft);border-radius:12px;padding:8px 0 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11.5px;color:var(--mute)}
-.fe span{font-size:22px;line-height:1.2}
+.fe span{font-size:20px;font-weight:700;line-height:1.25;color:var(--ink)}
+.fe.on span{color:inherit}
 .fe.on{background:var(--acc-soft);color:var(--acc);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--acc)}
 .pains{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
 .pa{border:0;background:var(--soft);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--mute)}
@@ -142,7 +151,7 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .fbadge.f1,.fbadge.f2{background:var(--ok-soft);color:var(--ok)}.fbadge.f4{background:var(--warn-soft);color:var(--warn)}.fbadge.f5{background:var(--bad-soft);color:var(--bad)}
 .pbadge{background:var(--bad-soft);color:var(--bad)}
 .donehero{text-align:center;padding:18px 0 6px}
-.donehero .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;font-size:34px;line-height:64px;margin:0 auto 10px;font-weight:700}
+.donehero .big{width:64px;height:64px;border-radius:50%;background:var(--ok);color:var(--card);font-size:34px;line-height:64px;margin:0 auto 10px;font-weight:700}
 .donehero p{color:var(--mute);font-size:13.5px;margin:6px 0 0}
 .h2s{font-size:12.5px;color:var(--mute);font-weight:400;margin-left:6px}
 .doc.nx{padding-top:2px;padding-bottom:6px}
@@ -161,7 +170,7 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .bd.up{background:var(--ok-soft);color:var(--ok)}.bd.down{background:var(--bad-soft);color:var(--bad)}.bd.hold{background:var(--soft);color:var(--mute)}.bd.dl{background:var(--warn-soft);color:var(--warn)}.bd.new{background:var(--acc-soft);color:var(--acc)}
 .ptabs{margin:14px 0 4px}
 .ptabs button{padding:9px 4px}
-.line.err{color:var(--bad)}
+.line.err,small b.bad{color:var(--bad)}
 .lnk.on{font-weight:600}
 .doc.rv{padding-bottom:12px}
 .doc.rv.off{opacity:.55}
@@ -189,11 +198,11 @@ h2{font-size:17px;margin:30px 0 10px;font-weight:700}
 .steps a{color:var(--acc);font-weight:600}
 textarea{width:100%;min-height:76px;border:0;border-radius:14px;background:var(--card);box-shadow:var(--shadow);padding:12px 14px;resize:vertical;outline:none;font-size:14.5px}
 textarea:focus{box-shadow:0 0 0 1.5px var(--acc)}
-.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;background:var(--fill);color:var(--on);font-size:17px;font-weight:700;margin-top:16px;letter-spacing:.03em}
 .btn.ghost{background:transparent;color:var(--mute);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .btn.danger{background:transparent;color:var(--bad);font-weight:600;font-size:15px;height:44px;margin-top:6px}
 .sbtn{border:0;background:var(--card);border-radius:9px;padding:6px 12px;font-size:13px;white-space:nowrap;box-shadow:0 0 0 1px var(--line)}
-.sbtn.p{background:var(--acc);color:#fff;box-shadow:none}
+.sbtn.p{background:var(--fill);color:var(--on);box-shadow:none}
 .sbtn:disabled{opacity:.4}
 .chips{display:flex;gap:8px;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .chips::-webkit-scrollbar{display:none}
@@ -248,6 +257,7 @@ table.main .z{color:var(--faint)}
 .padd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
 .set-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
 .set-row:last-child{border-bottom:0}
+.set-row>span:last-child:not(:first-child){display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;flex:0 1 auto;max-width:42%}
 .set-row small{display:block;color:var(--mute);font-size:12px;margin-top:1px;line-height:1.45}
 .set-row select,.set-row input{border:0;background:var(--soft);border-radius:8px;padding:6px 10px;font-size:14px;outline:none}
 
@@ -273,20 +283,33 @@ body.timing #timer{display:flex}
 #timer .tt{flex:1;min-width:0}
 #timer .tl{font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #timer .tv{font-family:var(--num);font-size:32px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-#timer.over{background:var(--acc);color:#fff}
+#timer.over{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 3px var(--ink),0 12px 32px rgba(0,0,0,.25)}
+#timer.over button{background:var(--soft)}
 #timer button{border:0;border-radius:12px;height:40px;min-width:46px;padding:0 10px;background:color-mix(in srgb,var(--bg) 14%,transparent);color:inherit;font-size:14px;font-weight:600}
 #timer .bar{position:absolute;left:18px;right:18px;bottom:6px;height:3px;border-radius:2px;background:color-mix(in srgb,var(--bg) 18%,transparent);overflow:hidden}
-#timer .bar i{display:block;height:100%;background:var(--acc);width:0}
-#timer.over .bar i{background:#fff}
+#timer .bar i{display:block;height:100%;background:var(--bg);width:0}
+#timer.over .bar i{background:var(--ink)}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-24px);opacity:0;visibility:hidden;pointer-events:none;transition:transform .25s,opacity .25s,visibility 0s .25s;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:14px;font-size:14px;z-index:60;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 #toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s}
+/* black and white only: states differ by fill, outline and weight, always next to a word or sign */
+.bd.up,.fbadge.f5,.pbadge,.tag,.pa.on,.pa.q.on,.pa.q.on.good,.pa.q.on.form,.pa.q.on.lost,.fe.on{background:var(--fill);color:var(--on);box-shadow:none}
+.bd.down,.bd.dl,.bd.new,.tag.dl,.fbadge.f4{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.exq.ask .pa.on{background:var(--fill)}
+.banner.warn{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.prog .wk.dl i{background:transparent;box-shadow:inset 0 0 0 1px var(--faint)}
+.seg button.on b{font-weight:800}
+@media (prefers-color-scheme:dark){.seg button.on,.rir.on{background:#454545}}
+.steps a{text-decoration:underline}
+.line.err,small b.bad{font-weight:700}
 .hide{display:none!important}
+/* iOS zooms the page when a field under 16px gets focus */
+@supports (-webkit-touch-callout:none){input:not(.in),select,textarea{font-size:16px!important}}
 </style>
 </head>
 <body>
 <main id="app"></main>
 
-<div id="timer" role="timer" aria-live="polite">
+<div id="timer" role="timer" aria-live="off">
   <div class="tt"><div class="tl" id="tLabel">组间休息</div><div class="tv" id="tVal">0:00</div></div>
   <button data-t="-30">−30</button><button data-t="30">+30</button><button data-t="x">结束</button>
   <div class="bar"><i id="tBar"></i></div>
@@ -377,14 +400,25 @@ function blank() {
 }
 function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1 && Array.isArray(s.sessions)) return s; } catch (_) {}
+  const raw = localStorage.getItem(KEY); if (raw) { try { localStorage.setItem(KEY + '-bad', raw); } catch (_) {} } // unreadable: keep a copy, the next save overwrites it
   return blank();
 }
 let S = load();
-const save = () => { localStorage.setItem(KEY, JSON.stringify(S)); queueSync(); };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) { toast('手机存储满了，刚才的改动没存下。请清理空间'); } queueSync(); };
 const cycle = () => S.cycles[S.cycles.length - 1];
 function weekOf(date, c = cycle()) { return Math.floor(Math.round((mondayOf(date) - mondayOf(c.start)) / 864e5) / 7) + 1; }
 const clampW = w => Math.min(5, Math.max(1, w));
-const incOf = e => typeof e.inc === 'number' ? e.inc : e.inc === 'db' ? S.settings.dbInc : S.settings.bbInc;
+// smallest plate 1.25 kg, one on each side: a barbell's total only moves in 2.5 kg steps, whatever settings or old data say
+const BAR_STEP = 2.5, BAR = 20;
+const incOf = e => { const st = typeof e.inc === 'number' ? e.inc : e.inc === 'db' ? S.settings.dbInc : S.settings.bbInc; return e.kind === 'bb' ? Math.max(BAR_STEP, floorStep(st, BAR_STEP)) : st; };
+const onBar = (w, e) => e.kind !== 'bb' || w == null || Math.abs(w / BAR_STEP - Math.round(w / BAR_STEP)) < 1e-6;
+const loadable = (w, e) => onBar(w, e) ? w : floorStep(w, BAR_STEP);
+// `pct` of w, rounded down to a weight that exists; `near` = to the nearest one (a deload should stay close to −12%)
+function cut(w, pct, e, near) {
+  if (e.kind !== 'bb') return floorStep(w * pct, incOf(e));
+  const x = near ? r2(Math.ceil(w * pct / BAR_STEP - 0.5 - 1e-9) * BAR_STEP) : floorStep(w * pct, BAR_STEP);
+  return Math.max(Math.min(x, r2(w - BAR_STEP)), Math.min(w, BAR));
+}
 const floorStep = (x, st) => r2(Math.floor(x / st + 1e-9) * st);
 const doneSets = ent => ent ? ent.sets.filter(x => x.done) : [];
 const anyDone = s => !!s && Object.values(s.ex).some(en => en.sets.some(x => x.done));
@@ -401,6 +435,12 @@ function norm(e) {
   e.prog = e.hold ? 'hold' : e.kind === 'bw' && PULLS.includes(e.key) ? 'pullup' : e.kind !== 'none' && e.reps[0] === e.reps[1] ? 'fixed' : 'range';
   e.tip = e.tip || '';
   return e;
+}
+// once: a barbell step below 2.5 kg came from entering the plate, not the total; workouts prefilled with it are planned again
+function fixBarStep() {
+  const old = S.settings.bbInc; S.settings.bbInc = old >= 5 ? 5 : BAR_STEP;
+  if (S.barStep === BAR_STEP) return old !== S.settings.bbInc;
+  S.barStep = BAR_STEP; refreshDraft(); return true;
 }
 function applyPlan() { EX = (S.plan || DEFAULT_EX).map(e => norm(clone(e))); EXMAP = Object.fromEntries(EX.map(e => [e.key, e])); }
 const mainCols = () => MAIN.filter(m => EXMAP[m[0]]);
@@ -458,11 +498,17 @@ function stampTargets() {
 }
 // feelings: 5 = 很吃力 → don't add weight next time even if the sets went fine
 function suggest(e, s) {
+  const g = suggestRules(e, s), L = history(e.key, s)[0], lw = L ? workW(L.ent) : null;
+  if (!onBar(lw, e) && L.s.cycle === s.cycle) g.text += `（上次记的 ${r2(lw)} kg 杠铃配不出，按 ${r2(loadable(lw, e))} kg 算）`;
+  return g;
+}
+const workLoad = (ent, e) => loadable(workW(ent), e);
+function suggestRules(e, s) {
   const g = suggestCore(e, s);
   if (g.tone === 'up' && !isDL(s)) {
     const L = history(e.key, s)[0];
     if (L && L.s.feel >= 5 && L.s.cycle === s.cycle) {
-      const lw = workW(L.ent);
+      const lw = workLoad(L.ent, e);
       if (lw != null || e.kind === 'none') { g.w = e.kind === 'none' ? null : lw; g.r = e.reps[0]; g.tone = 'hold'; g.text = `上次整体感觉很吃力 → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}，状态好了再加`; }
     }
   }
@@ -470,31 +516,32 @@ function suggest(e, s) {
     const ents = e.prog === 'pullup' ? history(PULLS, s).slice(0, 2).map(h => h.ent) : history(e.key, s).slice(0, 1).map(h => h.ent);
     const b = ents.find(x => x.bad) || ents.find(x => x.q === 'form');
     if (b) {
-      const lw = workW(b); g.tone = 'hold'; g.r = e.reps[0]; if (e.kind !== 'none') g.w = lw;
+      const lw = workLoad(b, e); g.tone = 'hold'; g.r = e.reps[0]; if (e.kind !== 'none') g.w = lw;
       g.text = (b.bad ? `上次这个动作${(b.pain || []).join('、')}不舒服` : '上次动作变形') + ` → 先不加${e.kind === 'none' ? '难度' : '重，保持 ' + fmtW(lw, e)}${b.bad ? '；再不舒服就停下换动作' : '，把动作做稳'}`;
     }
   }
   const cw = S.coach && S.coach.w && S.coach.w[e.key];
   if (cw && e.kind !== 'none' && !isDL(s) && s.date >= cw.date) {
     const L = history(e.key, s)[0];
-    if (!L || L.s.date <= cw.date) { const lw = L ? workW(L.ent) : null; g.w = cw.w; g.r = e.reps[0]; g.tone = lw == null || cw.w === lw ? 'hold' : cw.w > lw ? 'up' : 'down'; g.text = '每周复盘：' + cw.why; }
+    if (!L || L.s.date <= cw.date) { const lw = L ? workLoad(L.ent, e) : null, w = loadable(cw.w, e); g.w = w; g.r = e.reps[0]; g.tone = lw == null || w === lw ? 'hold' : w > lw ? 'up' : 'down'; g.text = '每周复盘：' + cw.why + (w === cw.w ? '' : `（${cw.w} kg 配不出，改用 ${w} kg）`); }
   }
   return g;
 }
 function suggestCore(e, s) {
   const H = history(e.key, s), st = incOf(e), [lo, hi] = e.reps;
-  const out = {w: e.kind === 'none' ? null : e.start, r: lo, sets: e.sets, text: '', tone: 'new'};
-  const last = H[0], lw = last ? workW(last.ent) : null;
+  const start = loadable(e.start, e);
+  const out = {w: e.kind === 'none' ? null : start, r: lo, sets: e.sets, text: '', tone: 'new'};
+  const last = H[0], raw = last ? workW(last.ent) : null, lw = loadable(raw, e);
   if (isDL(s)) {
     out.sets = Math.ceil(e.sets / 2); out.tone = 'dl';
     if (e.kind === 'none' || (e.kind === 'bw' && !lw)) {
       out.w = e.kind === 'none' ? null : 0; out.r = Math.max(4, lo - 3);
       out.text = `组数 ${e.sets}→${out.sets}，次数减少，保持至少 4 次余力`;
     } else {
-      const base = lw ?? e.start;
-      out.w = base == null ? null : floorStep(base * 0.875, st);
+      const base = lw ?? start;
+      out.w = base == null ? null : cut(base, 0.875, e, true);
       out.text = base == null ? `组数 ${e.sets}→${out.sets}，重量比第 4 周降约 10–15%`
-        : `组数 ${e.sets}→${out.sets}，重量约降 12%（${fmtW(base, e)} → ${fmtW(out.w, e)}）`;
+        : `组数 ${e.sets}→${out.sets}，重量约降 ${base ? Math.round((1 - out.w / base) * 100) : 12}%（${fmtW(base, e)} → ${fmtW(out.w, e)}）`;
     }
     return out;
   }
@@ -507,13 +554,13 @@ function suggestCore(e, s) {
   if (last.s.cycle < s.cycle) {
     const c = S.cycles.find(x => x.n === s.cycle);
     const good = H.find(h => okEnt(e, h.ent, 'lo'));
-    const base = good ? workW(good.ent) : lw;
-    out.w = e.kind === 'none' ? null : (c && c.backoff && base ? floorStep(base * 0.95, st) : base);
+    const base = good ? workLoad(good.ent, e) : lw;
+    out.w = e.kind === 'none' ? null : (c && c.backoff && base ? cut(base, 0.95, e) : base);
     out.text = `新一轮：从上一轮稳定完成的重量起步${c && c.backoff ? '（已回退约 5%）' : ''}`;
     return out;
   }
   const ent = last.ent, prev = H[1];
-  const failTwice = target => !okEnt(e, ent, target) && prev && workW(prev.ent) === lw && !okEnt(e, prev.ent, target);
+  const failTwice = target => !okEnt(e, ent, target) && prev && workW(prev.ent) === raw && !okEnt(e, prev.ent, target);
   out.w = e.kind === 'none' ? null : lw;
   out.tone = 'hold';
   if (ent.t && lo > ent.t.lo && e.kind !== 'none') { out.text = `次数目标从 ${ent.t.lo} 提到 ${lo} → 先保持 ${fmtW(lw, e)}`; return out; }
@@ -527,15 +574,15 @@ function suggestCore(e, s) {
   }
   // every set met its target but at different weights: settle on one weight first, add next time
   const even = () => {
-    const top = topW(ent);
-    if (lastW(ent) === top) { out.w = top; out.tone = 'up'; out.text = `上次各组重量不同、都达标 → 这次每组都用 ${fmtW(top, e)}，做稳再加`; }
+    const top = loadable(topW(ent), e);
+    if (lastW(ent) === topW(ent)) { out.w = top; out.tone = 'up'; out.text = `上次各组重量不同、都达标 → 这次每组都用 ${fmtW(top, e)}，做稳再加`; }
     else out.text = `上次后面几组降过重量 → 这次每组都用 ${fmtW(lw, e)}，做稳再加`;
     return out;
   };
   if (e.prog === 'fixed') {
     if (okEnt(e, ent, 'lo') && mixedW(ent)) return even();
-    if (okEnt(e, ent, 'lo')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(lw, e)} 全部完成、余力达标 → 加 ${st} kg`; }
-    else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 减重约 7.5% 重新推进`; }
+    if (okEnt(e, ent, 'lo')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次 ${fmtW(raw, e)} 全部完成、余力达标 → 加到 ${fmtW(out.w, e)}`; }
+    else if (failTwice('lo')) { out.w = cut(lw, 0.925, e); out.tone = 'down'; out.text = `连续两次没完成 ${fmtW(lw, e)} → 降到 ${fmtW(out.w, e)} 重新推进`; }
     else out.text = `上次未全部完成或余力不足 → 保持 ${fmtW(lw, e)}，检查组间休息与动作`;
     return out;
   }
@@ -546,8 +593,8 @@ function suggestCore(e, s) {
     return out;
   }
   if (okEnt(e, ent, 'hi') && mixedW(ent)) return even();
-  if (okEnt(e, ent, 'hi')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加 ${st} kg，回到 ${lo} 次`; }
-  else if (failTwice('lo')) { out.w = floorStep(lw * 0.925, st); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 减重约 7.5%`; }
+  if (okEnt(e, ent, 'hi')) { out.w = r2(lw + st); out.tone = 'up'; out.text = `上次每组都做到 ${hi} 次 → 加到 ${fmtW(out.w, e)}，回到 ${lo} 次`; }
+  else if (failTwice('lo')) { out.w = cut(lw, 0.925, e); out.tone = 'down'; out.text = `连续两次做不到 ${lo} 次 → 降到 ${fmtW(out.w, e)}`; }
   else out.text = `保持 ${fmtW(lw, e)}，先把每组做到 ${hi} 次`;
   return out;
 }
@@ -573,7 +620,7 @@ function defaultDay(date) {
 }
 function warmup(e, w) {
   if (!e.warm || !w || w < 40) return '';
-  const rd = x => floorStep(x, 2.5);
+  const rd = x => Math.max(BAR, floorStep(x, BAR_STEP));
   if (e.warm === 'pull') return `热身：轻松活动 5 分钟 → ${rd(w * 0.6)} kg×5 → ${rd(w * 0.85)} kg×2（标准高度杠铃片或垫高）`;
   return `热身：轻松活动 5 分钟 → 空杆×8–10 → ${rd(w * 0.7)} kg×5 → ${rd(w * 0.87)} kg×2`;
 }
@@ -637,7 +684,10 @@ function renderToday() {
       const st = sessStats(x);
       h += `<div class="banner ok"><span>✓ 今天的${sessTitle(x)}已完成，${st.done}/${st.total} 组</span><span class="btns"><button class="sbtn" data-act="open" data-id="${x.id}">查看</button></span></div>`;
     }
-    if (!ntActive() && NT.ask && ntSupported() && Notification.permission !== 'denied') h += `<div class="banner"><span>休息时切到别的 App，也能收到结束提醒。</span><span class="btns"><button class="sbtn p" data-act="nton">开启</button><button class="sbtn" data-act="ntno">不用</button></span></div>`;
+    if (ntOld() && ntSupported()) h += `<div class="banner warn"><span>休息提醒停用了：原来的推送服务不再接收网站发来的提醒，要换成你自己的。</span><span class="btns"><button class="sbtn p" data-act="nton">设置</button></span></div>`;
+    else if (ntBlocked()) h += `<div class="banner warn"><span>休息提醒开着，但系统里的通知权限没有打开，现在收不到。</span><span class="btns"><button class="sbtn p" data-act="nton">重新开启</button></span></div>`;
+    else if (ntActive() && NT.miss >= 2) h += `<div class="banner warn"><span>最近 ${NT.miss} 次休息提醒没有送到手机。</span><span class="btns"><button class="sbtn p" data-act="nttest">测试</button></span></div>`;
+    else if (!ntActive() && NT.ask && ntSupported() && Notification.permission !== 'denied') h += `<div class="banner"><span>休息时切到别的 App，也能收到结束提醒。</span><span class="btns"><button class="sbtn p" data-act="nton">开启</button><button class="sbtn" data-act="ntno">不用</button></span></div>`;
     const rv = latestReview(), ra = rv && coachState().applied[rv.id];
     if (rv && ra && coachState().seen !== rv.id) h += `<div class="banner acc"><span>${md(rv.date)} 的复盘写好了，${ra.undo.length ? `计划调整了 ${ra.undo.length} 处` : '计划不变'}。</span><span class="btns"><button class="sbtn p" data-act="ptab" data-v="review">查看</button></span></div>`;
     const dlOver = c.earlyDeload && mondayOf(t) > parseD(c.earlyDeload);
@@ -648,6 +698,7 @@ function renderToday() {
       const why = [st.length >= 2 ? `${st.map(x => `${esc(x.e.name)}（${DAYS[x.e.day].label}）`).join('、')}都连续两次没完成目标` : '', tired ? '最近两次训练都感觉吃力' : ''].filter(Boolean).join('；');
       if ((st.length >= 2 || tired) && S.dlDismiss !== sig) h += `<div class="banner warn" style="display:block"><b>建议提前减载</b><br>${why}。按计划，多个动作同时退步或疲劳影响训练时，应提前减载，再开始新一轮。<div class="btns" style="margin-top:10px"><button class="sbtn p" data-act="earlydl">本周提前减载</button><button class="sbtn" data-act="dlno" data-sig="${esc(sig)}">先不</button></div></div>`;
     } else if (wNow < 1) h += `<div class="banner warn"><span>本轮从 ${md(c.start)} 开始，还没到。可在「计划 → 设置」里修改。</span></div>`;
+    if (anyDone(s) && s.date < t) h += `<div class="banner warn"><span>这是 ${cnDate(s.date)} 的训练，还没有点「完成训练」。</span><span class="btns"><button class="sbtn p" data-act="finish">现在完成</button></span></div>`;
     const wd = parseD(t).getDay();
     if (![1, 3, 5].includes(wd) && !anyDone(s)) h += `<p class="note">今天${WD[wd]}按计划休息或轻松步行。下面是下一次训练，要补练也可以直接开始。</p>`;
     if (doneIn(s.cycle, s.week, s.day) && !anyDone(s)) h += `<p class="note">第 ${s.week} 周的${DAYS[s.day].label}训练已经记过，再记会算作额外一次。</p>`;
@@ -687,7 +738,7 @@ function renderToday() {
     if (more) h += `<div class="morep">${wu ? `<p>${wu}</p>` : ''}${e.tip ? `<p>${esc(e.tip)}</p>` : ''}</div>`;
     h += `</section>`;
   });
-  h += `<h2>训练感受</h2><div class="feel"><div class="fl">今天整体感觉</div><div class="feels">${FEELS.map(([v, em, t]) => `<button class="fe${s.feel === v ? ' on' : ''}" data-act="feel" data-v="${v}"><span>${em}</span>${t}</button>`).join('')}</div>`;
+  h += `<h2>训练感受</h2><div class="feel"><div class="fl">今天整体感觉</div><div class="feels">${FEELS.map(([v, t]) => `<button class="fe${s.feel === v ? ' on' : ''}" data-act="feel" data-v="${v}"><span class="num">${v}</span>${t}</button>`).join('')}</div>`;
   h += `<div class="fl">哪里不舒服（可多选）</div><div class="pains">${PAINS.map(p => `<button class="pa${(s.pain || []).includes(p) ? ' on' : ''}" data-act="pain" data-v="${p}">${p}</button>`).join('')}</div>`;
   h += `<textarea data-act="note" placeholder="记下今天的状态：睡眠、精力、哪组最吃力、动作哪里不顺……">${esc(s.note)}</textarea></div>`;
   if (editing) h += `<button class="btn" data-act="close">完成修改</button><button class="btn danger" data-act="delsess">删除这条记录</button>`;
@@ -700,7 +751,7 @@ function renderToday() {
 }
 
 /* ---------- feelings ---------- */
-const FEELS = [[1, '😌', '很轻松'], [2, '🙂', '轻松'], [3, '😐', '正常'], [4, '😣', '吃力'], [5, '🥵', '很吃力']];
+const FEELS = [[1, '很轻松'], [2, '轻松'], [3, '正常'], [4, '吃力'], [5, '很吃力']];
 const PAINS = ['肩', '肘', '腕', '下背', '髋', '膝', '其他'];
 const openNote = new Set();
 // per exercise: en.q = how it went, en.bad + en.pain = discomfort, en.note = free text
@@ -718,7 +769,7 @@ function feelHTML(s) {
   const ex = exOfDay(s.day, s).filter(e => s.ex[e.key] && exAnswered(s.ex[e.key])).map(e => `${esc(e.name)}：${esc(exFeelTxt(s.ex[e.key]))}`);
   if (!f && !(s.pain && s.pain.length) && !s.note && !ex.length) return '';
   let h = '<div class="fsum">';
-  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">${f[1]} ${f[2]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${p}不适</span>`).join('')}</div>`;
+  if (f || (s.pain && s.pain.length)) h += `<div>${f ? `<span class="fbadge f${f[0]}">感觉${f[1]}</span>` : ''}${(s.pain || []).map(p => `<span class="pbadge">${esc(p)}不适</span>`).join('')}</div>`;
   if (s.note) h += `<p>${esc(s.note)}</p>`;
   for (const x of ex) h += `<p class="exn">${x}</p>`;
   return h + '</div>';
@@ -741,7 +792,7 @@ function nextWeekInfo() {
   return {mon, cycle: c.n, week: Math.max(1, wNow + 1), newRound: false};
 }
 function badge(e, g, last) {
-  const lw = last ? workW(last.ent) : null;
+  const lw = last ? workLoad(last.ent, e) : null;
   if (g.tone === 'dl') return '<span class="bd dl">减载</span>';
   if (!last) return '<span class="bd new">首次</span>';
   if (g.w != null && lw != null && g.w !== lw) { const d = r2(g.w - lw); return `<span class="bd ${d > 0 ? 'up' : 'down'}">${d > 0 ? '+' : ''}${d} kg</span>`; }
@@ -764,7 +815,7 @@ function renderDone() {
   const nx = nextOf(s.cycle, s.week, iso(mondayOf(s.date)));
   const nd = iso(addDays(parseD(s.date), 7));
   const probe = {id: 'nx', date: nd, day: s.day, cycle: nx.cycle, week: nx.week, deload: false, done: false, ex: {}};
-  let h = `<div class="donehero"><div class="big">✓</div><h1>练完了</h1><p>${sessTitle(s)} · ${st.done}/${st.total} 组${st.vol ? ' · 容量 ' + st.vol.toLocaleString() + ' kg' : ''}${f ? ` · ${f[1]} ${f[2]}` : ''}</p></div>`;
+  let h = `<div class="donehero"><div class="big">✓</div><h1>练完了</h1><p>${sessTitle(s)} · ${st.done}/${st.total} 组${st.vol ? ' · 容量 ' + st.vol.toLocaleString() + ' kg' : ''}${f ? ` · 感觉${f[1]}` : ''}</p></div>`;
   h += `<h2>下${DAYS[s.day].label}的安排 <small class="h2s">${cnDate(nd)} · ${nx.newRound ? `第 ${nx.cycle} 轮第 1 周` : `第 ${nx.week} 周${nx.week === 5 ? '（减载）' : ''}`}</small></h2>`;
   if (nx.newRound) h += `<p class="note">这一轮练完了，下周进入第 ${nx.cycle} 轮。到时在训练页点「开始新一轮」，这里是按本轮稳定重量算出的起步安排。</p>`;
   h += `<div class="doc nx">${planRows(s.day, probe)}</div>`;
@@ -855,9 +906,9 @@ function renderChart() {
   let h = '';
   const have = EX.filter(e => series(e.key).length);
   const order = [...mainCols().map(m => EXMAP[m[0]]), ...EX.filter(e => !MAIN.some(m => m[0] === e.key))].filter(e => !e.off || series(e.key).length);
-  h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${e.name.replace('杠铃', '').replace('哑铃', '')}</button>`).join('')}</div>`;
+  h += `<div class="chips" id="progChips">${order.map(e => `<button class="chip${e.key === progKey ? ' on' : ''}${series(e.key).length ? '' : ' dim'}" data-act="prog" data-k="${e.key}" style="flex:0 0 auto">${DAYS[e.day].label}·${esc(e.name.replace('杠铃', '').replace('哑铃', ''))}</button>`).join('')}</div>`;
   const e = EXMAP[progKey], pts = series(progKey);
-  if (!pts.length) return h + `<div class="empty">${e.name}（${DAYS[e.day].label}）还没有记录。${have.length ? '' : '<br>完成训练后，这里会画出重量与估算 1RM 的变化。'}</div>`;
+  if (!pts.length) return h + `<div class="empty">${esc(e.name)}（${DAYS[e.day].label}）还没有记录。${have.length ? '' : '<br>完成训练后，这里会画出重量与估算 1RM 的变化。'}</div>`;
   const useReps = e.kind === 'none' || pts.every(p => !p.w);
   h += `<div class="chart">${chartSVG(pts, useReps)}<div class="legend">${useReps ? '<span><i></i>总次数</span>' : '<span><i></i>重量</span><span><i class="d"></i>估算 1RM</span>'}<span>空心点＝减载周</span></div></div>`;
   const real = pts.filter(p => !p.dl), a = (real[0] || pts[0]), b = (real[real.length - 1] || pts[pts.length - 1]);
@@ -895,6 +946,7 @@ function coachCheck(op, plan, topOf) {
     for (const f of ['sets', 'reps', 'rir', 'rest']) if (!COACH_FIELDS[f](x[f])) return f + ' 超出范围';
     for (const f of ['start', 'side', 'tip', 'hold']) if (x[f] !== undefined && !COACH_FIELDS[f](x[f])) return f + ' 超出范围';
     if (x.sets > 4) return '新动作最多 4 组';
+    if (x.kind === 'bb' && x.start && Math.abs(x.start / 2.5 - Math.round(x.start / 2.5)) > 1e-6) return '杠铃总重要是 2.5 kg 的倍数';
     return '';
   }
   if (!e) return '计划里没有这个动作';
@@ -912,6 +964,7 @@ function coachCheck(op, plan, topOf) {
     const top = topOf(op.key);
     if (e.kind === 'none' || typeof op.w !== 'number' || !(op.w >= 0) || op.w > 300) return '重量不对';
     if (top == null) return '还没有这个动作的重量记录';
+    if (e.kind === 'bb' && Math.abs(op.w / 2.5 - Math.round(op.w / 2.5)) > 1e-6) return '杠铃总重要是 2.5 kg 的倍数';
     if (op.w > Math.max(top * 1.05, top + 2.5) + 1e-9) return '加重幅度过大';
     if (op.w < top * 0.75 - 1e-9) return '减重幅度过大';
     return '';
@@ -1011,12 +1064,13 @@ function mergeRemote(txt) {
   let d; try { d = JSON.parse(txt); } catch (_) { return; }
   const R = d && d.state; if (!R || R.v !== 1 || !Array.isArray(R.sessions)) return;
   R.photos = (R.photos || []).filter(p => p && /^\w{6,24}$/.test(p.id) && /^photos\/[\w\/.-]+$/.test(p.path) && /^\d{4}-\d\d-\d\d$/.test(p.date) && POSES.some(x => x[0] === p.pose));
-  if (!S.sessions.length && !S.plan && !(S.photos || []).length) { S = {...R, draft: S.draft && anyDone(S.draft) ? S.draft : null}; }
+  if (!S.sessions.length && !S.plan && !(S.photos || []).length && !(S.gone || []).length) { S = {...R, draft: S.draft && anyDone(S.draft) ? S.draft : null}; }
   else {
-    const have = new Set(S.sessions.map(x => x.id)); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
+    const gone = S.gone = [...new Set([...(S.gone || []), ...(Array.isArray(R.gone) ? R.gone : [])])]; S.sessions = S.sessions.filter(x => !gone.includes(x.id));
+    const have = new Set([...S.sessions.map(x => x.id), ...gone]); for (const x of R.sessions) if (!have.has(x.id)) S.sessions.push(x);
     const ph = new Set((S.photos || []).map(x => x.id)); for (const p of R.photos) if (!ph.has(p.id)) (S.photos = S.photos || []).push(p);
   }
-  applyPlan(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
+  applyPlan(); fixBarStep(); stampTargets(); localStorage.setItem(KEY, JSON.stringify(S));
 }
 async function pushPhotos() {
   for (const path of [...(SY.del || [])]) {
@@ -1276,7 +1330,7 @@ function renderPlan() {
   }
   h += `<div class="doc"><h3>加重规则（App 会自动给出建议）</h3><ul>
 <li>第一周确认负荷，第 2–4 周按完成质量推进。只有<b>全部正式组完成、动作稳定、最后一组仍达到目标余力</b>，下次才加重。</li>
-<li>周一卧推 5×5、周五卧推 4×8 各自独立判断，满足条件加 1–2.5 kg。</li>
+<li>周一卧推 5×5、周五卧推 4×8 各自独立判断，满足条件加 2.5 kg（两边各加一片 1.25 kg，这是杠铃能加的最小一档）。</li>
 <li>周三深蹲 4×8 满足条件加 2.5 kg；本轮周一深蹲先保持 60 kg。传统硬拉 2×5 稳定且留约 3 次余力后加 2.5 kg。</li>
 <li>实力推等次数区间动作：先把全部组做到次数上限，再加最小一档，回到次数下限。</li>
 <li>引体向上：两次引体训练都稳定做到 3×10 且有余力，再负重 1–2.5 kg，从 3×8 开始。</li>
@@ -1289,12 +1343,12 @@ function renderPlan() {
 <li>卧推和深蹲设好保护杆。出现关节疼痛时停止该动作并调整。周二、周四、周末以休息或轻松步行为主。</li></ul></div>`;
   h += `<h2>设置</h2><div class="doc">
 <div class="set-row"><span>本轮开始日期<small>第 ${c.n} 轮 · 周次按这一天所在周的周一起算</small></span><input type="date" data-act="cstart" value="${c.start}"></div>
-<div class="set-row"><span>杠铃最小加重<small>用于卧推、实力推、划船、罗马尼亚硬拉；深蹲和硬拉按计划固定 2.5 kg</small></span><select data-act="bbInc">${[1, 1.25, 2, 2.5, 5].map(v => `<option${v === S.settings.bbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
+<div class="set-row"><span>杠铃每次加重（总重）<small>最小片 1.25 kg，两边各加一片，总重一次至少加 2.5 kg。用于卧推、实力推、划船、罗马尼亚硬拉；深蹲和硬拉固定 2.5 kg</small></span><select data-act="bbInc">${[2.5, 5].map(v => `<option${v === S.settings.bbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
 <div class="set-row"><span>哑铃最小加重（单只）<small>也用于引体负重</small></span><select data-act="dbInc">${[0.5, 1, 1.25, 2, 2.5].map(v => `<option${v === S.settings.dbInc ? ' selected' : ''}>${v}</option>`).join('')}</select></div>
 <div class="set-row"><span>提前减载<small>${c.earlyDeload ? `第 ${c.n} 轮已在 ${md(c.earlyDeload)} 那一周提前减载` : '多个动作连续退步或疲劳影响训练时，本周按减载安排'}</small></span>${c.earlyDeload ? '<button class="sbtn" data-act="canceldl">取消</button>' : '<button class="sbtn" data-act="earlydl">本周提前减载</button>'}</div>
 <div class="set-row"><span>恢复原始计划<small>撤销对动作的所有修改；训练记录不受影响</small></span><button class="sbtn" data-act="resetplan"${S.plan ? '' : ' disabled'}>恢复</button></div>
 <div class="set-row"><span>开始新一轮<small>当前第 ${c.n} 轮，自 ${c.start} 起</small></span><button class="sbtn" data-act="newcycle">开始第 ${c.n + 1} 轮</button></div>
-<div class="set-row"><span>休息结束的系统通知<small>${ntActive() ? '已开启：锁屏或切到别的 App 也会提醒，可能晚几秒' : '切到别的 App 时，网页不能响铃，要靠系统通知提醒'}。由 ntfy.sh 定时推送，只发送时间和“休息结束”几个字</small></span><span>${ntActive() ? '<button class="sbtn" data-act="nttest">测试</button> <button class="sbtn" data-act="ntoff">关闭</button>' : '<button class="sbtn p" data-act="nton">开启</button>'}</span></div>
+<div class="set-row"><span>休息结束的系统通知<small>${ntStatus()}。由你自己的 Cloudflare 小服务定时推送，不含训练内容</small></span><span>${ntActive() ? '<button class="sbtn" data-act="nttest">测试</button> <button class="sbtn" data-act="ntoff">关闭</button> <button class="sbtn" data-act="ntrelay">换服务</button>' : `<button class="sbtn p" data-act="nton">${NT.url ? '开启' : '设置'}</button>`}</span></div>
 <div class="set-row"><span>私有同步与每周复盘<small>${SY ? `${esc(SY.repo)} · ${SY.err ? esc(SY.err) : SY.at ? '上次同步 ' + ago(SY.at) : '等待同步'}` : '没连接。每周复盘需要它才能读到记录和照片'}</small></span><span>${SY ? '<button class="sbtn" data-act="connect">重连</button> <button class="sbtn" data-act="disconnect">断开</button>' : '<button class="sbtn p" data-act="connect">连接</button>'}</span></div>
 <div class="set-row"><span>备份数据<small>${SY ? '记录已同步到私有仓库；这里可另存一份文件，不含照片' : '记录只保存在本机浏览器里，换手机或清缓存前先导出；不含照片'}</small></span><span><button class="sbtn" data-act="export">导出</button> <button class="sbtn" data-act="import">导入</button></span></div>
 <div class="set-row"><span>清空所有记录</span><button class="sbtn" data-act="wipe" style="color:var(--bad)">清空</button></div></div>
@@ -1309,7 +1363,7 @@ function render() {
   app.innerHTML = view === 'today' ? renderToday() : view === 'done' ? renderDone() : view === 'next' ? renderNext() : view === 'log' ? renderLog() : view === 'prog' ? renderProg() : renderPlan();
   fillPhotos(app);
   const tab = view === 'done' ? 'today' : view;
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.view === tab));
+  document.querySelectorAll('nav.tabs button').forEach(b => { const on = b.dataset.view === tab; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
 }
 function go(v) { view = v; render(); window.scrollTo(0, 0); }
 
@@ -1343,6 +1397,7 @@ $('#app').addEventListener('change', ev => {
       if (inp) inp.value = nw == null || (nw === 0 && zeroIsBW(e)) ? '' : nw;
     }
     el.dataset.old = el.value;
+    if (!onBar(nw, e)) toast(`${r2(nw)} kg 配不出：最小片 1.25 kg，两边各一片，总重要是 2.5 的倍数`);
     save(); return;
   }
   if (a === 'date' && s && el.value) {
@@ -1367,9 +1422,12 @@ $('#app').addEventListener('click', ev => {
       x.done = !x.done;
       if (x.done && (x.r == null)) x.r = e.reps[0];
       save(); render();
+      const src = e.key + ':' + b.dataset.i;
+      if (editId) break; // correcting an old record is not training: no rest timer
+      if (!x.done && T && T.src === src) stopRest(); // ticked by mistake
       if (x.done) {
         const lastOfDay = exOfDay(s.day, s).every(f => !s.ex[f.key] || s.ex[f.key].sets.every(y => y.done));
-        if (!lastOfDay) startRest(e, en.sets.every(y => y.done));
+        if (!lastOfDay) startRest(e, en.sets.every(y => y.done), src);
         else { stopRest(); toast('全部组都完成了，记得点「完成训练」'); }
         if (en.sets.every(y => y.done) && !exAnswered(en)) $(`[data-q="${e.key}"]`).scrollIntoView({behavior: 'smooth', block: 'center'});
       }
@@ -1377,7 +1435,7 @@ $('#app').addEventListener('click', ev => {
     }
     case 'rir': { const en = s.ex[b.dataset.k], v = +b.dataset.v; en.rir = en.rir === v ? null : v; save(); render(); break; }
     case 'addset': { const en = s.ex[b.dataset.k], l = en.sets[en.sets.length - 1] || {w: null, r: null}; en.sets.push({w: l.w, r: l.r, done: false}); save(); render(); break; }
-    case 'delset': { const en = s.ex[b.dataset.k]; if (en.sets.length > 1) { en.sets.pop(); save(); render(); } break; }
+    case 'delset': { const en = s.ex[b.dataset.k]; if (en.sets.length > 1) { if (en.sets[en.sets.length - 1].done && !confirm('最后一组已经打勾，删掉这组的记录？')) break; en.sets.pop(); save(); render(); } break; }
     case 'day': {
       const d = b.dataset.day; if (d === s.day) break;
       if (anyDone(s) && !confirm('当前训练已经记了组，切换训练日会丢掉这些记录。确定切换？')) break;
@@ -1398,7 +1456,7 @@ $('#app').addEventListener('click', ev => {
     case 'discard': if (confirm('放弃本次未保存的记录？')) { S.draft = null; save(); stopRest(); render(); } break;
     case 'open': editId = b.dataset.id; view = 'today'; render(); window.scrollTo(0, 0); break;
     case 'close': editId = null; save(); go('log'); break;
-    case 'delsess': if (confirm('删除这条训练记录？删除后无法恢复。')) { S.sessions = S.sessions.filter(x => x.id !== editId); editId = null; save(); toast('已删除'); go('log'); } break;
+    case 'delsess': if (confirm('删除这条训练记录？删除后无法恢复。')) { S.sessions = S.sessions.filter(x => x.id !== editId); (S.gone = S.gone || []).push(editId); editId = null; save(); toast('已删除'); go('log'); } break;
     case 'logcycle': logCycle = +b.dataset.n; render(); break;
     case 'prog': { const sx = $('#progChips').scrollLeft; progKey = b.dataset.k; render(); $('#progChips').scrollLeft = sx; break; }
     case 'newcycle': {
@@ -1422,7 +1480,7 @@ $('#app').addEventListener('click', ev => {
           const d = JSON.parse(await f.files[0].text());
           if (!(d && d.v === 1 && Array.isArray(d.sessions) && Array.isArray(d.cycles) && d.cycles.length)) throw 0;
           if (!confirm(`导入备份：${d.sessions.length} 条训练记录。会覆盖本机现有数据，确定？`)) return;
-          S = d; applyPlan(); stampTargets(); save(); toast('已导入'); render();
+          S = {...d, settings: {...blank().settings, ...d.settings}}; editId = null; applyPlan(); fixBarStep(); stampTargets(); save(); toast('已导入'); render();
         } catch (_) { alert('这个文件不是有效的三练备份。'); }
       };
       f.click(); break;
@@ -1456,8 +1514,9 @@ $('#app').addEventListener('click', ev => {
     }
     case 'nton': ntEnable(); break;
     case 'ntoff': ntDisable(); break;
+    case 'ntrelay': openRelay(); break;
     case 'ntno': NT.ask = false; saveNT(); render(); break;
-    case 'nttest': if (T && T.start + T.dur > Date.now()) { toast('正在休息计时，结束时就会提醒'); break; } ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你').then(ok => { if (ok) toast('切到别的 App，约 15–25 秒后会收到通知'); }); break;
+    case 'nttest': if (T && T.start + T.dur > Date.now()) { toast('正在休息计时，结束时就会提醒'); break; } ntTest(); break;
     case 'dlno': S.dlDismiss = b.dataset.sig; save(); render(); break;
   }
 });
@@ -1500,6 +1559,7 @@ function commitPlan(plan, msg) { S.plan = plan; applyPlan(); refreshDraft(); sav
 $('#sheet').addEventListener('submit', ev => {
   ev.preventDefault();
   if (ev.target.id === 'syForm') return submitConnect(ev.target);
+  if (ev.target.id === 'ntForm') return submitRelay(ev.target);
   const f = ev.target, F = new FormData(f);
   const name = String(F.get('name') || '').trim(), kind = F.get('kind');
   const sets = Math.round(parseNum(F.get('sets')) || 0);
@@ -1513,6 +1573,7 @@ $('#sheet').addEventListener('submit', ev => {
   let start = parseNum(F.get('start'));
   if (kind === 'none') start = null; else if (kind === 'bw' && start == null) start = 0;
   if (start != null && (start < 0 || start > 500)) return toast('起始重量不对');
+  if (!onBar(start, {kind})) return toast('杠铃总重要是 2.5 kg 的倍数');
   const patch = {name, kind, sets, reps: [lo, hi], side: !!F.get('side'), start, rest: [Math.round(ra * 60), Math.round(Math.max(ra, rb || ra) * 60)], rir: +F.get('rir'), hold: F.get('hold') === '1', tip: String(F.get('tip') || '').trim()};
   const plan = S.plan || clone(DEFAULT_EX), key = f.dataset.key;
   if (key) {
@@ -1542,59 +1603,156 @@ $('#sheet').addEventListener('click', ev => {
   }
 });
 
-/* ---------- rest-end notification while another app is open ----------
+/* notify:start — rest-end notification while another app is open; tests/training-notify.test.mjs runs this block on its own.
    A page is frozen once it leaves the screen (and iOS gives pages no vibration at all), so the reminder must be a push sent
-   by a server at the right moment: ntfy.sh holds a delayed message and web-pushes it to this app's service worker.
-   ntfy only ever sees a random channel name, a time and the fixed text below — nothing about the training.
-   Cancelling a delayed message makes ntfy push a second, empty event (iOS revokes permission for pushes that show nothing),
-   so a rest is cancelled by switching the subscription to a new random channel: the old message then reaches nobody. */
-const NT_KEY = 'sanlian-notify', NT_URL = 'https://ntfy.sh';
-const NT_VAPID = 'BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc';
-let NT = readJSON(NT_KEY, {on: false, ask: true}), ntJob = 0, ntChain = Promise.resolve();
+   by a server at the right moment: the user's own Cloudflare Worker (tools/rest-relay). It only ever sees this phone's push
+   address, a time and the fixed text below — nothing about the training. (ntfy.sh did this until it began refusing messages
+   from other websites on 2026-12-16.)
+   People tick a set and lock the phone at once, so the one request must leave immediately, with nothing awaited before it.
+   A push address can die without any error here; sw.js therefore leaves a receipt for each push, and a missing one
+   (ntVerify) makes the app ask the browser for a new address. */
+const NT_KEY = 'sanlian-notify', NT_RECEIPT = 'slnt-receipt';
+const NT_LATE = 45e3; // a push this long overdue counts as lost
+// NT.url/key = the Worker and its public key; NT.wait = {id, at, sent}: the reminder on its way; NT.miss = lost in a row;
+// NT.renew = get a new push address; NT.err = last failure
+let NT = readJSON(NT_KEY, {on: false, ask: true}), ntJob = 0, ntChain = Promise.resolve(), ntSub = null;
+const ntOpen = new Map(); // running requests → when they started
 const saveNT = () => localStorage.setItem(NT_KEY, JSON.stringify(NT));
 const ntSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-const ntActive = () => NT.on && ntSupported() && Notification.permission === 'granted';
-const ntChannel = () => 'sl' + [...crypto.getRandomValues(new Uint8Array(15))].map(x => x.toString(16).padStart(2, '0')).join('');
-async function ntSubscription() {
-  const reg = await navigator.serviceWorker.ready;
-  return await reg.pushManager.getSubscription() || reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(NT_VAPID.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))});
+const ntActive = () => !!(NT.on && NT.url && NT.key) && ntSupported() && Notification.permission === 'granted';
+const ntOld = () => NT.on && !NT.url; // switched on in the ntfy.sh days
+const ntBlocked = () => NT.on && !!NT.url && ntSupported() && Notification.permission !== 'granted'; // was on, permission since withdrawn
+const ntError = (msg, status) => Object.assign(new Error(msg), {status});
+// no request may hang: the next reminder waits for this one. A string body keeps it a simple request, without a preflight
+async function ntFetch(path, body, url = NT.url) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+  ntOpen.set(ac, Date.now());
+  try {
+    const r = await fetch(url + path, {method: body ? 'POST' : 'GET', keepalive: true, signal: ac.signal, body: body && JSON.stringify(body)});
+    if (!r.ok) throw ntError('提醒服务返回错误 ' + r.status, r.status);
+    return await r.json();
+  } catch (e) { throw e.status ? e : ntError('连不上提醒服务，检查网络'); }
+  finally { clearTimeout(t); ntOpen.delete(ac); }
 }
-async function ntListen(topics) {
-  const j = (await ntSubscription()).toJSON();
-  const r = await fetch(NT_URL + '/v1/webpush', {method: 'POST', keepalive: true, body: JSON.stringify({endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh, topics})});
-  if (!r.ok) throw new Error('webpush ' + r.status);
+const ntKeys = sub => { const j = sub.toJSON(); return {endpoint: j.endpoint, auth: j.keys.auth, p256dh: j.keys.p256dh}; };
+async function ntSubscribe() {
+  const reg = await navigator.serviceWorker.ready;
+  if (NT.renew) { const old = await reg.pushManager.getSubscription(); if (old) await old.unsubscribe(); }
+  try {
+    ntSub = await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: Uint8Array.from(atob(NT.key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))});
+  } catch (_) { ntSub = null; throw ntError('系统没有给出推送地址，稍后再试'); }
+  if (NT.renew) { NT.renew = false; saveNT(); }
+  return ntSub;
 }
 // end = ms timestamp the reminder should arrive at, or 0 to cancel; only the latest request counts
 function ntSchedule(end, text = '休息结束，开始下一组') {
   if (!ntActive()) return Promise.resolve(false);
-  const job = ++ntJob;
+  ntVerify();
+  const job = ++ntJob, now = Date.now();
+  const wait = end > now ? {id: uid(), at: end, sent: false} : null;
+  NT.wait = wait; saveNT();
+  for (const [ac, t] of ntOpen) if (now - t > 1500) ac.abort(); // stuck, and no longer wanted
   return ntChain = ntChain.then(async () => {
-    if (job !== ntJob) return false;
-    try {
-      if (end - Date.now() < 12e3) { await ntListen([]); return false; } // ntfy's shortest delay is 10 s
-      const ch = ntChannel(); await ntListen([ch]);
-      if (job !== ntJob) return false;
-      // ntfy releases delayed messages every 10 s, so ask for 4 s early
-      const at = Math.max(Math.ceil(Date.now() / 1000) + 11, Math.round(end / 1000) - 4);
-      const r = await fetch(NT_URL + '/', {method: 'POST', keepalive: true, body: JSON.stringify({topic: ch, title: '三练', message: text, delay: String(at), priority: 4})});
-      if (!r.ok) throw new Error('publish ' + r.status);
-      return true;
-    } catch (_) { if (end && job === ntJob) toast('这次的系统提醒没设上，请留意 App 里的计时'); return false; }
+    for (let i = 0; job === ntJob; i++) {
+      try {
+        const sub = NT.renew || !ntSub ? await ntSubscribe() : ntSub; // ready beforehand → the request goes out right now
+        const r = await ntFetch('/rest', {sub: ntKeys(sub), end: wait ? wait.at : 0, id: wait ? wait.id : '', text});
+        if (r.gone) { NT.renew = true; throw ntError('推送地址已失效'); }
+        if (wait) wait.sent = true;
+        NT.err = ''; saveNT(); return !!wait;
+      } catch (e) {
+        if (i < 1) continue;
+        NT.err = e.message; saveNT();
+        if (wait && job === ntJob) toast('这次的系统提醒没设上：' + e.message);
+        return false;
+      }
+    }
+    return false;
   });
+}
+const ntReceipt = async () => { try { const r = await caches.match(NT_RECEIPT); return r ? await r.json() : null; } catch (_) { return null; } };
+// did the last reminder reach this phone? → true / false / null (nothing to check yet)
+async function ntVerify(late = NT_LATE) {
+  const w = NT.wait; if (!w || !w.sent) return null;
+  const got = await ntReceipt(), ok = !!got && got.id === w.id;
+  if (w.seen || (!ok && Date.now() < w.at + late)) return null;
+  w.seen = true; if (NT.wait === w) NT.wait = null;
+  if (ok) { NT.miss = 0; NT.okAt = got.t; } else { NT.miss = (NT.miss || 0) + 1; NT.renew = true; }
+  saveNT(); return ok;
+}
+// on opening and on returning to the app: check the last reminder, keep the push address at hand
+async function ntRefresh() {
+  if (!ntActive()) return;
+  await ntVerify();
+  if (NT.wait && NT.renew) return; // a reminder is on its way to the present address; the next rest renews it
+  ntChain = ntChain.then(() => ntSubscribe()).catch(() => {});
+  await ntChain;
+}
+/* notify:end */
+const NT_HELP = '请检查：\n1. iPhone「设置 → 通知 → 三练」：打开「允许通知」「锁定屏幕」「横幅」和「声音」。\n2. 没有开「勿扰」或「专注模式」（或把三练加入允许的 App）。\n3. 网络正常；开着 VPN 的话换个状态再试。\n4. 从主屏幕的「三练」图标打开，不是在 Safari 里。';
+let ntTestIv = 0;
+async function ntTest() {
+  toast('正在设置测试通知…');
+  if (!await ntSchedule(Date.now() + 10e3, '测试成功：休息结束时会这样提醒你')) return false;
+  toast('现在锁屏或切到别的 App，约 10 秒后会收到通知');
+  const w = NT.wait; clearInterval(ntTestIv);
+  ntTestIv = setInterval(async () => {
+    if (document.visibilityState !== 'visible') return;
+    if (NT.wait === w) await ntVerify();
+    if (!w.seen) { if (NT.wait !== w) clearInterval(ntTestIv); return; } // replaced by a real rest
+    clearInterval(ntTestIv); softRender();
+    if (NT.miss) { alert('手机没有收到测试通知。推送地址已标记为重新申请，可以再测一次。\n\n还是不行，' + NT_HELP); ntRefresh(); }
+    else toast('手机已收到测试通知，提醒正常');
+  }, 2000);
+  return true;
 }
 async function ntEnable() {
   if (!ntSupported()) { alert('这里收不到系统通知。\n\niPhone 需要 iOS 16.4 以上，并且从主屏幕的「三练」图标打开（不是在 Safari 里）。'); return; }
+  if (!NT.url || !NT.key) return openRelay();
   let perm = Notification.permission;
   if (perm === 'default') perm = await Notification.requestPermission();
   if (perm !== 'granted') { alert('通知没有允许。\n\n到 iPhone「设置 → 通知 → 三练」里打开「允许通知」和「声音」，再回来开启。'); NT.ask = false; saveNT(); render(); return; }
-  NT.on = true; NT.ask = false; saveNT(); render();
-  if (T && T.start + T.dur > Date.now()) { ntSchedule(T.start + T.dur); toast('已开启，这次休息结束就会提醒'); return; }
-  const ok = await ntSchedule(Date.now() + 16e3, '测试成功：休息结束时会这样提醒你');
-  if (ok) toast('已开启。现在切到别的 App，约 15–25 秒后会收到测试通知');
-  else { NT.on = false; saveNT(); render(); alert('没有开启成功，可能是网络连不上推送服务。稍后再试一次。'); }
+  Object.assign(NT, {on: true, ask: false, miss: 0, renew: true, wait: null, err: ''}); saveNT(); render();
+  if (T && T.start + T.dur > Date.now()) { if (await ntSchedule(T.start + T.dur)) toast('已开启，这次休息结束就会提醒'); return; }
+  if (!await ntTest()) { NT.on = false; saveNT(); render(); alert('没有开启成功：' + (NT.err || '请再试一次')); }
 }
-async function ntDisable() { ntJob++; NT.on = false; saveNT(); render(); try { const r = await navigator.serviceWorker.ready, x = await r.pushManager.getSubscription(); if (x) { await fetch(NT_URL + '/v1/webpush', {method: 'DELETE', body: JSON.stringify({endpoint: x.endpoint})}); await x.unsubscribe(); } } catch (_) {} toast('已关闭系统提醒'); }
+const RELAY_DEPLOY = 'https://deploy.workers.cloudflare.com/?url=https://github.com/kkknnn-design/shiny-telegram/tree/main/tools/rest-relay';
+function openRelay() {
+  openSheet(`<form class="sheet-box" id="ntForm" novalidate><h2 style="margin:2px 0 8px">设置休息提醒</h2>
+<p class="line">锁屏后网页会停住，要由一个小服务到点推送。它放在你自己的 Cloudflare 免费账号里，只存这台手机的推送地址和结束时间。只需设置一次。</p><ol class="steps">
+<li><a href="${RELAY_DEPLOY}" target="_blank" rel="noopener">部署提醒服务</a>：登录或注册 Cloudflare，一路默认，点 Deploy。用电脑做更方便。</li>
+<li>完成后复制它的网址，结尾是 <b>workers.dev</b>，粘贴到下面。</li></ol>
+<div class="fg"><label class="fi full">服务网址<input name="url" value="${esc(NT.url || '')}" placeholder="sanlian-rest.….workers.dev" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"></label></div>
+<p class="line err" id="ntErr"></p><button class="btn" type="submit">连接并测试</button><button type="button" class="btn ghost" data-sh="close">取消</button></form>`);
+}
+async function submitRelay(f) {
+  const b = f.querySelector('[type=submit]'), err = f.querySelector('#ntErr');
+  if (b.disabled) return; err.textContent = '';
+  // ask first, while this still counts as the user's tap
+  if (Notification.permission === 'default') await Notification.requestPermission();
+  b.disabled = true; b.textContent = '正在连接…';
+  try {
+    let u; try { u = new URL(String(new FormData(f).get('url')).trim().replace(/^(https?:\/\/)?/i, 'https://')); } catch (_) { throw new Error('网址不对，请重新复制'); }
+    const r = await ntFetch('/key', null, u.origin).catch(e => { throw new Error(e.status ? '这个网址不是提醒服务，请检查' : '连不上这个网址，请检查网址和网络'); });
+    if (!/^[\w-]{87}$/.test(r.key || '')) throw new Error('这个网址不是提醒服务，请检查');
+    Object.assign(NT, {url: u.origin, key: r.key, renew: true}); saveNT(); closeSheet(); await ntEnable();
+  } catch (e) { err.textContent = e.message; b.disabled = false; b.textContent = '连接并测试'; }
+}
+async function ntDisable() {
+  clearInterval(ntTestIv); ntSchedule(0); Object.assign(NT, {on: false, wait: null, miss: 0, err: ''}); saveNT(); render(); ntSub = null;
+  try { const r = await navigator.serviceWorker.ready, x = await r.pushManager.getSubscription(); if (x) await x.unsubscribe(); } catch (_) {}
+  toast('已关闭系统提醒');
+}
 const ntClear = () => { if (ntSupported()) navigator.serviceWorker.ready.then(r => r.getNotifications({tag: 'rest'})).then(a => a.forEach(n => n.close())).catch(() => {}); };
+// one line for the settings page
+function ntStatus() {
+  if (ntOld()) return '<b class="bad">原来的推送服务不再接收网站发来的提醒</b>，点「设置」换成你自己的';
+  if (ntBlocked()) return '<b class="bad">系统里的通知权限没有打开，现在收不到提醒</b>';
+  if (!ntActive()) return '切到别的 App 时，网页不能响铃，要靠系统通知提醒';
+  if (NT.err) return `<b class="bad">最近一次没设上：${esc(NT.err)}</b>`;
+  if (NT.miss) return `<b class="bad">最近 ${NT.miss} 次提醒没有送到手机</b>，已换新的推送地址，点「测试」确认`;
+  return `已开启：锁屏或切到别的 App 也会提醒，可能晚几秒${NT.okAt ? ` · 上次送达 ${ago(NT.okAt)}` : ''}`;
+}
 
 /* ---------- rest timer ---------- */
 const T_KEY = 'sanlian-timer'; // the running rest survives a reload or iOS closing the app in the background
@@ -1603,19 +1761,23 @@ let T = null, tIv = null, actx = null, wake = null;
 function beep() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state !== 'running') actx.resume(); // iOS interrupts audio while the app is away
     [0, 0.28, 0.56].forEach(dt => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); const t0 = actx.currentTime + dt; g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.3, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22); o.start(t0); o.stop(t0 + 0.25); });
   } catch (_) {}
   if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 300]);
 }
-function startRest(e, exDone) {
+function startRest(e, exDone, src) {
   try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (_) {}
-  T = {start: Date.now(), dur: e.rest[0] * 1000, label: `${exDone ? e.name + ' 完成 · 下一个动作前' : e.name + ' · 组间'}休息 ${restTxt(e)}`, fired: false};
+  T = {start: Date.now(), dur: e.rest[0] * 1000, label: `${exDone ? e.name + ' 完成 · 下一个动作前' : e.name + ' · 组间'}休息 ${restTxt(e)}`, fired: false, src};
   saveT(); ntClear(); ntSchedule(T.start + T.dur); showRest();
 }
 function showRest() {
   document.body.classList.add('timing'); $('#tLabel').textContent = T.label;
   clearInterval(tIv); tIv = setInterval(tick, 250); tick();
-  if (navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {});
+  keepAwake();
+}
+function keepAwake() {
+  if (T && navigator.wakeLock && !wake && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(w => { if (!T) return w.release(); wake = w; w.addEventListener('release', () => { wake = null; }); }).catch(() => {});
 }
 function stopRest() { if (T && T.start + T.dur > Date.now()) ntSchedule(0); ntClear(); T = null; saveT(); clearInterval(tIv); document.body.classList.remove('timing'); $('#timer').classList.remove('over'); if (wake) { wake.release().catch(() => {}); wake = null; } }
 function tick() {
@@ -1625,18 +1787,25 @@ function tick() {
   $('#tVal').textContent = (over ? '+' : '') + Math.floor(s / 60) + ':' + pad(s % 60);
   $('#tBar').style.width = Math.min(100, (Date.now() - T.start) / T.dur * 100) + '%';
   $('#timer').classList.toggle('over', over);
-  if (over && !T.fired) { T.fired = true; saveT(); if (-left < 5000) beep(); } // back from another app long after the end: no late beep
+  if (over && !T.fired) { T.fired = true; saveT(); if (-left < 5000) beep(); restOver(-left); } // back from another app long after the end: no late beep
   if (over) $('#tLabel').textContent = '休息结束，开始下一组';
   if (over && -left > 10 * 60e3) stopRest();
+}
+// the page saw the rest end by itself
+function restOver(late) {
+  if (!ntActive()) return;
+  if (document.visibilityState === 'visible') { if (NT.wait && NT.wait.at > Date.now() + 1500) ntSchedule(0); return; } // already told on screen
+  if (late < 5000 && !(NT.wait && NT.wait.sent)) // Android and computers keep a hidden page running: stand in for a push that wasn't set
+    navigator.serviceWorker.ready.then(r => r.showNotification('三练', {body: '休息结束，开始下一组', tag: 'rest', icon: 'icon-192.png'})).catch(() => {});
 }
 $('#timer').addEventListener('click', ev => {
   const b = ev.target.closest('button'); if (!b || !T) return;
   if (b.dataset.t === 'x') return stopRest();
-  T.dur = Math.max(0, T.dur + (+b.dataset.t) * 1000);
+  T.dur = Math.max(+b.dataset.t > 0 ? Date.now() - T.start : 0, T.dur) + (+b.dataset.t) * 1000; // after the end, +30 means 30 s from now
+  T.dur = Math.max(0, T.dur);
   if (T.start + T.dur > Date.now()) { T.fired = false; $('#tLabel').textContent = T.label; }
   saveT(); ntSchedule(T.start + T.dur); tick();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T && navigator.wakeLock && !wake) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); });
 
 /* ---------- PWA ---------- */
 let installEvt = null;
@@ -1650,16 +1819,25 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     reg.update().catch(() => {});
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
   }).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true; location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadController || reloading) return; reloading = true;
+    // not under the user's fingers: wait until typing is done and no sheet is open
+    const busy = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || !$('#sheet').classList.contains('hide');
+    const go = () => { if (busy() && document.visibilityState === 'visible') setTimeout(go, 1500); else location.reload(); }; go(); });
 }
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 
-if (stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
+if (fixBarStep() | stampTargets()) localStorage.setItem(KEY, JSON.stringify(S));
 applyReviews();
 render();
 T = readJSON(T_KEY, null); if (T && Date.now() - T.start - T.dur < 10 * 60e3) showRest(); else { T = null; saveT(); }
-ntClear();
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { tick(); ntClear(); } });
+ntClear(); ntRefresh();
+let shownDay = todayISO();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return;
+  tick(); keepAwake(); ntClear(); ntRefresh().then(() => { if (NT.miss || ntBlocked()) softRender(); });
+  // a home-screen app resumes rather than reloads: move on to today's workout when the date has changed
+  if (shownDay !== todayISO()) { shownDay = todayISO(); softRender(); }
+});
 syncNow();
 window.addEventListener('online', () => syncNow());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && SY && Date.now() - (SY.at || 0) > 6e4) syncNow(); });
