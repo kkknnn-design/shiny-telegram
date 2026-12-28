@@ -219,3 +219,52 @@ test('页面上每个俄语词点开都有释义，构词各段都有含义', ()
   assert.match(lemma('газов'), /^газ$/);
   assert.match(lemma('скоростью'), /^скорость/);
 });
+
+/* ---------- 有声课 ---------- */
+const { Listen } = Plan;
+const audioDir = path.join(root, 'library/audio'), idxFile = path.join(root, 'tools/library/oral/audio-index.json');
+
+test('有声课：一直往后放，漏听的先补，全听过再从头', () => {
+  const o = ['a', 'b', 'c', 'd'];
+  assert.equal(Listen.next(o, {}, 'd'), 'a');
+  assert.equal(Listen.next(o, { a: 1 }, 'a'), 'b');
+  assert.equal(Listen.next(o, { a: 1, c: 1, d: 1 }, 'd'), 'b');
+  assert.equal(Listen.next(o, { a: 1, b: 1, c: 1, d: 1 }, 'd'), 'a');
+  assert.equal(Listen.next(o, { a: 2, b: 1, c: 1, d: 1 }, 'a'), 'b');
+  assert.equal(Listen.perDay(44, 23), 2);
+  assert.equal(Listen.perDay(5, 0), 5);
+  const m = [[1, 3, 0], [5, 8, 1], [9, 10, 'q0']];
+  assert.deepEqual([0, 1.5, 4.5, 6, 9.5, 12].map(t => Listen.at(m, t)), [null, 0, null, 1, 'q0', null]);
+});
+
+const readings = new Set(fs.readFileSync(path.join(root, 'tools/library/oral/audio-phys.txt'), 'utf8').split(/\r?\n/).filter(l => l && l[0] !== '#').map(l => l.split(' || ')[0]));
+// 一题里每一行（一句话答案、要点、图）是不是只在精听里讲一遍
+function extras(t) {
+  let n = 0;
+  return [false, ...t.secs.flatMap(s => s.items.map(x => { const r = x.f && readings.has(`${t.id}.${++n}`); return s.k === 'в' || (s.k === 'э' && !!x.f && !r); })), ...t.figs.map(() => true)];
+}
+
+test('有声课：物理 44 题都有录音，每一行、每个追问都有起止时间且不重叠', { skip: !fs.existsSync(idxFile) }, () => {
+  const idx = JSON.parse(fs.readFileSync(idxFile, 'utf8')), order = data.subjects.find(s => s.id === 'phys').order;
+  assert.deepEqual(Object.keys(idx).sort(), [...order].sort());
+  for (const id of order) {
+    // 推导、例题公式、图只在精听里讲一遍，完整作答里不念
+    const t = data.topics[id], extra = extras(t), all = [...extra.keys()], core = all.filter(i => !extra[i]);
+    const { full, short } = idx[id];
+    assert.deepEqual(full.m.map(x => x[2]), [...all, ...core, ...t.qa.map((_, i) => 'q' + i)], id);
+    assert.deepEqual(short.m.map(x => x[2]), core, id);
+    for (const [k, v] of Object.entries({ full, short })) {
+      let end = 0;
+      for (const [a, b] of v.m) { assert.ok(a >= end && b > a + .4 && b <= v.d, `${id} ${k} ${a}`); end = b; }
+      assert.equal(fs.statSync(path.join(audioDir, id + (k === 'short' ? 's' : '') + '.m4a')).size, v.b);
+    }
+  }
+});
+
+test('有声课：正文公式都有念得出来的完整读法，推导只讲意思', () => {
+  const spoken = new Set(['m3.1', 'm6.1', 'm7.2', 'm10.1', 'm10.2', 'm11.2', 'm13.2', 'm20.4', 't14.2']); // 原读法本身就把公式念全了
+  for (const id of data.subjects.find(s => s.id === 'phys').order) {
+    let n = 0;
+    for (const s of data.topics[id].secs) for (const x of s.items) if (x.f) { n++; const k = `${id}.${n}`; if (s.k !== 'э') assert.equal(readings.has(k), s.k !== 'в' && !spoken.has(k), `${k} ${x.r}`); }
+  }
+});

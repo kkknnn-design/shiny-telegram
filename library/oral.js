@@ -32,9 +32,18 @@
       return { n: Math.floor(st.seen.length / 2) + 1, of: Math.ceil(Plan.pool(st, order).length / 2) };
     }
   };
-  if (typeof module !== 'undefined' && module.exports) { module.exports = Plan; return; }
+  /* ---------- 有声课：听完一题算一遍；从没听过的题开始接着放 ---------- */
+  var Listen = {
+    next: function (order, heard, from) {
+      var i = order.indexOf(from), ring = order.slice(i + 1).concat(order.slice(0, i + 1)), least = Math.min.apply(null, order.map(function (id) { return heard[id] || 0; }));
+      return ring.filter(function (id) { return (heard[id] || 0) === least; })[0];
+    },
+    at: function (marks, t) { var r = null; marks.forEach(function (m) { if (m[0] <= t + .05) r = m; }); return r && t <= r[1] + .6 ? r[2] : null; },
+    perDay: function (left, days) { return days > 0 ? Math.ceil(left / days) : left; }
+  };
+  if (typeof module !== 'undefined' && module.exports) { module.exports = Plan; module.exports.Listen = Listen; return; }
 
-  var D = root.ORAL, app = document.getElementById('app'), doc = document.documentElement;
+  var D = root.ORAL, A = root.ORAL_AUDIO || { t: {} }, app = document.getElementById('app'), doc = document.documentElement;
   var SEC = { 'о': ['Основные понятия', '概念'], 'з': ['Законы и формулы', '规律与公式'], 'т': ['Свойства и теоремы', '性质与定理'], 'в': ['Вывод', '推导'], 'п': ['Смысл и понимание', '理解'], 'г': ['Условия применимости', '适用条件'], 'э': ['Примеры', '例子'] };
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   var S = load('oral-v1', {});
@@ -54,11 +63,12 @@
   function stop() {
     run++; if (synth && (synth.speaking || synth.pending)) synth.cancel();
     document.querySelectorAll('.say').forEach(function (e) { e.classList.remove('say'); });
-    var b = document.getElementById('play'); if (b) b.textContent = '朗读全文';
+    if (clip) clip.pause();
+    playLabel();
   }
   function speak(els, whole) {
     if (!synth) { toast('这个浏览器不支持朗读'); return; }
-    stop();
+    stop(); if (aud) aud.pause();
     var v = voice();
     if (!v && synth.getVoices().length) { toast('没有俄语语音，请在系统设置里添加'); return; }
     var my = run, i = 0, btn = document.getElementById('play');
@@ -75,6 +85,132 @@
       u.onerror = function (e) { if (my === run && e.error !== 'canceled' && e.error !== 'interrupted') { stop(); toast('朗读没有成功，请再点一次'); } };
       utter = u; synth.speak(u);
     })();
+  }
+
+  /* ---------- 有声课播放器：整个页面共用一个 audio，切换页面、锁屏都不断 ---------- */
+  var aud, clip, clipEnd = 0, bar, nowId = '', nowLn = null, L = S.aud || (S.aud = { mode: 'full', rate: 1, heard: {} });
+  var ICO = { play: 'M8 5v14l11-7z', pause: 'M6 5h4v14H6zM14 5h4v14h-4z', next: 'M6 5l9 7-9 7zM16 5h2v14h-2z', close: 'M6 6l12 12M18 6L6 18' };
+  function ico(k) { return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="' + ICO[k] + '"' + (k === 'close' ? ' stroke="currentColor" stroke-width="2" fill="none"' : ' fill="currentColor"') + '/></svg>'; }
+  function file(id, mode) { return 'audio/' + id + (mode === 'short' ? 's' : '') + '.m4a?v=' + A.t[id].h; }
+  function info(id) { return A.t[id][L.mode]; }
+  function clock(t) { return Math.floor(t / 60) + ':' + ('0' + Math.floor(t % 60)).slice(-2); }
+  function has(id) { return !!A.t[id]; }
+  function playLabel() {
+    var b = document.getElementById('play'), id = location.hash.slice(1);
+    if (b) b.textContent = has(id) ? (aud && !aud.paused && nowId === id ? '暂停' : '听这一题') : '朗读全文';
+  }
+  function makeBar() {
+    aud = new Audio(); aud.preload = 'metadata';
+    bar = document.createElement('div'); bar.className = 'o-play'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '有声课播放器');
+    bar.innerHTML = '<a class="ti"><b></b><small></small></a><input type="range" min="0" step="0.1" value="0" aria-label="播放位置"><div class="ct"><button data-a="rate" aria-label="播放速度"></button><button data-a="back" aria-label="后退 10 秒">−10 秒</button><button data-a="toggle" class="big"></button><button data-a="next" aria-label="下一题">' + ico('next') + '</button><button data-a="close" aria-label="关闭播放器">' + ico('close') + '</button></div>';
+    document.body.appendChild(bar);
+    var range = bar.querySelector('input'), drag = false;
+    range.oninput = function () { drag = true; };
+    range.onchange = function () { drag = false; aud.currentTime = +range.value; };
+    bar.onclick = function (e) {
+      var b = e.target.closest('button'), a = b && b.getAttribute('data-a');
+      if (a === 'toggle') { if (aud.paused) resume(); else aud.pause(); }
+      else if (a === 'back') aud.currentTime = Math.max(0, aud.currentTime - 10);
+      else if (a === 'next') skip(1);
+      else if (a === 'rate') { var r = [1, 1.15, 1.3, .85]; L.rate = r[(r.indexOf(L.rate) + 1) % r.length]; aud.playbackRate = L.rate; save(); paint(); }
+      else if (a === 'close') { aud.pause(); bar.classList.remove('on'); document.body.classList.remove('playing'); mark(null); }
+    };
+    var last = 0;
+    aud.ontimeupdate = function () {
+      if (!drag) range.value = aud.currentTime;
+      bar.querySelector('small').textContent = sub();
+      follow();
+      if (Math.abs(aud.currentTime - last) > 4) { last = aud.currentTime; L.pos = last; save(); }
+    };
+    aud.onplay = aud.onpause = function () { paint(); playLabel(); };
+    aud.onended = function () {
+      L.heard[nowId] = (L.heard[nowId] || 0) + 1; L.pos = 0; save();
+      var s = subjOf(nowId), n = Listen.next(s.order, L.heard, nowId);
+      listen(n); if (document.querySelector('.o-aud')) home(s);
+    };
+    aud.onerror = function () { if (aud.getAttribute('src')) { toast(navigator.onLine === false ? '没有网络，这一题还没存到本机' : '音频没有加载出来，请再点一次'); paint(); } };
+    if ('mediaSession' in navigator) [['play', resume], ['pause', function () { aud.pause(); }], ['nexttrack', function () { skip(1); }], ['previoustrack', function () { if (aud.currentTime > 5) aud.currentTime = 0; else skip(-1); }],
+      ['seekbackward', function () { aud.currentTime = Math.max(0, aud.currentTime - 10); }], ['seekforward', function () { aud.currentTime = Math.min(aud.duration || 0, aud.currentTime + 10); }],
+      ['seekto', function (d) { aud.currentTime = d.seekTime; }]].forEach(function (x) { try { navigator.mediaSession.setActionHandler(x[0], x[1]); } catch (e) {} });
+  }
+  function sub() { var s = subjOf(nowId); return '第 ' + (s.order.indexOf(nowId) + 1) + ' / ' + s.order.length + ' 题 · ' + (L.mode === 'short' ? '完整作答' : '精听') + ' · ' + clock(aud.currentTime) + ' / ' + clock(info(nowId).d); }
+  function paint() {
+    bar.classList.add('on'); document.body.classList.add('playing');
+    var t = D.topics[nowId], a = bar.querySelector('.ti'); a.href = '#' + nowId;
+    a.querySelector('b').textContent = t.zh; a.querySelector('small').textContent = sub();
+    bar.querySelector('input').max = info(nowId).d;
+    var b = bar.querySelector('.big'); b.innerHTML = ico(aud.paused ? 'play' : 'pause'); b.setAttribute('aria-label', aud.paused ? '播放' : '暂停');
+    bar.querySelector('[data-a=rate]').textContent = L.rate + '×';
+  }
+  function resume() { stop(); aud.play().catch(function (e) { if (e.name !== 'AbortError') toast('没能开始播放，请再点一次'); }); }
+  function skip(k) { var o = subjOf(nowId).order; listen(o[(o.indexOf(nowId) + k + o.length) % o.length]); }
+  function listen(id, pos) {
+    if (!aud) makeBar();
+    mark(null); nowId = id; L.id = id; L.pos = pos || 0; save();
+    aud.src = file(id, L.mode); aud.defaultPlaybackRate = aud.playbackRate = L.rate;
+    if (pos) aud.addEventListener('loadedmetadata', function () { aud.currentTime = pos; }, { once: true });
+    if ('mediaSession' in navigator && root.MediaMetadata) navigator.mediaSession.metadata = new MediaMetadata({ title: D.topics[id].zh, artist: D.topics[id].ru, album: '物理口试有声课', artwork: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png' }] });
+    resume(); paint();
+  }
+  // 正在看的就是在放的这一题：把说到的那一行标出来，换行时滚到屏幕中间
+  function lineEl(k) { return typeof k === 'string' ? document.querySelectorAll('.topic .qa')[+k.slice(1)] : document.querySelectorAll('.topic .gist,.topic .ln')[k]; }
+  function mark(k) {
+    if (k === nowLn) return;
+    document.querySelectorAll('.now').forEach(function (e) { e.classList.remove('now'); });
+    nowLn = k;
+    var el = k === null ? null : lineEl(k);
+    if (!el) return;
+    el.classList.add('now'); if (el.classList.contains('fx')) el.classList.add('open');
+    if (!document.hidden) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function follow() { mark(location.hash.slice(1) === nowId && !aud.paused ? Listen.at(info(nowId).m, aud.currentTime) : null); }
+  // 点一行：只放这一句（完整作答里的那一段）
+  function playLine(id, k, el) {
+    var m = A.t[id].full.m.filter(function (x) { return x[2] === k; }).pop();
+    if (!m) return false;
+    if (aud) aud.pause();
+    stop();
+    if (!clip) { clip = new Audio(); clip.ontimeupdate = function () { if (clip.currentTime >= clipEnd) stop(); }; clip.onended = stop; }
+    clip.onerror = function () { speak([el]); };
+    clipEnd = m[1] + .15; clip.src = file(id, 'full') + '#t=' + m[0] + ',' + clipEnd;
+    el.classList.add('say'); clip.play().catch(function () {});
+    return true;
+  }
+  /* 存到本机：放进单独的缓存，service worker 断网时从这里取 */
+  function files(s) { return s.order.filter(has).map(function (id) { return file(id, L.mode); }); }
+  function mb(s) { return Math.round(s.order.filter(has).reduce(function (n, id) { return n + info(id).b; }, 0) / 1e6); }
+  function saved(s, cb) {
+    if (!root.caches || !navigator.serviceWorker) return cb(-1);
+    caches.open('library-audio').then(function (c) { return c.keys(); }).then(function (ks) {
+      var have = ks.map(function (r) { return r.url; }); cb(files(s).filter(function (f) { return have.indexOf(new URL(f, location.href).href) >= 0; }).length);
+    }).catch(function () { cb(-1); });
+  }
+  var saving = false;
+  function keep(s) {
+    if (saving) return;
+    saving = true; var list = files(s), n = 0;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    function show(t) { var b = document.getElementById('keep'); if (b) b.textContent = t; }
+    caches.open('library-audio').then(function (c) {
+      return c.keys().then(function (ks) { // 换过版本的旧音频先清掉
+        var all = {}; Object.keys(A.t).forEach(function (id) { ['full', 'short'].forEach(function (m) { all[new URL(file(id, m), location.href).href] = 1; }); });
+        return Promise.all(ks.filter(function (r) { return !all[r.url]; }).map(function (r) { return c.delete(r); }));
+      }).then(function next() {
+        show('正在存 ' + n + ' / ' + list.length);
+        if (n >= list.length) return;
+        return c.match(list[n]).then(function (hit) { return hit || c.add(list[n]); }).then(function () { n++; return next(); });
+      });
+    }).then(function () { saving = false; show('已存到本机，没网也能听'); }, function () { saving = false; show('存到第 ' + n + ' 题断了，点这里接着存'); });
+  }
+  function audCard(s) {
+    var ids = s.order.filter(has); if (!ids.length) return '';
+    var left = ids.filter(function (id) { return !L.heard[id]; }), day = S[examKey(s)], d = day ? Math.round((new Date(day + 'T00:00') - new Date(ymd(new Date()) + 'T00:00')) / 864e5) : 0;
+    var id = has(L.id) && (L.pos || !L.heard[L.id]) ? L.id : Listen.next(ids, L.heard, L.id || ids[ids.length - 1]), avg = ids.reduce(function (n, x) { return n + info(x).d; }, 0) / ids.length / 60, k = Listen.perDay(left.length, d);
+    var line = !left.length ? '全部听过一遍了，现在从听得最少的题接着放。' : d > 0 ? '每天听 <strong>' + k + ' 题</strong>（约 ' + Math.round(k * avg) + ' 分钟），考前正好全部听完一遍。' : '戴上耳机就行，放完一题自动接下一题。';
+    return '<section class="o-aud"><div class="hd"><b>有声课</b><span>听过 ' + (ids.length - left.length) + ' / ' + ids.length + ' 题</span></div><p>' + line + '</p>' +
+      '<button class="go" data-listen="' + id + '"><span class="pl">' + ico('play') + '</span><span class="t"><small>' + (L.pos && id === L.id ? '接着听 · ' + clock(L.pos) : '第 ' + (s.order.indexOf(id) + 1) + ' 题 · ' + clock(info(id).d)) + '</small>' + esc(D.topics[id].zh) + '</span></button>' +
+      '<div class="ft"><div class="seg" id="amode"><button data-am="full"' + (L.mode === 'full' ? ' class="on"' : '') + '>精听</button><button data-am="short"' + (L.mode === 'short' ? ' class="on"' : '') + '>只听作答</button></div><button class="o-btn" id="keep" hidden></button></div>' +
+      '<p class="sm">' + (L.mode === 'full' ? '正文每句先慢后快，中间有中文，留了跟读空档；推导、例题和图各讲一遍；最后是完整作答和老师追问。' : '只有俄语正文：老师念题，然后一口气答完。适合考前连着过。') + '</p></section>';
   }
 
   /* ---------- 课题 ---------- */
@@ -112,7 +248,7 @@
 
   function modeBar() {
     var m = S.mode || 'both';
-    return '<div class="o-mode"><div class="seg" id="mode">' + [['both', '俄中'], ['ru', '只看俄语'], ['test', '自测']].map(function (x) { return '<button data-m="' + x[0] + '"' + (x[0] === m ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button class="o-btn" id="play">朗读全文</button></div>';
+    return '<div class="o-mode"><div class="seg" id="mode">' + [['both', '俄中'], ['ru', '只看俄语'], ['test', '自测']].map(function (x) { return '<button data-m="' + x[0] + '"' + (x[0] === m ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div><button class="o-btn" id="play"></button></div>';
   }
   function setMode(m) {
     S.mode = m; save(); stop(); closeCard();
@@ -155,6 +291,7 @@
     var h = tabs(s.id) + '<div class="o-day"><b>' + (x.round > 1 ? '第 ' + x.round + ' 轮 · ' : '') + '第 ' + d.n + ' 组</b><span>共 ' + d.of + ' 组，每天一组 · 会讲 ' + ok + ' / ' + s.order.length + ' 题</span></div><div class="o-bar"><i style="width:' + (ok / s.order.length * 100).toFixed(1) + '%"></i></div>';
     if (s.id !== 'math') h += examLine(s, x);
     if (late) h += '<p class="hint">上次的两题还没学完，先把它们学完。</p>';
+    h += audCard(s);
     h += '<div class="o-two">' + x.pair.map(function (id, i) {
       var t = D.topics[id];
       return '<a class="o-pick" href="#' + id + '"><div class="n">' + (i + 1) + '</div><div class="t"><div class="ru" lang="ru">' + esc(t.ru) + '</div><div class="zh">' + esc(t.zh) + '</div></div><div class="go">' + (stateText(x.cur[id]) || '开始') + '</div></a>';
@@ -165,6 +302,8 @@
     app.className = 'oral'; app.innerHTML = h;
     var m = document.getElementById('more'); if (m) m.onclick = function () { Plan.advance(x, s.order, ymd(new Date())); save(); home(s); scrollTo(0, 0); };
     var e = document.getElementById('exam'); if (e) e.onchange = function () { S[examKey(s)] = e.value; save(); home(s); };
+    var kb = document.getElementById('keep');
+    if (kb) { if (saving) { kb.hidden = false; kb.textContent = '正在存…'; } else saved(s, function (n) { if (n < 0) return; kb.hidden = false; kb.textContent = n >= files(s).length ? '已存到本机，没网也能听' : '存到本机（' + mb(s) + ' MB）'; }); kb.onclick = function () { keep(s); }; }
   }
   function list(s) {
     var x = st(s); title(s.name, '全部课题'); back('#' + s.id, s.name);
@@ -189,6 +328,7 @@
       document.getElementById('mk').innerHTML = h;
     }
     mk();
+    playLabel(); nowLn = null;
     document.getElementById('mk').onclick = function (e) { var k = e.target.getAttribute('data-k'); if (k) { Plan.mark(x, id, k); save(); mk(); } };
   }
   function draw(s) {
@@ -221,6 +361,10 @@
 
   app.addEventListener('click', function (e) {
     var b = e.target.closest('#mode button'); if (b) { setMode(b.getAttribute('data-m')); return; }
+    var go = e.target.closest('[data-listen]'); if (go) { var g = go.getAttribute('data-listen'); listen(g, g === L.id ? L.pos : 0); return; }
+    var am = e.target.closest('[data-am]'); if (am) { if (aud) aud.pause(); L.mode = am.getAttribute('data-am'); L.pos = 0; save(); home(subj('phys')); return; }
+    var here = location.hash.slice(1);
+    if (e.target.closest('#play') && has(here)) { if (aud && nowId === here && !aud.paused) aud.pause(); else if (aud && nowId === here) resume(); else listen(here, here === L.id ? L.pos : 0); return; }
     if (e.target.closest('#play')) { if (document.getElementById('play').textContent === '停止') stop(); else speak([].slice.call(document.querySelectorAll('.gist,.ln:not(.phrase)')), true); return; }
     if (e.target.closest('a,button,input,summary')) return;
     var el = e.target.closest('[data-say]'), w = e.target.closest('.w');
@@ -229,12 +373,16 @@
     if (w) { openCard(w); return; }
     if (!el) return;
     if (el.classList.contains('fx') && el.classList.toggle('open') === false) { stop(); return; }
-    if (el.classList.contains('say')) stop(); else speak([el]);
+    if (el.classList.contains('say')) { stop(); return; }
+    // 有录音的课题：正文行放录音，词语和追问仍用系统朗读
+    var k = has(here) ? [].indexOf.call(document.querySelectorAll('.topic .gist,.topic .ln'), el) : -1;
+    if (k < 0 || !playLine(here, k, el)) speak([el]);
   });
   addEventListener('hashchange', route);
   addEventListener('pagehide', stop);
   // 隔夜还开着页面：回到前台时换成当天的两题
   document.addEventListener('visibilitychange', function () { if (!document.hidden && document.querySelector('.o-tabs')) route(); });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
+  if (S.exam === undefined) { S.exam = root.ORAL_EXAM || ''; save(); }
   route();
 })(typeof window !== 'undefined' ? window : this);

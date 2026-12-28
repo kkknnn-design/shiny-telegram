@@ -14,6 +14,7 @@
 """
 import hashlib
 import html
+import importlib.util
 import json
 import re
 import shutil
@@ -31,6 +32,8 @@ MANIFEST = ROOT / 'textbooks' / 'outputs' / '教材清单.json'
 ASSETS = ROOT / 'tools' / 'library'
 OUT = ROOT / 'library'
 ORAL_DATA = ASSETS / 'oral' / 'oral-data.json'
+ORAL_AUDIO = ASSETS / 'oral' / 'audio-index.json'  # 物理口试有声课；录音由 tools/build-oral-audio.py 直接写进 library/audio/
+ORAL_EXAM = '2027-01-19'  # 物理口试日期（学校官方课表），没填过日期的设备默认用它
 ORAL_PDF = '../textbooks/outputs/' + quote('Козловский_物理第1学期_中文译本.pdf')
 QUIZ_DIR = ASSETS / 'quiz'
 QUIZ_DATA = ASSETS / 'quiz-data'  # tools/build-quiz.mjs 的输出
@@ -266,14 +269,37 @@ def oral_page(v):
 </div></header>
 <main id="app" class="oral"></main>
 <div id="toast" class="toast" role="status"></div>
-<script>window.ORAL_PDF={json.dumps(ORAL_PDF)}</script>
+<script>window.ORAL_PDF={json.dumps(ORAL_PDF)};window.ORAL_EXAM={json.dumps(ORAL_EXAM)}</script>
 <script src="oral-data.js?v={v}"></script>
+<script src="oral-audio.js?v={v}"></script>
 <script src="wordcard.js?v={v}"></script>
 <script src="oral.js?v={v}"></script>
 {fresh(v)}
 </body>
 </html>
 '''
+
+
+def oral_audio(builder):
+    """有声课：只收与当前讲稿一致的录音，讲稿改过而没有重录的题不放出来。"""
+    if not ORAL_AUDIO.exists():
+        return {}
+    spec = importlib.util.spec_from_file_location('oral_audio_build', ROOT / 'tools' / 'build-oral-audio.py')
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    idx = json.loads(ORAL_AUDIO.read_text(encoding='utf-8'))
+    out, stale = {}, []
+    for t in mod.load():
+        got = idx.get(t['id'])
+        if not got or got['h'] != mod.digest(t):
+            stale.append(t['id'])
+            continue
+        out[t['id']] = got
+        for name in (f"{t['id']}.m4a", f"{t['id']}s.m4a"):
+            builder.put('audio/' + name, (OUT / 'audio' / name).read_bytes())
+    if stale:
+        print('有声课缺录音或讲稿已改，请运行 tools/build-oral-audio.py：' + ' '.join(stale))
+    return out
 
 
 def oral_card():
@@ -489,6 +515,7 @@ def main():
         builder.put('oral.css', (ASSETS / 'oral.css').read_bytes())
         builder.put('oral.js', (ASSETS / 'oral.js').read_bytes())
         builder.put('oral-data.js', 'window.ORAL=' + ORAL_DATA.read_text(encoding='utf-8'))
+        builder.put('oral-audio.js', 'window.ORAL_AUDIO=' + json.dumps({'t': oral_audio(builder)}, ensure_ascii=False, separators=(',', ':')))
     else:
         print('缺少 oral-data.json，跳过俄语口述页；先运行 node tools/build-oral.mjs')
     quizzes = load_quizzes()
@@ -526,7 +553,7 @@ def main():
 
     core = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', f'library.css?v={v}',
             f'reader.js?v={v}', f'shelf.js?v={v}'] + \
-        (['oral.html', f'oral.css?v={v}', f'oral.js?v={v}', f'oral-data.js?v={v}'] if has_oral else []) + \
+        (['oral.html', f'oral.css?v={v}', f'oral.js?v={v}', f'oral-data.js?v={v}', f'oral-audio.js?v={v}'] if has_oral else []) + \
         ([f'wordcard.css?v={v}', f'wordcard.js?v={v}'] if has_oral or quizzes else []) + \
         ([f'quiz.css?v={v}', f'quiz.js?v={v}'] + [x for q in quizzes for x in (q['href'], f'{q["data"]}?v={v}')] if quizzes else []) + \
         sorted(k for k in builder.files if k.startswith('fonts/'))
@@ -539,12 +566,24 @@ self.addEventListener('install', e => {{
 self.addEventListener('activate', e => {{
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('textbook-library-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 }});
+async function slice(res, range) {{
+  const m = /^bytes=(\\d*)-(\\d*)$/.exec(range || '');
+  if (!m) return res;
+  const blob = await res.blob(), n = blob.size;
+  const from = m[1] ? +m[1] : Math.max(0, n - +m[2]), to = m[1] && m[2] ? Math.min(+m[2], n - 1) : n - 1;
+  if (from > to) return new Response(null, {{ status: 416, headers: {{ 'Content-Range': `bytes */${{n}}` }} }});
+  return new Response(blob.slice(from, to + 1), {{ status: 206, headers: {{ 'Content-Type': 'audio/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': to - from + 1, 'Content-Range': `bytes ${{from}}-${{to}}/${{n}}` }} }});
+}}
 self.addEventListener('fetch', e => {{
   const req = e.request, url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== location.origin) return;
   const scope = new URL('./', self.registration.scope).pathname;
   if (!url.pathname.startsWith(scope)) return;
   if (url.pathname.endsWith('/version.json')) return;  // 版本自检每次都要问服务器，不进缓存
+  if (url.pathname.startsWith(scope + 'audio/')) {{  // 有声课：存到本机的从缓存按段取（播放器要的是 206），没存的直接走网络，不自动占空间
+    e.respondWith(caches.open('library-audio').then(c => c.match(url.href)).then(r => r ? slice(r, req.headers.get('range')) : fetch(req)));
+    return;
+  }}
   const put = res => {{ if (res.ok) {{ const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }} return res; }};
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname === scope) {{
     // 页面一律向服务器确认是否有新版（no-cache：没变就回 304，很快），不用浏览器 HTTP 缓存里最多 10 分钟的旧页
