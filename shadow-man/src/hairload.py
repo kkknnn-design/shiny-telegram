@@ -6,7 +6,7 @@ OUT = os.environ.get("OUT", "/tmp/shadow-man")
 
 
 def load(grey=0.10, scalp=True):
-    d = np.load(f"{OUT}/hair.npz")
+    d = np.load(os.environ.get("HAIRNPZ", f"{OUT}/hair.npz"))
     blk = B.mat_scalp_hair("黑发")
     if scalp:
         B.hair("头发", d["hP"], d["hR"], blk)
