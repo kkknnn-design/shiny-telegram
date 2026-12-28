@@ -72,7 +72,18 @@ vec3 ambient(vec3 n){ // 天空光：上面深蓝，侧面带一点地平线的�
 }
 vec3 alpenglow(vec3 W,vec3 n){ if(uSunY>9400.)return vec3(0.); vec3 sd=normalize(vec3(SUNH.x,.16,SUNH.y)); float t=smoothstep(uSunY-40.,uSunY+170.,W.y+(hash(floor(W.xz/90.))-.5)*30.); return mix(vec3(1.35,.42,.22),vec3(1.9,1.25,.78),uDay)*t*sat(dot(n,sd)*1.1+.1)*1.5; }
 `;
+  // 分支里不能用普通的 texture()：Windows 上浏览器会把两边都算一遍，“不陡就跳过岩壁”等于没跳过。
+  // 所以梯度先在最外面算好（gX、gY），分支里一律用 TG。LITE 是给集成显卡的轻量版
   const SHADE = `
+vec3 gX=vec3(0.),gY=vec3(0.);
+float lodG(vec2 x,vec2 y,float n){ return .25*log2(dot(x,x)*dot(y,y)+1e-24)+n; }
+#ifdef LITE
+#define TG(t,u,x,y) textureLod(t,u,lodG(x,y,9.))
+#define TR(t,u,l,x,y) textureLod(t,vec3(u,l),lodG(x,y,10.))
+#else
+#define TG(t,u,x,y) textureGrad(t,u,x,y)
+#define TR(t,u,l,x,y) textureGrad(t,vec3(u,l),x,y)
+#endif
 uniform sampler2DArrayShadow uShad; uniform mat4 uSM[2]; uniform float uShadOn,uShRes; uniform vec2 uCamW;
 float moonShadow(vec3 rel,vec3 n){
   if(uShadOn<.5) return 1.;
@@ -82,9 +93,13 @@ float moonShadow(vec3 rel,vec3 n){
     if(m>.015&&p.z<1.){
       float r=0.,t=1.25/uShRes,z=p.z-(c==0?.0005:.0010);
       float a=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))*6.283; vec2 d=vec2(cos(a),sin(a))*t;
-      r+=texture(uShad,vec4(p.xy+d,float(c),z)); r+=texture(uShad,vec4(p.xy-d,float(c),z));
-      r+=texture(uShad,vec4(p.xy+vec2(-d.y,d.x)*1.8,float(c),z)); r+=texture(uShad,vec4(p.xy+vec2(d.y,-d.x)*1.8,float(c),z));
-      r*=.25; return c==1?mix(1.,r,smoothstep(.015,.12,m)):r;
+      const vec2 O=vec2(0.); r+=textureGrad(uShad,vec4(p.xy+d,float(c),z),O,O); r+=textureGrad(uShad,vec4(p.xy-d,float(c),z),O,O);
+#ifdef LITE
+      r*=.5;
+#else
+      r+=textureGrad(uShad,vec4(p.xy+vec2(-d.y,d.x)*1.8,float(c),z),O,O); r+=textureGrad(uShad,vec4(p.xy+vec2(d.y,-d.x)*1.8,float(c),z),O,O); r*=.25;
+#endif
+      return c==1?mix(1.,r,smoothstep(.015,.12,m)):r;
     }
   }
   return 1.;
@@ -104,38 +119,38 @@ float glint(vec2 rel,vec3 n,vec3 h,float dist){
   // ---------- 冰川冰：外面一层风化的白壳，破开的地方露出青灰色老冰，里面是一层层裂面、气泡和灰线 ----------
   const ICE = `
 // 一组方向大致相同的裂隙：细亮线，一侧拖着一片反光的裂面；到处断断续续
-float crack(vec2 p,float a,float sp,float seed){ vec2 d=vec2(cos(a),sin(a)),e=vec2(-d.y,d.x); float w=texture(uNoise,p/7.7+seed).b-.5, x=dot(p,e)/sp+w*1.1, i=floor(x), r=0.; for(int k=0;k<2;k++){ float j=i+float(k), h=hash(vec2(j,seed*17.)), c=j+(h-.5)*.6, q=(x-c)*sp, on_=smoothstep(.46,.56,texture(uNoise,vec2(dot(p,d)/(5.+9.*h)+h*7.,h*3.)).a+(h-.5)*.25); r+=on_*(exp(-abs(q)*70.)+.42*exp(-max(q,0.)*(7.+9.*h))*step(0.,q)); } return r; }
+float crack(vec2 p,vec2 X,vec2 Y,float a,float sp,float seed){ vec2 d=vec2(cos(a),sin(a)),e=vec2(-d.y,d.x); float w=TG(uNoise,p/7.7+seed,X/7.7,Y/7.7).b-.5, x=dot(p,e)/sp+w*1.1, i=floor(x), r=0.; for(int k=0;k<2;k++){ float j=i+float(k), h=hash(vec2(j,seed*17.)), c=j+(h-.5)*.6, q=(x-c)*sp, on_=smoothstep(.46,.56,TG(uNoise,vec2(dot(p,d)/(5.+9.*h)+h*7.,h*3.),vec2(dot(X,d)/(5.+9.*h),0.),vec2(dot(Y,d)/(5.+9.*h),0.)).a+(h-.5)*.25); r+=on_*(exp(-abs(q)*70.)+.42*exp(-max(q,0.)*(7.+9.*h))*step(0.,q)); } return r; }
 // 冰面上太阳化出来的浅窝：窝底圆，窝口是尖的。xy = 往窝底的方向，z = 离窝底多远
 vec3 cup(vec2 p){ vec2 i=floor(p),f=fract(p),v=vec2(0.); float m=9.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(float(x),float(y)),q=g+.12+.76*hash2(i+g)-f; float d=dot(q,q); if(d<m){m=d;v=q;} } return vec3(v,sqrt(m)); }
 // 绒布冰塔的冰：风化得发白，窝底和裂口露出老冰，一层层的纹，脚下沾着泥沙
 void tower(vec3 P,vec3 N,float up,float ao,float dist,out vec3 alb,out float clear,out vec3 dn){
-  vec3 an=abs(N),tu,tv; vec2 u; if(an.y>.75){u=P.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);} else if(an.x>an.z){u=P.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);} else {u=P.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);}
-  vec4 a=texture(uNoise,u/23.),b=texture(uNoise,u.yx/7.3),c=texture(uNoise,u/2.1); u+=b.rg*.45; float n1=1.-smoothstep(55.,120.,dist),n2=1.-smoothstep(16.,40.,dist);
+  vec3 an=abs(N),tu,tv; vec2 u,X,Y; if(an.y>.75){u=P.xz;X=gX.xz;Y=gY.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);} else if(an.x>an.z){u=P.zy;X=gX.zy;Y=gY.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);} else {u=P.xy;X=gX.xy;Y=gY.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);}
+  vec4 a=TG(uNoise,u/23.,X/23.,Y/23.),b=TG(uNoise,u.yx/7.3,X.yx/7.3,Y.yx/7.3),c=TG(uNoise,u/2.1,X/2.1,Y/2.1); float yX=gX.y+gX.x*.11-gX.z*.07,yY=gY.y+gY.x*.11-gY.z*.07; u+=b.rg*.45; float n1=1.-smoothstep(55.,120.,dist),n2=1.-smoothstep(16.,40.,dist);
   vec3 c1=n1>.0?cup(u*vec2(.72,.50)):vec3(0.,0.,.4), c2=n2>.0?cup(u*vec2(2.3,1.7)+9.):vec3(0.,0.,.4);
-  vec2 g=c1.xy*vec2(1.,.8)*1.05*n1+c2.xy*.62*n2+c.rg*.16*n2+vec2(texture(uNoise,vec2(u.x/2.6,u.y/34.)).r*.5*n1,0.); dn=tu*g.x+tv*g.y;
-  float y=P.y+P.x*.11-P.z*.07+(a.b-.55)*2.6+b.r*.35, l1=texture(uNoise,vec2(y/8.3,(P.x+P.z)/330.)).a, l2=texture(uNoise,vec2(y/1.9+.3,(P.x-P.z)/170.)).b;
+  vec2 g=c1.xy*vec2(1.,.8)*1.05*n1+c2.xy*.62*n2+c.rg*.16*n2+vec2(TG(uNoise,u/vec2(2.6,34.),X/vec2(2.6,34.),Y/vec2(2.6,34.)).r*.5*n1,0.); dn=tu*g.x+tv*g.y;
+  float y=P.y+P.x*.11-P.z*.07+(a.b-.55)*2.6+b.r*.35, l1=TG(uNoise,vec2(y/8.3,(P.x+P.z)/330.),vec2(yX/8.3,(gX.x+gX.z)/330.),vec2(yY/8.3,(gY.x+gY.z)/330.)).a, l2=TG(uNoise,vec2(y/1.9+.3,(P.x-P.z)/170.),vec2(yX/1.9,(gX.x-gX.z)/170.),vec2(yY/1.9,(gY.x-gY.z)/170.)).b;
   float bare=smoothstep(.42,.74,a.a*.42+b.a*.26+(1.-ao)*.34+(.52-c1.z)*.30*n1+(.5-c2.z)*.14*n2+(l1-.5)*.5); clear=bare;
   alb=mix(vec3(.64,.685,.73)*(.84+.30*c.a),vec3(.205,.300,.365)*(.75+.5*b.b),bare*.86);
   alb*=1.-.22*smoothstep(.55,.66,l1)*(1.-.5*n1*smoothstep(.2,.5,c1.z))*smoothstep(.35,.6,b.a+.1); alb*=1.+(l2-.55)*.40*mix(.3,1.,n1);
-  float dust=smoothstep(.56,.70,texture(uNoise,vec2(y/5.1+.7,(P.x+P.z)/90.)).a)*.34*smoothstep(.4,.6,a.a)+smoothstep(2.4,.1,up)*smoothstep(.35,.62,b.a)*.75; alb=mix(alb,vec3(.205,.190,.175)*(.7+.6*c.b),sat(dust)*.62);
+  float dust=smoothstep(.56,.70,TG(uNoise,vec2(y/5.1+.7,(P.x+P.z)/90.),vec2(yX/5.1,(gX.x+gX.z)/90.),vec2(yY/5.1,(gY.x+gY.z)/90.)).a)*.34*smoothstep(.4,.6,a.a)+smoothstep(2.4,.1,up)*smoothstep(.35,.62,b.a)*.75; alb=mix(alb,vec3(.205,.190,.175)*(.7+.6*c.b),sat(dust)*.62);
 }
 void glacier(vec3 P,vec3 N,vec3 V,float dist,float fresh,out vec3 alb,out float clear,out vec3 dn){
-  vec3 an=abs(N),tu,tv; vec2 uv,vt; float nv=max(dot(N,V),.25);
-  if(an.y>.62){uv=P.xz;vt=V.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);} else if(an.x>an.z){uv=P.zy;vt=V.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);} else {uv=P.xy;vt=V.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);} vt/=nv;
+  vec3 an=abs(N),tu,tv; vec2 uv,vt,X,Y; float nv=max(dot(N,V),.25);
+  if(an.y>.62){uv=P.xz;X=gX.xz;Y=gY.xz;vt=V.xz;tu=vec3(1.,0.,0.);tv=vec3(0.,0.,1.);} else if(an.x>an.z){uv=P.zy;X=gX.zy;Y=gY.zy;vt=V.zy;tu=vec3(0.,0.,1.);tv=vec3(0.,1.,0.);} else {uv=P.xy;X=gX.xy;Y=gY.xy;vt=V.xy;tu=vec3(1.,0.,0.);tv=vec3(0.,1.,0.);} vt/=nv;
   const mat2 R1=mat2(.8,.6,-.6,.8),R2=mat2(.28,.96,-.96,.28);
   float fn=1.-smoothstep(7.,26.,dist),fm=1.-smoothstep(45.,170.,dist),wall=1.-smoothstep(.35,.72,an.y);
-  vec4 M1=texture(uNoise,uv/47.),M2=texture(uNoise,R1*uv/17.3),a=texture(uNoise,R2*uv/6.1),b=texture(uNoise,uv/2.3),e=texture(uNoise,R1*uv/.57);
+  vec4 M1=TG(uNoise,uv/47.,X/47.,Y/47.),M2=TG(uNoise,R1*uv/17.3,R1*X/17.3,R1*Y/17.3),a=TG(uNoise,R2*uv/6.1,R2*X/6.1,R2*Y/6.1),b=TG(uNoise,uv/2.3,X/2.3,Y/2.3),e=vec4(0.,0.,.5,.5); if(fn>.01) e=TG(uNoise,R1*uv/.57,R1*X/.57,R1*Y/.57);
   float big=M1.b*.5+M2.a*.5,mid=mix(.5,a.b,fm),sml=mix(.5,b.a,fn);
   float crust=smoothstep(.37,.59,big*.44+mid*.34+sml*.22+max(N.y,0.)*.20-.03-fresh*.20); clear=1.-crust;
   // 立面上融水冲出来的竖槽
-  vec4 f1=texture(uNoise,vec2(uv.x/3.7,uv.y/31.)),f2=texture(uNoise,vec2(uv.x/1.03+.4,uv.y/11.));
+  vec4 f1=vec4(0.),f2=f1; if(wall*fm>.01) f1=TG(uNoise,uv/vec2(3.7,31.),X/vec2(3.7,31.),Y/vec2(3.7,31.)); if(wall*fn>.01) f2=TG(uNoise,vec2(uv.x/1.03+.4,uv.y/11.),X/vec2(1.03,11.),Y/vec2(1.03,11.));
   vec2 g=M2.rg*.25+a.rg*.34*fm+b.rg*.40*fn*(.45+.55*crust)+e.rg*.30*fn*crust; g.x+=wall*(f1.r*.55*fm+f2.r*.32*fn); dn=tu*g.x+tv*g.y;
   vec3 ins=mix(vec3(.050,.078,.096),vec3(.175,.215,.240),smoothstep(.34,.66,big*.45+mid*.55));      // 气泡密的地方发乳白
-  if(fn>.01&&clear>.02){ float c=crack(uv-vt*.03,.42,1.7,.13)*.9+crack(uv-vt*.13,1.38,2.3,.51)*.55+crack(uv-vt*.34,2.31,2.9,.77)*.32;
-    float bub=smoothstep(.62,.80,texture(uNoise,R2*(uv-vt*.03)/.43).b)*.5+smoothstep(.62,.80,texture(uNoise,(uv-vt*.12)/.71).a)*.35; ins+=fn*(sat(c)*vec3(.25,.285,.30)+bub*vec3(.045,.052,.058)); }
+  if(fn>.01&&clear>.02){ float c=crack(uv-vt*.03,X,Y,.42,1.7,.13)*.9+crack(uv-vt*.13,X,Y,1.38,2.3,.51)*.55+crack(uv-vt*.34,X,Y,2.31,2.9,.77)*.32;
+    float bub=smoothstep(.62,.80,TG(uNoise,R2*(uv-vt*.03)/.43,R2*X/.43,R2*Y/.43).b)*.5+smoothstep(.62,.80,TG(uNoise,(uv-vt*.12)/.71,X/.71,Y/.71).a)*.35; ins+=fn*(sat(c)*vec3(.25,.285,.30)+bub*vec3(.045,.052,.058)); }
   alb=mix(ins,vec3(.55,.59,.63)*(.80+.24*mid+.18*sml),crust);
   // 一年一层的雪，夹着尘土，成了灰线
-  float y=P.y+P.x*.13-P.z*.09+(M2.b-.5)*2.6; alb*=1.-.42*smoothstep(.55,.64,texture(uNoise,vec2(y/12.7,(P.x+P.z)/410.)).a)*wall; alb*=1.+(texture(uNoise,vec2(y/3.1,(P.x-P.z)/190.)).b-.5)*.55*wall*fm;
+  if(wall>.01){ float y=P.y+P.x*.13-P.z*.09+(M2.b-.5)*2.6,yX=gX.y+gX.x*.13-gX.z*.09,yY=gY.y+gY.x*.13-gY.z*.09; alb*=1.-.42*smoothstep(.55,.64,TG(uNoise,vec2(y/12.7,(P.x+P.z)/410.),vec2(yX/12.7,(gX.x+gX.z)/410.),vec2(yY/12.7,(gY.x+gY.z)/410.)).a)*wall; alb*=1.+(TG(uNoise,vec2(y/3.1,(P.x-P.z)/190.),vec2(yX/3.1,(gX.x-gX.z)/190.),vec2(yY/3.1,(gY.x-gY.z)/190.)).b-.5)*.55*wall*fm; }
 }
 `;
   // ---------- 岩石颜色：按珠峰的真实地层 ----------
@@ -211,51 +226,74 @@ float trk(vec2 t){return t.g*.075-t.r*.13;}
 float trkH(vec2 p){return trk(textureLod(uTrk,p/64.,0.).rg);}
 // 贴图是会重复的，大片岩壁上一重复就像织布：把岩壁分成一片片，各用各的错位，交界处慢慢换过去
 vec2 gA=vec2(0.),gB=vec2(0.); float gK=0.;
-void patchy(vec3 W,vec2 g){ vec2 w=g*g/(dot(g,g)+1e-5); float k=(textureLod(uNoise,W.zy/613.,3.6).b*w.x+textureLod(uNoise,W.xy/613.+.31,3.6).b*w.y)*17.; vec2 i=vec2(2.*floor(k*.5+.5),2.*floor(k*.5)+1.); gA=fract(sin(i.x*vec2(12.99,78.23))*43.7); gB=fract(sin(i.y*vec2(12.99,78.23))*43.7); gK=smoothstep(.30,.70,1.-abs(mod(k,2.)-1.)); }
-vec4 tx(vec2 u){ return gK<.004?texture(uNoise,u+gA):gK>.996?texture(uNoise,u+gB):mix(texture(uNoise,u+gA),texture(uNoise,u+gB),gK); }
+void patchy(vec3 W,vec2 g){ vec2 w=g*g/(dot(g,g)+1e-5); float k=(textureLod(uNoise,W.zy/613.,3.6).b*w.x+textureLod(uNoise,W.xy/613.+.31,3.6).b*w.y)*17.; vec2 i=vec2(2.*floor(k*.5+.5),2.*floor(k*.5)+1.); gA=fract(sin(i.x*vec2(12.99,78.23))*43.7); gB=fract(sin(i.y*vec2(12.99,78.23))*43.7); gK=1.-abs(mod(k,2.)-1.);
+#ifdef LITE
+  gK=smoothstep(.44,.56,gK);
+#else
+  gK=smoothstep(.30,.70,gK);
+#endif
+}
+vec4 tx(vec2 u,vec2 X,vec2 Y){ if(gK<.004) return TG(uNoise,u+gA,X,Y); if(gK>.996) return TG(uNoise,u+gB,X,Y); return mix(TG(uNoise,u+gA,X,Y),TG(uNoise,u+gB,X,Y),gK); }
 // 平地俯视贴图，陡壁改用侧面投影，免得纹理被拉长
-vec4 tri(vec3 W,vec2 g,float s,float k){ vec4 a=texture(uNoise,W.xz/s); if(k<.02) return a; vec2 w=abs(g)/(abs(g.x)+abs(g.y)+1e-4); w*=w*w; w/=w.x+w.y; vec4 b=tx(W.zy/s),c=tx(W.xy/s); return mix(a,vec4(vec2(c.r*w.y,b.r*w.x)+g*(b.g*w.x+c.g*w.y)*.8,b.ba*w.x+c.ba*w.y),k); }
+vec4 tri(vec3 W,vec2 g,float s,float k){ vec4 a=TG(uNoise,W.xz/s,gX.xz/s,gY.xz/s); if(k<.02) return a; vec2 w=abs(g)/(abs(g.x)+abs(g.y)+1e-4); w*=w*w; w/=w.x+w.y; vec4 b=tx(W.zy/s,gX.zy/s,gY.zy/s),c=tx(W.xy/s,gX.xy/s,gY.xy/s); return mix(a,vec4(vec2(c.r*w.y,b.r*w.x)+g*(b.g*w.x+c.g*w.y)*.8,b.ba*w.x+c.ba*w.y),k); }
 // 岩壁上的一层起伏：贴在两个竖直面上，竖直方向就是真实高度，岩层才是横的、冲沟才是竖的
 // 返回 xy = 沿走向的坡度（水平面里），z = 朝上的坡度，w = 凸出多少（0..1，cr=1 时是尖脊）
-vec4 wl(vec3 q,vec2 w,vec2 s,float o,float cr){ float h=(o-.4)*.42,k=(o-.55)*s.y/s.x*.5; vec4 b=tx(vec2(q.z+q.y*h,q.y+q.z*k)/s+o),c=tx(vec2(q.x-q.y*h,q.y-q.x*k)/s+o+.37); float kb=cr>.5?(b.b>.5?-1.:1.):1.,kc=cr>.5?(c.b>.5?-1.:1.):1.;
+vec3 qX=vec3(0.),qY=vec3(0.);
+vec4 wl(vec3 q,vec2 w,vec2 s,float o,float cr){ float h=(o-.4)*.42,k=(o-.55)*s.y/s.x*.5; vec4 b=vec4(0.,0.,.5,.5),c=b; if(w.x>.02) b=tx(vec2(q.z+q.y*h,q.y+q.z*k)/s+o,vec2(qX.z+qX.y*h,qX.y+qX.z*k)/s,vec2(qY.z+qY.y*h,qY.y+qY.z*k)/s); if(w.y>.02) c=tx(vec2(q.x-q.y*h,q.y-q.x*k)/s+o+.37,vec2(qX.x-qX.y*h,qX.y-qX.x*k)/s,vec2(qY.x-qY.y*h,qY.y-qY.x*k)/s); float kb=cr>.5?(b.b>.5?-1.:1.):1.,kc=cr>.5?(c.b>.5?-1.:1.):1.;
   vec2 f=cr>.5?1.-abs(vec2(b.b,c.b)-.5)*3.2:vec2(b.b,c.b); return vec4(c.r*kc*w.y,b.r*kb*w.x,b.g*kb*w.x+c.g*kc*w.y,f.x*w.x+f.y*w.y); }
 void main(){
-  vec3 W=vRel+uCam; float dist=length(vRel); vec3 V=-vRel/dist;
+  vec3 W=vRel+uCam; float dist=length(vRel); vec3 V=-vRel/dist; gX=dFdx(vRel); gY=dFdy(vRel); qX=vec3(gX.x,gX.y+gX.z*.24,gX.z); qY=vec3(gY.x,gY.y+gY.z*.24,gY.z);
   vec4 A,B; stat(W.xz,A,B);
-  vec4 c=texture(uN,vec3(vUV,float(uLv))); vec4 c1=texture(uN,vec3(vUVc,float(uLv+1))); c=mix(c,c1,vM);
+  vec4 c=textureLod(uN,vec3(vUV,float(uLv)),0.); if(vM>.001) c=mix(c,textureLod(uN,vec3(vUVc,float(uLv+1)),0.),vM);
   vec2 ff=(W.xz-uFarR.xy)/uFarR.z+uFarR.w; float ins=smoothstep(.002,.03,min(min(ff.x,ff.y),min(1.-ff.x,1.-ff.y))); A.a=mix(1.,A.a,ins); B.b=mix(.86,B.b,ins);   // 高程数据之外没有预先算好的光照
   float far=smoothstep(1100.,2600.,dist)*ins, onr=sat(-c.b), vast=smoothstep(2500.,9000.,dist);
   vec2 g=mix(c.rg,A.rg,far); float rock=mix(max(c.b,0.),B.r,far),ic=mix(c.a,B.g,far),deep=sat(ic-1.),ice=sat(ic);
   float steep=length(g); vec2 dn=steep>.02?g/steep:vec2(1.,0.); steep=smoothstep(.45,.80,steep);
-  vec4 d0=texture(uNoise,W.xz/727.),d1=texture(uNoise,W.xz/151.),d2,d3; if(steep>.01) patchy(W,g); { float z=smoothstep(260.,800.,dist)*(1.-step(steep,.01));   // 远处换大块的纹理，小块的远看是一格一格的
+  vec4 d0=texture(uNoise,W.xz/727.),d1=texture(uNoise,W.xz/151.),d2,d3; if(steep>.01) patchy(W,g); 
+#ifdef LITE
+  float fz=smoothstep(470.,530.,dist+(d0.b-.5)*260.);
+#else
+  float fz=smoothstep(260.,800.,dist);
+#endif
+  { float z=fz*(1.-step(steep,.01));   // 远处换大块的纹理，小块的远看是一格一格的
     if(z<.99){ d2=tri(W,g,31.,steep); d3=tri(W+3.7,g,7.3,steep); } if(z>.01){ vec4 y2=tri(W,g,229.,steep),y3=tri(W+3.7,g,83.,steep); d2=mix(d2,y2,z); d3=mix(d3,y3,z); } } vec4 d4=texture(uNoise,W.xz/1.63);
   // 陡壁：冲沟、岩肋、一层层横着的台阶。朝上的面积雪，凹进去的积雪，凸出来的露岩；明暗也由同一份起伏决定，所以光和雪对得上
   float up=0.,conv=0.; vec2 sg=vec2(0.); if(steep>.01){ vec3 q=vec3(W.x,W.y+W.z*.24+(textureLod(uNoise,W.xz/727.,4.).b-.5)*130.+(d2.a-.5)*3.,W.z); float ly=smoothstep(.36,.62,gA.x*(1.-gK)+gB.x*gK), gu=1.15-.95*ly, fd=1.-.80*smoothstep(450.,1500.,dist); vec2 w=dn*dn; w*=w; w/=w.x+w.y+1e-5;
-    vec4 a=wl(q,w,vec2(560.,3100.),.0,1.),b=wl(q,w,vec2(141.,760.),.21,1.),e=wl(q,w,vec2(2900.,205.),.43,0.),f=wl(q,w,vec2(640.,47.),.67,1.); float nr=1.-smoothstep(700.,2600.,dist);
+    vec4 a=wl(q,w,vec2(560.,3100.),.0,1.),b=wl(q,w,vec2(141.,760.),.21,1.),e=wl(q,w,vec2(2900.,205.),.43,0.),f=vec4(0.,0.,0.,.58);
+#ifndef LITE
+    f=wl(q,w,vec2(640.,47.),.67,1.);
+#endif
+    float nr=1.-smoothstep(700.,2600.,dist);
     sg=a.xy*1.15*gu+b.xy*.95*gu*mix(.55,1.,fd)+f.xy*.25*fd; up=e.z*.80+f.z*.95*ly*fd+b.z*.25; conv=(a.w-.58)*.85*gu+(b.w-.58)*.62*gu+(e.w-.5)*.75+(f.w-.58)*.40*ly*fd;
-    if(nr>.01){ vec4 h=wl(q,w,vec2(37.,96.),.11,1.),k=wl(q,w,vec2(71.,19.7),.83,1.); float br=ly*smoothstep(.40,.60,d2.a)*.8; sg+=nr*(h.xy*.95*gu+k.xy*.35*br); up+=nr*(h.z*.40+k.z*.62*br); conv+=nr*((h.w-.58)*.42*gu+(k.w-.58)*.24*br); }
+    if(nr>.01){ vec4 h=wl(q,w,vec2(37.,96.),.11,1.),k=vec4(0.,0.,0.,.58);
+#ifndef LITE
+      k=wl(q,w,vec2(71.,19.7),.83,1.);
+#endif
+      float br=ly*smoothstep(.40,.60,d2.a)*.8; sg+=nr*(h.xy*.95*gu+k.xy*.35*br); up+=nr*(h.z*.40+k.z*.62*br); conv+=nr*((h.w-.58)*.42*gu+(k.w-.58)*.24*br); }
     if(vast>.01){ vec4 h=wl(q,w,vec2(2300.,9000.),.57,1.); sg+=h.xy*1.1*vast; conv+=(h.w-.58)*.9*vast; } }
   float r=rock+(d1.b-.5)*.30+(d2.b-.5)*.34+(d3.b-.5)*.30+(d0.b-.5)*.30*far+steep*(conv*.62-up*.62+.02);
   r-=(1.-smoothstep(.0,.12,rock+steep*.35))*.6;
   float rk=smoothstep(.445,.505,r);
   // 岩石上薄薄一层霜雪：只留在细缝和朝上的小面上，岩壁才不是一块黑
   float dust=rk*sat(smoothstep(-.10,.42,up*.9+(d3.b-.5)*1.5+(d2.a-.5)*.9-conv*.35)*.62+(1.-smoothstep(.50,.72,r))*.35);
-  float nk=1.-smoothstep(3.5,16.,dist); vec4 d5=nk>.01?texture(uNoise,(vRel.xz+uCamW)/.41026):vec4(0.,0.,.5,.5);
+  float nk=1.-smoothstep(3.5,16.,dist); vec4 d5=vec4(0.,0.,.5,.5); if(nk>.01) d5=TG(uNoise,(vRel.xz+uCamW)/.41026,gX.xz/.41026,gY.xz/.41026);
   // 路面：x 新雪 y 风壳 z 碎冰 w 碎石。边界用噪声啃碎，才不是一条圆滑的线
-  vec4 sf=texture(uS,vec3(vUV,float(uLv))); sf=mix(sf,texture(uS,vec3(vUVc,float(uLv+1))),vM)*(1.-far)*(1.-rk); { float j=(d3.b-.5)*.75+(d4.b-.5)*.5; sf=vec4(smoothstep(.25,.75,sf.x+j*.5),smoothstep(.32,.62,sf.y+j*.6),smoothstep(.36,.60,sf.z+j*.8),smoothstep(.36,.60,sf.w-j*.8)); }
+  vec4 sf=textureLod(uS,vec3(vUV,float(uLv)),0.); if(vM>.001) sf=mix(sf,textureLod(uS,vec3(vUVc,float(uLv+1)),0.),vM); sf*=(1.-far)*(1.-rk); { float j=(d3.b-.5)*.75+(d4.b-.5)*.5; sf=vec4(smoothstep(.25,.75,sf.x+j*.5),smoothstep(.32,.62,sf.y+j*.6),smoothstep(.36,.60,sf.z+j*.8),smoothstep(.36,.60,sf.w-j*.8)); }
   float hard=mix(smoothstep(.40,.60,d1.b*.62+d2.b*.38)*(1.-sf.x),1.,sf.y), soft=(1.-hard)*(1.-rk);
   // 雪面起伏：近处一档、远处放大一档，风从哪边来就朝哪边长
-  vec2 wu=windUV(W.xz),wp=vec2(-uWd.y,uWd.x); vec4 r1=mix(texture(uRlf,vec3(wu,1.)),texture(uRlf,vec3(wu,0.)),hard),r2=mix(texture(uRlf,vec3(wu/6.7+.31,1.)),texture(uRlf,vec3(wu/6.7+.31,0.)),hard); float rf=(1.-.38*onr*(1.-sf.y))*(1.-ice*.85)*(1.-uCalm)*(1.+.75*sf.y-.35*sf.x); vec2 rg=((uWd*r1.g+wp*r1.b)*1.15+(uWd*r2.g+wp*r2.b)*4.4*smoothstep(5.,40.,dist)*mix(1.,.42,smoothstep(45.,240.,dist))*(1.-.35*onr))*rf; { float l=length(rg),t=.42+.30*sf.y; if(l>t) rg*=(t+.34*(1.-exp(-(l-t)*1.6)))/l; }
-  vec4 rb=vec4(0.),gv=vec4(0.); if(sf.z>.01){ rb=texture(uRlf,vec3(wu,2.)); vec2 q=uWd*rb.g+wp*rb.b; float l=length(q); if(l>1.) q*=(1.+.5*(1.-exp(1.-l)))/l; rg=mix(rg,q,sf.z); } if(sf.w>.01){ gv=texture(uRlf,vec3(wu,3.)); vec2 q=uWd*gv.g+wp*gv.b; float l=length(q); if(l>1.) q*=(1.+.5*(1.-exp(1.-l)))/l; rg=mix(rg,q,sf.w); }
+  vec2 wu=windUV(W.xz),wp=vec2(-uWd.y,uWd.x); vec2 wX=dFdx(wu),wY=dFdy(wu); vec4 r1=vec4(0.),r2=r1; if(hard<.99){ r1=TR(uRlf,wu,1.,wX,wY)*(1.-hard); r2=TR(uRlf,wu/6.7+.31,1.,wX/6.7,wY/6.7)*(1.-hard); } if(hard>.01){ r1+=TR(uRlf,wu,0.,wX,wY)*hard; r2+=TR(uRlf,wu/6.7+.31,0.,wX/6.7,wY/6.7)*hard; } float rf=(1.-.38*onr*(1.-sf.y))*(1.-ice*.85)*(1.-uCalm)*(1.+.75*sf.y-.35*sf.x); vec2 rg=((uWd*r1.g+wp*r1.b)*1.15+(uWd*r2.g+wp*r2.b)*4.4*smoothstep(5.,40.,dist)*mix(1.,.42,smoothstep(45.,240.,dist))*(1.-.35*onr))*rf; { float l=length(rg),t=.42+.30*sf.y; if(l>t) rg*=(t+.34*(1.-exp(-(l-t)*1.6)))/l; }
+  vec4 rb=vec4(0.),gv=vec4(0.); if(sf.z>.01){ rb=TR(uRlf,wu,2.,wX,wY); vec2 q=uWd*rb.g+wp*rb.b; float l=length(q); if(l>1.) q*=(1.+.5*(1.-exp(1.-l)))/l; rg=mix(rg,q,sf.z); } if(sf.w>.01){ gv=TR(uRlf,wu,3.,wX,wY); vec2 q=uWd*gv.g+wp*gv.b; float l=length(q); if(l>1.) q*=(1.+.5*(1.-exp(1.-l)))/l; rg=mix(rg,q,sf.w); }
   vec2 dg=(sg*mix(mix(.10,.42,smoothstep(60.,420.,dist)),1.,rk)-dn*up*mix(.10,.85,rk))*steep+rk*(d1.rg*.34+d2.rg*.95+d3.rg*1.15+d4.rg*.65+d0.rg*.30*far)+(1.-rk)*(d1.rg*.10+d2.rg*.12+(d3.rg*.06+d4.rg*.06+d5.rg*nk*(.06+.17*soft))*(1.-ice*.8)+d0.rg*.20*far);
-  if(vast>.01){ vec2 z=W.xz/2300.; vec4 e1=texture(uNoise,z),e2=texture(uNoise,z*3.1+.4); vec2 fold=e1.rg*sign(e1.b-.5)*.62+e2.rg*sign(e2.b-.5)*.46; dg+=fold*vast*(.35+.95*steep); }   // 远山的褶皱：脊线要利落
+  if(vast>.01){ vec2 z=W.xz/2300.; vec4 e1=TG(uNoise,z,gX.xz/2300.,gY.xz/2300.),e2=TG(uNoise,z*3.1+.4,gX.xz*3.1/2300.,gY.xz*3.1/2300.); vec2 fold=e1.rg*sign(e1.b-.5)*.62+e2.rg*sign(e2.b-.5)*.46; dg+=fold*vast*(.35+.95*steep); }   // 远山的褶皱：脊线要利落
   dg+=dn*(smoothstep(.30,.42,r)-smoothstep(.42,.56,r))*.45*(1.-.6*far);     // 岩石边缘露出雪的厚度
   // 雪面上的痕迹：板痕、脚印、爪印，按深浅求坡度，沟壁会挡光
   float press=0.,pile=0.,tsM=1.,tsL=1.; { vec2 q2=abs(vRel.xz); float q=max(q2.x,q2.y),kn=1.-smoothstep(24.,30.,q),kf=(1.-kn)*(1.-smoothstep(100.,124.,q));
-    vec2 un=W.xz/64.,uf=W.xz/256.; vec2 t0=texture(uTrk,un).rg,tx=texture(uTrk,un+vec2(1./2048.,0.)).rg,tz=texture(uTrk,un+vec2(0.,1./2048.)).rg,tX=texture(uTrk,un-vec2(1./2048.,0.)).rg,tZ=texture(uTrk,un-vec2(0.,1./2048.)).rg,f0=texture(uTrkF,uf).rg,fx=texture(uTrkF,uf+vec2(1./1024.,0.)).rg,fz=texture(uTrkF,uf+vec2(0.,1./1024.)).rg;
+    vec2 un=W.xz/64.,uf=W.xz/256.; vec2 t0=vec2(0.),tx=t0,tz=t0,tX=t0,tZ=t0,f0=t0,fx=t0,fz=t0,uX=gX.xz/64.,uY=gY.xz/64.; float any=0.; if(kn>0.){ vec2 m=textureLod(uTrk,un,3.).rg; any=m.r+m.g; }
+    if(any>0.){ t0=textureGrad(uTrk,un,uX,uY).rg; tx=textureGrad(uTrk,un+vec2(1./2048.,0.),uX,uY).rg; tz=textureGrad(uTrk,un+vec2(0.,1./2048.),uX,uY).rg; tX=textureGrad(uTrk,un-vec2(1./2048.,0.),uX,uY).rg; tZ=textureGrad(uTrk,un-vec2(0.,1./2048.),uX,uY).rg; }
+    if(kf>0.){ uX*=.25; uY*=.25; f0=textureGrad(uTrkF,uf,uX,uY).rg; fx=textureGrad(uTrkF,uf+vec2(1./1024.,0.),uX,uY).rg; fz=textureGrad(uTrkF,uf+vec2(0.,1./1024.),uX,uY).rg; }
     vec2 gn=vec2(trk(tx)-trk(tX),trk(tz)-trk(tZ))*16., gf=vec2(trk(fx)-trk(f0),trk(fz)-trk(f0))*4.*1.6;
     dg-=clamp(gn*kn+gf*kf,-2.2,2.2)*(1.-rk); press=(t0.r*kn+f0.r*kf*.8)*(1.-rk); pile=(t0.g*kn+f0.g*kf)*(1.-rk); dg-=rg*(1.-rk)*(1.-sat(press*1.3));
-    if(kn>.01){ float h0=trk(t0); vec2 m=uMoonDir.xz; float ml=max(length(m),.05),e=max(uMoonDir.y,.02)/ml; m/=ml; vec3 lq=uLampPos-vRel; vec2 l=lq.xz; float ll=max(length(l),.05),le=max(lq.y,.0)/ll; l/=ll;
+    if(kn>.01&&any>0.){ float h0=trk(t0); vec2 m=uMoonDir.xz; float ml=max(length(m),.05),e=max(uMoonDir.y,.02)/ml; m/=ml; vec3 lq=uLampPos-vRel; vec2 l=lq.xz; float ll=max(length(l),.05),le=max(lq.y,.0)/ll; l/=ll;
       for(int i=0;i<3;i++){ float t=.035+.055*float(i); tsM=min(tsM,1.-smoothstep(.004,.028,trkH(W.xz+m*t)-h0-t*e)); tsL=min(tsL,1.-smoothstep(.004,.028,trkH(W.xz+l*t)-h0-t*le)); } tsM=mix(1.,tsM,kn); tsL=mix(1.,tsL,kn); } }
   vec3 G=vec3(g.x,sqrt(max(.02,1.-dot(g,g))),g.y), N=normalize(G+vec3(dg.x,0.,dg.y));
   float mn=dot(N,uMoonDir), sh=A.a; if(sh>.01&&mn>-.2) sh*=moonShadow(vRel,G); sh*=tsM;
@@ -286,7 +324,7 @@ void main(){
   col+=alb*points(vRel,N,.25);
   // 贴地的风吹雪：一缕缕往下风方向游动
   if(uWind>.01&&dist<420.){ vec2 q=vec2(dot(W.xz,uWd),dot(W.xz,vec2(-uWd.y,uWd.x)));
-    float a=texture(uNoise,vec2(q.x*.0065-uTime*.115,q.y*.033)).b, b=texture(uNoise,vec2(q.x*.021-uTime*.31,q.y*.09+.3)).a;
+    vec2 pX=vec2(dot(gX.xz,uWd),dot(gX.xz,vec2(-uWd.y,uWd.x))),pY=vec2(dot(gY.xz,uWd),dot(gY.xz,vec2(-uWd.y,uWd.x))),k1=vec2(.0065,.033),k2=vec2(.021,.09); float a=TG(uNoise,vec2(q.x*.0065-uTime*.115,q.y*.033),pX*k1,pY*k1).b, b=TG(uNoise,vec2(q.x*.021-uTime*.31,q.y*.09+.3),pX*k2,pY*k2).a;
     float f=smoothstep(.52,.80,a*.62+b*.42)*min(uWind,1.4)*smoothstep(420.,40.,dist)*(.30+.70*pow(1.-nv,2.));
     col=mix(col,(uMoonCol*(.42*sh+.05)+ambient(vec3(0.,1.,0.))+lp*.55)*.95,sat(f*.75)); }
   o=vec4(applyFog(col,vRel),1.);
@@ -359,12 +397,13 @@ void main(){
 }`;
   S.objFS = HEAD + COMMON + LIGHT + SHADE + ICE + ROCK + `
 in vec3 vRel,vN,vL,vE; in vec2 vU; in vec4 vC,vM; in vec3 vT; in float vK; out vec4 o;
-uniform vec4 uFace[35]; uniform sampler2D uAtlas; uniform float uBody,uGhost,uSnowG; uniform vec4 uRoom;
+uniform vec4 uFace[35],uSuit[32]; uniform sampler2D uAtlas; uniform float uBody,uGhost,uSnowG; uniform vec4 uRoom;
 // ---- 装备材质：全部按毫米级的真实结构现算 ----
 vec4 nz(vec2 p,float fw){ return textureLod(uNoise,p,log2(max(fw*512.,1.))); }
 float ln(float x,float w,float f){ return 1.-smoothstep(w,w+f,abs(fract(x-.5)-.5)); }        // 每逢整数一条线
 vec4 nz3(vec3 p,vec3 n,float s,float fw){ n=n*n; return nz(p.zy/s,fw/s)*n.x+nz(p.xz/s+.37,fw/s)*n.y+nz(p.xy/s+.71,fw/s)*n.z; }
 vec3 hairC(float t){ return t<.5?mix(vec3(.017,.012,.010),vec3(.21,.118,.056),t*2.):mix(vec3(.21,.118,.056),vec3(.47,.45,.42),t*2.-1.); }
+float gPl,gSm,gPp,gTec;   // 羽绒服：这一点在不在弹力布上、离拼缝多近、是不是亮色线；主角那件面料更挺、更哑
 struct Mat{ vec3 alb; float rough,metal,h,coat,sheen,cav,snow; vec2 tow; vec3 f0; };
 // ---- 吃的，和装它们的东西 ----
 void food(int k,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
@@ -399,17 +438,18 @@ void food(int k,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
 }
 void gear(int t,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
   if(t==7){ // 羽绒服：薄尼龙绷在一团团绒上。u.x 米，u.y 第几格（100 以上是不绗缝的平布，单位米）；缝线把布勒紧，褶子从针脚往外散
-    bool pl=u.y>90.; float sd=pl?.5:abs(fract(u.y+.5)-.5), v=pl?u.y-100.:u.y*.055, id=pl?0.:floor(u.y+.5), sg=pl?1.:fract(u.y+.5)<.5?-1.:1.; vec2 q=vec2(u.x,v); float fq=max(fu.x,fu.y*(pl?1.:.055)), up=normalize(vN).y;
+    bool pl=u.y>90.||gPl>.5; float sd=pl?.5:abs(fract(u.y+.5)-.5), v=u.y>90.?u.y-100.:u.y*.055, id=pl?0.:floor(u.y+.5), sg=pl?1.:fract(u.y+.5)<.5?-1.:1.; vec2 q=vec2(u.x,v); float fq=max(fu.x,fu.y*(pl?1.:.055)), up=normalize(vN).y;
     vec4 a=nz(q/.23+id*.37,fq/.23), e=nz(q/.41+.6,fq/.41);
     // 针脚处的褶：根部密、往外并成几道大的
     float k1=nz(vec2(u.x/.115+id*.31+sg*.17,v*1.3),fq/.115).b, k2=nz(vec2(u.x/.046+id*.53+sg*.29,v*1.9),fq/.046).b, r1=1.-abs(k1-.5)*4.4, r2=1.-abs(k2-.5)*4.2, pk=exp(-sd*9.), pk2=exp(-sd*20.)*sat(1.3-fq*170.);
     float cr=1.-abs(nz(vec2(dot(q,vec2(.86,.51))/.30,dot(q,vec2(-.51,.86))/.105)+a.b*.12,fq/.105).b-.5)*7.; cr=max(cr,0.); cr*=cr*smoothstep(.42,.62,e.a);        // 胳膊弯动挤出来的长折痕
     float rs=max(ln(q.x*200.,.08,fq*230.),ln(q.y*200.,.08,fq*230.))*sat(1.3-fq*330.), gr=exp(-sd*sd*2600.), th=step(.40,fract(u.x*230.))*smoothstep(.013,.006,sd)*sat(1.2-fq*280.);
-    m.h=(a.b-.5)*.0110*(1.-pk*.7)+(e.b-.5)*.0060+r1*.0064*pk*(.35+sd*3.)+r2*.0026*pk2+cr*.0026-gr*.0030-rs*.00006+th*.0004;
+    m.h=((a.b-.5)*.0110*(1.-pk*.7)+(e.b-.5)*.0060+r1*.0064*pk*(.35+sd*3.)+cr*.0026)*(1.-.78*gTec)+r2*.0026*pk2*(1.-.5*gTec)-gr*.0030-rs*.00006+th*.0004; cr*=1.-.7*gTec;
     m.alb*=(1.-.34*gr)*(.90+.20*e.a)*(1.+.10*cr)*(1.-.16*sat(-r1)*pk); m.alb=mix(m.alb,m.alb*1.28+.008,th*.8); m.cav=mix(.50,1.,smoothstep(.0,.17,sd))*(.86+.14*sat(r1)*pk+.14*(1.-pk));
-    m.rough=.36+.12*a.a+rs*.05; m.sheen=.34; m.f0=vec3(.046); m.snow=0.; if(pl){ float wv=sin(q.x*3900.)*sin(q.y*3900.)*sat(1.2-fq*2400.); m.h=m.h*.38+wv*.00006; m.rough=.66+.10*a.a; m.sheen=.55; m.alb*=1.+.10*wv; m.cav=1.; }
+    m.rough=.36+.12*a.a+rs*.05+.17*gTec; m.sheen=.34; m.f0=vec3(.046); m.snow=0.; if(pl){ float wv=sin(q.x*3900.)*sin(q.y*3900.)*sat(1.2-fq*2400.); m.h=m.h*.38+wv*.00006; m.rough=.66+.10*a.a; m.sheen=.55; m.alb*=1.+.10*wv; m.cav=1.; }
+    m.h+=gPp*.0004-gSm*.0024; m.cav*=1.-.42*gSm*(1.-gPp); m.rough=mix(m.rough,.40,gPp);
     // 雪：细粉落在朝上的面和缝里，不是整片一层
-    if(uBody>.5){ float n1=nz(q/.085,fq/.085).b, n2=nz(q/.0125,fq/.0125).b, n3=nz(q/.0046,fq/.0046).a, w=uSnowG*smoothstep(-.15,.75,up), s=max(smoothstep(.0,.035,n2*.55+n3*.45-.695+.06*w+.10*(n1-.5)*w)*w*sat(1.4-fq*260.),smoothstep(.0,.05,n1*.45+n2*.55-.71+.20*w*(pk-.12))); if(pl) s*=.35; m.alb=mix(m.alb,vec3(.80,.84,.90),s); m.h+=s*.0011; m.rough=mix(m.rough,.9,s); m.sheen*=1.-s; m.f0=mix(m.f0,vec3(.03),s); m.cav=mix(m.cav,1.,s*.7); } }
+    if(uBody>.5){ float n1=nz(q/.085,fq/.085).b, n2=nz(q/.0125,fq/.0125).b, n3=nz(q/.0046,fq/.0046).a, w=uSnowG*smoothstep(-.15,.75,up), s=max(smoothstep(.0,.035,n2*.55+n3*.45-.695-.035*gTec+.06*w+.10*(n1-.5)*w)*w*sat(1.4-fq*260.),smoothstep(.0,.05,n1*.45+n2*.55-.71-.05*gTec+.20*w*(pk-.12))); if(pl) s*=.35; m.alb=mix(m.alb,vec3(.80,.84,.90),s); m.h+=s*.0011; m.rough=mix(m.rough,.9,s); m.sheen*=1.-s; m.f0=mix(m.f0,vec3(.03),s); m.cav=mix(m.cav,1.,s*.7); } }
   else if(t==8){ // 山羊皮：细密的皮纹、关节折痕、缝线，常磨的地方发亮
     float a=nz3(p,n,.034,fp).b, b=nz3(p,n,.0125,fp).b, w=nz3(p,n,.16,fp).b, k=sat(1.35-fp*900.); float vein=smoothstep(.055,.0,abs(b-.5))*k+smoothstep(.04,.0,abs(a-.5))*.7;
     float j=u.x>.0?abs(fract(u.x+.5)-.5):.5, cr=u.x>.35&&u.x<2.8?exp(-j*j*900.)+.55*exp(-pow(j-.085,2.)*2600.):0.;
@@ -425,22 +465,22 @@ void gear(int t,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
     m.h=(a-.5)*.00011+(b-.5)*.00006-sc*.00007; m.rough=clamp(m.rough+(a-.5)*.26+(w-.5)*.22+sc*.12,.08,.8); m.alb*=.86+.24*b-.14*smoothstep(.62,.75,w); m.tow=vec2(1.,0.); m.snow=.3; }
   else if(t==11){ // 板面：印花埋在清漆下面。每一档的料不一样：旧漆木板、缎面、碳布、拉丝钛板、碳布烫金
     float T=floor(vC.a*8.+.5), Bw=T>7.5?.27:.104, ed=min(u.y,1.-u.y)*Bw/.104; if(T>7.5) T-=8.; vec2 q=vec2(u.x*1.8,(u.y-.5)*Bw); float fq=max(fu.x*1.8,fu.y*Bw); vec3 a=m.alb; float Lm=dot(a,vec3(.3,.6,.1)), mx=max(a.r,max(a.g,a.b)), mn=min(a.r,min(a.g,a.b)), gl0=nz(q/.11,fq/.11).b;
-    m.rough=.24; m.coat=1.; m.f0=vec3(.045); m.sheen=0.; m.cav=1.; m.tow=vec2(0.); m.h=0.;
+    m.rough=.34; m.coat=.22; m.f0=vec3(.045); m.sheen=0.; m.cav=1.; m.tow=vec2(0.); m.h=0.;
     if(T==2.||T==4.){ float cb=smoothstep(.030,.012,Lm); vec2 g=q/.0034, i=floor(g), f=fract(g)-.5; float tw=mod(i.x-i.y,4.)<1.5?1.:0., k=sat(1.5-fq/.0022), s1=nz(vec2(q.x*(tw>.5?14.:420.),q.y*(tw>.5?420.:14.)),.01).b; vec2 e=tw>.5?f.yx:f;
       vec3 c=mix(vec3(.017,.018,.020),vec3(.010,.011,.013)+vec3(.030)*tw*(.5+.9*s1),k)*(1.-.55*smoothstep(.36,.5,abs(e.x))*k); a=mix(a,c,cb); m.f0=mix(m.f0,vec3(.11,.115,.125)*(1.+k*(tw-.5)*.9),cb); if(cb>.5) m.tow=tw>.5?vec2(1.,0.):vec2(0.,1.); m.rough=mix(.26,.34,cb);
-      if(T==4.){ float fo=smoothstep(.10,.38,a.r-a.b); m.metal=fo; m.rough=mix(m.rough,.22+.18*gl0,fo); a=mix(a,vec3(.93,.66,.30)*(.80+.4*nz(q/.021,fq/.021).b),fo); } }
+      if(T==4.){ float fo=1.-cb; m.metal=fo*.8; m.rough=mix(m.rough,.22+.18*gl0,fo); a=mix(a,min(a*1.25,vec3(.95))*(.80+.4*nz(q/.021,fq/.021).b),fo); } }
     else if(T==3.){ float br=nz(vec2(q.x*1.9,q.y*330.),max(fu.x*3.4,fu.y*34.)).b, b2=nz(vec2(q.x*.7+.3,q.y*90.),max(fu.x*1.3,fu.y*9.)).a, me=1.-smoothstep(.10,.30,(mx-mn)/max(mx,1e-3)); me*=smoothstep(.10,.25,mx); m.metal=me*.45; m.f0=mix(m.f0,vec3(.55),me*.5); m.tow=vec2(me,0.); a=mix(a*(1.+.5*smoothstep(.62,.80,nz(q/.0062,fq/.0062).a)),mix(vec3(.55,.58,.62),vec3(.86,.88,.90),br*.6+b2*.4),me); m.rough=mix(.20,.27+.16*br,me); m.h+=(br-.5)*.00003*me; }
     else if(T==0.){ // 出租店的老板子：漆面发乌，边上磕掉的地方露出木芯
       float ch=nz(q/.047,fq/.047).b*.6+nz(q/.013,fq/.013).b*.4, c=smoothstep(.56,.60,ch+smoothstep(.12,.0,ed)*.13-.055), wd=nz(vec2(q.x*2.2,q.y*70.),max(fu.x*4.,fu.y*7.)).b; a=mix(a*(.80+.30*gl0),mix(vec3(.20,.115,.055),vec3(.36,.23,.12),wd),c); m.h-=c*.00045; m.rough=mix(.46,.72,c); m.coat=.45*(1.-c); }
-    else { a*=.94+.12*nz(vec2(q.x*3.,q.y*160.),max(fu.x*5.4,fu.y*17.)).b; m.rough=.34; m.coat=.8; }
+    else { a*=.94+.12*nz(vec2(q.x*3.,q.y*160.),max(fu.x*5.4,fu.y*17.)).b; m.rough=.50; m.coat=.14; }
     m.h+=Lm*.00005;                                                                 // 印花比底漆高一线
     float sc=0.; for(int i=0;i<3;i++){ float g=(i==1?-1.:1.)*(.10+float(i)*.23)+vT.x*.11; vec2 d=vec2(cos(g),sin(g)); float x=dot(q,vec2(-d.y,d.x))*(i==0?170.:61.), id=floor(x), h=hash(vec2(id,float(i)*7.+vT.x*3.)), h2=hash(vec2(id*1.7,h*9.)); float w=sat(1.4-fq*260.)*step(i==0?.62:.80,h)*smoothstep(.54,.66,nz(vec2(id*.137,dot(q,d)*.75+h),.004).b); sc+=smoothstep(.07,.02,abs(fract(x)-.15-.7*h2))*w*(.4+.6*h2); }
     sc=sat(sc); a=mix(a,vec3(.34,.35,.37),sc*.30*(1.-m.metal)); m.rough+=sc*.22; m.h-=sc*.00006;
     a*=mix(.45,1.,smoothstep(.0,.030,ed));                                          // 倒角上的暗线
     // 雪：一撮一撮压在板头、边沿和脚前，有厚度；中间散着细雪粒
     vec2 qs=q+vT.x*vec2(.37,.11); float n1=nz(qs/.21,fq/.21).b, n2=nz(qs/.047+.3,fq/.047).b, gn=nz(qs/.0135,fq/.0135).b*.6+nz(qs/.0052,fq/.0052).b*.4, g3=nz(qs/.0021,fq/.0021).a;
-    float fr=n1*.34+n2*.26+gn*.28+g3*.12, lim=.655-uSnowG*(.10+.10*smoothstep(.30,.02,ed)+.09*smoothstep(.09,.0,abs(u.x-.50))+.085*smoothstep(.80,.985,u.x)), s=smoothstep(lim,lim+.026,fr)*step(.02,uSnowG), dm=smoothstep(lim,lim+.12,fr);
-    float g2=smoothstep(.60,.66,g3*.6+gn*.4+uSnowG*.02+(n2-.5)*.10)*sat(1.3-fq*420.)*step(.02,uSnowG); s=max(s,g2*.85);
+    float fr=n1*.34+n2*.26+gn*.28+g3*.12, lim=.683-uSnowG*(.10+.10*smoothstep(.30,.02,ed)+.09*smoothstep(.09,.0,abs(u.x-.50))+.085*smoothstep(.80,.985,u.x)), s=smoothstep(lim,lim+.026,fr)*step(.02,uSnowG), dm=smoothstep(lim,lim+.12,fr);
+    float g2=smoothstep(.65,.71,g3*.6+gn*.4+uSnowG*.02+(n2-.5)*.10)*sat(1.3-fq*420.)*step(.02,uSnowG); s=max(s,g2*.85);
     a=mix(a,vec3(.82,.86,.92)*(.90+.18*gn),s); m.h+=s*.0011+dm*.0050*step(.02,uSnowG)+(gn-.5)*.0012*s; m.metal*=1.-s; m.coat*=1.-s; m.rough=mix(m.rough,.88,s); m.f0=mix(m.f0,vec3(.03),s); if(s>.4) m.tow=vec2(0.); m.alb=a; m.snow=0.; }
   else if(t==12){ // 雪镜镀膜：反射随角度变色
     vec3 c=mix(vec3(.95,.38,.08),vec3(.10,.42,.95),smoothstep(.95,.35,nv)); c=mix(c,vec3(.55,.12,.75),smoothstep(.38,.12,nv)); m.alb=c*.03; m.f0=c*.62+.05; m.rough=.05; m.coat=1.; m.metal=0.; m.snow=.25; }
@@ -496,10 +536,14 @@ void gear(int t,vec2 u,vec3 p,vec3 n,vec2 fu,float fp,float nv,inout Mat m){
   else if(t==16){ // 漆面硬壳：头盔、雪靴、气瓶
     float w=nz3(p,n,.09,fp).b, a=nz3(p,n,.017,fp).b, sc=smoothstep(.022,.0,abs(nz3(p.yzx*vec3(1.,.25,1.),n,.06,fp).b-.5))*smoothstep(.48,.62,w); m.h=(a-.5)*.00016-sc*.00016; m.rough=clamp(m.rough+(w-.5)*.16+sc*.25,.1,.9); m.alb=mix(m.alb,m.alb*1.25+.035,sc*.6); m.coat=.75*(1.-sc); m.f0=vec3(.045); m.snow=.6; }
 }
-void main(){
+void main(){ gX=dFdx(vL)*vT.x; gY=dFdy(vL)*vT.x;
   vec3 W=vRel+uCam; float dist=length(vRel); vec3 V=-vRel/max(dist,1e-3), N=normalize(vN); if(!gl_FrontFacing&&(vM.z>0.||vM.w>6.5)) N=-N;
   vec3 dP1=dFdx(vRel),dP2=dFdy(vRel),dL1=dFdx(vL),dL2=dFdy(vL); vec2 dU1=dFdx(vU),dU2=dFdy(vU);
   float type=floor(vM.w+.5), rough=vM.x, metal=vM.y; vec3 alb=vC.rgb; float em=vC.a, ice=0., snowy=0.; Mat m; m.h=0.; m.coat=0.; m.sheen=0.; m.cav=1.; m.snow=0.; m.tow=vec2(0.); m.f0=vec3(.04);
+  gPl=0.; gSm=0.; gPp=0.; gTec=0.; if(type==7.&&metal>.5){ // 主角的羽绒服：顶点里存的是离两条拼缝和亮色线多远，颜色在这里按档位拼
+    int k=int(metal-.5)*4; float fw=length(dL1)+length(dL2), w=max(fw*.6,.0003), a=vC.g, b=vC.b, t=vC.a, tw=max(abs(dFdx(t))+abs(dFdy(t)),.02)*.6, pa=smoothstep(-w,w,a), yo=smoothstep(-w,w,b), nr=(1.-pa)*sat(1.4-fw*60.); vec4 c1=uSuit[k+1],c2=uSuit[k+2],c3=uSuit[k+3];
+    gPl=pa; gTec=1.; gPp=(1.-pa)*max(1.-smoothstep(1.-tw,1.+tw,abs(t)),c1.w*(1.-smoothstep(.20-tw,.20+tw,abs(t+1.95)))); gSm=max(nr*exp(-b*b*3.2e4),sat(1.4-fw*60.)*exp(-a*a*3.2e4));
+    alb=mix(mix(mix(uSuit[k].rgb,c1.rgb,yo),c2.rgb,pa),c3.rgb,gPp)*vC.r; em=gPp*c3.w; metal=0.; } else em=max(em,0.);
   if(type>6.5){ if(type==11.){ vec2 k=vC.a>.95?vec2(.5,.5):vec2(.333333,.166667); alb*=textureGrad(uAtlas,vec2(vU.x,k.x+clamp(vU.y,.03,.97)*k.y),dU1*vec2(1.,k.y)*.8,dU2*vec2(1.,k.y)*.8).rgb; } if(type==7.||type==14.) alb*=vT; if(type==18.) alb*=mix(vec3(1.),vT,vU.y);
     vec3 on=cross(dL1,dL2); on/=max(length(on),1e-12); m.alb=alb; m.rough=rough; m.metal=metal; gear(int(type),vU,vL,on,abs(dU1)+abs(dU2),length(dL1)+length(dL2),max(dot(N,V),.03),m); alb=m.alb; rough=m.rough; metal=m.metal; if(type==11.||type==15.||type==18.) em=0.; }
   float h1=dFdx(m.h),h2=dFdy(m.h); vec3 N0=N; if(type>6.5){ vec3 r1=cross(dP2,N),r2=cross(N,dP1); float det=dot(dP1,r1); N=normalize(abs(det)*N-sign(det)*(h1*r1+h2*r2)); }

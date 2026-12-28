@@ -512,7 +512,7 @@ Ocultar
 Ratón arriba/abajo
 Normal
 Invertido
-Radio
+Pensar en voz alta
 Sí
 No
 Tarjeta gráfica: {n}. Si el ordenador tiene una dedicada pero aparece la integrada, pon el navegador en «Alto rendimiento» en Windows, «Configuración de pantalla → Gráficos».
@@ -610,14 +610,105 @@ Has visto {a} cosas, recogido {b} objetos antiguos y bajado {c} residuos
 Relieve: Copernicus DEM
 A dormir. Queda más en la olla.
 #582
-… campo base, aquí campo base… ¿alguien me oye?…
-… veo una luz… muy arriba…
-… el viento baja después de las tres… repito, baja…
-… no es de los nuestros… los nuestros están todos abajo…
-… aún se mueve… viene bajando…
-… la sopa está al fuego… guarda un cuenco…
-… ¿hola?… ¿hola?…
-… no los despiertes… ya espero yo…
+Ahora mismo me comería un cocido.
+Esa roca se parecía a mi tío.
+¿Apagué el gas?… Que sí, lo apagué.
+Aquí todos miran hacia arriba. Yo, hacia abajo.
+Si alguien llama ahora, diré que estoy en el portal.
+La nieve es blanca, la noche es negra y yo tengo frío.
+Una montaña tan grande y ni una tienda.
+La luna me sigue. Quizá tampoco tiene adónde ir.
+A partir de mañana me acuesto pronto.
+¿Estaba tarareando? ¿El qué?
+El pie izquierdo quiere irse a casa. El derecho no opina.
+No siento la nariz. Pero debería seguir ahí.
+¿Y si es la montaña la que sube y yo ni me muevo?
+Churros, café, tostada. Churros, café, tostada.
+Cuento hasta cien y ya estoy. Uno, dos…
+Bah, déjalo.
+Si mi madre lo supiera, preguntaría si llevo camiseta interior.
+La llevo.
+Tengo un grano de arena en el calcetín. También ha subido al Everest.
+La media sandía de la nevera ya estará mala.
+No hay dos copos iguales. ¿Y quién lo comprobó?
+¿Quién ha puesto las estrellas tan fuertes? Que hay gente que duerme.
+Si la nieve fuera azúcar glas, yo sería un dónut.
+Le voy a cantar algo a la montaña.
+No parece que le apetezca.
+Si me he dejado algo arriba, ahí se queda.
+Me tiemblan las dos piernas. Pero al compás.
+A estas horas estará cerrando el kebab de mi calle.
+Me preguntan por qué esquío. Yo también lo pregunto.
+En este traje hay el esfuerzo de cientos de gansos. Gracias, gansos.
+A esa montaña de la izquierda le pongo nombre: Paco.
+Hasta luego, Paco.
+Otros pasan la noche jugando. Yo, bajando. Viene a ser lo mismo.
+Voy a estornudar.
+… Nada. Se fue.
+Abajo me tumbo un rato. Y luego otro rato.
+Donde llega la luz del frontal, eso es el mundo entero.
+Yo hablo y la montaña calla. Nos llevamos bien.
+Tengo las orejas crujientes. Como patatas fritas.
+Qué silencio.
+Me oigo parpadear.
+Arriba no hay nadie. Abajo tampoco.
+Respirar, deslizar. Respirar, deslizar.
+El lugar más alto del mundo y sin cobertura.
+Aquí parece que las estrellas se apagan con la mano.
+Huele a comida. … O son ganas mías.
+Donde hay luz hay gente. Donde hay gente hay sopa.
+Si hay tortitas de patata, me como dos antes de hablar.
+Aguantad, piernas. Abajo os espera un baño caliente.
+Alguien tose ahí abajo. Qué bien suena.
+Las rodillas han presentado una queja.
+¿Acabo de volar?
+El estómago sigue arriba. Vamos a esperarlo.
+¡Otra vez! No, espera.
+Así que esto es ser pájaro.
+¿Lo ha visto alguien? No. Lástima.
+El cielo y el suelo se han cambiado. Y se han vuelto a cambiar.
+Qué mareo. ¿Dónde estaba abajo?
+Ah, todo es abajo.
+Ha empezado la nieve.
+Van {n}. La gravedad no ha perdido ni una.
+Solo quería ver la nieve de cerca.
+Una caída bien redonda. Un nueve.
+Tengo medio kilo de Everest en la capucha.
+Esa no cuenta.
+Las lágrimas me salen en horizontal.
+A esta velocidad podría forrar un esquí con multas.
+El viento se ha llevado lo que iba a decir.
+¿Qué era?
+Un descanso. La montaña no se va a ir.
+Al parar me doy cuenta: el corazón suena más que el viento.
+¿Y si me quedo a vivir aquí?
+No. No hay enchufes.
+Quedarse quieto un rato también está bien. Nadie mete prisa.
+El viento habla mucho. No he entendido nada.
+Un poco más de viento y volamos una cometa. La cometa soy yo.
+Nieva. La montaña está cambiando las sábanas.
+He pillado uno con la lengua. No sabe a nada.
+No se ve nada. Así no hay de qué asustarse.
+Todo blanco, como si aún estuviera cargando.
+Como si alguien sacudiera un congelador boca abajo.
+La luna se ha puesto bufanda. También tiene frío.
+El aire brilla. Y es gratis.
+Se apagó el frontal. Da igual, ojos abiertos o cerrados es lo mismo.
+Creo que solo quería un abrazo.
+La montaña ha bostezado.
+Nos miramos. Ninguno ha traído comida.
+El perro va más rápido que yo y no ha comprado nada.
+Hay que seguir al perro. Sabe dónde se come.
+Bajar de lado. Los cangrejos lo tienen claro.
+Qué mal esquiaba yo antes. … ¿Y por qué no me alcanzo?
+Bueno, ya que estoy aquí.
+Venga, abajo a comer.
+Solo esta bajada y a dormir.
+… Claro.
+Botas cerradas, frontal encendido. Vamos.
+En serio, la última.
+Las piernas dan las gracias. Las rodillas no dicen nada.
+Ya está. Casi da pena.
 Caíste en una grieta
 Delante había un precipicio
 Contra la pared de roca
@@ -742,10 +833,10 @@ Añadido: {n}, {l}, {t}.
 Este tramo aún está cerrado. Cuando se abra, la sombra te esperará allí.
 Perseguirla ahora
 #1002
-Los dos ordenadores deben estar en la misma Wi‑Fi o en el mismo punto de acceso del móvil. El código lleva la dirección de red de este ordenador: envíalo solo a alguien de confianza.
+No hace falta estar en la misma Wi‑Fi. El código lleva la dirección de red de este ordenador: envíalo solo a alguien de confianza. Para encontraros, el juego pregunta una vez a un servidor público cuál es tu dirección exterior.
 Dejarlo
 Carrera en directo
-Dos personas salen a la vez y ven por dónde va la otra. Sin cuenta y sin servidor: los dos ordenadores se conectan directamente.
+Los dos salís a la vez y veis por dónde va el otro. Sin registro; la carrera va directamente de un ordenador al otro.
 Abro yo
 Ya hay una abierta, me uno
 Envía este código a tu amigo.
@@ -770,7 +861,7 @@ Solo se pueden elegir tramos abiertos en los dos juegos. Estos tiempos no cuenta
 Esto no es un código de bajada. Debería empezar por EBN1.
 Copiado
 Se ha cortado la conexión.
-No se ha podido conectar. Mira que los dos ordenadores estén en la misma red y empieza de nuevo.
+No se ha podido conectar. Algunas redes de empresa, de universidad y de móvil no permiten la conexión directa: cambia de red, o poned los dos ordenadores en la misma Wi‑Fi, y empieza de nuevo.
 Se ha cortado la conexión. Puedes terminar esta bajada por tu cuenta.
 Los dos juegos tienen versiones distintas. Actualizad ambos y volved a conectar.
 {n} ya está abajo.
@@ -1208,6 +1299,13 @@ Arrastra para girar, rueda para acercar
 Puesto
 Ya lo tienes. Lo que llevas puesto es mejor.
 Pruébatelo. Para conseguirlo necesitas antes el anterior: {n}
+¿Atascado? Pulsa R para volver a buena nieve.
+Salir del juego
+Pantalla
+Pantalla completa
+Ventana
+Tarjeta gráfica: {n}.
+Desde aquí no se baja a ninguna ruta. Pulsa R otra vez para volver a la más cercana.
 #spec
 patín # mm
 # kg por esquí

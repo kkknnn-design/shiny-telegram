@@ -45,7 +45,7 @@
     // 换装：lv 是现在穿的，at 是正在试的那一档。jump = 直接站到人跟前，不从远处推过去
     wear(lv, slot, at, jump) { if (!this.kit) { this.kit = new SKI.Kit(this.R); this.kit.fresh = 1; } const q = Object.assign({}, lv); if (slot && at !== undefined) q[slot] = at; this.kit.wear(q); if (slot) this.gear = slot; if (jump) { this.gk = 1; this.kit.fresh = 1; this.fade = 1; } }
     // 离开换装：板面的印花换回自己那一档
-    unwear(lv) { this.gear = null; this.R.decks(lv.ski || 0, lv.board || 0); }
+    unwear(lv) { this.gear = null; this.R.decks(lv.ski || 0, lv.board || 0, lv.suit || 0); }
   }
   SKI.Camp = Camp;
 

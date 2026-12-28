@@ -8,21 +8,22 @@
   const LEAD = [[0, 24, 1.5], [1.5, 26, .5], [2, 28, 2], [4, 24, 1], [5, 21, 3], [8, 19, 1.5], [9.5, 21, .5], [10, 24, 2], [12, 26, 3.5], [16, 28, 1.5], [17.5, 31, .5], [18, 28, 1], [19, 26, 1], [20, 24, 1.5], [21.5, 21, 2.5], [24, 19, 1], [25, 21, 1], [26, 24, 1.5], [27.5, 23, .5], [28, 21, 3.5],
     [32, 29, 2], [34, 28, 1], [35, 26, 1], [36, 28, 3], [40, 28, 1.5], [41.5, 26, .5], [42, 23, 2], [44, 21, 3.5], [48, 24, 1], [49, 21, 1], [50, 29, 2], [52, 28, 1.5], [53.5, 26, 2.5], [56, 28, 1], [57, 26, 1], [58, 24, 2], [60, 26, 3.5]];
   const HUM = [[0, 12, 4], [4, 16, 4], [8, 12, 4], [12, 14, 4], [16, 16, 4], [20, 19, 4], [24, 17, 4], [28, 14, 4], [32, 17, 4], [36, 19, 4], [40, 16, 4], [44, 12, 4], [48, 17, 4], [52, 14, 4], [56, 16, 4], [60, 14, 4]];
+  SN.str = n => [hz(n), n + 40];
   const hz = n => 146.83 * Math.pow(2, n / 12);
 
   class Audio {
     constructor() { this.on = false; this.vol = .8; this.mus = .7; this.layers = { pluck: 0, lead: 0, pad: 0, hum: 0 }; this.beat = 0; this.duck = 1; this.sources = []; }
     // ctx 只在测试时给：离线渲染一段来量响度和频谱
     start(ctx) {
-      if (this.on) { if (this.c.state === 'suspended') this.c.resume(); return; } const AC = g.AudioContext || g.webkitAudioContext; if (!AC && !ctx) return; let c; try { c = this.c = ctx || new AC({ latencyHint: 'interactive' }); } catch (e) { return; } this.on = true; this.test = !!ctx; const G = (v, to) => { const n = c.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, F = (type, f, q, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; }; this.G = G; this.F = F; const sr = c.sampleRate;
+      if (this.on) { if (this.c.state === 'suspended') this.c.resume(); return; } const AC = g.AudioContext || g.webkitAudioContext; if (!AC && !ctx) return; let c; try { c = this.c = ctx || new AC({ latencyHint: .03 }); } catch (e) { return; } this.on = true; this.test = !!ctx; this.jobs = []; this.wait = new Map(); this.wn = 0; this.wk = ctx ? null : SN.worker(); if (this.wk) { this.wk.onmessage = e => { const [i, q] = e.data, o = this.wait.get(i); this.wait.delete(i); if (o) o.f(q); }; this.wk.onerror = () => { this.wk = null; for (const o of this.wait.values()) this.job(() => o.f(SN.calc(o.k, o.a, c.sampleRate))); this.wait.clear(); this.work(); }; } const G = (v, to) => { const n = c.createGain(); n.gain.value = v; if (to) n.connect(to); return n; }, F = (type, f, q, to) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; if (to) b.connect(to); return b; }; this.G = G; this.F = F; const sr = c.sampleRate;
       // 总线：切掉听不见的超低频 → 轻轻压一下 → 限幅，永远不破音 → 音量
       this.master = G(this.vol, c.destination); const lim = c.createDynamicsCompressor(), cp = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 20; lim.attack.value = .002; lim.release.value = .09; cp.threshold.value = -22; cp.knee.value = 20; cp.ratio.value = 2.2; cp.attack.value = .014; cp.release.value = .30; const bus = F('highpass', 30, .7, cp); cp.connect(lim); lim.connect(this.master);
       this.world = G(1, bus); this.worldLP = F('lowpass', 20000, .5, this.world); this.sfx = G(1, this.worldLP); this.music = G(this.mus, bus); this.ui = G(.7, bus);
-      const verb = (len, t60, dark, taps, pre, to) => { const n = c.createConvolver(); this.job(() => { const q = SN.space(sr, len, t60, dark, taps, pre), b = c.createBuffer(2, q[0].length, sr); b.copyToChannel(q[0], 0); b.copyToChannel(q[1], 1); n.buffer = b; }); n.connect(to); return n; }; this.jobs = [];
+      const verb = (len, t60, dark, taps, pre, to) => { const n = c.createConvolver(); this.calc('space', [len, t60, dark, taps, pre], q => { const b = c.createBuffer(2, q[0].length, sr); b.copyToChannel(q[0], 0); b.copyToChannel(q[1], 1); n.buffer = b; }); n.connect(to); return n; };
       const ready = {}, nb = (name, sec, f) => { const n = sr * sec | 0, b = c.createBuffer(1, n, sr); f(b.getChannelData(0), n); return (this[name] = b); };
       nb('white', 3, (d, n) => { for (let i = 0; i < n; i++) d[i] = R() * 2 - 1; }); nb('pink', 4, (d, n) => { let a = 0, b = 0, e = 0; for (let i = 0; i < n; i++) { const w = R() * 2 - 1; a = .997 * a + .03 * w; b = .963 * b + .08 * w; e = .57 * e + .3 * w; d[i] = (a + b + e) * .8; } }); nb('brown', 4, (d, n) => { let a = 0; for (let i = 0; i < n; i++) { a = (a + (R() * 2 - 1) * .05) * .996; d[i] = a * 2.4; } });
       // 一条循环的素材：先接好滤波和音量，素材算完再放上去
-      const tex = (name, to, f, type) => { const o = {}, v = G(0, to), b = F(type || 'lowpass', f || 20000, .5, v); o.g = v.gain; o.f = b.frequency; o.rate = 1; o.to = b; this.job(() => { let q = ready[name]; if (!q) { const d = SN.TEX[name](sr); q = ready[name] = c.createBuffer(2, d[0].length, sr); q.copyToChannel(d[0], 0); q.copyToChannel(d[1], 1); } const s = o.s = c.createBufferSource(); s.buffer = q; s.loop = true; s.playbackRate.value = o.rate; s.connect(b); s.start(0, this.test ? 0 : R() * q.duration); }); return o; }; this.tex = tex;
+      const tex = (name, to, f, type) => { const o = {}, v = G(0, to), b = F(type || 'lowpass', f || 20000, .5, v); o.g = v.gain; o.f = b.frequency; o.rate = 1; o.to = b; this.calc('tex', [name], d => { let q = ready[name]; if (!q) { q = ready[name] = c.createBuffer(2, d[0].length, sr); q.copyToChannel(d[0], 0); q.copyToChannel(d[1], 1); } const s = o.s = c.createBufferSource(); s.buffer = q; s.loop = true; s.playbackRate.value = o.rate; s.connect(b); s.start(0, this.test ? 0 : R() * q.duration); }); return o; }; this.tex = tex;
       const noise = (buf, type, f, q, to) => { const s = c.createBufferSource(), v = G(0, to), b = F(type, f, q, v); s.buffer = buf; s.loop = true; s.connect(b); s.start(0, R() * 2); return { s, g: v.gain, f: b.frequency }; };
       // 脚下的声音走一条总线：旁边有冰壁或岩壁时带回声，山谷里也有一点点余响
       this.wall = verb(.55, .42, .30, [[.046, .9], [.083, .65], [.13, .45], [.21, .25]], .03, this.worldLP); this.foot = G(1, this.sfx); this.wallG = G(0, this.wall); this.foot.connect(this.wallG); const sk = this.skiPan = c.createStereoPanner(); sk.connect(this.foot);
@@ -34,9 +35,13 @@
       this.valley = verb(3.8, 3.0, .10, [[.62, .5], [1.15, .34], [1.9, .22]], .09, this.worldLP); this.foot.connect(G(.014, this.valley));   // 脚下的声音几乎不进山谷的余响，否则糊成一片
       this.room = verb(.9, .7, .25, [[.012, .6], [.023, .5]], .006, this.worldLP); this.musVerb = verb(3.2, 2.7, .13, [[.019, .5], [.034, .4], [.057, .3]], .022, G(.26, this.music));   // 火堆边是空旷的雪地，没有洞里那种回声
       this.strings = {}; this.hits = {}; this.nextT = c.currentTime + .2; this.beat = 0; this.lastNoteT = 0; this.sf = [0, 0, 0, 0, 0]; this.wallK = 0; this.wallT = 0;
-      for (const n of new Set([].concat(...CH, ...LEAD.map(q => q[1])))) if (n < 13) this.job(() => this.string(n)); this.work();
+      for (const n of new Set([].concat(...CH, ...LEAD.map(q => q[1])))) if (n < 13) this.calc('pluck', SN.str(n), q => this.string(n, q));
+      if (this.wk) for (const n of Object.keys(SN.HIT)) for (let i = 0; i < 3; i++) this.calc('hit', [n, i], q => { const b = c.createBuffer(1, q[0].length, sr); b.copyToChannel(q[0], 0); this.hits[n + i] = b; }); this.work();
     }
-    // 素材排队慢慢算，每次只占十来毫秒，不卡画面
+    // 素材都交给后台线程算，算好了再接上；开不了后台线程时才排队在这里慢慢算，每次占十来毫秒
+    calc(k, a, f) { if (this.wk) { const i = ++this.wn; this.wait.set(i, { k, a, f }); this.wk.postMessage([i, k, a, this.c.sampleRate]); } else this.job(() => f(SN.calc(k, a, this.c.sampleRate))); }
+    // 配乐要提前多久排好：画面越卡，隔越久才轮到这里一次，就得排得越早，不然会断
+    ahead() { const n = this.c.currentTime, d = n - (this.aT === undefined ? n : this.aT); this.aT = n; if (d < 5) this.gap = Math.max((this.gap || 0) * .985, d); return clamp(.2 + (this.gap || 0) * 1.7, .35, 1.3); }
     job(f) { this.jobs.push(f); }
     work() { if (this.test) { while (this.jobs.length) this.jobs.shift()(); return; } const go = () => { const t = performance.now(); while (this.jobs.length && performance.now() - t < 9) this.jobs.shift()(); if (this.jobs.length) setTimeout(go, 16); }; setTimeout(go, 0); }
     hit(name, v, to, t, rate, lp) { const c = this.c, k = name + (R() * 3 | 0), T = t || c.currentTime; let b = this.hits[k]; if (!b) { const d = SN.HIT[name](c.sampleRate, k.charCodeAt(k.length - 1) - 48); b = this.hits[k] = c.createBuffer(1, d.length, c.sampleRate); b.copyToChannel(d, 0); } const s = c.createBufferSource(), a = this.G(v, to || this.sfx); s.buffer = b; s.playbackRate.value = (rate || 1) * (.95 + R() * .10); s.connect(lp ? this.F('lowpass', lp, .5, a) : a); s.start(T); }
@@ -104,14 +109,13 @@
         case 'pour': this.noise(P, 'bandpass', 700, 2.2, .20, .1, 1.3, to, t, 1500); break;
         case 'zip': this.noise(W, 'bandpass', 2300, 3, .10, .02, .35, to, t, 5200); break;
         case 'step': this.hit('crunch', .20 * k, to, t, .85 + R() * .2, 4200); this.hit('whump', .10 * k, to, t, 1.3); break;
-        case 'radio': { const n = 3 + (R() * 5 | 0); this.noise(W, 'bandpass', 2100, .9, .10, .01, .12, this.ui, t); for (let i = 0; i < n; i++) { const T = t + .16 + i * .15 + R() * .05, f = 170 + R() * 70; this.vox(f, .05, T, .11, this.ui, 1500); } this.noise(W, 'bandpass', 2300, .9, .12, .005, .08, this.ui, t + .3 + n * .16); break; }
         default:
       }
     }
     // 听不清的人声：声带的锯齿波加一点气声，过三个共鸣峰，元音说着说着就变
     vox(f, v, t, d, to, band) { const c = this.c, o = c.createOscillator(), n = this.env(v * 1.25, .025, d, to, t), V = [[300, 870, 2240], [530, 1840, 2480], [660, 1100, 2600], [440, 1020, 2240], [390, 1990, 2550]], a = V[R() * 5 | 0], b = V[R() * 5 | 0]; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * (.90 + R() * .22), t + d * .45); o.frequency.linearRampToValueAtTime(f * (.80 + R() * .16), t + d); const src = this.F('lowpass', 1500, .4), br = c.createBufferSource(), bg = this.G(.10, src); o.connect(src); br.buffer = this.pink; br.loop = true; br.connect(bg); a.forEach((x, i) => { const p = this.F('bandpass', i === 1 && band ? band : x, 5 + i * 2, this.G([1, .6, .22][i], n)); p.frequency.setValueAtTime(i === 1 && band ? band : x, t); p.frequency.linearRampToValueAtTime(i === 1 && band ? band * .9 : b[i], t + d * .7); src.connect(p); }); br.start(t, R() * 2); br.stop(t + d + .1); o.start(t); o.stop(t + d + .1); }
     // ---------- 琴：双弦，每个音只算一次 ----------
-    string(n) { if (this.strings[n]) return this.strings[n]; const c = this.c, q = SN.pluck(c.sampleRate, hz(n), n + 40), b = c.createBuffer(2, q[0].length, c.sampleRate); b.copyToChannel(q[0], 0); b.copyToChannel(q[1], 1); return (this.strings[n] = b); }
+    string(n, d) { if (this.strings[n]) return this.strings[n]; const c = this.c, q = d || SN.pluck(c.sampleRate, ...SN.str(n)), b = c.createBuffer(2, q[0].length, c.sampleRate); b.copyToChannel(q[0], 0); b.copyToChannel(q[1], 1); return (this.strings[n] = b); }
     // 弹得重就亮一些，轻就闷；高音直接用低八度的弦快放
     pluck(n, v, t, to, bright) { const c = this.c, s = c.createBufferSource(), a = this.G(v * 1.15, to || this.mBus), k = n > 12 ? Math.ceil((n - 12) / 12) : 0; s.buffer = this.string(n - 12 * k); s.playbackRate.value = Math.pow(2, k) * (1 + (R() - .5) * .002); s.connect(this.F('lowpass', (bright || 3400) * (.55 + 2.2 * Math.min(.4, v)), .5, a)); s.start(t || c.currentTime); }
     // 音乐总线：远处的琴用 HRTF 定位并闷掉高频，火边的直接放
@@ -121,7 +125,7 @@
     }
     tune(want, bpm) { // want: 各层音量 0..1；全 0 就不排音符
       if (!this.on || !this.mBus) return; const c = this.c, L = this.layers; for (const k in L) L[k] += ((want[k] || 0) - L[k]) * .02; const loud = Math.max(L.pluck, L.lead, L.pad, L.hum), sp = 60 / (bpm || 66); if (this.nextT < c.currentTime - .5) this.nextT = c.currentTime + .1;
-      while (this.nextT < c.currentTime + .35) { const t = this.nextT, b = this.beat % 128, bar = Math.floor(b / 8), h = b % 8; if (loud > .015) { const ch = CH[bar], half = b;
+      const ahead = this.ahead(); while (this.nextT < c.currentTime + ahead) { const t = this.nextT, b = this.beat % 128, bar = Math.floor(b / 8), h = b % 8; if (loud > .015) { const ch = CH[bar], half = b;
           if (L.pluck > .02) { const n = [ch[0], ch[2], ch[1], ch[3], ch[2], ch[1], ch[3], ch[2]][h]; if (h === 0 || R() > .16) this.pluck(n, (h === 0 ? .30 : .17 + R() * .05) * L.pluck, t + R() * .014, this.mBus, 4600 + R() * 1200); if (h === 0) { this.pluck(ch[1], .12 * L.pluck, t + .022, this.mBus, 4200); this.pluck(ch[2], .10 * L.pluck, t + .041, this.mBus, 4200); } this.hit('scuff', .020 * L.pluck, this.mBus, t, 2.1); }
           if (L.lead > .02) for (const [q, n, d] of LEAD) if (Math.abs(q * 2 - half) < .01) this.blow(n, .11 * L.lead, t + R() * .02, d * sp * .95);
           if (L.pad > .02 && h === 0) for (const n of ch.slice(0, 3)) this.pad(n, .030 * L.pad, t, sp * 4.3);

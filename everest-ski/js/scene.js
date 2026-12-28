@@ -56,7 +56,7 @@
       this.o = {}; this.gearKey = ''; this.fxs = []; this.gates = []; R.cam = R.cam || [0, 0, 0];
     }
     setGear(lv) {
-      const k = JSON.stringify(lv); if (k === this.gearKey) return; this.gearKey = k; const G = SKI.buildGear(lv), B = SKI.bodyMeshes(SKI.SUITS[(lv && lv.suit) || 0], (lv && lv.suit) || 0); for (const n in B) this.R.addMesh('me_' + n, B[n]); for (const n of lv && lv.ride ? ['board', 'sboot', 'gloR', 'gloL', 'griR', 'griL'] : ['ski', 'boot', 'pole', 'handR', 'handL']) this.R.addMesh('me_' + n, G[n]); for (const n of ['trig', 'bag']) this.R.addMesh('me_' + n, G[n]); this.R.decks((lv && lv.ski) || 0, (lv && lv.board) || 0); this.board = !!(lv && lv.ride);
+      const k = JSON.stringify(lv); if (k === this.gearKey) return; this.gearKey = k; const G = SKI.buildGear(lv), B = SKI.bodyMeshes(SKI.SUITS[(lv && lv.suit) || 0], (lv && lv.suit) || 0); for (const n in B) this.R.addMesh('me_' + n, B[n]); for (const n of lv && lv.ride ? ['board', 'sboot', 'gloR', 'gloL', 'griR', 'griL'] : ['ski', 'boot', 'pole', 'handR', 'handL']) this.R.addMesh('me_' + n, G[n]); for (const n of ['trig', 'bag']) this.R.addMesh('me_' + n, G[n]); this.R.decks((lv && lv.ski) || 0, (lv && lv.board) || 0, (lv && lv.suit) || 0); this.board = !!(lv && lv.ride);
     }
     load(level, lv, had) {
       this.level = level; this.setGear(lv); this.course = SKI.buildCourse(this.w, level); this.routes0 = this.w.routes; this.sim = new SKI.Sim(this.w, this.course, lv); this.sim.had = had || {};
@@ -112,12 +112,12 @@
 
     // ---------- 每帧推进 ----------
     update(dt, inp) {
-      const s = this.sim; this.time += dt; this.dt = dt; this.out.length = 0;
+      const s = this.sim; s.hide(); this.time += dt; this.dt = dt; this.out.length = 0;
       if (inp.dx || inp.dy) { const f = inp.free || s.phase === 'done' || s.phase === 'ready'; if (f && s.phase !== 'ready') { this.free[0] = clamp(this.free[0] + inp.dx, -2.6, 2.6); } else if (s.phase === 'run' || s.phase === 'ready') s.look = s.yaw + clamp(wrap(s.look + inp.dx - s.yaw), -1.25, 1.25); this.pitchOff = clamp(this.pitchOff - inp.dy, -1.15, 1.05); }
       { const k = s.grounded && s.phase === 'run' ? Math.sign(inp.turn || 0) * sat(s.keyT || 0) : 0; this.peek = damp(this.peek || 0, k * .20 * Math.min(1, inp.keys || 1), k ? 7 : 5, dt); }   // 用按键转弯时，眼睛先往弯里看
       if (this.gaze) { const G = this.gaze; if (s.phase === 'ready') { G.t += dt; this.free[0] = G.a * (1 - smooth(1.6, 9, G.t)); this.pitchOff = G.p * (1 - smooth(1.6, 9, G.t)); } else this.gaze = null; }   // 出发前先望一眼远处，再慢慢转回来
       if (!inp.free && s.phase !== 'done' && !this.gaze) { this.free[0] = damp(this.free[0], 0, 7, dt); const q = this.pitchOff; if (s.v > 4) this.pitchOff = damp(q, clamp(q, -.30, .32), 3, dt); }
-      s.advance(dt, inp); this.inp = inp;
+      s.advance(dt, inp); s.show(dt); this.inp = inp;
       const ev = s.events.splice(0); for (const e of ev) { this.onEvent(e); this.out.push(e); }
       this.effects(dt); if (this.life) this.life.update(dt);
       // 天色随里程慢慢变
@@ -214,7 +214,7 @@
 
     // ---------- 镜头 ----------
     camera(dt) {
-      const s = this.sim, a = s.phase === 'run' || s.phase === 'done' ? s.acc : 0, v = s.v, F = s.frame(), foot = this.foot = [s.x + s.vx * a, s.y + s.vy * a, s.z + s.vz * a], first = !this.cam;
+      const s = this.sim, v = s.v, F = s.frame(), foot = this.foot = [s.x, s.y, s.z], first = !this.cam;
       const hv = Math.hypot(s.vx, s.vz), tgt = s.grounded ? Math.atan2(-F.d[1], Math.hypot(F.d[0], F.d[2])) : clamp(Math.atan2(-s.vy, Math.max(hv, 4)) * .55 + .1, -.2, .8); this.sp = first ? tgt : damp(this.sp, tgt, s.grounded ? 3.6 : 1.7, dt);
       this.n = norm(mix(this.n, s.grounded ? [s.nx, s.ny, s.nz] : [0, 1, 0], first ? 1 : 1 - Math.exp(-dt * (s.grounded ? 9 : 2))));
       const lean = s.lean, hT = lerp(1.44, 1.12, s.tuck) - .13 * Math.abs(lean) - .24 * s.charge - .12 * s.plow - .05 * s.bump, h = clamp(this.eye.to([s.phase === 'crash' ? .5 : hT], dt)[0], .42, 1.60), up = norm(mix([0, 1, 0], this.n, .62));

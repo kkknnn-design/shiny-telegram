@@ -41,14 +41,15 @@
     constructor(R) { this.R = R; this.key = {}; this.lv = {}; this.turn = .38; this.push = 0; this.spin = 0; this.zoom = 1; this.zm = 1; this.lift = 0; this.look = [0, 0]; this.cur = null; this.J = null; this.at = [0, 1, 0]; this.d = 2.9; this.up = .1; }
     // 只重做变了的那几件
     part(n, key, fn) { const k = key.join(); if (this.key[n] === k) return; this.key[n] = k; const m = fn(); this.R.addMesh('kit_' + n, m); }
-    wear(lv) {
+    wear(lv) { SKI.MK.tone(lv.suit || 0, () => this.dress(lv)); }
+    dress(lv) {
       const L = id => lv[id] || 0, K = SKI.MK, B = SKI.BOARD, s = L('suit'), jo = (n, fn) => HR.jointed(one(fn), n), Lv = this.lv = Object.assign({}, lv); void Lv;
-      this.part('suit', [s], () => HR.suit(SKI.SUITS[s])); this.part('trim', [s], () => HR.skinify(one(m => HR.trims(m, { acc: SKI.SUIT_ACC[s] }), 62))); this.part('rig', [s], () => SKI.wornRig(SKI.SUITS[s], s)); this.part('hood', [0], () => one(hood)); this.part('helmet', [L('helmet'), L('lamp')], () => one(m => K.helmet(m, L('helmet'), [0, 0, 0], L('lamp'), 1), 48));
-      this.part('pack', [L('pack')], () => one(m => B.pack(m, L('pack'), 1))); this.part('tanks', [L('o2')], () => one(m => tanks(m, L('o2')), 48)); this.part('hose', [L('o2')], () => hose(L('o2'))); this.part('barrel', [0], () => one(barrel)); this.part('wax', [L('wax')], () => one(m => B.wax(m, L('wax'))));
-      this.part('gloL', [L('glove')], () => jo('gloL', m => B.glove(m, -1, L('glove'), .50))); this.part('griR', [L('glove')], () => jo('griR', m => B.glove(m, 1, L('glove'), 1.55, [[-.022, -.006, -.012], [-.036, -.018, -.022], [-.041, -.046, -.026], [-.038, -.078, -.026]])));
-      if (lv.ride) { this.part('board', [L('board'), L('cut'), L('edge')], () => one(m => B.board(m, L('board'), L('cut'), L('edge')))); for (const k of ['L', 'R']) this.part('foot' + k, ['s', L('boot')], () => jo('sboot', m => B.softBoot(m, L('boot'), 1))); }
-      else { this.part('ski', [L('ski'), L('cut'), L('edge')], () => one(m => K.ski(m, L('ski'), L('cut'), L('edge')), 48)); this.part('pole', [L('pole')], () => one(m => K.pole(m, L('pole')), 48)); this.part('handL', [L('glove')], () => HR.jointed(one(m => K.hand(m, -1, L('glove')), 48), 'handL')); for (const k of ['L', 'R']) this.part('foot' + k, ['b', L('boot'), s], () => HR.jointed(one(m => K.boot(m, L('boot'), SKI.SUITS[s], 0), 48), 'boot')); }
-      this.R.decks(L('ski'), L('board'));
+      this.part('suit', [s], () => HR.suit(s)); this.part('trim', [s], () => HR.skinify(one(m => HR.trims(m, { acc: SKI.SUIT_ACC[s], tier: s }), 62))); this.part('rig', [s], () => SKI.wornRig(SKI.SUITS[s], s)); this.part('hood', [0], () => one(hood)); this.part('helmet', [L('helmet'), L('lamp'), s], () => one(m => K.helmet(m, L('helmet'), [0, 0, 0], L('lamp'), 1), 48));
+      this.part('pack', [L('pack'), s], () => one(m => B.pack(m, L('pack'), 1))); this.part('tanks', [L('o2')], () => one(m => tanks(m, L('o2')), 48)); this.part('hose', [L('o2')], () => hose(L('o2'))); this.part('barrel', [0], () => one(barrel)); this.part('wax', [L('wax')], () => one(m => B.wax(m, L('wax'))));
+      this.part('gloL', [L('glove'), s], () => jo('gloL', m => B.glove(m, -1, L('glove'), .50))); this.part('griR', [L('glove'), s], () => jo('griR', m => B.glove(m, 1, L('glove'), 1.55, [[-.022, -.006, -.012], [-.036, -.018, -.022], [-.041, -.046, -.026], [-.038, -.078, -.026]])));
+      if (lv.ride) { this.part('board', [L('board'), L('cut'), L('edge'), s], () => one(m => B.board(m, L('board'), L('cut'), L('edge')))); for (const k of ['L', 'R']) this.part('foot' + k, ['s', L('boot'), s], () => jo('sboot', m => B.softBoot(m, L('boot'), 1))); }
+      else { this.part('ski', [L('ski'), L('cut'), L('edge'), s], () => one(m => K.ski(m, L('ski'), L('cut'), L('edge')), 48)); this.part('pole', [L('pole'), s], () => one(m => K.pole(m, L('pole')), 48)); this.part('handL', [L('glove'), s], () => HR.jointed(one(m => K.hand(m, -1, L('glove')), 48), 'handL')); for (const k of ['L', 'R']) this.part('foot' + k, ['b', L('boot'), s], () => HR.jointed(one(m => K.boot(m, L('boot'), SKI.SUITS[s], 0), 48), 'boot')); }
+      this.R.decks(L('ski'), L('board'), s);
     }
     drag(dx) { this.push += dx; this.spin = dx; }
     wheel(d) { this.zm = clamp(this.zm * Math.exp(d), .55, 1.5); }

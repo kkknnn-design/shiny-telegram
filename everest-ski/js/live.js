@@ -2,7 +2,9 @@
 (function (g) {
   'use strict';
   const SKI = g.SKI, { sat, lerp, clamp, smooth, wrap } = SKI, num = v => typeof v === 'number' && isFinite(v);
-  SKI.ICE = [];   // 不用任何外面的服务器，所以只能在同一个局域网里连。要跨网，得在这里填 STUN 地址
+  // 公共 STUN 服务器：只回答“从外面看，你的网络地址是什么”，不同网络的两台电脑才找得到对方。比赛内容不经过它们。
+  // 用户同意接上的（2026-12-28）。没有中转服务器，所以两边都是严格路由器（公司、校园、部分手机网络）时仍然连不上
+  SKI.ICE = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302', 'stun:stun.miwifi.com:3478'] }];
   const NF = 11;   // 一个位置包：[第几局, 秒, x, y, z, 朝向, 翻转, 状态, 速度, 倾斜, 走了多远]
 
   // 只把连线用得上的几样抄出来，收到以后按固定格式重新拼，对方写不进别的东西
@@ -15,17 +17,26 @@
     return { type: y ? 'answer' : 'offer', sdp: L.join('\r\n') + '\r\n' };
   };
   class Link {
-    constructor(on) { this.on = on; this.open = false; this.dead = false; if (!g.RTCPeerConnection) throw new Error('这个浏览器不能直接连线，换新版 Edge 或 Chrome。'); const p = this.pc = new g.RTCPeerConnection({ iceServers: SKI.ICE }); p.onconnectionstatechange = () => { if (p.connectionState === 'failed' || p.connectionState === 'closed') this.drop(); }; }
-    wire(c) { if (c.label === 'p') { c.binaryType = 'arraybuffer'; this.p = c; c.onmessage = e => { const q = this.pose(e.data); if (q) this.on.pose(q); }; } else { this.c = c; c.onmessage = e => { if (typeof e.data !== 'string' || e.data.length > 4000) return; let o = null; try { o = JSON.parse(e.data); } catch (x) { return; } if (o && typeof o === 'object' && typeof o.k === 'string') this.on.msg(o); }; c.onclose = () => this.drop(); } const up = () => { if (!this.open && this.c && this.p && this.c.readyState === 'open' && this.p.readyState === 'open') { this.open = true; this.on.open(); } }; c.onopen = up; up(); }
+    constructor(on) { this.on = on; this.open = false; this.dead = false; if (!g.RTCPeerConnection) throw new Error('这个浏览器不能直接连线，换新版 Edge 或 Chrome。'); const p = this.pc = new g.RTCPeerConnection({ iceServers: SKI.ICE }); p.onconnectionstatechange = () => { if (p.connectionState === 'closed' || (p.connectionState === 'failed' && (this.was || !this.knock))) this.drop(); }; }
+    // 代码是手工传的，对方贴回信可能要一两分钟；浏览器自己只等十几秒就放弃。所以没连上之前，每隔几秒重新敲一次对方的门：
+    // 换个编号把对方的地址再交给浏览器一遍，它就会接着试，自己路由器上开的口子也不会关掉
+    keep(d, min) {
+      const C = d.sdp.split('\r\n').filter(l => l.startsWith('a=candidate:')); let n = 0; clearInterval(this.knock); this.knock = setInterval(() => {
+        if (this.open || this.dead || ++n > min * 10) { clearInterval(this.knock); this.knock = 0; if (!this.open && !this.dead) this.drop(); return; }
+        if (this.pc.iceConnectionState === 'connected' || this.pc.iceConnectionState === 'completed') return;
+        for (const c of C) this.pc.addIceCandidate({ candidate: c.slice(2).replace(/^candidate:(\d+) 1 udp (\d+)/, (m, a, b) => `candidate:${+a + n * 16} 1 udp ${Math.max(1, b - n)}`), sdpMid: '0', sdpMLineIndex: 0 }).catch(() => { /* 这一个不行就算了 */ });
+      }, 6000); if (this.knock.unref) this.knock.unref();
+    }
+    wire(c) { if (c.label === 'p') { c.binaryType = 'arraybuffer'; this.p = c; c.onmessage = e => { const q = this.pose(e.data); if (q) this.on.pose(q); }; } else { this.c = c; c.onmessage = e => { if (typeof e.data !== 'string' || e.data.length > 4000) return; let o = null; try { o = JSON.parse(e.data); } catch (x) { return; } if (o && typeof o === 'object' && typeof o.k === 'string') this.on.msg(o); }; c.onclose = () => this.drop(); } const up = () => { if (!this.open && this.c && this.p && this.c.readyState === 'open' && this.p.readyState === 'open') { this.open = this.was = true; clearInterval(this.knock); this.knock = 0; this.on.open(); } }; c.onopen = up; up(); }
     ready() { const p = this.pc; return new Promise(r => { const end = () => { clearTimeout(t); r(); }, t = setTimeout(end, 3000); if (p.iceGatheringState === 'complete') end(); else p.onicegatheringstatechange = () => { if (p.iceGatheringState === 'complete') end(); }; }); }
     async host() { this.wire(this.pc.createDataChannel('c')); this.wire(this.pc.createDataChannel('p', { ordered: false, maxRetransmits: 0 })); await this.pc.setLocalDescription(await this.pc.createOffer()); await this.ready(); return 'EBL1.' + await SKI.wrapText(slim(this.pc.localDescription)); }
-    async join(t) { const d = full(await this.read(t), 0); this.pc.ondatachannel = e => { if (e.channel.label === 'c' || e.channel.label === 'p') this.wire(e.channel); }; await this.pc.setRemoteDescription(d); await this.pc.setLocalDescription(await this.pc.createAnswer()); await this.ready(); return 'EBL1.' + await SKI.wrapText(slim(this.pc.localDescription)); }
-    async accept(t) { await this.pc.setRemoteDescription(full(await this.read(t), 1)); }
+    async join(t) { const d = full(await this.read(t), 0); this.pc.ondatachannel = e => { if (e.channel.label === 'c' || e.channel.label === 'p') this.wire(e.channel); }; await this.pc.setRemoteDescription(d); await this.pc.setLocalDescription(await this.pc.createAnswer()); this.keep(d, 10); await this.ready(); return 'EBL1.' + await SKI.wrapText(slim(this.pc.localDescription)); }
+    async accept(t) { const d = full(await this.read(t), 1); await this.pc.setRemoteDescription(d); this.keep(d, 1); }
     async read(t) { const m = String(t).slice(0, 20000).replace(/\s+/g, '').match(/EBL1\.([\w-]+)/); if (!m) throw new Error('这不是连线代码。它应该以 EBL1 开头。'); return SKI.openText(m[1], 8000); }
     send(o) { if (this.open && this.c.readyState === 'open') try { this.c.send(JSON.stringify(o)); } catch (e) { /* 断了会另外通知 */ } }
     put(a) { if (this.open && this.p.readyState === 'open' && this.p.bufferedAmount < 4000) try { this.p.send(Float32Array.from(a).buffer); } catch (e) { /* 丢一个包没关系 */ } }
     pose(b) { if (!(b instanceof ArrayBuffer) || b.byteLength !== NF * 4) return null; const a = Array.from(new Float32Array(b)); if (!a.every(num) || Math.abs(a[2]) > 14000 || Math.abs(a[4]) > 14000 || a[3] < 0 || a[3] > 14000 || Math.abs(a[5]) > 1e4 || Math.abs(a[6]) > 1e3 || a[8] < 0 || a[8] > 120 || Math.abs(a[9]) > 1.6) return null; return a; }
-    drop() { if (this.dead) return; this.dead = true; this.open = false; try { this.pc.close(); } catch (e) { /* 已经关了 */ } this.on.drop(); }
+    drop() { if (this.dead) return; this.dead = true; clearInterval(this.knock); this.knock = 0; this.open = false; try { this.pc.close(); } catch (e) { /* 已经关了 */ } this.on.drop(); }
     close() { this.on = { msg() { }, pose() { }, open() { }, drop() { } }; this.drop(); }
   }
 

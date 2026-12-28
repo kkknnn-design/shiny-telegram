@@ -512,7 +512,7 @@ Hide
 Mouse up/down
 Normal
 Inverted
-Radio
+Talking to myself
 On
 Off
 Graphics card: {n}. If your computer has a dedicated card but an integrated one is shown here, set your browser to “High performance” in Windows under Display settings → Graphics.
@@ -610,14 +610,105 @@ Sights seen: {a}. Things found: {b}. Rubbish carried down: {c}
 Mountains from Copernicus DEM
 Go to sleep. There’s more in the pot.
 #582
-…Base Camp, this is Base Camp… can anyone hear me…
-…I can see a light… very high up…
-…wind drops after three… I say again, drops…
-…not one of ours… ours are all down here…
-…still moving… coming down…
-…soup’s on the stove… save them a bowl…
-…hello?… hello?…
-…don’t wake them… I’ll wait…
+I could really go for hotpot.
+That rock back there looked like my uncle.
+Did I turn the gas off… I turned the gas off.
+Everyone on this mountain looks up. I’m the one looking down.
+If anyone calls right now, I’ll say I’m downstairs.
+Snow is white. Night is black. I am cold.
+A mountain this big and not one corner shop.
+The moon keeps following me. Maybe it has nowhere to be either.
+Early nights, starting tomorrow.
+Was I humming just now? Humming what?
+Left foot wants to go home. Right foot has no comment.
+Can’t feel my nose. Should still be there.
+What if I’m standing still and the mountain’s running up?
+Dumplings. Soy milk. Doughnuts. Dumplings. Soy milk. Doughnuts.
+Count to a hundred and I’m there. One, two…
+Never mind.
+If Mum knew where I am, she’d ask if I’m wearing long johns.
+I am.
+There’s a grain of sand in my sock. Technically it has now climbed Everest.
+That half watermelon in the fridge must be gone by now.
+No two snowflakes alike. Who checked?
+Who turned the stars up this bright? Some of us want to sleep.
+If snow were icing sugar, I’d be a doughnut.
+I’ll sing the mountain a song.
+It doesn’t seem keen.
+If I get down and find I forgot something, I’m not going back for it.
+Both legs are shaking. At least they’re in time.
+The kebab place downstairs will be closing about now.
+People ask why I ski. I’d like to know too.
+Hundreds of geese worked on this suit. Thank you, geese.
+I’m naming that mountain on the left. Dave.
+See you, Dave.
+Some people game all night. I go down a mountain all night. Same thing.
+I’m going to sneeze.
+…No. Gone.
+When I get down I’ll lie down for a bit. Then for another bit.
+Wherever the lamp points, that’s the whole world.
+I talk, the mountain doesn’t answer. We get on well.
+My ears have gone crisp. Like crackers.
+So quiet.
+I can hear myself blink.
+Nobody above me. Nobody below, either.
+Breathe, slide. Breathe, slide.
+Highest place in the world and still no signal.
+The stars up here… I feel I could reach out and switch one off.
+I smell food. …Probably just hope.
+Lights mean people. People mean soup.
+If there are potato pancakes, I’m eating two before I say a word.
+Hang on, legs. There’s a hot foot bath in it for you.
+Someone’s coughing down there. What a lovely sound.
+A complaint has come in from the knees.
+Did I just fly?
+My stomach’s still up there. Give it a second.
+Again! No. Not yet.
+So this is what birds do all day.
+Did anyone see that? No. Pity.
+Sky and ground swapped places. Then swapped back.
+Dizzy. Which way’s down?
+Oh. Everything is down.
+The snow started it.
+That’s {n}. Gravity hasn’t lost once.
+I just wanted a closer look at the snow.
+Nice round fall. Nine out of ten.
+About a pound of Everest just went down my hood.
+That one didn’t count.
+My tears are flying sideways.
+At this speed the tickets would cover a whole ski.
+The wind took what I was going to say.
+What was it again?
+Taking a break. The mountain’s not going anywhere.
+You only notice when you stop: my heart’s louder than the wind.
+Maybe I’ll just live here.
+No. No sockets.
+Standing still is fine too. Nobody’s rushing me.
+The wind has said a lot. I didn’t catch a word.
+Bit more wind and we could fly a kite. I’d be the kite.
+Snowing. The mountain’s changing its sheets.
+Caught one on my tongue. No flavour.
+Can’t see a thing. Saves me being scared.
+White everywhere, like it hasn’t finished loading.
+Like someone’s shaking out a freezer.
+The moon’s wearing a ring. It feels the cold too.
+The air is glittering. And it’s free.
+Lamp’s dead. Eyes open, eyes shut, same thing anyway.
+I think it just wanted a hug.
+The mountain yawned.
+It looks at me, I look at it. Neither of us brought food.
+The dog’s faster than me and never bought any gear.
+Follow the dog. It knows where the food is.
+Going down sideways. Crabs have the right idea.
+I skied so badly back then. …Why can’t I catch up?
+Well, I’m here now.
+Right. Down to eat.
+Just this one run, then bed.
+…Sure.
+Boots done up, lamp on. Go.
+Really. Last one.
+Legs say thank you. Knees have no comment.
+Made it. Almost a shame.
 Into a crevasse
 There was a cliff
 Hit the rock wall
@@ -742,10 +833,10 @@ Added: {n}, {l}, {t}.
 You haven’t unlocked this level yet. It will be waiting there when you do.
 Chase it now
 #1002
-Both computers must be on the same Wi‑Fi or the same phone hotspot. The code carries this computer’s network address, so send it only to someone you trust.
+You don’t need to be on the same Wi‑Fi. The code carries this computer’s network address, so send it only to someone you trust. To find each other, the game asks a public server once for your outside address.
 Stop
 Live race
-Two people set off at the same moment and can see where the other one is. No account and no server: the two computers talk directly.
+Two people start together and see where the other is. No account needed; the race itself goes straight between the two computers.
 I’ll host
 My friend is hosting, join
 Send this code to your friend.
@@ -770,7 +861,7 @@ Only levels you have both unlocked can be picked. Times here don’t count as re
 This isn’t a run code. It should start with EBN1.
 Copied
 Connection lost.
-Couldn’t connect. Check that both computers are on the same network, then start again.
+Couldn’t connect. Some company, campus and mobile networks block direct links: switch networks, or put both computers on the same Wi‑Fi, then start again.
 Connection lost. You can finish this run on your own.
 The two games are different versions. Update both, then connect again.
 {n} is already down.
@@ -1208,6 +1299,13 @@ Drag to turn, scroll to zoom
 Wearing
 You already own this one. What you are wearing is better.
 Try it on. To get it, you first need the one before: {n}
+Stuck? Press R to go back to good snow.
+Quit
+Display
+Full screen
+Window
+Graphics card: {n}.
+No trail leads down from here. Press R again to go straight to the nearest one.
 #spec
 # mm waist
 # kg each

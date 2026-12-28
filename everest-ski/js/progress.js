@@ -48,7 +48,7 @@
   ].map(([id, name, text, test]) => ({ id, name, text, test }));
 
   const fresh = () => ({ v: 1, money: 0, gear: Object.assign({ ride: 0, cut: 0 }, Object.fromEntries(SKI.GEAR.map(q => [q.id, 0]))), levels: {}, relics: {}, ach: {}, seen: {}, tips: {}, lines: [], day: null, days: { d: '', n: 0, best: 0 }, friends: [], ended: 0, last: 1, stats: { runs: 0, time: 0, drop: 0, dist: 0, falls: 0, junk: 0, tricks: 0, maxSpeed: 0, maxAir: 0, bestChain: 0, earned: 0 },
-    set: { lang: '', vol: .8, music: .7, sens: 1, keys: 1, wx: 'same', quality: 'auto', goggle: true, shake: 1, fov: 0, lights: 1, invert: false, radio: true, rival: 'best', point: true, name: '' } });
+    set: { lang: '', vol: .8, music: .7, sens: 1, keys: 1, wx: 'same', quality: 'auto', lv: 0, gpu: 0, goggle: true, shake: 1, fov: 0, lights: 1, invert: false, radio: true, rival: 'best', point: true, name: '' } });
 
   const clampI = (v, m) => Math.max(0, Math.min(m, v | 0));
   // 今天的线连着滑了几天：隔一天就从头数

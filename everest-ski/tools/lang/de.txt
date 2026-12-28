@@ -512,7 +512,7 @@ Ausblenden
 Maus hoch/runter
 Normal
 Umgekehrt
-Funkgerät
+Selbstgespräche
 An
 Aus
 Grafikkarte: {n}. Wenn der Computer eine eigene Grafikkarte hat, hier aber die integrierte steht, stell den Browser in Windows unter „Anzeigeeinstellungen → Grafik“ auf „Hohe Leistung“.
@@ -610,14 +610,105 @@ In diesen Tagen bist du {n} Meter abgefahren und {k}-mal gestürzt
 Gelände: Copernicus DEM
 Schlaf jetzt. Im Topf ist noch was.
 #582
-… Basislager, hier Basislager … hört mich jemand? …
-… ich sehe ein Licht … ganz weit oben …
-… nach drei lässt der Wind nach … wiederhole, lässt nach …
-… keiner von uns … unsere Leute sind alle unten …
-… bewegt sich noch … kommt herunter …
-… die Suppe steht auf dem Feuer … hebt eine Schale auf …
-… hallo? … hallo? …
-… weckt sie nicht … ich warte schon …
+Jetzt ein Fondue, das wär’s.
+Der Felsen eben sah aus wie mein Onkel.
+Hab ich den Herd ausgemacht? … Bestimmt.
+Alle hier schauen nach oben. Nur ich schau nach unten.
+Wenn jetzt wer anruft, sag ich, ich steh schon unten.
+Der Schnee ist weiß, die Nacht ist schwarz, und mir ist kalt.
+So ein großer Berg und kein einziger Kiosk.
+Der Mond läuft mir nach. Vielleicht weiß er auch nicht, wohin.
+Ab morgen geh ich früh ins Bett.
+Hab ich gerade gesummt? Was denn eigentlich?
+Der linke Fuß will heim. Der rechte enthält sich.
+Meine Nase spür ich nicht mehr. Müsste aber noch da sein.
+Was, wenn der Berg hochfährt und ich steh nur da?
+Brötchen, Butter, Kaffee. Brötchen, Butter, Kaffee.
+Ich zähl bis hundert, dann bin ich da. Eins, zwei …
+Ach, egal.
+Wüsste Mama, wo ich bin, würde sie zuerst nach der langen Unterhose fragen.
+Hab ich an.
+Ich hab ein Sandkorn in der Socke. Das war jetzt auch auf dem Everest.
+Die halbe Melone im Kühlschrank ist bestimmt hinüber.
+Keine Schneeflocke gleicht der anderen. Wer hat das geprüft?
+Wer hat die Sterne so hell gedreht? Man will ja auch mal schlafen.
+Wäre Schnee Puderzucker, wär ich jetzt ein Krapfen.
+Ich sing dem Berg mal was vor.
+Er scheint nicht zu wollen.
+Falls ich oben was vergessen hab: Das bleibt da.
+Beide Beine zittern. Immerhin im Takt.
+Der Imbiss unten macht jetzt wohl gerade zu.
+Leute fragen, warum ich Ski fahre. Wüsst ich auch gern.
+In dem Anzug steckt die Arbeit von Hunderten Gänsen. Danke, Gänse.
+Den Berg da links tauf ich jetzt. Er heißt Günther.
+Mach’s gut, Günther.
+Andere zocken die Nacht durch. Ich fahr die Nacht runter. Kommt aufs Gleiche raus.
+Ich muss niesen.
+… Weg.
+Unten leg ich mich kurz hin. Und dann noch mal kurz.
+Wo die Lampe hinleuchtet, da ist die ganze Welt.
+Ich rede, der Berg schweigt. Wir verstehen uns.
+Meine Ohren sind knusprig gefroren. Wie Chips.
+So still.
+Ich hör mich blinzeln.
+Über mir niemand. Unter mir auch nicht.
+Atmen, gleiten. Atmen, gleiten.
+Der höchste Ort der Welt, und trotzdem kein Netz.
+Die Sterne hier oben könnte man fast mit der Hand ausknipsen.
+Es riecht nach Essen. … Oder ich bilde mir das ein.
+Wo Licht ist, sind Leute. Wo Leute sind, ist Suppe.
+Falls es Kartoffelpuffer gibt: erst zwei essen, dann reden.
+Haltet durch, Beine. Unten gibt’s ein heißes Fußbad.
+Da unten hustet jemand. Wie schön.
+Die Knie haben Beschwerde eingereicht.
+Bin ich gerade geflogen?
+Mein Magen ist noch oben. Kurz warten.
+Noch mal! Nein, warte.
+So leben Vögel also jeden Tag.
+Hat das jemand gesehen? Nein. Schade.
+Himmel und Boden haben getauscht. Und wieder zurück.
+Mir ist schwindlig. Wo ist noch mal unten?
+Ach ja. Überall.
+Der Schnee hat angefangen.
+Das war Nummer {n}. Die Schwerkraft hat noch nie verloren.
+Ich wollte nur den Schnee aus der Nähe sehen.
+Schön rund gefallen. Neun von zehn.
+Ich hab ein Pfund Everest in der Kapuze.
+Das zählt nicht.
+Meine Tränen fliegen waagerecht.
+Bei dem Tempo könnte ich einen Ski mit Strafzetteln tapezieren.
+Der Wind hat mir den Satz weggeweht.
+Was war’s noch gleich?
+Kurze Pause. Der Berg läuft nicht weg.
+Erst im Stehen merk ich’s: Mein Herz ist lauter als der Wind.
+Vielleicht zieh ich einfach hierher.
+Nee. Keine Steckdosen.
+Rumstehen ist auch schön. Drängelt ja keiner.
+Der Wind redet viel. Ich versteh kein Wort.
+Noch etwas mehr Wind, und man kann Drachen steigen lassen. Der Drachen bin ich.
+Es schneit. Der Berg bezieht sein Bett neu.
+Eine mit der Zunge gefangen. Schmeckt nach nichts.
+Man sieht nichts. Spart mir die Angst.
+Alles weiß, als würde es noch laden.
+Als würde jemand eine Gefriertruhe ausschütteln.
+Der Mond hat einen Schal um. Ihm ist auch kalt.
+Die Luft glitzert. Und das kostet nichts.
+Lampe aus. Egal, Augen auf oder zu macht keinen Unterschied.
+Die wollte mich bestimmt nur umarmen.
+Der Berg hat gegähnt.
+Wir schauen uns an. Keiner hat was zu essen dabei.
+Der Hund ist schneller als ich, ganz ohne Ausrüstung.
+Dem Hund nach. Der weiß, wo es was zu essen gibt.
+Seitwärts bergab. Krabben sehen das genauso.
+Bin ich damals mies gefahren. … Und wieso hol ich mich nicht ein?
+Na ja, wenn ich schon mal hier bin.
+Gut. Runter zum Essen.
+Nur noch diese Abfahrt, dann ins Bett.
+… Klar.
+Schuhe zu, Lampe an. Los.
+Wirklich. Die letzte.
+Die Beine sagen danke. Die Knie sagen nichts.
+Da. Fast schade.
 In eine Spalte gefallen
 Vor dir war ein Abgrund
 Gegen die Felswand geprallt
@@ -742,10 +833,10 @@ Angenommen: {n}, {l}, {t}.
 Diese Etappe ist noch gesperrt. Sobald sie offen ist, wartet der Schatten dort.
 Jetzt hinterher
 #1002
-Beide Computer müssen im selben WLAN oder am selben Handy-Hotspot sein. Der Code enthält die Netzwerkadresse dieses Computers, schick ihn also nur Leuten, denen du vertraust.
+Ihr müsst nicht im selben WLAN sein. Der Code enthält die Netzwerkadresse dieses Computers, schick ihn also nur Leuten, denen du vertraust. Damit ihr euch findet, fragt das Spiel einmal einen öffentlichen Server nach deiner äußeren Adresse.
 Abbrechen
 Live-Rennen
-Zwei Leute starten im selben Moment und sehen, wo die andere Person fährt. Kein Konto, kein Server: Die beiden Computer verbinden sich direkt.
+Zwei Leute starten gleichzeitig und sehen, wo der andere fährt. Ohne Anmeldung; das Rennen läuft direkt zwischen den beiden Computern.
 Ich eröffne
 Schon eröffnet, ich mache mit
 Schick diesen Code weiter.
@@ -770,7 +861,7 @@ Wählbar sind nur Etappen, die bei euch beiden offen sind. Die Zeiten hier zähl
 Das ist kein Fahrt-Code. Er sollte mit EBN1 beginnen.
 Kopiert
 Die Verbindung ist abgerissen.
-Keine Verbindung. Prüf, ob beide Computer im selben Netz sind, und fang noch einmal an.
+Keine Verbindung. Manche Firmen-, Uni- und Mobilfunknetze lassen keine direkten Verbindungen zu: Wechsle das Netz oder nehmt beide dasselbe WLAN und fangt noch einmal an.
 Die Verbindung ist abgerissen. Diese Fahrt kannst du allein zu Ende bringen.
 Die beiden Spiele haben verschiedene Versionen. Aktualisiert beide und verbindet euch neu.
 {n} ist schon unten.
@@ -1208,6 +1299,13 @@ Ziehen zum Drehen, Mausrad zum Zoomen
 Getragen
 Das hast du schon. Was du trägst, ist besser.
 Probier es an. Zum Kaufen brauchst du erst die Stufe davor: {n}
+Festgefahren? R bringt dich zurück auf guten Schnee.
+Spiel beenden
+Anzeige
+Vollbild
+Fenster
+Grafikkarte: {n}.
+Von hier führt abwärts keine Route weiter. Noch einmal R drücken, um direkt zur nächsten zu kommen.
 #spec
 Taille # mm
 # kg pro Ski

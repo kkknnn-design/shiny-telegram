@@ -2,6 +2,8 @@
 (function (g) {
   'use strict';
   const SKI = g.SKI = g.SKI || {};
+  // 高程数据的署名和免责声明：许可证第 6 条规定的原句（改编过的数据用 produced using 那一句），设置页和片尾都要有，不能改也不能删
+  SKI.DEM = ['Produced using Copernicus WorldDEM-30 and WorldDEM-90 © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.', 'The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30 and WorldDEM-90.'];
 
   // ---------- 语言 ----------
   // 中文原文就是键；{n} 之类的空由 o 填。词典在 i18n.js，没有词典时原样返回

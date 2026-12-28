@@ -38,7 +38,7 @@
       if (this.d < 45) { if (k > this.p) this.p = k; if (s.v > 1) { this.sum += this.d * dt; this.w += dt; } } while (this.splits.length <= this.p) this.splits.push(s.time);
       const e = L.n - 1; if (!this.done && this.p >= e - 3) { const y = L.yaw(e), f = (s.x - L.x[e]) * Math.sin(y) - (s.z - L.z[e]) * Math.cos(y); if (f > -3 && Math.hypot(s.x - L.x[e], s.z - L.z[e]) < 45) { this.p = e; this.done = true; } } return this.done;
     }
-    back() { const L = this.L, i = Math.max(0, Math.floor(this.p) - 2); return { x: L.x[i], z: L.z[i], yaw: L.yaw(i) }; }
+    back() { const L = this.L, i = Math.max(0, Math.floor(this.p) - 2); const path = []; for (let k = i; k < L.n && k < i + 60; k++) path.push([L.x[k], L.z[k]]); if (path.length < 2) path.unshift([L.x[Math.max(0, i - 1)], L.z[Math.max(0, i - 1)]]); return { x: L.x[i], z: L.z[i], yaw: L.yaw(i), path }; }
     get off() { return this.w ? this.sum / this.w : 0; }
     get drop() { const L = this.L; return Math.max(0, L.alt[0] - L.alt[Math.floor(this.p)]); }
   }

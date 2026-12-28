@@ -9,12 +9,29 @@
   const DROPS = [['S', 4, '峰顶'], ['S', 860, '阳台'], ['S', 1900, '南坳'], ['L', 6, '洛子峰顶'], ['S', 3080, '洛子壁中段'], ['W', 40, '西南壁上沿'], ['H', 30, '霍恩拜因入口'], ['R', 1300, '第一台阶上面'], ['R', 2900, '北坳'], ['S', 4760, '寂静冰斗'], ['S', 7560, '冰瀑顶上'], ['S', 9950, '冰瀑脚下'], ['K', 60, '康雄壁顶'], ['U', 8, '努子峰'], ['E', 40, '冰塔大道入口'], ['I', 40, '融水河上游'], ['P', 20, '普莫里山坡']];
   const free = { hour: 1, sky: 0 }, pen = { i: 0, undo: [], L: null, ask: -1, gone: null, tab: 0, tool: '', day: false, job: 0, roll: null, p: 0, say: '' }; let flag = null, lineRun = null;
 
-  // ---------- 画质：自动档盯着显卡耗时，不够快就先降分辨率再降画质 ----------
-  const Q = { lv: 0, t: 0, slow: 0, fast: 0, wait: 6, steps: [['high', 1], ['high', .82], ['mid', .85], ['mid', .72], ['low', .85], ['low', .72], ['low', .60], ['low', .5]] };
-  const quality = () => { const q = set().quality; if (q === 'auto') { const s = Q.steps[Q.lv]; if (R.quality !== s[0]) R.setQuality(s[0]); R.scale = s[1]; } else { if (R.quality !== q) R.setQuality(q); R.scale = 1; } };
-  const pace = (dt) => { if (set().quality !== 'auto' || document.hidden) return; const bad = R.gpuMs ? R.gpuMs > 16.5 || (dt > .027 && R.gpuMs > 12) : dt > .024; Q.t += dt; Q.slow = damp(Q.slow, bad ? 1 : 0, 1.4, dt); Q.fast = damp(Q.fast, R.gpuMs && R.gpuMs < 6.5 && dt < .019 ? 1 : 0, .5, dt); if (Q.t < 1.4) return; if (Q.slow > .72 && Q.lv < Q.steps.length - 1) { Q.lv++; Q.t = 0; Q.slow = 0; Q.wait = Math.min(120, Q.wait * 2); quality(); } else if (Q.fast > .9 && Q.lv > 0 && Q.t > Q.wait) { Q.lv--; Q.t = 0; Q.fast = 0; quality(); } };
+  // ---------- 画质：自动档盯着显卡耗时，太慢就一次跳到够快的档；滑行时只降不升，稳定下来的档位记在存档里 ----------
+  // 滑行、营地、结算回放三处轻重不一样，各记各的档
+  const Q = { lv: null, k: 0, t: 0, n: 0, dt: 0, up: 0, fast: 0, wait: [8, 8, 8], ok: 0 };
+  const place = () => mode === 'res' && where === 'stage' ? 2 : where === 'stage' ? 0 : 1, gpuId = () => { let h = 7; for (const c of R.gpu || '') h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 1e6; };
+  const quality = () => {
+    const s = set(), S = SKI.STEPS; if (!Q.lv) { const L = s.lv; Q.lv = s.gpu === gpuId() && Array.isArray(L) && L.length === 3 && L.every(v => v >= 0 && v < S.length) ? L.map(v => v | 0) : [1, 0, 1].map(d => { const b = SKI.startStep(R.gpu); return b > 4 ? b + d : b; }); }
+    Q.k = place(); const f = s.quality !== 'auto', q = S[f ? SKI.FIXED[s.quality] || 0 : Q.lv[Q.k]]; if (R.quality !== q[0] || !R.tShad) R.setQuality(q[0]); R.mp = q[1]; R.cmp = q[2];
+  };
+  const step = lv => { Q.lv[Q.k] = lv; Q.t = Q.n = Q.dt = Q.up = Q.fast = Q.ok = 0; R.gpuMs = 0; quality(); };
+  const pace = dt => {
+    if (document.hidden || !Q.lv) return; if (place() !== Q.k) { Q.t = Q.n = Q.dt = Q.up = Q.fast = Q.ok = 0; R.gpuMs = 0; quality(); return; } if (set().quality !== 'auto') return;
+    const w = mode === 'ready' ? .5 : 0; Q.t += dt; if (Q.t > .9 - w) { Q.n++; Q.dt += dt; } if (Q.t < 1.7 - w * 1.4) return;   // 换档要重建画布，会停几十毫秒，所以尽量在出发前那张卡后面换好
+    const lv = Q.lv[Q.k], n = SKI.STEPS.length - 1, avg = Q.dt / Math.max(1, Q.n) * 1000, ms = R.gpuMs, slow = ms ? ms > 16 || (avg > 24 && ms > 9) : avg > 22; Q.t = .9 - w; Q.n = Q.dt = 0;
+    if (slow && lv < n) { Q.wait[Q.k] = Math.min(240, Q.wait[Q.k] * 2); step(SKI.slower(lv, Math.max(ms || avg, 13.5), R.px || 2)); return; }
+    Q.fast = ms && ms < 6.5 && avg < 19 ? Q.fast + 1 : 0; if (Q.fast > Q.wait[Q.k] && lv > 0) Q.up = ms; if (Q.up && mode !== 'run') { const st = SKI.startStep(R.gpu); step(Math.min(SKI.quicker(lv, Q.up, R.px || 2), st < lv ? st : lv)); return; }   // 先回到这块显卡本来的起步档：显卡闲着会自己降频，光看耗时会低估它；升上去真慢了，一秒内会再降，下次要等更久才试
+    if (++Q.ok === 6) { const s = set(), id = gpuId(); if (s.gpu !== id || String(s.lv) !== String(Q.lv)) { s.gpu = id; s.lv = Q.lv.slice(); P.save(); } }
+  };
   const lampN = () => { const n = +set().lights; return n >= 0 && n <= 4 ? n : 1; };   // 路边灯选到几档
   const apply = () => { const s = set(); if (stage) stage.opt = { shake: s.shake, fov: s.fov, goggle: s.goggle ? 1 : 0, blur: 1 }; if (stage && stage.sim) stage.sim.lampN = lampN(); au.volume(s.vol, s.music); quality(); };
+
+  // 电脑版（desktop/ 里的外壳）：退出、全屏由窗口来做；关窗口之前它会先叫 __leave 存档
+  const host = g.__desk && g.chrome && g.chrome.webview, toHost = m => { if (host) host.postMessage(m); }; g.__leave = () => P.save();
+  if (host) host.addEventListener('message', e => { const m = String(e.data).split(':'); if (m[0] === 'full') { g.__desk.full = +m[1]; if (mode === 'book' && document.querySelector('[data-a^="desk:full"]')) ui.book(P, 'set'); } });
 
   // ---------- 输入 ----------
   const K = {}, M = { dx: 0, dy: 0, free: false, down: false }; let locked = false, wantLock = false;
@@ -56,10 +73,10 @@
     rival = G && ghostS ? E : null; stage.race = rival ? new SKI.Rival(W, G, E.t, ghostS) : null; if (rival) stage.race.board = !!E.g.b; stage.rivalC = RIVAL[rival ? SKI.rivalKind(E.id) : 'best']; stage.rivalWho = rival ? SKI.rivalName(E) : ''; side = 0; sideT = 0; wxI = 0;
     // 今晚的天气：追影子时默认用影子那一晚的；第一次来，是这一关本来的样子；别的时候随便掷
     { const same = rival && SKI.okWeather(E.g.w), w = level.live ? SKI.okWeather(level.w) : level.free ? (level.rnd ? same || SKI.rollWeather() : 0) : same && set().wx !== 'new' ? same : q.time ? SKI.rollWeather() : 0; stage.sim.lampN = lampN(); stage.sim.wx0 = level.wx0 || 0; stage.setWeather(level.plan || SKI.weather(level, w)); }
-    radioT = 40 + Math.random() * 50; subT = 0; why = ''; onward = false; ui.clear(); apply(); mode = 'ready'; if (level.live) ui.show('num'); else ui.card(level, P.S.stats.runs < 2, rival, stage.sim.wx); doneT = 0; seenRun = []; resT = 0; band.tier = -1; band.e = band.x = 0; if (au.on) { if (au.sc && au.sc.stop) au.score(0); if (SKI.SONGS[level.id]) au.prep(level.id); }
+    subT = 0; why = ''; onward = false; ui.clear(); apply(); mode = 'ready'; if (level.live) ui.show('num'); else ui.card(level, P.S.stats.runs < 2, rival, stage.sim.wx); doneT = 0; seenRun = []; resT = 0; band.tier = -1; band.e = band.x = 0; if (au.on) { if (au.sc && au.sc.stop) au.score(0); if (SKI.SONGS[level.id]) au.prep(level.id); }
   }
   const RIVAL = { best: [.25, .75, 1], last: [.30, 1, .66], first: [1, .70, .32], friend: [1, .46, .66] };   // 三个以前的自己，三种光；朋友是玫红
-  let wxI = 0, ghostS = null, rival = null, side = 0, sideT = 0, radioT = 60, subT = 0, doneT = 0, onward = false, shot = false, musT = 0, resT = 0, passed = {};
+  let wxI = 0, ghostS = null, rival = null, side = 0, sideT = 0, subT = 0, doneT = 0, onward = false, shot = false, musT = 0, resT = 0, passed = {};
   function go() { if (level.live && !duo.going) { lock(); return; } mode = 'run'; lock(); stage.sim.start(); ui.show('hud'); au.play('push', 1); }
   function pause() { if (mode !== 'run') return; mode = 'pause'; unlock(); ui.pause(level, seenRun); } function resume() { mode = 'run'; ui.show('hud'); lock(); }
   let rep = null; const noRep = () => { if (rep) { rep.close(); rep = null; } };
@@ -168,7 +185,8 @@
       case 'set': { const i = v.indexOf(':'), k = v.slice(0, i), x = +v.slice(i + 1); set()[k] = x; ui.setVal(k, x); apply(); break; }
       case 'wx': set().wx = v; P.save(); au.play('tick', 1); ui.levels(P, plan.id); break;
       case 'rival': set().rival = v; P.save(); au.play('tick', 1); if (ui.s.map.classList.contains('pen')) showPen(); else ui.levels(P, plan.id); break;
-      case 'opt': { const [k, x] = v.split(':'); set()[k] = x === 'true' ? true : x === 'false' ? false : x; if (k === 'quality') { Q.lv = 0; Q.t = 0; Q.wait = 6; } apply(); P.save(); ui.book(P, 'set'); break; }
+      case 'opt': { const [k, x] = v.split(':'); set()[k] = x === 'true' ? true : x === 'false' ? false : x; if (k === 'quality') { Q.t = 0; set().gpu = 0; Q.lv = null; } apply(); P.save(); ui.book(P, 'set'); break; }
+      case 'desk': toHost(v === 'quit' ? 'quit' : v === 'full1' ? 'full:1' : 'full:0'); break;
       case 'export': { const b = new Blob([P.export()], { type: 'application/json' }), l = document.createElement('a'); l.href = URL.createObjectURL(b); l.download = $t('夜下珠峰-存档') + '.json'; l.click(); setTimeout(() => URL.revokeObjectURL(l.href), 4000); break; }
       case 'import': { const f = document.createElement('input'); f.type = 'file'; f.accept = '.json,application/json'; f.onchange = () => { const q = f.files[0]; if (q) q.text().then(t => { try { P.import(t); apply(); ui.book(P, 'set'); alert($t('存档导入好了。')); } catch (e) { alert($t('没能导入：') + e.message); } }); }; f.click(); break; }
       case 'wipe': if (confirm($t('清空全部存档？纪录、装备、见闻都会没有，而且找不回来。'))) { P.reset(); where = ''; home(); } break;
@@ -192,30 +210,31 @@
 
   // ---------- 早饭 ----------
   function eat() { if (where !== 'stage' || level.id !== 11) { stage.load(SKI.level(11), P.S.gear, {}); level = SKI.level(11); where = 'stage'; } supper = new SKI.Supper(stage, ui, au, { suit: P.S.gear.suit, done: credits }); mode = 'eat'; ui.show('fin'); ui.fin('roll', ''); lock(); }
-  function credits() { mode = 'credits'; const a = P.ending(), S = P.S, q = S.levels[11] || {}, st = S.stats; ui.fin('say', ''); ui.fin('do', ''); ending = { t: 0, i: -1, a, L: [[`<div class="logo">${SKI.title(SKI.lang)}</div>`, 5], [`${$t('从 8848.86 米到 5364 米')}<br><small>${q.time ? $t('最快的一次，用了 {n}', { n: SKI.fmtTime(q.time) }) : ''}</small>`, 5], [$t('这些天你一共下降了 {n} 米，摔了 {k} 次', { n: `<b>${SKI.num(st.drop)}</b>`, k: `<b>${st.falls}</b>` }), 5], [$t('看见了 {a} 样东西，捡回 {b} 件旧物，带下山 {c} 件垃圾', { a: `<b>${Object.keys(S.seen).length}</b>`, b: `<b>${Object.keys(S.relics).length}</b>`, c: `<b>${st.junk}</b>` }), 5.5], [`<small>${$t('山形来自 Copernicus DEM')}<br>© DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018<br>provided under COPERNICUS by the European Union and ESA; all rights reserved</small>`, 5], [$t('睡吧。锅里还有。'), 6]] }; }
+  function credits() { mode = 'credits'; const a = P.ending(), S = P.S, q = S.levels[11] || {}, st = S.stats; ui.fin('say', ''); ui.fin('do', ''); ending = { t: 0, i: -1, a, L: [[`<div class="logo">${SKI.title(SKI.lang)}</div>`, 5], [`${$t('从 8848.86 米到 5364 米')}<br><small>${q.time ? $t('最快的一次，用了 {n}', { n: SKI.fmtTime(q.time) }) : ''}</small>`, 5], [$t('这些天你一共下降了 {n} 米，摔了 {k} 次', { n: `<b>${SKI.num(st.drop)}</b>`, k: `<b>${st.falls}</b>` }), 5], [$t('看见了 {a} 样东西，捡回 {b} 件旧物，带下山 {c} 件垃圾', { a: `<b>${Object.keys(S.seen).length}</b>`, b: `<b>${Object.keys(S.relics).length}</b>`, c: `<b>${st.junk}</b>` }), 5.5], [`<small>${$t('山形来自 Copernicus DEM')}<br>${SKI.DEM[0]}</small>`, 5], [$t('睡吧。锅里还有。'), 6]] }; }
   function endCredits() { ui.fin('roll', ''); au.hush(0); where = ''; home(); }
 
   // ---------- 滑行中的事件 ----------
-  const RADIO = ['……大本营，这里是大本营……有人听得到吗……', '……看见一盏灯……在很高的地方……', '……风三点以后会小……重复，会小……', '……不是我们的人……我们的人都在下面……', '……还在动……往下走呢……', '……汤在炉子上……给 ta 留一碗……', '……喂？……喂？……', '……别叫醒他们……我来等……'], WHY = { crevasse: '掉进冰裂缝了', cliff: '前面是悬崖', wall: '撞上了岩壁', slip: '板刃没咬住', balance: '重心丢了', impact: '落得太重', twist: '没转回来', flip: '没翻过来', serac: '撞上冰塔', cornice: '雪檐断了', ice: '被落冰砸中', rock: '撞上石头', climber: '撞到人了', tent: '撞上帐篷' }; SKI.whyText = w => $t(WHY[w] || '摔倒');
-  let radioI = 0, tip = {};
+  const WHY = { crevasse: '掉进冰裂缝了', cliff: '前面是悬崖', wall: '撞上了岩壁', slip: '板刃没咬住', balance: '重心丢了', impact: '落得太重', twist: '没转回来', flip: '没翻过来', serac: '撞上冰塔', cornice: '雪檐断了', ice: '被落冰砸中', rock: '撞上石头', climber: '撞到人了', tent: '撞上帐篷' }; SKI.whyText = w => $t(WHY[w] || '摔倒');
+  const muse = new SKI.Muse(); let tip = {};
   const dirTo = p => { const C = stage.cam, d = [p[0] - C[0], p[1] - C[1], p[2] - C[2]], l = Math.hypot(...d) || 1; return d.map(x => x / l * 7); };   // 只要方向，不要远近
   const once = (k, t, ms) => { if (tip[k] || P.S.stats.runs > 6) return; tip[k] = 1; ui.say(t, ms || 4200); };
   const teach = (k, t) => { const T = P.S.tips; if ((T[k] || 0) >= 3) return; T[k] = (T[k] || 0) + 1; ui.say(t, 4200); };   // 每种危险只提醒头三回
   function events(ev) {
     const s = stage.sim; for (const e of ev) switch (e.t) {
       case 'breath': au.play('breath', e.k); break; case 'push': au.play(e.board ? 'scoot' : 'push', .8); break; case 'switch': au.play('switch', 1); break; case 'airbag': au.play('airbag', 1); ui.say(e.n ? $t('气囊鼓起来了，把你托在雪面上。还能再用 {n} 次。', { n: e.n }) : $t('气囊鼓起来了，把你托在雪面上。这是最后一次。'), 4200); break; case 'plant': au.play('plant', .9, [e.side * .8, -1, -.6]); break; case 'sound': au.play(e.name, e.k, e.rel); break;
-      case 'bump': au.play('bump', sat(.3 + e.v * .1)); break; case 'pop': au.play('pop', 1); break; case 'land': au.play('land', sat(.25 + e.hit / 10)); break; case 'pole': au.play('metal', .5); break; case 'gate': if (e.ok) au.play('gate', 1, [0, 0, 0], e.n); break;
+      case 'bump': au.play('bump', sat(.3 + e.v * .1)); break; case 'pop': au.play('pop', 1); break; case 'land': au.play('land', sat(.25 + e.hit / 10)); if (e.air > 1.2) muse.on('land'); break; case 'pole': au.play('metal', .5); break; case 'gate': if (e.ok) au.play('gate', 1, [0, 0, 0], e.n); break;
       case 'dogfar': ui.say($t('跟丢了。听着叫声往那边滑，它停下来等你了。'), 3400); break; case 'dogback': ui.say($t('跟上了。'), 1600); break;
-      case 'batt': au.play('o2', 1); once('batt', $t('换上一节电池。')); break; case 'low': au.play('breath', .6); ui.say($t('头灯快没电了。前面有发绿光的电池。'), 3000); break; case 'dark': au.play('no', 1); ui.say(level.dark ? $t('灯灭了。只剩星光。') : $t('灯灭了。只剩月光。'), 3000); break;
+      case 'batt': au.play('o2', 1); once('batt', $t('换上一节电池。')); break; case 'low': au.play('breath', .6); ui.say($t('头灯快没电了。前面有发绿光的电池。'), 3000); break; case 'dark': au.play('no', 1); ui.say(level.dark ? $t('灯灭了。只剩星光。') : $t('灯灭了。只剩月光。'), 3000); muse.on('dark'); break;
       case 'crash': au.play(e.why === 'crevasse' || e.why === 'cliff' ? 'fall' : 'crash', 1); if (WHY[e.why]) ui.say(SKI.whyText(e.why), 2200); break; case 'serac': au.play('crack', 1); once('serac', $t('听见裂响就赶紧过去。')); break; case 'thud': au.play('thud', sat(1.3 - e.near / 80)); break; case 'avalanche': au.play('boom', 1); ui.say($t('整面坡都松了。别停。'), 3600); break;
-      case 'act': au.play(e.k === 'blast' ? 'boom' : 'crack', e.k === 'blast' ? 1 : .9, e.k === 'blast' ? undefined : [-.8, -.4, .6]); teach(e.k, { cornice: $t('雪檐裂开了。往里靠，或者比它快。'), ice: $t('上面在掉冰。看准了再过。'), blast: $t('那边整面山壁塌了。气浪几秒就到，按住 W，别停。') }[e.k]); break; case 'blast': au.play('thud', 1); break;
+      case 'act': au.play(e.k === 'blast' ? 'boom' : 'crack', e.k === 'blast' ? 1 : .9, e.k === 'blast' ? undefined : [-.8, -.4, .6]); teach(e.k, { cornice: $t('雪檐裂开了。往里靠，或者比它快。'), ice: $t('上面在掉冰。看准了再过。'), blast: $t('那边整面山壁塌了。气浪几秒就到，按住 W，别停。') }[e.k]); break; case 'blast': au.play('thud', 1); muse.on('slide'); break;
       case 'o2': au.play('o2', 1); break; case 'relic': { au.play('relic', 1); const x = SKI.RELICS.find(q => q.level === level.id); if (x && !P.S.relics[x.id]) ui.note($t('捡到一件旧物'), x.name, x.text); break; } case 'junk': au.play('pick', 1); break;
-      case 'skill': case 'trick': ui.skill(e); break; case 'bank': ui.chainEnd(e); if (e.sum > 400) au.play('chime', sat(e.sum / 4000)); break; case 'chainlost': if (e.sum) ui.chainEnd(e, true); break;
+      case 'skill': case 'trick': ui.skill(e); break; case 'bank': ui.chainEnd(e); if (e.sum > 400) { au.play('chime', sat(e.sum / 4000)); muse.on('trick'); } break; case 'chainlost': if (e.sum) ui.chainEnd(e, true); break;
       case 'rope': au.play('rope', 1); ui.say($t('安全绳把你拉回了刀脊上。'), 2600); break;
-      case 'past': ui.say($t('歇了口气，从坎下面接着滑。'), 3200); break;
+      case 'noroad': ui.say($t('从这儿往下接不上路。再按一次 R，直接回到最近的路上。'), 5200); break; case 'past': ui.say($t('歇了口气，从坎下面接着滑。'), 3200); break;
+      case 'stuck': ui.say($t('卡住了？按 R 回到好滑的地方。'), 4200); break;
       case 'line': if (e.R && SKI.ROUTES[e.R.key]) ui.say(SKI.ROUTES[e.R.key].name, 2600); break; case 'place': if (!passed[e.name + stage.sim.time]) ui.place(e.name, Math.round(e.alt || toAlt(s.y))); break; case 'off': if (!level.free) once('off', $t('离开路线也没关系，哪儿都能滑。按 R 能回去。'), 4200); break;
-      case 'sight': { const q = SKI.SIGHTS.find(x => x.id === e.id); if (!q) break; const at = stage.life.at[e.id]; ui.spot.show(q.id, q.name); if (P.see(e.id)) { au.play('sight', 1, at ? dirTo(at.p) : null); ui.note($t('见闻') + `　${Object.keys(P.S.seen).length} / ${SKI.SIGHTS.length}`, q.name, SKI.firstLine(q.text), SKI.sightIcon(q.id, 1, 72)); seenRun.push(q.id); } break; }
-      case 'dry': once('dry', $t('氧气用完了。冰坡上那些发蓝光的瓶子能换。'), 4600); break; case 'cold': once('cold', $t('手开始发僵。少摔，早点往下走。'), 4200); break; case 'buried': why = 'buried'; break; case 'frozen': why = 'cold'; break; case 'finish': doneT = .001; resT = 0; au.play('chime', .5); if (!ends(level)) au.cadence(); break; default:
+      case 'sight': { const q = SKI.SIGHTS.find(x => x.id === e.id); if (!q) break; const at = stage.life.at[e.id]; ui.spot.show(q.id, q.name); if (P.see(e.id)) { au.play('sight', 1, at ? dirTo(at.p) : null); ui.note($t('见闻') + `　${Object.keys(P.S.seen).length} / ${SKI.SIGHTS.length}`, q.name, SKI.firstLine(q.text), SKI.sightIcon(q.id, 1, 72)); seenRun.push(q.id); if (BEAST.includes(q.id)) muse.on('beast'); } break; }
+      case 'start': muse.begin({ mute: ends(level) }); break; case 'respawn': muse.on('fall'); break; case 'dry': once('dry', $t('氧气用完了。冰坡上那些发蓝光的瓶子能换。'), 4600); break; case 'cold': once('cold', $t('手开始发僵。少摔，早点往下走。'), 4200); break; case 'buried': why = 'buried'; break; case 'frozen': why = 'cold'; break; case 'finish': doneT = .001; resT = 0; au.play('chime', .5); if (!ends(level)) { au.cadence(); muse.on('end'); } break; default:
     }
   }
   const BASE = [-6860, SKI.toY(5330), -1700], ends = lv => lv.id === 11;
@@ -224,7 +243,7 @@
     let gap = '', ahead = false; if (rival && (!level.free || lineRun) && s.phase === 'run') { const at = lineRun ? lineRun.p : s.main; const m = Math.round((stage.race.progress(stage.race.tau(s.time)) - at) * (lineRun ? SKI.LINE_DS : 1)), n = Math.abs(m); gap = n < 2 ? $t('并排') : $t(m > 0 ? $t('幻影在前 {n} 米') : $t('幻影在后 {n} 米'), { n }); ahead = m < 0; if (s.went && n > 3) { const k = m > 0 ? 1 : -1; if (side && k !== side && s.time > sideT) { sideT = s.time + 7; ui.say(rival.f ? $t(k < 0 ? $t('超过{n}了。') : $t('{n}又到前面去了。'), { n: SKI.rivalName(rival) }) : k < 0 ? $t('超过以前的自己了。') : $t('它又到前面去了。'), 2200); au.play(k < 0 ? 'sight' : 'push', 1); } side = k; } } if (level.live) { const q = duo.gap(s); if (q) { gap = q.text; ahead = q.ahead; } } ui.hud(s, { free: level.free, line: !!lineRun, off: lineRun ? lineRun.d : 0, gap, ahead });
     const alt = toAlt(s.y), low = sat((7900 - alt) / 2500), fin = ends(level) ? smooth(9300, 10500, s.main) : 0; ui.s.hud.style.opacity = fin ? 1 - fin * .92 : ''; 
     music(dt, s, fin, low);
-    if (set().radio && (radioT -= dt) < 0 && s.phase === 'run') { radioT = 80 + Math.random() * 90; if (Math.random() < .35 + low * .4) { au.play('radio', 1); ui.say($t(RADIO[radioI++ % RADIO.length]), 4600); } }
+    if (set().radio && !level.live) { const w = muse.step(dt, { alt, v: s.v, still: s.went && s.v < .6 && s.grounded, wx: s.wx ? SKI.weatherKind(s.wx, stage.wxI) : '', busy: ui.h.say.classList.contains('on') || !s.grounded || s.phase !== 'run' && !doneT, dog: !!level.dog, board: !!P.S.gear.ride, rival: !!(rival && !rival.f && gap && !ahead) }); if (w) { ui.mutter($t(w, { n: s.falls })); au.play('breath', .3); } }
     if (s.time > 1.5 && s.time < 1.6 && level.id === 1) once('turn', $t('看哪儿就往哪儿滑。按住 W 才往前走，松开会慢慢停下，S 急刹。'), 5200);
     if (s.phase === 'run' && s.v < .6 && s.grounded && !i.go) { if ((idleT += dt) > 2.2 && !idleS) { idleS = 1; ui.say(s.went ? $t('按住 W 接着滑。') : $t('按住 W 出发。'), 3600); } } else if (i.go) idleT = idleS = 0;
     if (!s.grounded && s.airT > .38 && s.left > .3 && (P.S.tips.air || 0) < 3 && !tip.air) { tip.air = 1; P.S.tips.air = (P.S.tips.air || 0) + 1; ui.say(P.S.tips.air < 2 ? $t('腾空了：S 后空翻，W 前空翻，A D 转体，E Q X Shift 摆动作。落地前松手。') : $t('腾空时试试 S、W、A D、E、Q、X、Shift。'), 5200); }
@@ -260,7 +279,7 @@
     await SKI.setLang(P.S.set.lang || SKI.guessLang()); if (SKI.lang !== 'zh') ui.relang(); wireMap(); ui.show('load'); ui.loading(0, $t('正在上山')); const nap = ms => new Promise(r => setTimeout(r, ms || 0));
     try {
       if (!g.TERRAIN) throw new Error($t('地形数据没有读到。')); await nap(30); W = await SKI.World.create(g.TERRAIN); ui.loading(.18, $t('展开地形')); await nap(10);
-      R = new SKI.Renderer(canvas); ui.gpu = R.gpu; await R.init(W, async (p, t, ms) => { ui.loading(.18 + p * .62, t); await nap(ms || 0); }); ui.loading(.84, $t('收拾装备')); await nap(10); const Ms = await SKI.People.load(SKI.buildModels()); for (const k in Ms) R.addMesh(k, Ms[k]); ui.loading(.95, $t('点上火')); await nap(10);
+      R = new SKI.Renderer(canvas); ui.gpu = R.gpu; let Ms; await R.init(W, async (p, t, ms) => { ui.loading(.18 + p * .62, t); await nap(ms || 0); }, async () => { ui.loading(.27, $t('收拾装备')); await nap(10); Ms = await SKI.People.load(SKI.buildModels()); await nap(0); SKI.HERO.core(SKI.HERO.styOf(P.S.gear.suit || 0)); }); for (const k in Ms) R.addMesh(k, Ms[k]); ui.loading(.95, $t('点上火')); await nap(10);
       stage = new SKI.Stage(R, W); camp = new SKI.Camp(R, W); duo = new SKI.Duo(app); wireDuo(); kitDrag(); apply(); ui.loading(1, $t('到了')); toCamp(); camp.update(.016, {}); camp.draw(.016); await nap(350); home(); requestAnimationFrame(t => { lastT = t; frame(t); });
       g.__ski = { get mode() { return mode; }, get stage() { return stage; }, get camp() { return camp; }, get supper() { return supper; }, get level() { return level; }, R, W, P, ui, au, act, tick, go, eat, finish, get rep() { return rep; }, Q, K, M, choose, free, pen, addPoint, get lineRun() { return lineRun; }, get duo() { return duo; }, SKI };
     } catch (e) { console.error(e); ui.fail(`${$t('没能打开。')}\n${/webgl/i.test(e.message) ? $t('这台设备的浏览器不支持 WebGL2，换新版 Chrome 或 Edge，并打开硬件加速试试。') : e.message}`); }

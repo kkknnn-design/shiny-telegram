@@ -1,7 +1,7 @@
 // 配乐：每一关一首自己写的曲子，全部现场合成。这里先是谱子（纯数据），再是排谱，最后是乐器和跟着滑行变化的混音。
 // 谱子的记法：一小节分成 st 格（十六分音符）；旋律写成「音名-几格」，| 是小节线，r 是休止；
 // 节奏型每格一个字：数字 = 和弦里从低往高第几个音，b = 低音，c = 整个和弦，X / x = 鼓的重和轻，. = 不响。
-(function (g) {
+(function music(g) {
   'use strict';
   const SKI = g.SKI, { clamp, lerp, sat, smooth } = SKI, R = Math.random, TAU = Math.PI * 2;
   const PC = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 }, ACC = s => s === '#' ? 1 : s === 'b' ? -1 : 0;
@@ -152,16 +152,17 @@
     shake: (sr, n, r) => { const d = new Float32Array(sr * .14 | 0), m = d.length; for (let i = 0; i < m; i++) { const t = i / sr; d[i] = (r() * 2 - 1) * Math.min(1, t / .014) * Math.exp(-Math.max(0, t - .014) * 46) * (r() < .5 ? 1 : .4); } return [finish(SKI.Snd.biquad(d, 'hp', 5200, .7, sr), sr)]; },
   };
   const STEP = { piano: 4, wire: 5 }, VAR = { big: 2, tom: 3, mid: 3, stick: 3, crisp: 4, shake: 4, bowl: 1, gong: 1 };
-  SKI.Score.INS = INS;
+  SKI.Score.INS = INS; SKI.Score.src = music.toString();
+  const seedOf = (name, k) => rng(500 + k * 17 + name.length * 91); SKI.Score.make = (name, k, sr) => { let it = INS[name](sr, k, seedOf(name, k)); if (Array.isArray(it)) return it; for (;;) { const q = it.next(); if (q.done) return q.value; } };
   if (!SKI.Audio) return;
 
   // ---------- 演奏 ----------
   Object.assign(SKI.Audio.prototype, {
     // 取一份素材：有音高的每隔几个半音算一份，中间的变速。没算好就排队，这一下先不响
-    samp(name, n) { const st = STEP[name], k = st ? Math.round(n / st) * st : n, id = name + k, B = this.mSmp = this.mSmp || {}; if (B[id] === undefined) { B[id] = null; const sr = this.c.sampleRate, put = q => { const b = this.c.createBuffer(q.length, q[0].length, sr); q.forEach((d, i) => b.copyToChannel(d, i)); B[id] = b; }; let it; const go = () => { it = it || INS[name](sr, k, rng(500 + k * 17 + name.length * 91)); if (Array.isArray(it)) return put(it); const q = it.next(); if (q.done) put(q.value); else this.jobs.unshift(go); }; this.job(go); if (this.jobs.length === 1) this.work(); } return B[id] && { b: B[id], r: st ? Math.pow(2, (n - k) / 12) : 1 }; },
+    samp(name, n) { const st = STEP[name], k = st ? Math.round(n / st) * st : n, id = name + k, B = this.mSmp = this.mSmp || {}; if (B[id] === undefined) { B[id] = null; const sr = this.c.sampleRate, put = q => { const b = this.c.createBuffer(q.length, q[0].length, sr); q.forEach((d, i) => b.copyToChannel(d, i)); B[id] = b; }; if (this.wk) this.calc('ins', [name, k], put); else { let it; const go = () => { it = it || INS[name](sr, k, seedOf(name, k)); if (Array.isArray(it)) return put(it); const q = it.next(); if (q.done) put(q.value); else this.jobs.unshift(go); }; this.job(go); if (this.jobs.length === 1) this.work(); } } return B[id] && { b: B[id], r: st ? Math.pow(2, (n - k) / 12) : 1 }; },
     shot(q, v, t, out, lp, rate) { if (!q) return; const c = this.c, s = c.createBufferSource(), a = this.G(v, lp ? this.F('lowpass', lp, .5, out) : out); s.buffer = q.b; s.playbackRate.value = q.r * (rate || 1); s.connect(a); s.start(t); },
     // 一首曲子要用到的素材先排上队
-    prep(id) { const S = compile(SONGS[id]); for (const l of S.layers) { if (VAR[l.i]) for (let k = 0; k < VAR[l.i]; k++) this.samp(l.i, k); else if (STEP[l.i]) for (const b of l.ev) for (const k in b) for (const e of b[k]) for (const n of e.n) this.samp(l.i, n); else if (l.i === 'pluck') for (const b of l.ev) for (const k in b) for (const e of b[k]) for (const n of e.n) { const m = n > 12 ? n - 12 * Math.ceil((n - 12) / 12) : n; if (!this.strings[m] && !(this.strQ = this.strQ || {})[m]) { this.strQ[m] = 1; this.job(() => this.string(m)); if (this.jobs.length === 1) this.work(); } } } return S; },
+    prep(id) { const S = compile(SONGS[id]); for (const l of S.layers) { if (VAR[l.i]) for (let k = 0; k < VAR[l.i]; k++) this.samp(l.i, k); else if (STEP[l.i]) for (const b of l.ev) for (const k in b) for (const e of b[k]) for (const n of e.n) this.samp(l.i, n); else if (l.i === 'pluck') for (const b of l.ev) for (const k in b) for (const e of b[k]) for (const n of e.n) { const m = n > 12 ? n - 12 * Math.ceil((n - 12) / 12) : n; if (!this.strings[m] && !(this.strQ = this.strQ || {})[m]) { this.strQ[m] = 1; this.calc('pluck', SKI.Snd.str(m), q => this.string(m, q)); if (this.jobs.length === 1) this.work(); } } } return S; },
     voiceOf(l, e, v, t, sp, out) {
       const d = e.d * sp, n = e.n[0];
       switch (l.i) {
@@ -195,12 +196,12 @@
       if (!this.on) return; const c = this.c, now = c.currentTime;
       if (!this.sBus) { this.sBus = this.G(1); this.sLP = this.F('lowpass', 16000, .5, this.music); this.sDry = this.G(1, this.sLP); this.sBus.connect(this.sDry); this.sWet = this.G(.30, this.musVerb); }
       const old = this.sc; if (old && old.id !== id) { old.g.forEach(q => this.to(q.gain, 0, .8)); const z = old; setTimeout(() => z.g.forEach(q => { try { q.disconnect(); } catch (e) { /* 已断开 */ } }), 9000); this.sc = null; }
-      if (!id || !SONGS[id]) return; if (!this.sc) { const S = this.prep(id), w = S.wet; this.sc = { id, S, bar: 0, k: 0, t: now + (old ? 1.6 : .5), g: S.layers.map(l => { const n = this.G(0, this.sBus), far = DRUM[l.i] && l.i !== 'bowl' && l.i !== 'gong' ? .35 : l.i === 'bass' ? .05 : 1; n.connect(this.G(w * far, this.sWet)); return n; }), lv: S.layers.map(() => 0) }; }
+      const ahead = this.ahead(); if (!id || !SONGS[id]) return; if (!this.sc) { const S = this.prep(id), w = S.wet; this.sc = { id, S, bar: 0, k: 0, t: now + (old ? 1.6 : .5), g: S.layers.map(l => { const n = this.G(0, this.sBus), far = DRUM[l.i] && l.i !== 'bowl' && l.i !== 'gong' ? .35 : l.i === 'bass' ? .05 : 1; n.connect(this.G(w * far, this.sWet)); return n; }), lv: S.layers.map(() => 0) }; }
       const q = this.sc, S = q.S, st = S.st, sp = 60 / S.bpm / 4; q.pass = Math.floor(q.bar / S.chords.length); q.e = s.e; const m = { rest: !S.full && q.pass % 5 === 4, e: s.e, x: s.x || 0, pg: s.pg || 0, air: s.air, pass: q.pass };
       S.layers.forEach((l, i) => { const v = q.stop ? 0 : gain(l, m), up = v > q.lv[i]; if (Math.abs(v - q.lv[i]) > .004) { q.lv[i] = v; this.to(q.g[i].gain, v * (S.g || 1), s.air || DRUM[l.i] ? .07 : up ? .5 : .9); } });
       this.to(this.sLP.frequency, s.dull ? 420 : 16000, s.dull ? .05 : .4); this.to(this.sWet.gain, s.air ? .7 : .30, .15);
       if (q.stop) return; if (q.t < now - .5) q.t = now + .1;
-      while (q.t < now + .35) { const b = q.bar % S.chords.length, t = Math.max(now + .005, q.t + (S.sw && q.k % 2 ? S.sw * sp : 0)); S.layers.forEach((l, i) => { const v = q.lv[i]; if (v < .02 * l.v) return; const ev = l.ev[b][q.k]; if (ev) for (const e of ev) this.voiceOf(l, e, e.v * (.93 + R() * .10), t, sp, q.g[i]); }); q.k++; if (q.k === st) { q.k = 0; q.bar++; q.pass = m.pass = Math.floor(q.bar / S.chords.length); } q.t += sp; }
+      while (q.t < now + ahead) { const b = q.bar % S.chords.length, t = Math.max(now + .005, q.t + (S.sw && q.k % 2 ? S.sw * sp : 0)); S.layers.forEach((l, i) => { const v = q.lv[i]; if (v < .02 * l.v) return; const ev = l.ev[b][q.k]; if (ev) for (const e of ev) this.voiceOf(l, e, e.v * (.93 + R() * .10), t, sp, q.g[i]); }); q.k++; if (q.k === st) { q.k = 0; q.bar++; q.pass = m.pass = Math.floor(q.bar / S.chords.length); } q.t += sp; }
     },
     // 冲线：不再往下排，落在主和弦上收住
     cadence() { const q = this.sc; if (!q || q.stop) return; q.stop = 1; q.g.forEach(n => this.to(n.gain, 0, .35)); const c0 = q.S.chords[0], t = this.c.currentTime + .12, out = this.G(1, this.sBus); out.connect(this.G(.8, this.sWet)); for (const [k, n] of voice(c0, 7, 4).entries()) this.shot(this.samp('piano', n), .30, t + k * .07, out, 2600); this.sub(low(c0, -22), .20, t, 1.8, out); this.shot(this.samp('big', 0), .24, t, out, 1400); this.shot(this.samp('bowl', 0), .16, t + .1, out, 0, Math.pow(2, (((c0.r - pc(0) + 18) % 12) - 6) / 12)); },

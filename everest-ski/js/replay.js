@@ -17,9 +17,8 @@
       for (let i = 0; i < n; i++) { X[i] = P[i * S]; Y[i] = P[i * S + 1]; Z[i] = P[i * S + 2]; T[i] = P[i * S + 3]; W[i] = P[i * S + 4]; F[i] = P[i * S + 5]; D[i] = i ? D[i - 1] + (F[i] & 2 ? 0 : Math.hypot(X[i] - X[i - 1], Y[i] - Y[i - 1], Z[i] - Z[i - 1])) : 0; }
       this.len = D[n - 1]; this.vmax = 8; for (const v of W) this.vmax = Math.max(this.vmax, v); this.vmin = this.vmax * .35; this.kv = v => (v - this.vmin) / (this.vmax - this.vmin); this.dur = clamp(6 + this.len / 260, 8, 28); this.head = 0; this.pulled = 0;
       this.build(); this.plan(); this.pick(); this.dom(); root.classList.add('has');
-      const E = stage.E; this.fog = E.fog[0]; this.haze = E.haze; E.fog[0] = Math.min(E.fog[0], 1 / 26000); this.snow = E.snow; E.snow = Math.min(E.snow, 500);
     }
-    close() { if (!this.on) return; this.on = false; this.root.classList.remove('has'); const E = this.stage.E; E.fog[0] = this.fog; E.haze = this.haze; E.snow = this.snow; this.stage.R.ribbon = null; for (const [t, k, f] of this.ears || []) t.removeEventListener(k, f); }
+    close() { if (!this.on) return; this.on = false; this.root.classList.remove('has'); this.stage.R.ribbon = null; for (const [t, k, f] of this.ears || []) t.removeEventListener(k, f); }
     // 样点之间取值
     idx(d) { let a = 0, b = this.n - 1; while (b - a > 1) { const m = (a + b) >> 1; if (this.D[m] <= d) a = m; else b = m; } return a + sat((d - this.D[a]) / Math.max(1e-3, this.D[b] - this.D[a])) * (this.F[b] & 2 ? 0 : 1); }
     at(d) { const u = this.idx(clamp(d, 0, this.len)), i = Math.min(this.n - 2, Math.floor(u)), t = u - i; return [lerp(this.X[i], this.X[i + 1], t), lerp(this.Y[i], this.Y[i + 1], t), lerp(this.Z[i], this.Z[i + 1], t)]; }
@@ -97,11 +96,13 @@
       const want = this.zU !== null ? this.zU : this.t >= this.dur ? 1 : 0; this.zoom = this.zoom === undefined ? 0 : damp(this.zoom, want, this.zU !== null ? 6 : 1.15, dt); const v = this.camera(dt), d = this.head * this.len, i = Math.min(this.n - 1, Math.round(this.idx(d))), p = this.at(d), q = this.at(Math.min(this.len, d + 2)), r0 = this.at(Math.max(0, d - 2)), k = this.kv(this.v[i]);
       const Rb = R.ribbon; if (Rb) { Rb.head = this.hold && this.zoom > .5 ? this.len + 9 : this.t >= this.dur && !this.hold ? this.len + 9 : d; Rb.wide = lerp(1.5, 1.15, this.zoom); }
       const f = norm(add(sub(q, r0), [0, 0, 1e-5])), r = norm(cross(f, [0, 1, 0])), n = cross(r, f), D = V.len(sub(v.cam, p)), sc = clamp(D / 90, 1, 9) * smooth(3200, 1500, D), c = ramp(k);
+      // 回放要看得见山：暴雪和大雾的晚上，画这一帧时把雾、云和飞雪收薄，画完放回去
+      const E = st.E, keep = [E.fog, E.mist, E.cover, E.snow]; E.fog = [Math.min(E.fog[0], 1 / 26000), ...E.fog.slice(1)]; if (E.mist) E.mist = E.mist.map((x, j) => (j === 2 ? Math.min(x, .0003) : j === 3 ? Math.min(x, .6) : x)); E.cover = Math.min(E.cover || 0, .3); E.snow = Math.min(E.snow, 500);
       st.draw(dt, { cam: v.cam, yaw: v.yaw, pitch: v.pitch, half: v.half, noLamp: true, sharp: 1, post: { uHyp: 0, uFrost: 0, uHit: 0, uGog: 0, uFade: 0 }, more: [{ p: add(p, [0, 3.2, 0]), r: 26, c: [2.2, 1.55, .85], k: 1e9 }], extra: () => {
         if (sc > .05) R.add('ghost', SKI.tintRec(M.basis(mul(r, 1), n, mul(f, -1), p)).map((x, j) => (j < 12 && j % 4 !== 3 ? x * Math.max(.05, sc) : x)), 1);
         const pul = 1 + .25 * Math.sin(this.time * 5); R.puff(p[0], p[1] + .8 * sc, p[2], Math.max(1.6, D * .010) * pul, c[0] / 255 * 1.6, c[1] / 255 * 1.6, c[2] / 255 * 1.6, .55, 1, 0, 1, 4);
       } });
-      this.marks(v, d, dt); this.readout(d, i);
+      [E.fog, E.mist, E.cover, E.snow] = keep; this.marks(v, d, dt); this.readout(d, i);
     }
     marks(v, d, dt) {
       const m = this.stage.R.vp, W = innerWidth, H = innerHeight, box = []; this.tick = (this.tick || 0) + dt; const re = this.tick > .3; if (re) this.tick = 0; const all = this.t >= this.dur || this.hold, L = W > 900 ? Math.min(480, W * .84) + W * .075 : 0;

@@ -2,7 +2,7 @@
 (function (g) {
   'use strict';
   const SKI = g.SKI, { clamp, lerp, sat, smooth, wrap, damp, noise, rng, toAlt } = SKI;
-  const G = 9.78, STEP = 1 / 120;
+  const G = 9.78, STEP = 1 / 120, POSE = ['x', 'y', 'z', 'yaw', 'look', 'lean', 'nx', 'ny', 'nz', 'steer', 'flip'];
   // 夜里冷空气顺着冰川谷往下灌，背后一直有风推着走（米/秒）
   const CARVE = 1.8;   // 雪板立刃时能吃住的侧向力，约一个半 G：高山滑雪选手在弯里就是这个量级
   const DRAIN = { cwm: 11, nuptse: 11, shoulder: 10, rongbuk: 8, glacier: 7, alley: 4, icefall: 3, seracs: 15, melt: 24 };
@@ -40,6 +40,7 @@
     mark(k, name, p) { p = p || this; (this.marks = this.marks || []).push({ k, name, t: p.t || this.time, x: p.x, y: p.y, z: p.z, v: this.v }); }
     emit(t, e) { this.events.push(Object.assign({ t }, e)); }
     place(R, s, d, v) {
+      this.p0 = this.real = this.soft = null;
       this.R = R; this.main = R.toMain(s); this.loc.i = clamp(Math.round(s / 2), 0, R.n - 1);
       const p = R.point(s, d);
       this.x = p.x; this.z = p.z; this.yaw = this.look = p.yaw;
@@ -90,8 +91,30 @@
     start() { if (this.phase === 'ready') { this.phase = 'run'; this.went = false; this.goT = 0; this.ease = 0; this.emit('start'); } }
     advance(dt, inp) {
       this.acc = Math.min(this.acc + dt, .1);
-      while (this.acc >= STEP) { this.step(STEP, inp); this.acc -= STEP; }
+      while (this.acc >= STEP) { this.pose(this.p0 = this.p0 || []); this.step(STEP, inp); this.pose(this.p1 = this.p1 || []); this.acc -= STEP; }
+      this.watch(dt, inp);
     }
+    pose(a) { for (let i = 0; i < POSE.length; i++) a[i] = this[POSE[i]]; }
+    // 按着往前走，三秒多还在原地：陷在坑里或者顶着崖壁了，提醒一声
+    watch(dt, inp) {
+      const w = this.wt || (this.wt = { t: 0, x: this.x, z: this.z, q: 0 }); w.q = Math.max(0, w.q - dt); if (this.phase !== 'run' || !inp.go || inp.brake || !this.went) { w.t = 0; w.x = this.x; w.z = this.z; return; }
+      if (Math.hypot(this.x - w.x, this.z - w.z) > 2.2) { w.t = 0; w.x = this.x; w.z = this.z; } else if ((w.t += dt) > 3.4 && !w.q) { w.t = 0; w.q = 14; this.emit('stuck'); }
+    }
+    // ---------- 给画面看的姿势 ----------
+    // 物理每秒固定算 120 步，屏幕可能是 60、144、240 赫兹：画面取两步之间的位置，每一帧走的距离才一样长。
+    // 雪面上几米一个的小起伏，人是用腿吸收掉的，身体不会跟着一秒抖二十下，所以高低和坡向再缓一缓。
+    // 画之前 show()，下一次推进之前 hide() 换回真的；中间被别处改过的量不动它
+    show(dt) {
+      const A = this.p0, B = this.p1; this.hide(); if (!A || !B || this.phase === 'crash' || this.phase === 'fail' || Math.hypot(B[0] - A[0], B[1] - A[1], B[2] - A[2]) > 2.5) { this.soft = null; return; }
+      const R = this.real = {}, W = this.seen = {}, set = (k, v) => { R[k] = this[k]; W[k] = this[k] = v; }, a = clamp(this.acc / STEP, 0, 1), P = POSE.map((k, i) => (Math.abs(B[i] - A[i]) > 2 && i > 2 ? B[i] : lerp(A[i], B[i], a)) + (this[k] - B[i]));
+      const V = this.soft || (this.soft = { y: P[1], v: this.vy, d: 0, n: [P[6], P[7], P[8]], t: 0, off: false }), hop = !this.grounded && (this.hop || this.airT > .15 || P[1] - this.gy > .34), k = q => 1 - Math.exp(-dt * q);
+      V.v += (this.vy - V.v) * k(hop ? 40 : 9); V.d = clamp((V.d - (P[1] - V.y - V.v * dt)) * Math.exp(-dt * (hop ? 5 : 8)), -.24, .24); V.y = P[1]; P[1] += V.d;
+      for (let i = 0; i < 3; i++) V.n[i] += (P[6 + i] - V.n[i]) * k(lerp(26, 13, sat(this.v / 24))); const l = Math.hypot(...V.n) || 1; for (let i = 0; i < 3; i++) P[6 + i] = V.n[i] / l;
+      POSE.forEach((q, i) => set(q, P[i])); if (!this.grounded) { if (hop && !V.off) { V.off = true; V.t = this.airT; } set('airT', V.off ? Math.max(1e-3, this.airT - V.t) : 0); if (!V.off) set('grounded', true); } else V.off = false;
+    }
+    hide() { const R = this.real; if (!R) return; for (const k in R) if (this[k] === this.seen[k]) this[k] = R[k]; this.real = null; }
+    // 只是被小包颠了一下：照现在的速度飞出去，六分之一秒里就又落回雪面，那就用腿压住，不算腾空
+    skim() { const f = T => this.y + this.vy * T - G * T * T / 2 - this.w.height(this.x + this.vx * T, this.z + this.vz * T); return f(.17) < .10 && f(.085) < .34; }
     step(dt, inp) {
       if (this.phase === 'ready' || this.phase === 'fail') return;
       if (this.phase === 'done') inp = { brake: this.free || this.s > this.c.s1 + 25, go: true, turn: 0 };
@@ -199,11 +222,11 @@
       this.x += this.vx * dt; this.y += this.vy * dt; this.z += this.vz * dt;
       const py = this.y, h = this.ground(this.x, this.z), gap = py - h, vn = this.vx * this.nx + this.vy * this.ny + this.vz * this.nz;
       if (gap < -.9) return this.crash(this.inCrevasse() ? 'crevasse' : 'wall');
-      if (gap <= 0 || (gap < .2 && vn < 1.15 && !this.popped)) {
-        this.y = h;
-        this.vx -= this.nx * vn; this.vy -= this.ny * vn; this.vz -= this.nz * vn;
+      if (gap <= 0 || (!this.popped && (gap < .2 && vn < 1.15 || gap < .36 && this.v > 8 && this.skim()))) {
+        const s0 = Math.hypot(this.vx, this.vy, this.vz); this.y = h;
+        this.vx -= this.nx * vn; this.vy -= this.ny * vn; this.vz -= this.nz * vn; if (vn >= 1.15) { const q = Math.min(1.03, s0 / Math.max(1, Math.hypot(this.vx, this.vy, this.vz))); this.vx *= q; this.vy *= q; this.vz *= q; }   // 腿收一下就过去了，不白丢速度
         if (vn < -1.6) { const q = -vn - 1.6; this.bump = Math.max(this.bump, sat(q / 5)); this.jolt(Math.max(0, q - g.landing * .35) * .05); if (q > 1.2) this.emit('bump', { v: q }); }
-      } else { this.grounded = false; this.airT = 0; this.spun = 0; this.flip = 0; this.flipV = 0; this.held = {}; this.style = null; this.open = 0; this.spin = this.steer * .35; this.lockT = Math.sign(inp.turn || 0); this.lockB = !!inp.brake; this.lockF = !!inp.go; this.lockE = !!inp.edge; this.coyote = .12; }
+      } else { this.grounded = false; this.hop = this.popped; this.airT = 0; this.spun = 0; this.flip = 0; this.flipV = 0; this.held = {}; this.style = null; this.open = 0; this.spin = this.steer * .35; this.lockT = Math.sign(inp.turn || 0); this.lockB = !!inp.brake; this.lockF = !!inp.go; this.lockE = !!inp.edge; this.coyote = .12; }
       this.popped = false;
       this.skill(dt, v);
       if (this.balance <= 0) this.crash(this.slip > .4 ? 'slip' : 'balance');
@@ -284,8 +307,40 @@
       this.flip = 0; this.flipV = 0; this.spin = 0; this.held = {};
       if (this.balance <= 0) this.crash('impact');
     }
-    // 主动回到上一处站得稳的地方
-    recall(q) { if (this.phase !== 'run') return; if (this.chain) { this.emit('chainlost', { sum: 0 }); this.chain = null; } q = q || this.safes[0]; if (q.R) this.place(q.R, q.s, q.R.line(q.s), 0); else this.spot(q.x, q.z, q.yaw, 0); this.offT = 0; this.lead0 = { R: q.R || null, s: q.s || 0, yaw: this.yaw, t: 0, go: 0 }; this.emit('respawn'); }
+    // 按 R：在关卡里一定回到路线上，不回到迷路的地方。自由滑回到上一处站得稳的地方，箭头指一条真能滑到路上的走法；往下接不上路就明说，一分钟内再按一次，直接送到最近的路上
+    recall(q) {
+      if (this.phase !== 'run') return; if (this.chain) { this.emit('chainlost', { sum: 0 }); this.chain = null; }
+      const lv = this.c.level, road = !lv.free || lv.R; const own = !!q, off = this.offT > 0; if (!q) { q = this.safes[0]; if (road ? off || !q.R : off && this.askT > this.time) q = this.rejoin(!road); }
+      if (q.R) { this.place(q.R, q.s, q.R.line(q.s), 0); this.safes = [{ R: q.R, s: q.s }]; } else this.spot(q.x, q.z, q.yaw, 0);
+      this.offT = 0; const G = this.lead0 = { t: 0, go: 0, at: 0, last: 3.6 };
+      if (q.R) { G.R = q.R; G.s = q.s; } else { G.path = q.path || this.trail(q.x, q.z); if (G.path.onto) G.last = 5 + G.path.length * 1.5; else if (!own && !road) { this.askT = this.time + 60; this.emit('noroad'); } const a = G.path[0], b = G.path[Math.min(G.path.length - 1, 4)]; if (b && Math.hypot(b[0] - a[0], b[1] - a[1]) > 2) this.yaw = this.look = Math.atan2(b[0] - a[0], a[1] - b[1]); }   // 人也面朝箭头，不用自己找方向
+      this.emit('respawn');
+    }
+    // 回到路线的哪儿：离人最近、又不比人低的地方；最多只往前算到离开路线以后滑过的那么远，抄不了近道。雪崩在追就放到它前面
+    rejoin(any) {
+      const c = this.c, A = this.ava, most = any ? 1e9 : (this.onM === undefined ? this.main : this.onM) + Math.max(0, this.dist - (this.onD || 0)) * .7, lo = A ? A.s + 45 : c.s0 + 3, hi = Math.min(c.s1 - 40, Math.max(most, lo + 10)); let best = null, bq = 1e18;
+      for (const R of c.routes) for (let s = 6; s < R.length - 12; s += 8) {
+        const m = R.toMain(s); if (m < lo || m > hi) continue; if (R.shapes.some(f => f.kind !== 'roll' && f.kind !== 'bumps' && f.s > s - 8 && f.s < s + 36)) continue;
+        const x = R.at(R.x, s) - this.x, z = R.at(R.z, s) - this.z, h = R.at(R.y, s) - this.y, q = Math.hypot(x, z) + (any ? Math.abs(h) * .5 : h < -6 ? 4000 - h * 8 : h * 1.2) + (R.main ? 25 : 0); if (q < bq) { bq = q; best = { R, s }; }
+      }
+      return best || this.safes.find(q => q.R) || { R: c.route, s: Math.max(c.s0 + 3, Math.min(c.s1 - 60, this.onM || 0)) };
+    }
+    // 从路外的一点到最近那条路，找一条能滑的走法：尽量往下，绕开峭壁，少爬坡。附近没有路，就指向周围最好下去的地方
+    trail(x0, z0) {
+      const w = this.w, N = 81, C = 15, half = N >> 1, H = new Float32Array(N * N).fill(NaN), D = new Float64Array(N * N).fill(1e9), P = new Int32Array(N * N).fill(-1), X = i => x0 + (i % N - half) * C, Z = i => z0 + ((i / N | 0) - half) * C, h = i => (H[i] === H[i] ? H[i] : (H[i] = w.height(X(i), Z(i)))), L = {};
+      const onRoad = i => { for (const R of this.c.routes) if (R.locate(X(i), Z(i), L) && L.s > 8 && L.s < R.length - 30 && Math.abs(L.d) < R.at(R.hw, L.s) * .7) return { R, s: L.s }; return null; };
+      const heap = [], up = v => { let i = heap.push(v) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } }, pop = () => { const t = heap[0], v = heap.pop(); if (heap.length) { heap[0] = v; let i = 0; for (;;) { let a = i * 2 + 1; if (a >= heap.length) break; if (a + 1 < heap.length && heap[a + 1][0] < heap[a][0]) a++; if (heap[i][0] <= heap[a][0]) break; [heap[a], heap[i]] = [heap[i], heap[a]]; i = a; } } return t; };
+      const o = half * N + half; D[o] = 0; up([0, o]); let end = -1, join = null, low = o, lq = 0;
+      while (heap.length) {
+        const [d, i] = pop(); if (d > 3e4) break; if (d > D[i]) continue; if (i !== o && (join = onRoad(i))) { end = i; break; } const q = (h(o) - h(i)) - d * .12; if (q > lq) { lq = q; low = i; }
+        const a = i % N, b = i / N | 0; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) { if (!u && !v || a + u < 0 || b + v < 0 || a + u >= N || b + v >= N) continue; const k = (b + v) * N + a + u, l = C * Math.hypot(u, v), g = (h(i) - h(k)) / l; if (d + l > D[k]) continue; const hump = g > -.05 && g < 1.35 ? w.height((X(i) + X(k)) / 2, (Z(i) + Z(k)) / 2) - h(i) : 0, e = d + (hump > .5 ? 3e4 : 0) + l * (g < -.05 ? 4000 : g < .04 ? 3 : g > 1.35 ? 4000 : g > 1.05 ? 12 : g > .9 ? 3 : 1); if (e < D[k]) { D[k] = e; P[k] = i; up([e, k]); } }
+      }
+      const path = []; for (let i = end < 0 ? low : end; i >= 0; i = P[i]) path.push([X(i), Z(i)]); path.reverse();
+      if (path.length < 2) { const g = w.height(x0 + 8, z0) - w.height(x0 - 8, z0), k = w.height(x0, z0 + 8) - w.height(x0, z0 - 8), l = Math.hypot(g, k) || 1; path.push([x0 - g / l * 60, z0 - k / l * 60]); }
+      if (join) for (let i = 1; i < 14; i++) { const p = join.R.point(Math.min(join.R.length - 4, join.s + 12 + i * 10), 0); path.push([p.x, p.z]); }   // 上了路就顺着路走
+      for (let r = 0; r < 3; r++) for (let i = 1; i < path.length - 1; i++) path[i] = [(path[i - 1][0] + path[i][0] * 2 + path[i + 1][0]) / 4, (path[i - 1][1] + path[i][1] * 2 + path[i + 1][1]) / 4];
+      path.onto = !!join; return path;
+    }
     rope() {
       const R = this.R; let q = Math.max(20, this.s - 14); const clear = x => !R.shapes.some(f => f.kind !== 'roll' && f.s > x - 6 && f.s < x + 30); while (q > 24 && !clear(q)) q -= 8;
       if (this.chain) { this.emit('chainlost', { sum: Math.round(this.chain.pts * this.chain.mul) }); this.chain = null; }
@@ -294,8 +349,16 @@
     // 按 R 重新出发后的指路箭头：铺在雪上，指着接下来该走的方向。滑起来三秒多就收，不会一直挂着
     wxU() { return this.c.level.free ? (this.wx0 || 0) + this.dist : this.main; }
     guide(dt) {
-      const G = this.lead0; if (!G || this.phase !== 'run') return null; G.t += dt; if (this.v > 2.5) G.go += dt; const k = Math.min(1, G.t / .35, (3.6 - G.go) / .7, (14 - G.t) / .7); if (k <= 0) { this.lead0 = null; return null; }
-      const pts = [], base = G.R ? Math.max(G.s, this.R === G.R ? this.s : G.s) : 0; for (let i = 0; i < 5; i++) { const q = 9.5 + i * 7.5 + i * i * .9; if (G.R) { const s = Math.min(G.R.length - 4, base + q); pts.push(G.R.point(s, G.R.line(s))); } else pts.push({ x: this.x + Math.sin(G.yaw) * q, z: this.z - Math.cos(G.yaw) * q, yaw: G.yaw }); }
+      const G = this.lead0; if (!G || this.phase !== 'run') return null; G.t += dt; if (this.v > 2.5) G.go += dt; if (G.path && G.path.onto && this.loc.ok && this.offT === 0 && Math.abs(this.d) < this.R.at(this.R.hw, this.s) * .6) G.go = Math.max(G.go, G.last - .7);   // 自由滑里离路远，箭头陪久一点，滑到路上就收
+      const k = Math.min(1, G.t / .35, (G.last - G.go) / .7, (G.last * 2 + 7 - G.t) / .7); if (k <= 0) { this.lead0 = null; return null; }
+      const pts = [], Q = i => 9.5 + i * 7.5 + i * i * .9;
+      if (G.R) {   // 顺着路线铺；岔线快到头了，就接着铺到主线上
+        if (this.R !== G.R && this.loc.ok && this.offT === 0) { G.R = this.R; G.s = this.s; } const base = Math.max(G.s, this.R === G.R ? this.s : G.s);
+        for (let i = 0; i < 5; i++) { let R = G.R, s = base + Q(i); if (R.main && s > R.length - 6) { s = R.to + s - R.length; R = R.main; } s = Math.min(R.length - 4 + i * .5, s); pts.push(R.point(s, R.line(s))); }
+      } else {
+        const P = G.path, seg = i => Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]); while (G.at < P.length - 2 && Math.hypot(P[G.at + 1][0] - this.x, P[G.at + 1][1] - this.z) < Math.hypot(P[G.at][0] - this.x, P[G.at][1] - this.z)) G.at++;
+        for (let k = 0, i = G.at, a = 0; k < 5; k++) { const q = Q(k); while (i < P.length - 2 && a + seg(i) < q) a += seg(i++); const l = seg(i) || 1, u = (q - a) / l, A = P[i], B = P[i + 1]; pts.push({ x: A[0] + (B[0] - A[0]) * u, z: A[1] + (B[1] - A[1]) * u, yaw: Math.atan2(B[0] - A[0], A[1] - B[1]) }); }
+      }
       return { k, t: G.t, pts };
     }
     crash(why) {
@@ -392,7 +455,7 @@
       if (this.v > this.maxSpeed) this.maxSpeed = this.v;
       const R = this.R, s = this.s, hw = R.at(R.hw, s);
       // 离开路线不算错，想去哪儿都行；只记一笔，好提示怎么回来
-      const out = !L.ok || Math.abs(this.d) > hw * 1.8 + 45; if (out) { if (this.offT === 0) this.emit('off'); this.offT += dt; } else { if (this.offT > 1) this.emit('back'); this.offT = 0; }
+      const out = !L.ok || Math.abs(this.d) > hw * 1.8 + 45; if (out) { if (this.offT === 0) this.emit('off'); this.offT += dt; } else { if (this.offT > 1) this.emit('back'); this.offT = 0; this.onM = this.main; this.onD = this.dist; }
       // 刀背两边是空的：掉下去十几米，安全绳就把人拉回脊上，不会困在找不着路的山沟里
       if (!this.free && L.ok && this.phase === 'run' && R.def.lit && R.section(s).id === 'blade' && Math.abs(this.d) > hw + 4 && this.y < R.at(R.y, s) - 15) return this.rope();
       // 走过哪些线：在岔线上滑过大半，或者在主线上滑过岔线对应的那一段

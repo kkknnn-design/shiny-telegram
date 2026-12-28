@@ -63,10 +63,10 @@
   }
 
   const one = (fn, cr) => { const m = new Mesh(); fn(m); return m.done(cr || 62); };
-  const ACCS = [0xb23a30, 0x2f8f9f, 0xff7a2f, 0xe2462f, 0xe9b44c, 0xf2f4ee, 0x2a2d32, 0xd98a5a], RIGW = (x, y, z) => z > .108 && y > -.02 && Math.abs(x) < .165 ? 'pack' : Math.abs(x) > .105 && y > .06 && y < .30 && !(Math.abs(x) > .17 && z < -.09) ? 'strap' : (z > .06 && y > .05 && y < .30) || (Math.abs(x) < .050 && y < .20 && z < 0) || y > .53 ? 'body' : undefined;
+  const ACCS = SKI.SUIT_PAL.map(q => q.a), RIGW = (x, y, z) => z > .108 && y > -.02 && Math.abs(x) < .165 ? 'pack' : Math.abs(x) > .105 && y > .06 && y < .30 && !(Math.abs(x) > .17 && z < -.09) ? 'strap' : (z > .06 && y > .05 && y < .30) || (Math.abs(x) < .050 && y < .20 && z < 0) || y > .53 ? 'body' : undefined;
   // 一整个人：衣服、拼布拉链、安全带背包，都按同一套骨头弯
   SKI.SUIT_ACC = ACCS; SKI.wornRig = (suit, tier) => HR.skinify(one(m => rig(m, suit, ACCS[tier || 0], 1)), RIGW);
-  SKI.bodyMeshes = (suit, tier, bare) => { const acc = ACCS[tier || 0], M = { suit: HR.suit(suit), trim: HR.skinify(one(m => HR.trims(m, { acc, bare }))) }; if (!bare) M.rig = HR.skinify(one(m => rig(m, suit, acc)), RIGW); return M; };
+  SKI.bodyMeshes = (suit, tier, bare) => { const acc = ACCS[tier || 0], M = { suit: HR.suit(tier || 0), trim: HR.skinify(one(m => HR.trims(m, { acc, bare, tier: tier || 0 }))) }; if (!bare) M.rig = HR.skinify(one(m => rig(m, suit, acc)), RIGW); return M; };
   SKI.sleeve = c => one(m => sleeve(m, c, 0x3a3f46));
   // 关节在中间的一条肢体：从 S 到 W，上段 l1 下段 l2，关节朝 hint 顶出去。够不着时肩膀往前送
   SKI.limbM = (S, W, l1, l2, hint, tilt) => {

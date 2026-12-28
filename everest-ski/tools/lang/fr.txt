@@ -512,7 +512,7 @@ Masquer
 Souris haut/bas
 Normal
 Inversé
-Radio
+Pensées à voix haute
 Oui
 Non
 Carte graphique : {n}. Si l’ordinateur a une carte dédiée mais que la puce intégrée s’affiche, règle le navigateur sur « Hautes performances » dans Windows, « Paramètres d’affichage → Graphiques ».
@@ -610,14 +610,105 @@ Vu {a} choses, ramassé {b} vieux objets, redescendu {c} déchets
 Relief : Copernicus DEM
 Va dormir. Il y en a encore dans la marmite.
 #582
-… camp de base, ici camp de base… quelqu’un m’entend ?…
-… je vois une lumière… très haut…
-… le vent tombera après trois heures… je répète, il tombera…
-… ce n’est pas quelqu’un de chez nous… nous sommes tous en bas…
-… ça bouge encore… ça descend…
-… la soupe est sur le feu… garde un bol…
-… allô ?… allô ?…
-… ne les réveille pas… j’attends, moi…
+Une bonne fondue, là, je dirais pas non.
+Ce rocher ressemblait à mon oncle.
+J’ai coupé le gaz en partant ?… Mais oui.
+Ici tout le monde regarde en haut. Moi, en bas.
+Si on m’appelle, je dirai que je suis en bas de l’immeuble.
+La neige est blanche, la nuit est noire, et moi j’ai froid.
+Une montagne pareille, et pas une seule épicerie.
+La lune me suit. Elle n’a peut-être nulle part où aller.
+Demain, je me couche tôt.
+Je fredonnais, là ? Je fredonnais quoi ?
+Le pied gauche veut rentrer. Le droit, sans avis.
+Je ne sens plus mon nez. Il doit encore y être.
+Et si c’était la montagne qui montait, et moi qui restais là ?
+Croissant, café, tartine. Croissant, café, tartine.
+Je compte jusqu’à cent et j’y suis. Un, deux…
+Laisse tomber.
+Si maman savait, elle demanderait d’abord si j’ai mis un caleçon long.
+Oui, maman.
+J’ai un grain de sable dans la chaussette. Lui aussi, il a fait l’Everest.
+La demi-pastèque au frigo doit être fichue.
+Aucun flocon n’est pareil. Qui a vérifié ?
+Qui a mis les étoiles aussi fort ? On voudrait dormir.
+Si la neige était du sucre glace, je serais un beignet.
+Je vais lui chanter une chanson, à cette montagne.
+Elle n’a pas l’air emballée.
+Si j’ai oublié un truc là-haut, tant pis, je n’y retourne pas.
+Mes jambes tremblent. En rythme, au moins.
+À cette heure, le kebab en bas de chez moi doit fermer.
+On me demande pourquoi je skie. J’aimerais bien savoir.
+Des centaines d’oies ont travaillé à cette combinaison. Merci, les oies.
+Je baptise la montagne de gauche. Elle s’appelle Gérard.
+Salut, Gérard.
+D’autres passent la nuit à jouer. Moi, à descendre. C’est pareil.
+Je vais éternuer.
+… Non. C’est passé.
+En bas, je m’allonge un peu. Et puis encore un peu.
+Là où va la lampe, c’est le monde entier.
+Je parle, la montagne se tait. On s’entend bien.
+Mes oreilles sont croustillantes. Des chips.
+Quel silence.
+Je m’entends cligner des yeux.
+Personne au-dessus. Personne en dessous non plus.
+Respirer, glisser. Respirer, glisser.
+Le point le plus haut du monde, et toujours pas de réseau.
+Ici, on dirait qu’on pourrait éteindre les étoiles de la main.
+Ça sent la cuisine. … Ou alors je rêve.
+Des lumières, donc des gens. Des gens, donc de la soupe.
+S’il y a des galettes de pomme de terre, j’en mange deux avant de parler.
+Tenez bon, les jambes. En bas, bain de pieds chaud.
+Quelqu’un tousse en bas. Quel joli son.
+Réclamation de la part des genoux.
+J’ai volé, là ?
+Mon estomac est encore là-haut. On l’attend.
+Encore ! Non, pas tout de suite.
+C’est donc ça, la vie des oiseaux.
+Quelqu’un a vu ? Non. Dommage.
+Le ciel et le sol ont échangé. Puis rendu.
+La tête me tourne. C’est où, le bas ?
+Ah oui. Partout.
+C’est la neige qui a commencé.
+Et de {n}. La gravité n’a pas encore perdu.
+Je voulais juste voir la neige de près.
+Belle chute, bien ronde. Neuf sur dix.
+J’ai une livre d’Everest dans la capuche.
+Celle-là ne compte pas.
+Mes larmes partent à l’horizontale.
+À cette vitesse, les amendes couvriraient un ski entier.
+Le vent a emporté ce que j’allais dire.
+C’était quoi, déjà ?
+Petite pause. La montagne ne va pas s’envoler.
+À l’arrêt, on s’en rend compte : mon cœur couvre le vent.
+Et si j’habitais ici ?
+Non. Pas de prises.
+Rester là, c’est bien aussi. Personne ne me presse.
+Le vent parle beaucoup. Je n’ai rien compris.
+Encore un peu de vent et on fait du cerf-volant. Le cerf-volant, c’est moi.
+Il neige. La montagne change ses draps.
+J’en ai attrapé un sur la langue. Aucun goût.
+On ne voit rien. Au moins, pas de quoi avoir peur.
+Tout est blanc, comme si ça chargeait encore.
+On dirait que quelqu’un secoue un congélateur à l’envers.
+La lune a mis une écharpe. Elle aussi, elle a froid.
+L’air scintille. Et c’est gratuit.
+Plus de lampe. Yeux ouverts, yeux fermés, c’est pareil.
+Elle voulait juste un câlin, je crois.
+La montagne a bâillé.
+On se regarde. Ni l’un ni l’autre n’a apporté à manger.
+Le chien va plus vite que moi, et il n’a rien acheté.
+Suivre le chien. Il sait où on mange.
+Descendre de côté. Les crabes ont tout compris.
+Je skiais vraiment mal. … Alors pourquoi je ne me rattrape pas ?
+Bon, tant qu’à être là.
+Allez, on descend manger.
+Juste cette descente, et au lit.
+… Mais oui.
+Chaussures fermées, lampe allumée. On y va.
+Vraiment, la dernière.
+Les jambes disent merci. Les genoux, rien.
+Et voilà, en bas. Presque dommage.
 Tombé dans une crevasse
 La falaise était juste devant
 Percuté la paroi
@@ -742,10 +833,10 @@ Ajouté : {n}, {l}, {t}.
 Ce niveau est encore fermé. L’ombre t’y attendra quand il s’ouvrira.
 Le poursuivre maintenant
 #1002
-Les deux ordinateurs doivent être sur le même Wi‑Fi ou le même partage de connexion. Le code contient l’adresse réseau de cet ordinateur : ne l’envoie qu’à quelqu’un de confiance.
+Pas besoin d’être sur le même Wi‑Fi. Le code contient l’adresse réseau de cet ordinateur : ne l’envoie qu’à quelqu’un de confiance. Pour que vous vous trouviez, le jeu demande une fois ton adresse extérieure à un serveur public.
 Arrêter
 Course en direct
-Deux personnes partent au même instant et voient où en est l’autre. Ni compte ni serveur : les deux ordinateurs se parlent directement.
+Vous partez ensemble et chacun voit où est l’autre. Sans compte ; la course passe directement d’un ordinateur à l’autre.
 J’ouvre la course
 Un ami a ouvert, je le rejoins
 Envoie ce code à ton ami.
@@ -770,7 +861,7 @@ Seuls les niveaux ouverts chez vous deux sont disponibles. Ces temps ne comptent
 Ce n’est pas un code de descente. Il doit commencer par EBN1.
 Copié
 Connexion perdue.
-Connexion impossible. Vérifie que les deux ordinateurs sont sur le même réseau, puis recommence.
+Connexion impossible. Certains réseaux d’entreprise, de campus ou mobiles bloquent les liaisons directes : change de réseau, ou mettez les deux ordinateurs sur le même Wi‑Fi, puis recommence.
 Connexion perdue. Tu peux finir cette descente sans adversaire.
 Les deux jeux n’ont pas la même version. Mettez-les à jour, puis reconnectez-vous.
 {n} est déjà en bas.
@@ -1208,6 +1299,13 @@ Glisser pour tourner, molette pour zoomer
 Porté
 Vous l’avez déjà. Ce que vous portez est meilleur.
 Essayez-le. Pour l’obtenir, il faut d’abord le précédent : {n}
+Coincé ? Appuie sur R pour revenir sur de la bonne neige.
+Quitter le jeu
+Affichage
+Plein écran
+Fenêtre
+Carte graphique : {n}.
+D’ici, aucune descente ne rejoint une piste. Appuie encore sur R pour revenir sur la plus proche.
 #spec
 patin # mm
 # kg par ski

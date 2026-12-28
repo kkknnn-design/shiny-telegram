@@ -1,7 +1,7 @@
 // 声音素材的合成：雪、冰、石、风、火、布料、呼吸、敲击。全部现算，没有音频文件；只有数学，Node 里也能跑。
 // 雪声不是一片杂音，是无数颗粒各碎各的，每一颗都没有音高；冰面是板刃一卡一放；风是一团团涡流打在耳朵上。
 // 底子也不能慢慢地一涌一涌：那是海浪。所有起伏都快到听着是“糙”，而不是“浪”。
-(function (g) {
+(function sound(g) {
   'use strict';
   const SKI = g.SKI, { lerp, sat } = SKI, TAU = Math.PI * 2;
   const rng = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -93,5 +93,9 @@
   };
   // 混响：早期反射 + 越往后越暗的尾巴，左右不相关
   const space = (sr, len, t60, dark, taps, pre) => pair(0, k => { const n = sr * len | 0, r = rng(9000 + k + n), d = new Float32Array(n); let lp = 0; const p = sr * (pre || 0) | 0; for (let i = p; i < n; i++) { const t = (i - p) / sr, u = i / n; lp += ((r() * 2 - 1) - lp) * lerp(.85, dark, Math.min(1, u * 1.6)); d[i] = lp * Math.pow(.001, t / t60) * Math.min(1, t / .012); } for (const [at, v] of taps || []) { const m = sr * .05 | 0, s = sr * (at + k * .011) | 0; let q = 0; for (let i = 0; i < m && s + i < n; i++) { q += ((r() * 2 - 1) - q) * .30; d[s + i] += q * v * Math.exp(-i / m * 4); } } let e = 0; for (const x of d) e += x * x; e = Math.sqrt(e); for (let i = 0; i < n; i++) d[i] /= e; return d; });
-  SKI.Snd = { TEX, HIT, pluck, space, biquad, noise, wander, grain, snap, rng };
+  // 按名字算一份素材，返回一两个声道。主线程和后台线程用的是同一个入口
+  const calc = (k, a, sr) => { if (k === 'tex') return TEX[a[0]](sr); if (k === 'hit') return [HIT[a[0]](sr, a[1])]; if (k === 'space') return space(sr, ...a); if (k === 'pluck') return pluck(sr, ...a); return SKI.Score.make(a[0], a[1], sr); };
+  // 后台线程的程序：把几个数学函数、这个文件和配乐文件的源码原样拼起来。直接双击打开网页时也能用，不需要另外的文件
+  const worker = () => { try { const F = ['clamp', 'lerp', 'sat', 'smooth'].map(n => `const ${n}=${SKI[n]};`).join(''); const u = URL.createObjectURL(new Blob([`${F}self.SKI={clamp,lerp,sat,smooth};(${sound})(self);(${SKI.Score.src})(self);onmessage=e=>{const[i,k,a,sr]=e.data,q=SKI.Snd.calc(k,a,sr);postMessage([i,q],q.map(d=>d.buffer))}`], { type: 'text/javascript' })), w = new Worker(u); setTimeout(() => URL.revokeObjectURL(u), 20000); return w; } catch (e) { return null; } };
+  SKI.Snd = { TEX, HIT, pluck, space, biquad, noise, wander, grain, snap, rng, calc, worker };
 })(typeof window !== 'undefined' ? window : globalThis);

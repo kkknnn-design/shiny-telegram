@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFile } = require('node:child_process');
 const root = path.join(__dirname, '../everest-ski/'), dir = root + 'js/';
-for (const f of ['core', 'terrain-data', 'towers-data', 'data', 'weather', 'physics', 'progress', 'race', 'life', 'plan', 'icons', 'i18n', 'title', 'share', 'live', 'sound', 'music']) require(dir + f + '.js');
+for (const f of ['core', 'terrain-data', 'towers-data', 'data', 'weather', 'physics', 'progress', 'race', 'life', 'plan', 'icons', 'i18n', 'title', 'share', 'live', 'sound', 'music', 'muse']) require(dir + f + '.js');
 globalThis.SKI.esc = globalThis.SKI.esc || (q => String(q).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]));   // 平时由 ui.js 提供
 const SKI = globalThis.SKI, HAN = /[\u4e00-\u9fff]/;
 const gearAt = (n, ride, cut) => Object.assign({ ride: ride || 0, cut: cut || 0 }, Object.fromEntries(SKI.GEAR.map(g => [g.id, n])));
@@ -168,7 +168,7 @@ test('连线代码：只抄用得上的几样，贴错、改坏的都认得出�
   const sdp = 'v=0\r\na=ice-ufrag:abCD\r\na=ice-pwd:abcdefghijklmnopqrstuvwx\r\na=fingerprint:sha-256 ' + Array(32).fill('AB').join(':') + '\r\na=candidate:1 1 udp 2113937151 1234abcd-12ab-34cd-56ef-1234567890ab.local 54321 typ host generation 0\r\na=evil:1\r\n', made = [];
   class PC { constructor(o) { this.o = o; this.iceGatheringState = 'complete'; made.push(this); } createDataChannel(l) { return { label: l, readyState: 'connecting' }; } async createOffer() { return { type: 'offer', sdp }; } async createAnswer() { return { type: 'answer', sdp }; } async setLocalDescription(d) { this.localDescription = d; } async setRemoteDescription(d) { this.remote = d; } close() { } }
   const was = globalThis.RTCPeerConnection; globalThis.RTCPeerConnection = PC; try {
-    const on = { msg() { }, pose() { }, open() { }, drop() { } }, A = new SKI.Link(on), B = new SKI.Link(on), a = await A.host(); assert.deepEqual(made[0].o.iceServers, [], '没经同意不能用外面的服务器'); assert.match(a, /^EBL1\./); assert.ok(a.length < 400);
+    const on = { msg() { }, pose() { }, open() { }, drop() { } }, A = new SKI.Link(on), B = new SKI.Link(on), a = await A.host(); { const U = made[0].o.iceServers.flatMap(q => q.urls); assert.equal(U.length, 3); assert.ok(U.every(u => /^stun:/.test(u)), '只同意过公共 STUN，不能有中转服务器'); } assert.match(a, /^EBL1\./); assert.ok(a.length < 400);
     const b = await B.join('发你了 ' + a); assert.ok(made[1].remote.sdp.includes('a=ice-ufrag:abCD') && !made[1].remote.sdp.includes('evil')); await A.accept(b); assert.equal(made[0].remote.type, 'answer');
     await assert.rejects(new SKI.Link(on).join(b), /回信/); await assert.rejects(new SKI.Link(on).accept(a), /开局/); for (const x of ['', 'EBL1.aaaa', a.slice(0, -4), 'EBN1.abc']) await assert.rejects(new SKI.Link(on).join(x), e => HAN.test(e.message));
     const evil = 'EBL1.' + await SKI.wrapText({ y: 0, u: 'abCD\r\na=x', p: 'abcdefghijklmnopqrstuvwx', f: 'AB'.repeat(32), c: [] }); await assert.rejects(new SKI.Link(on).join(evil));
@@ -199,4 +199,39 @@ test('配乐跟着滑行走：越快越满，腾空时鼓停下，自由滑越�
   assert.ok(sum(9, { e: .3, x: 1 }) > sum(9, { e: .3 }) * 1.5, '雪崩追近了，曲子没有变紧'); assert.ok(sum(11, { pg: .9, e: .5 }) > sum(11, { pg: 0, e: .5 }) * 3, '终章应该一路加人');
   let last = -1; for (const deg of [6, 20, 32, 48]) { const t = K.tierOf(deg, 14, 0, 0); assert.ok(t > last); last = t; } assert.strictEqual(K.tierOf(5, 0, 0, 0), 0); assert.strictEqual(K.TIERS.length, 4); for (const p of K.TIERS) { assert.ok(p.length >= 4); for (const id of p) assert.ok(SKI.SONGS[id]); }
   const pace = p => p.reduce((a, id) => a + SKI.SONGS[id].bpm, 0) / p.length; assert.ok(pace(K.TIERS[3]) > pace(K.TIERS[0]) + 15);
+});
+
+test('自言自语：九种语言都有，峰顶话少，被别的字幕占着就不出声，一轮里不重复', () => {
+  const all = SKI.sayAll(); assert.ok(all.length > 90); assert.equal(new Set(all).size, all.length, '有重复的句子');
+  for (const [l] of SKI.LANGS) if (l !== 'zh') { require(dir + 'lang/' + l + '.js'); for (const q of all) { const y = SKI.DICTS[l][q]; assert.ok(y, l + ' 缺：' + q); assert.equal(/\{n\}/.test(y), /\{n\}/.test(q), l + '：' + q); assert.ok(y.length < 120, l + ' 太长：' + y); } }
+  const run = (o, sec, ev) => { const m = new SKI.Muse(), out = []; m.begin({}); for (let t = 0; t < sec; t += .1) { if (ev) ev(m, t); const w = m.step(.1, Object.assign({ v: 18, still: false, wx: 'clear', busy: false }, typeof o === 'function' ? o(t) : o)); if (w) { assert.ok(all.includes(w), w); out.push([t, w]); } } return out; };
+  const top = run({ alt: 8300 }, 6000), low = run({ alt: 5500 }, 6000); assert.ok(top.length < low.length * .6, `峰顶 ${top.length} 句，底下 ${low.length} 句`); assert.ok(low.length / 100 < 3.2, '太吵了'); assert.ok(top.length > 20);
+  for (const L of [top, low]) for (let i = 1; i < L.length; i++) assert.ok(L[i][0] - L[i - 1][0] > 3, '两句挨得太近');
+  for (let i = 0; i + 8 < low.length; i++) assert.ok(new Set(low.slice(i, i + 4).map(q => q[1])).size === Math.min(4, low.length - i), '短时间里重复了：' + low[i][1]);
+  assert.equal(run({ alt: 6000, busy: true }, 900).length, 0); { const m = new SKI.Muse(); m.begin({ mute: true }); for (let i = 0; i < 9000; i++) assert.equal(m.step(.1, { alt: 5400, v: 10 }), ''); }
+  let hit = 0; for (let k = 0; k < 60; k++) hit += run({ alt: 6500 }, 24, (m, t) => { if (Math.abs(t - 20) < .05) m.on('fall'); }).filter(q => SKI.SAY.fall.flat().includes(q[1])).length; assert.ok(hit > 15 && hit < 55, '摔倒后接话的次数不对：' + hit);
+});
+
+test('迷路后按 R：一定回到路线上，箭头顺着路走，不抄近道，照着滑不会又迷路', async () => {
+  const w = await world(), wrap = e => Math.atan2(Math.sin(e), Math.cos(e)); let n = 0;
+  for (const [id, u, side, sec] of [[1, .75, 1, 20], [2, .55, -1, 20], [4, .15, -1, 20], [4, .75, 1, 20], [6, .35, 1, 20], [9, .35, -1, 20], [10, .55, 1, 20], [12, .35, 1, 20], [16, .35, -1, 20], [21, .35, 1, 20], [21, .55, -1, 20], [11, .35, 1, 20]]) {
+    const lv = SKI.level(id), c = SKI.buildCourse(w, lv), s = new SKI.Sim(w, c, gearAt(3)), go = (sec, f) => { for (let i = 0; i < sec / SKI.STEP; i++) { s.step(SKI.STEP, Object.assign({ go: true, turn: 0, dx: 0, dy: 0 }, f())); s.events.length = 0; } };
+    s.start(); s.place(c.route, c.s0 + (c.s1 - c.s0) * u, 0, 12); s.yaw += side; const yaw = s.yaw; go(sec, () => ({ turn: Math.max(-1, Math.min(1, wrap(yaw - s.yaw) * 2)) })); for (let i = 0; i < 600 && s.phase === 'crash'; i++) s.step(SKI.STEP, { turn: 0, dx: 0, dy: 0 });
+    if (s.phase !== 'run' || s.offT <= 1) continue; n++; const far = s.onM + (s.dist - s.onD) * .7; s.recall(); assert.equal(s.offT, 0); assert.ok(Math.abs(s.d) < s.R.at(s.R.hw, s.s), lv.name + ' 没放回路上'); if (!s.ava) assert.ok(s.main < far + 12, lv.name + ' 抄了近道');
+    const L = {}, g = s.guide(.02); for (const p of g.pts) assert.ok(c.routes.some(R => R.locate(p.x, p.z, L) && Math.abs(L.d) < R.at(R.hw, L.s)), lv.name + ' 的箭头指到路外面去了');
+    go(5, () => { const q = s.guide(SKI.STEP); return q ? { go: s.v < 16, turn: Math.max(-1, Math.min(1, wrap(Math.atan2(q.pts[1].x - s.x, s.z - q.pts[1].z) - s.yaw) * 2.5)) } : { go: false, brake: true }; }); assert.ok(s.offT < 1, lv.name + ' 照着箭头滑又迷路了');
+  }
+  assert.ok(n >= 7, '只试到 ' + n + ' 次迷路');
+});
+
+test('自由滑按 R：箭头指的走法真能滑；接不上路就说一声，再按一次送到最近的路上；算得快', async () => {
+  const w = await world(), c = SKI.buildCourse(w, SKI.freeLevel({ route: 'S' })), s = new SKI.Sim(w, c, gearAt(3)); let q = 4321, onto = 0, none = 0, calls = 0; const r = () => (q = (q * 16807) % 2147483647) / 2147483647, h = w.height; s.start();
+  try {
+    for (let k = 0; k < 40; k++) {
+      const R = c.routes[r() * c.routes.length | 0], p = R.point(60 + r() * (R.length - 160), (r() < .5 ? -1 : 1) * (110 + r() * 260)); s.spot(p.x, p.z, undefined, 0); s.lead0 = null; s.askT = 0; if (s.ny < .62) continue; s.safes = [{ x: s.x, z: s.z, yaw: s.yaw }]; s.step(SKI.STEP, { turn: 0, dx: 0, dy: 0 }); if (s.offT <= 0 || s.phase !== 'run') continue; s.events.length = 0;
+      calls = 0; w.height = function (x, z) { calls++; return h.call(this, x, z); }; s.recall(); w.height = h; assert.ok(calls < 60000, '算路量了 ' + calls + ' 个点，会卡'); const P = s.lead0.path;
+      if (P.onto) { onto++; const L = {}, e = P[P.length - 6]; assert.ok(c.routes.some(R => R.locate(e[0], e[1], L) && Math.abs(L.d) < R.at(R.hw, L.s)), '走法的尽头不在路上'); for (let i = 1; i < P.length - 14; i++) { const g = (h.call(w, ...P[i - 1]) - h.call(w, ...P[i])) / Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); assert.ok(g > -.45, '箭头要人爬 ' + (-g).toFixed(2) + ' 的坡'); } }
+      else { none++; assert.ok(s.events.some(e => e.t === 'noroad')); s.step(SKI.STEP, { turn: 0, dx: 0, dy: 0 }); s.recall(); assert.ok(s.lead0.R && Math.abs(s.d) < s.R.at(s.R.hw, s.s), '第二次按 R 没到路上'); }
+    }
+  } finally { w.height = h; } assert.ok(onto > 3 && none > 3, `接得上 ${onto}，接不上 ${none}`);
 });
